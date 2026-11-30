@@ -1,0 +1,1297 @@
+{
+  "config": {
+    "maxDays": 10,
+    "customersPerDay": 3,
+    "startMoney": 300,
+    "startRep": 10,
+    "startDrama": 0,
+    "startStock": {
+      "ro_water": 3,
+      "ot_yantra": 2
+    },
+    "priceTiers": [
+      1,
+      2,
+      4
+    ],
+    "fortuneBias": 0.5,
+    "bribe": {
+      "moneyShare": 0.5,
+      "dramaAfter": 70
+    },
+    "endings": {
+      "trueGuru": {
+        "minTier": 3,
+        "minRep": 80,
+        "maxDrama": 20
+      },
+      "richScammer": {
+        "minMoney": 50000
+      }
+    }
+  },
+  "rules": {
+    "reading": {
+      "truth": {
+        "rep": 4,
+        "drama": -3,
+        "tipShare": 0
+      },
+      "flatter": {
+        "rep": 1,
+        "drama": 3,
+        "tipShare": 0.5
+      },
+      "scare": {
+        "rep": 0,
+        "drama": 6,
+        "tipShare": 0
+      },
+      "truthFragileBad": {
+        "rep": 1
+      },
+      "truthSpy": {
+        "rep": 20,
+        "drama": -15
+      },
+      "scareSpy": {
+        "drama": 20
+      },
+      "flatterBadReview": {
+        "chance": 0.4,
+        "rep": -5
+      }
+    },
+    "accept": {
+      "base": 55,
+      "gullibleOrBeliever": 30,
+      "rich": 15,
+      "categoryMatch": 20,
+      "price2x": -15,
+      "price4x": -45,
+      "price4xRichGullible": -15,
+      "brokeOverpriced": -50,
+      "min": 5,
+      "max": 95
+    },
+    "sale": {
+      "price4xExtraDrama": 8
+    },
+    "refuse": {
+      "rep": -2,
+      "drama": 4
+    },
+    "spyExpose": {
+      "drama": 35,
+      "rep": -15
+    }
+  },
+  "shrineTiers": [
+    {
+      "tier": 1,
+      "name": {
+        "th": "โต๊ะพับใต้สะพานลอย",
+        "en": "Overpass Folding Table"
+      },
+      "upgradeCost": 0,
+      "minRep": 0,
+      "rent": 50,
+      "baseFee": 99
+    },
+    {
+      "tier": 2,
+      "name": {
+        "th": "ห้องแถวพัดลม",
+        "en": "Shophouse Booth"
+      },
+      "upgradeCost": 1500,
+      "minRep": 25,
+      "rent": 250,
+      "baseFee": 299
+    },
+    {
+      "tier": 3,
+      "name": {
+        "th": "ตำหนักติดแอร์",
+        "en": "Air-Con Sanctum"
+      },
+      "upgradeCost": 6000,
+      "minRep": 55,
+      "rent": 900,
+      "baseFee": 999
+    },
+    {
+      "tier": 4,
+      "name": {
+        "th": "อาณาจักรสายมู",
+        "en": "Mystic Empire"
+      },
+      "upgradeCost": 25000,
+      "minRep": 85,
+      "rent": 3000,
+      "baseFee": 2999
+    }
+  ],
+  "items": [
+    {
+      "id": "ro_water",
+      "name": {
+        "th": "น้ำมนต์กรอง RO",
+        "en": "Filtered Holy Water"
+      },
+      "cost": 20,
+      "basePrice": 199,
+      "dramaRisk": 3,
+      "minTier": 1,
+      "bestCategories": [
+        "health",
+        "luck"
+      ]
+    },
+    {
+      "id": "anti_ex",
+      "name": {
+        "th": "ตะกรุดกันแฟนเก่า",
+        "en": "Anti-Ex Amulet"
+      },
+      "cost": 60,
+      "basePrice": 499,
+      "dramaRisk": 6,
+      "minTier": 1,
+      "bestCategories": [
+        "love"
+      ]
+    },
+    {
+      "id": "ot_yantra",
+      "name": {
+        "th": "ยันต์กันบอสเรียก OT",
+        "en": "No-Overtime Yantra"
+      },
+      "cost": 80,
+      "basePrice": 599,
+      "dramaRisk": 5,
+      "minTier": 1,
+      "bestCategories": [
+        "work"
+      ]
+    },
+    {
+      "id": "sampeng_gem",
+      "name": {
+        "th": "หินมงคลสำเพ็ง",
+        "en": "Market Lucky Stone"
+      },
+      "cost": 150,
+      "basePrice": 1299,
+      "dramaRisk": 14,
+      "minTier": 1,
+      "bestCategories": [
+        "money"
+      ]
+    },
+    {
+      "id": "karma_ritual",
+      "name": {
+        "th": "ชุดพิธีสะเดาะเคราะห์",
+        "en": "Bad-Luck Purge Kit"
+      },
+      "cost": 400,
+      "basePrice": 3500,
+      "dramaRisk": 12,
+      "minTier": 2,
+      "bestCategories": [
+        "luck",
+        "health"
+      ]
+    },
+    {
+      "id": "vip_rename",
+      "name": {
+        "th": "พิธีเปลี่ยนชื่อมงคล VIP",
+        "en": "VIP Lucky Rename"
+      },
+      "cost": 1000,
+      "basePrice": 9900,
+      "dramaRisk": 18,
+      "minTier": 3,
+      "bestCategories": [
+        "fame",
+        "money"
+      ]
+    }
+  ],
+  "tags": {
+    "rich": {
+      "th": "กระเป๋าหนัก",
+      "en": "Deep Pockets"
+    },
+    "gullible": {
+      "th": "ขี้กลัว",
+      "en": "Easily Spooked"
+    },
+    "broke": {
+      "th": "งบน้อย",
+      "en": "Tight Budget"
+    },
+    "fragile": {
+      "th": "ใจบาง",
+      "en": "Fragile Heart"
+    },
+    "spy": {
+      "th": "สายสืบเพจแฉ",
+      "en": "Undercover Exposer"
+    },
+    "believer": {
+      "th": "สายมูตัวจริง",
+      "en": "True Believer"
+    },
+    "odd": {
+      "th": "แปลกๆ",
+      "en": "Something Odd"
+    }
+  },
+  "customers": [
+    {
+      "id": "pa_somsri",
+      "minTier": 1,
+      "category": "money",
+      "realFortune": "bad",
+      "name": {
+        "th": "ป้าสมศรี ลุ้นหวย",
+        "en": "Auntie Somsri"
+      },
+      "intro": {
+        "th": "เฉียดมา 6 งวดแล้วอาจารย์ งวดนี้จะมาไหม?",
+        "en": "Missed the lottery 6 times. Is this my week?"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#C98E63",
+        "hair": "bun",
+        "hairColor": "#8A8580",
+        "outfit": "blouse",
+        "outfitColor": "#4A6B5D",
+        "accent": "#D9C27A",
+        "acc": [
+          "glasses",
+          "bag"
+        ],
+        "prop": "lottery"
+      },
+      "clues": [
+        {
+          "id": "hands",
+          "x": 24,
+          "y": 62,
+          "tag": "gullible",
+          "desc": {
+            "th": "มือสั่น กำสลากแน่น",
+            "en": "Trembling hands grip the ticket"
+          }
+        },
+        {
+          "id": "bag",
+          "x": 76,
+          "y": 80,
+          "tag": "broke",
+          "desc": {
+            "th": "กระเป๋าผ้าเก่าปะหลายรอบ",
+            "en": "A worn, patched cloth bag"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "ป้าสมศรี: 'อาจารย์บอกให้งดซื้อ ประหยัดไปหลายร้อย'",
+          "en": "Somsri: 'Told me to skip a draw. Saved a few hundred.'"
+        },
+        "flatter": {
+          "th": "ป้าสมศรีทุ่มซื้อหวย 10 ใบ เพราะอาจารย์บอกว่าเฮง",
+          "en": "Somsri bought 10 tickets because the oracle said 'lucky'."
+        },
+        "scam": {
+          "th": "ป้าสมศรีบูชาของขลังไป ถูกเลขท้าย 2 ตัวเฉย! คนแห่ถามพิกัด",
+          "en": "Somsri won a small prize! Crowds ask for the address."
+        },
+        "fail": {
+          "th": "ป้าสมศรีโพสต์ด่า 'ของแพงเกินเบอร์ ไม่ซื้อหรอก!'",
+          "en": "Somsri complained about outrageous prices."
+        }
+      }
+    },
+    {
+      "id": "nong_beam",
+      "minTier": 1,
+      "category": "work",
+      "realFortune": "neutral",
+      "name": {
+        "th": "น้องบีม ออฟฟิศซินโดรม",
+        "en": "Beam the Office Worker"
+      },
+      "intro": {
+        "th": "เมื่อไหร่หนูจะถูกหวยลาออกสักทีคะ?",
+        "en": "When do I win enough to quit my job?"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#E2B48C",
+        "hair": "ponytail",
+        "hairColor": "#2B2018",
+        "outfit": "shirt",
+        "outfitColor": "#7C8FA6",
+        "accent": "#C99A3B",
+        "acc": [
+          "lanyard"
+        ],
+        "prop": "wallet"
+      },
+      "clues": [
+        {
+          "id": "eyes",
+          "x": 50,
+          "y": 27,
+          "tag": "fragile",
+          "desc": {
+            "th": "ขอบตาคล้ำ น้ำตาคลอ",
+            "en": "Dark circles, teary eyes"
+          }
+        },
+        {
+          "id": "wallet",
+          "x": 25,
+          "y": 65,
+          "tag": "broke",
+          "desc": {
+            "th": "กระเป๋าตังค์แฟบ สิ้นเดือนพอดี",
+            "en": "A flat wallet. End of the month."
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "น้องบีมยื่นขอขึ้นเงินเดือนตามคำแนะนำ หัวหน้ายังคิดอยู่",
+          "en": "Beam asked for a raise as advised. Boss is 'thinking'."
+        },
+        "flatter": {
+          "th": "น้องบีมลาออกกลางประชุม แล้วโพสต์ว่า 'อาจารย์บอกว่ารวย'",
+          "en": "Beam quit mid-meeting: 'The oracle said I'd be rich.'"
+        },
+        "scam": {
+          "th": "น้องบีมแปะยันต์ไว้หลังจอ บอสเลิกทักไลน์ตอนสองทุ่ม!",
+          "en": "Beam taped the yantra to her screen. No more 8pm pings!"
+        },
+        "fail": {
+          "th": "น้องบีมทวีต 'แค่จะดูดวง ทำไมต้องจ่ายเท่าเงินเดือน'",
+          "en": "Beam tweeted: 'Why does a reading cost a salary?'"
+        }
+      }
+    },
+    {
+      "id": "pee_tor",
+      "minTier": 1,
+      "category": "love",
+      "realFortune": "bad",
+      "name": {
+        "th": "พี่ต่อ แฟนเก่าทัก",
+        "en": "Tor and the Ex"
+      },
+      "intro": {
+        "th": "แฟนเก่าทักมายืมตังค์รอบที่สาม ดวงผมผูกกรรมกันเหรอ?",
+        "en": "My ex wants a loan. Third time. Is it karma?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#B9825A",
+        "hair": "short",
+        "hairColor": "#1E1712",
+        "outfit": "tee",
+        "outfitColor": "#B85C38",
+        "accent": "#C99A3B",
+        "acc": [
+          "amulets"
+        ],
+        "prop": "phone"
+      },
+      "clues": [
+        {
+          "id": "amulets",
+          "x": 50,
+          "y": 50,
+          "tag": "believer",
+          "desc": {
+            "th": "พระเครื่องห้อยคอเต็มแผง",
+            "en": "A neck full of amulets"
+          }
+        },
+        {
+          "id": "smile",
+          "x": 50,
+          "y": 34,
+          "tag": "gullible",
+          "desc": {
+            "th": "ยิ้มเจื่อน พยักหน้าตลอด",
+            "en": "Nervous smile, nods at everything"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "พี่ต่อบล็อกแฟนเก่าแล้ว เพื่อนในแชตเฮทั้งกลุ่ม",
+          "en": "Tor finally blocked his ex. The group chat cheered."
+        },
+        "flatter": {
+          "th": "พี่ต่อโอนให้แฟนเก่าอีกรอบ 'อาจารย์บอกว่าเนื้อคู่'",
+          "en": "Tor sent his ex money again: 'Oracle says soulmate.'"
+        },
+        "scam": {
+          "th": "พี่ต่อพกตะกรุด แฟนเก่าทักผิดคน ไปยืมเงินคนอื่นแทน",
+          "en": "Tor's amulet works? His ex texted someone else instead."
+        },
+        "fail": {
+          "th": "พี่ต่อบ่น 'ราคานี้เอาไปให้แฟนเก่ายืมยังดีกว่า'",
+          "en": "Tor: 'For that price, I might as well lend it to my ex.'"
+        }
+      }
+    },
+    {
+      "id": "jae_meow",
+      "minTier": 2,
+      "category": "money",
+      "realFortune": "neutral",
+      "name": {
+        "th": "เจ๊เหมียว แม่ค้าไลฟ์สด",
+        "en": "Meow the Live Seller"
+      },
+      "intro": {
+        "th": "ยอดคนดูตกเหลือ 3 คน ต้องแก้ฮวงจุ้ยด่วน!",
+        "en": "My live stream dropped to 3 viewers. Fix my feng shui!"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#EAC2A0",
+        "hair": "long",
+        "hairColor": "#6B3A22",
+        "outfit": "dress",
+        "outfitColor": "#C2456B",
+        "accent": "#F2D16B",
+        "acc": [
+          "rings"
+        ],
+        "prop": "ringlight"
+      },
+      "clues": [
+        {
+          "id": "rings",
+          "x": 25,
+          "y": 64,
+          "tag": "rich",
+          "desc": {
+            "th": "แหวนเพชรครบทุกนิ้ว",
+            "en": "Diamond rings on every finger"
+          }
+        },
+        {
+          "id": "light",
+          "x": 82,
+          "y": 37,
+          "tag": "gullible",
+          "desc": {
+            "th": "ไฟไลฟ์สั่นตามมือ",
+            "en": "Her ring light shakes with her hand"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "เจ๊เหมียวลดราคาตามคำแนะนำ ยอดขายขยับนิดหน่อย",
+          "en": "Meow cut prices as advised. Sales went up a little."
+        },
+        "flatter": {
+          "th": "เจ๊เหมียวไลฟ์ 10 ชั่วโมงรวด คนดูยังเท่าเดิม",
+          "en": "Meow streamed 10 hours straight. Same 3 viewers."
+        },
+        "scam": {
+          "th": "เจ๊เหมียวโชว์ของขลังกลางไลฟ์ คนดูพุ่งสามพัน!",
+          "en": "Meow showed the charm on stream. Viewers hit 3,000!"
+        },
+        "fail": {
+          "th": "เจ๊เหมียวไลฟ์ด่า 'ตำหนักนี้ขายแพงกว่าเจ๊อีก!'",
+          "en": "Meow ranted live: 'They overcharge more than I do!'"
+        }
+      }
+    },
+    {
+      "id": "khun_nat",
+      "minTier": 2,
+      "category": "money",
+      "realFortune": "bad",
+      "name": {
+        "th": "คุณนัท นักเทรดคริปโต",
+        "en": "Nat the Crypto Trader"
+      },
+      "intro": {
+        "th": "พอร์ตแดงมาครึ่งปีแล้ว กราฟมันจะกลับตัววันไหนครับ?",
+        "en": "Half a year in the red. When does the chart turn?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#E5BE98",
+        "hair": "slick",
+        "hairColor": "#2A2320",
+        "outfit": "hoodie",
+        "outfitColor": "#3E4A3D",
+        "accent": "#C99A3B",
+        "acc": [
+          "watch",
+          "glasses"
+        ],
+        "prop": "laptop"
+      },
+      "clues": [
+        {
+          "id": "watch",
+          "x": 24,
+          "y": 60,
+          "tag": "rich",
+          "desc": {
+            "th": "นาฬิกาหรูเรือนละแสน",
+            "en": "A very expensive watch"
+          }
+        },
+        {
+          "id": "nails",
+          "x": 74,
+          "y": 65,
+          "tag": "fragile",
+          "desc": {
+            "th": "กัดเล็บจนแหว่ง",
+            "en": "Nails bitten to the quick"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "คุณนัทตัดขาดทุน แล้วไปนอนเต็มอิ่มครั้งแรกในรอบปี",
+          "en": "Nat cut his losses and slept well for the first time in a year."
+        },
+        "flatter": {
+          "th": "คุณนัทกู้มาเติมพอร์ต 'อาจารย์บอกว่าพรุ่งนี้ขึ้น'",
+          "en": "Nat borrowed more: 'The oracle says it pumps tomorrow.'"
+        },
+        "scam": {
+          "th": "คุณนัทวางหินบนคีย์บอร์ด เหรียญเด้ง 3% คนในกลุ่มแห่ซื้อตาม",
+          "en": "Nat put the stone on his keyboard. +3%. The group copied him."
+        },
+        "fail": {
+          "th": "คุณนัท: 'ผมขาดทุนพอแล้ว ไม่ต้องมาขูดเพิ่ม'",
+          "en": "Nat: 'I've lost enough already, thanks.'"
+        }
+      }
+    },
+    {
+      "id": "nong_fah",
+      "minTier": 2,
+      "category": "fame",
+      "realFortune": "good",
+      "name": {
+        "th": "น้องฟ้า สายคอนเทนต์",
+        "en": "Fah the Creator"
+      },
+      "intro": {
+        "th": "อยากลงคลิปแล้วแมสหลักล้าน ขอของแรงๆ เลยค่ะ",
+        "en": "I need a million views. Give me the strongest stuff."
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F0CBAA",
+        "hair": "bob",
+        "hairColor": "#C9A04A",
+        "outfit": "tee",
+        "outfitColor": "#6FA39A",
+        "accent": "#F4ECD8",
+        "acc": [
+          "bracelet",
+          "bag"
+        ],
+        "prop": "selfie"
+      },
+      "clues": [
+        {
+          "id": "bag",
+          "x": 78,
+          "y": 80,
+          "tag": "rich",
+          "desc": {
+            "th": "กระเป๋าแบรนด์รุ่นใหม่ล่าสุด",
+            "en": "This season's designer bag"
+          }
+        },
+        {
+          "id": "wrist",
+          "x": 25,
+          "y": 61,
+          "tag": "believer",
+          "desc": {
+            "th": "กำไลมูเต็มข้อมือ",
+            "en": "Wrists stacked with lucky beads"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "น้องฟ้าลงคลิปเล่าความจริงเรื่องดูดวง ยอดวิวโอเค",
+          "en": "Fah posted an honest vlog about the reading. Decent views."
+        },
+        "flatter": {
+          "th": "น้องฟ้ารีวิว 'อาจารย์ปากหวานมาก' คอมเมนต์แซวเพียบ",
+          "en": "Fah: 'The oracle is SO sweet.' Comments roast her."
+        },
+        "scam": {
+          "th": "คลิปน้องฟ้าแกะกล่องของขลังแมสล้านวิว ตำหนักติดเทรนด์!",
+          "en": "Fah's unboxing hit a million views. We're trending!"
+        },
+        "fail": {
+          "th": "น้องฟ้าสตอรี่ 'ราคาแรงกว่าของที่ขาย'",
+          "en": "Fah's story: 'The price is stronger than the magic.'"
+        }
+      }
+    },
+    {
+      "id": "lung_chai",
+      "minTier": 1,
+      "category": "luck",
+      "realFortune": "neutral",
+      "name": {
+        "th": "ลุงชัย รปภ. กะดึก",
+        "en": "Uncle Chai the Night Guard"
+      },
+      "intro": {
+        "th": "แมวที่ป้อมจ้องมุมมืดทุกตีสาม มันเห็นอะไรครับ?",
+        "en": "The cat stares at a dark corner at 3am. What does it see?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#A8734E",
+        "hair": "cap",
+        "hairColor": "#5C5A55",
+        "outfit": "uniform",
+        "outfitColor": "#55627A",
+        "accent": "#C99A3B",
+        "acc": [],
+        "prop": "flashlight"
+      },
+      "clues": [
+        {
+          "id": "torch",
+          "x": 78,
+          "y": 62,
+          "tag": "gullible",
+          "desc": {
+            "th": "ไฟฉายสั่นในมือ",
+            "en": "The flashlight trembles"
+          }
+        },
+        {
+          "id": "shoes",
+          "x": 40,
+          "y": 92,
+          "tag": "broke",
+          "desc": {
+            "th": "รองเท้าคอมแบทขาดที่หัว",
+            "en": "Boots split at the toe"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "ลุงชัยพบว่าแมวจ้องตุ๊กแก นอนหลับสบายขึ้น",
+          "en": "Chai found the cat was watching a gecko. Sleeps better now."
+        },
+        "flatter": {
+          "th": "ลุงชัยเล่าให้ทั้งหมู่บ้านฟังว่าแมวเป็นเทวดา",
+          "en": "Chai told the whole block his cat is an angel."
+        },
+        "scam": {
+          "th": "ลุงชัยพรมน้ำมนต์ทั่วป้อม แมวเลิกจ้อง (ไปจ้องลุงแทน)",
+          "en": "Chai sprinkled holy water. The cat now stares at him instead."
+        },
+        "fail": {
+          "th": "ลุงชัยเดินคอตก 'เงินเดือนลุงไม่พอค่ายันต์หรอก'",
+          "en": "Chai left quietly: 'My wage can't cover that.'"
+        }
+      }
+    },
+    {
+      "id": "khun_kong",
+      "minTier": 2,
+      "category": "work",
+      "realFortune": "neutral",
+      "name": {
+        "th": "คุณก้อง แอดมินเพจแฉ",
+        "en": "Kong, Secret Page Admin"
+      },
+      "intro": {
+        "th": "อยากรู้ว่าตำหนักนี้ของจริงไหมครับ จัดชุดใหญ่มาเลย",
+        "en": "Let's see if this place is legit. Give me the full set."
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#DDB18C",
+        "hair": "short",
+        "hairColor": "#141010",
+        "outfit": "suit",
+        "outfitColor": "#3A3632",
+        "accent": "#8B2626",
+        "acc": [
+          "mic"
+        ],
+        "prop": "none"
+      },
+      "clues": [
+        {
+          "id": "mic",
+          "x": 40,
+          "y": 50,
+          "tag": "spy",
+          "desc": {
+            "th": "ไมค์จิ๋วติดปกเสื้อ!",
+            "en": "A tiny mic on his lapel!"
+          }
+        },
+        {
+          "id": "shoes",
+          "x": 58,
+          "y": 92,
+          "tag": "rich",
+          "desc": {
+            "th": "รองเท้าหนังแบรนด์เนม",
+            "en": "Designer leather shoes"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "เพจดังโพสต์ 'ตำหนักนี้พูดตรง ไม่ขายของ ของจริง!'",
+          "en": "Big page: 'This oracle is honest. The real deal!'"
+        },
+        "flatter": {
+          "th": "เพจดังโพสต์ 'หมอดูปากหวาน ไม่ฟันธงอะไรเลย'",
+          "en": "Big page: 'Sweet talker. Says nothing concrete.'"
+        },
+        "scam": {
+          "th": "คลิปหลุด! 'ตำหนักนี้ขายของขลังปลอม' ยอดแชร์ทะลุหมื่น",
+          "en": "LEAKED: 'Oracle sells fake charms.' 10k shares."
+        },
+        "fail": {
+          "th": "เพจดังโพสต์ 'ตำหนักนี้พยายามขายของแพง แต่ไม่สำเร็จ'",
+          "en": "Big page: 'They tried to upsell me. Nice try.'"
+        }
+      }
+    },
+    {
+      "id": "sia_peng",
+      "minTier": 3,
+      "category": "money",
+      "realFortune": "good",
+      "name": {
+        "th": "เสี่ยเป้ง รับเหมา",
+        "en": "Boss Peng the Contractor"
+      },
+      "intro": {
+        "th": "จะประมูลงานใหญ่พรุ่งนี้ ต้องทำพิธียังไงให้ชัวร์?",
+        "en": "Big bid tomorrow. What ritual makes it certain?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#C7936B",
+        "hair": "bald",
+        "hairColor": "#2A2320",
+        "outfit": "polo",
+        "outfitColor": "#E0C97A",
+        "accent": "#C99A3B",
+        "acc": [
+          "goldchain",
+          "amulets"
+        ],
+        "prop": "none"
+      },
+      "clues": [
+        {
+          "id": "chain",
+          "x": 50,
+          "y": 46,
+          "tag": "rich",
+          "desc": {
+            "th": "สร้อยทองเส้นเท่าโซ่",
+            "en": "A gold chain thick as rope"
+          }
+        },
+        {
+          "id": "sweat",
+          "x": 62,
+          "y": 22,
+          "tag": "gullible",
+          "desc": {
+            "th": "เหงื่อแตกพลั่กทั้งที่ห้องเย็น",
+            "en": "Sweating in a cold room"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "เสี่ยเป้งลดราคาประมูลตามคำแนะนำ ได้งานแบบหวุดหวิด",
+          "en": "Peng lowered his bid as advised. Won by a hair."
+        },
+        "flatter": {
+          "th": "เสี่ยเป้งเสนอราคาสูงลิ่ว 'อาจารย์บอกนอนมา' ...แพ้",
+          "en": "Peng bid sky-high: 'The oracle said it's mine.' Lost."
+        },
+        "scam": {
+          "th": "เสี่ยเป้งชนะประมูล! สั่งของขลังแจกลูกน้องทั้งไซต์",
+          "en": "Peng won the bid! Ordered charms for his whole crew."
+        },
+        "fail": {
+          "th": "เสี่ยเป้ง: 'ราคานี้ผมไปสร้างศาลเองดีกว่า'",
+          "en": "Peng: 'At that price, I'll build my own shrine.'"
+        }
+      }
+    },
+    {
+      "id": "fading_star",
+      "minTier": 3,
+      "category": "fame",
+      "realFortune": "bad",
+      "name": {
+        "th": "ดาราสาวขาลง",
+        "en": "The Fading Star"
+      },
+      "intro": {
+        "th": "ช่วงนี้โดนทัวร์ลงหนักมาก เปลี่ยนชื่อจะรอดไหมคะ?",
+        "en": "The internet hates me now. Will a new name save me?"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F2D2B6",
+        "hair": "waves",
+        "hairColor": "#3B1E1A",
+        "outfit": "dress",
+        "outfitColor": "#2F2A44",
+        "accent": "#C99A3B",
+        "acc": [
+          "sunglasses"
+        ],
+        "prop": "none"
+      },
+      "clues": [
+        {
+          "id": "shades",
+          "x": 50,
+          "y": 26,
+          "tag": "rich",
+          "desc": {
+            "th": "แว่นดำแบรนด์เนม",
+            "en": "Designer sunglasses"
+          }
+        },
+        {
+          "id": "mascara",
+          "x": 42,
+          "y": 31,
+          "tag": "fragile",
+          "desc": {
+            "th": "มาสคาร่าเลอะคราบน้ำตา",
+            "en": "Mascara streaked by tears"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "ดาราสาวโพสต์ขอโทษอย่างจริงใจ กระแสเริ่มดีขึ้น",
+          "en": "The star posted a sincere apology. Things are calming."
+        },
+        "flatter": {
+          "th": "ดาราสาวไลฟ์ 'ฉันไม่ผิด อาจารย์ยืนยัน' ทัวร์ลงหนักกว่าเดิม",
+          "en": "Star: 'I did nothing wrong, the oracle agrees.' Worse backlash."
+        },
+        "scam": {
+          "th": "ดาราสาวเปิดตัวชื่อใหม่ สื่อตามแห่ ตำหนักได้เครดิต",
+          "en": "The star revealed her new name. Press credits the shrine."
+        },
+        "fail": {
+          "th": "ดาราสาว: 'นึกว่าจะได้กำลังใจ ได้ใบเสร็จแทน'",
+          "en": "Star: 'I wanted comfort. I got an invoice.'"
+        }
+      }
+    },
+    {
+      "id": "fake_nun",
+      "minTier": 2,
+      "category": "luck",
+      "realFortune": "neutral",
+      "name": {
+        "th": "แม่ชีปลอม (คู่แข่ง)",
+        "en": "The Fake Nun (Rival)"
+      },
+      "intro": {
+        "th": "ได้ข่าวว่าอาจารย์มีน้ำมนต์วิเศษ ขอดูหน่อยสิ",
+        "en": "Heard you have magic holy water. Show me."
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#D7A67E",
+        "hair": "veil",
+        "hairColor": "#F4ECD8",
+        "outfit": "robe",
+        "outfitColor": "#EDE6D4",
+        "accent": "#8A6E4B",
+        "acc": [
+          "beads"
+        ],
+        "prop": "phone"
+      },
+      "clues": [
+        {
+          "id": "phone",
+          "x": 72,
+          "y": 62,
+          "tag": "spy",
+          "desc": {
+            "th": "มือถือซ่อนในแขนเสื้อ กล้องเปิดอยู่",
+            "en": "A phone in her sleeve, camera on"
+          }
+        },
+        {
+          "id": "beads",
+          "x": 50,
+          "y": 52,
+          "tag": "odd",
+          "desc": {
+            "th": "ประคำพลาสติก ยังติดป้ายราคา",
+            "en": "Plastic beads, price tag still on"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "แม่ชีคู่แข่งกลับไปมือเปล่า ไม่มีอะไรให้แฉ",
+          "en": "The rival left empty-handed. Nothing to expose."
+        },
+        "flatter": {
+          "th": "แม่ชีคู่แข่งโพสต์ 'ตำหนักนั้นพูดอ้อมไปอ้อมมา'",
+          "en": "Rival: 'That shrine just talks in circles.'"
+        },
+        "scam": {
+          "th": "คู่แข่งปล่อยคลิป 'น้ำมนต์ตำหนักนี้คือน้ำกรองตู้หยอดเหรียญ!'",
+          "en": "Rival clip: 'Their holy water is from a vending machine!'"
+        },
+        "fail": {
+          "th": "คู่แข่งโพสต์ 'ขายแพงจนลูกค้าหนี'",
+          "en": "Rival: 'Prices so high even I walked out.'"
+        }
+      }
+    },
+    {
+      "id": "white_man",
+      "minTier": 1,
+      "category": "luck",
+      "realFortune": "neutral",
+      "noFee": true,
+      "lastInQueue": true,
+      "blessing": true,
+      "name": {
+        "th": "ชายชุดขาวคิวสุดท้าย",
+        "en": "The Man in White"
+      },
+      "intro": {
+        "th": "ไม่ต้องคิดค่าครูหรอก แค่ทักผมตามจริงก็พอ",
+        "en": "No fee needed. Just tell me the truth."
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#E8DCCB",
+        "hair": "short",
+        "hairColor": "#D9D2C3",
+        "outfit": "robe",
+        "outfitColor": "#FBF7EE",
+        "accent": "#C99A3B",
+        "acc": [],
+        "prop": "none",
+        "ghost": true
+      },
+      "clues": [
+        {
+          "id": "eyes",
+          "x": 50,
+          "y": 27,
+          "tag": "fragile",
+          "desc": {
+            "th": "ตาเศร้าแต่ยังยิ้ม",
+            "en": "Sad eyes, gentle smile"
+          }
+        },
+        {
+          "id": "feet",
+          "x": 50,
+          "y": 91,
+          "tag": "odd",
+          "desc": {
+            "th": "เท้าไม่แตะพื้น...",
+            "en": "His feet don't touch the floor..."
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "มีคนเห็นแสงสีขาวที่หน้าตำหนักตอนตีสาม...",
+          "en": "Someone saw a white light outside the shrine at 3am..."
+        },
+        "flatter": {
+          "th": "ชายชุดขาวหายไปกลางซอย ไม่มีใครเห็นอีก",
+          "en": "The man in white vanished down the alley."
+        },
+        "scam": {
+          "th": "เงินในพานหายไปหนึ่งก้อน เหลือแต่ดอกมะลิ",
+          "en": "Some money vanished from the tray. Only a jasmine flower left."
+        },
+        "fail": {
+          "th": "ชายชุดขาวยิ้มเศร้า แล้วหายไปในหมอกควันธูป",
+          "en": "He smiled sadly and faded into the incense smoke."
+        }
+      }
+    }
+  ],
+  "genericNews": {
+    "released": {
+      "th": "{name} เดินออกไปพร้อมหน้าซีด ไม่ได้ซื้ออะไร",
+      "en": "{name} left pale-faced, buying nothing."
+    },
+    "spyExpose": {
+      "th": "เพจแฉโพสต์คลิปจาก {name}! ทัวร์ลงตำหนัก",
+      "en": "Exposé page posts footage from {name}! Backlash!"
+    },
+    "badReview": {
+      "th": "รีวิว 1 ดาว: 'ไม่แม่นเลย' จาก {name}",
+      "en": "1-star review: 'Totally wrong' from {name}"
+    },
+    "blessing": {
+      "th": "เช้านี้ควันธูปลอยเป็นรูปดอกบัว วันนี้บารมีทวีคูณ",
+      "en": "The incense smoke curled into a lotus. Merit doubles today."
+    },
+    "quiet": {
+      "th": "วันนี้ชาวเน็ตเงียบ ไม่มีใครพูดถึงตำหนัก",
+      "en": "A quiet day online. Nobody mentions the shrine."
+    },
+    "bribe": {
+      "th": "ข่าวถูกปิดเงียบ... แต่กระเป๋าก็เบาลงครึ่งหนึ่ง",
+      "en": "The story got buried... along with half your cash."
+    }
+  },
+  "newsHandles": [
+    "@สายมูรีวิว",
+    "@แฉทุกตำหนัก",
+    "@ชาวเน็ตปากแจ๋ว",
+    "@ป้าข้างบ้าน",
+    "@MuReview",
+    "@ExposeEverything"
+  ],
+  "endings": {
+    "bankrupt": {
+      "title": {
+        "th": "ล้มละลาย",
+        "en": "Bankrupt"
+      },
+      "text": {
+        "th": "ค่าเช่าเกินเงินในพาน โต๊ะพับถูกยึด\nธูปดอกสุดท้ายมอดลงเงียบๆ",
+        "en": "Rent ate the last coin. They took the folding table.\nThe last incense burns out."
+      },
+      "kind": "bad"
+    },
+    "exposed": {
+      "title": {
+        "th": "ออกรายการแฉ!",
+        "en": "Exposed on Live TV!"
+      },
+      "text": {
+        "th": "นักข่าวเต็มหน้าตำหนัก ตำรวจตามมาติดๆ\nเพจแฉได้ยอดไลก์ทะลุล้าน",
+        "en": "Reporters at the door, police right behind.\nThe exposé page hits a million likes."
+      },
+      "kind": "bad"
+    },
+    "trueGuru": {
+      "title": {
+        "th": "เจ้าสำนักแห่งชาติ",
+        "en": "National True Guru"
+      },
+      "text": {
+        "th": "พูดตรงแต่ใจดี คนต่อคิวยาวถึงปากซอย\nบารมีของท่านแท้จริงยิ่งกว่าของขลังใด",
+        "en": "Honest yet kind, the queue reaches the street.\nYour merit is worth more than any charm."
+      },
+      "kind": "good"
+    },
+    "richScammer": {
+      "title": {
+        "th": "เจ้าพ่อธุรกิจมู",
+        "en": "Mystic Business Tycoon"
+      },
+      "text": {
+        "th": "เงินสดล้นพาน เปิดสาขาครบทุกห้าง\nบารมีเหรอ? ซื้อเอาก็ได้",
+        "en": "Cash overflows the tray. A branch in every mall.\nMerit? You can buy that too."
+      },
+      "kind": "rich"
+    },
+    "normal": {
+      "title": {
+        "th": "หมอดูข้างทางผู้พอเพียง",
+        "en": "The Humble Street Oracle"
+      },
+      "text": {
+        "th": "รอดมาได้สิบวัน ไม่รวยไม่ดัง\nแต่ยังมีโต๊ะพับกับธูปให้จุดพรุ่งนี้",
+        "en": "Ten days survived. Not rich, not famous.\nBut there's a table and incense for tomorrow."
+      },
+      "kind": "normal"
+    }
+  },
+  "ui": {
+    "th": {
+      "title": "ตำหนักแก้กรรม",
+      "subtitle": "หมอดูกระดาษ เปิดดวง ปิดดีล",
+      "newGame": "เปิดตำหนักใหม่",
+      "continue": "เล่นต่อ",
+      "day": "วัน",
+      "money": "฿",
+      "rep": "บารมี",
+      "drama": "โดนแฉ",
+      "flipHint": "แตะไพ่ให้ครบ แล้วส่องพิรุธ",
+      "truth": "ทักตามไพ่",
+      "flatter": "ทักเอาใจ",
+      "scare": "ขู่ให้กลัว",
+      "truthSub": "สายตรง",
+      "flatterSub": "สายปลอบ",
+      "scareSub": "สายปั่น",
+      "drawer": "ลิ้นชักของขลัง",
+      "pickItem": "เลือกของขึ้นพาน",
+      "noStock": "ของหมดลิ้นชัก",
+      "price1": "ราคาบุญ",
+      "price2": "ราคาตลาด",
+      "price4": "ฟันหัวแบะ",
+      "ringBell": "เคาะระฆังปิดดีล",
+      "letGo": "ไม่ขาย ปล่อยไป",
+      "moodHigh": "ท่าทางสนใจ",
+      "moodMid": "ลังเล...",
+      "moodLow": "หน้าเริ่มบึ้ง",
+      "next": "เรียกคิวถัดไป",
+      "closeShop": "ปิดตำหนัก",
+      "newsTitle": "ฟีดข่าวชาวเน็ต",
+      "rentPaid": "ค่าเช่าวันนี้",
+      "prepTitle": "เตรียมร้านพรุ่งนี้",
+      "restock": "เติมของ",
+      "upgrade": "อัปเกรดตำหนัก",
+      "needRep": "ต้องมีบารมี",
+      "maxTier": "สุดทางแล้ว",
+      "openDay": "เปิดร้านวันใหม่",
+      "bribeTitle": "เพจแฉจ่อโพสต์!",
+      "bribeText": "จ่ายครึ่งหนึ่งของเงินเพื่อปิดข่าว?",
+      "bribeYes": "จ่ายปิดข่าว",
+      "bribeNo": "ยอมโดนแฉ",
+      "endless": "เปิดร้านต่อ (ไม่มีวันจบ)",
+      "restart": "เริ่มใหม่",
+      "sold": "ปิดดีล!",
+      "refused": "ลูกค้าเดินหนี!",
+      "released": "ปล่อยลูกค้ากลับไป",
+      "fee": "ค่าครู",
+      "tip": "ทิป",
+      "stock": "เหลือ",
+      "tierLabel": "ขั้น",
+      "endlessBadge": "โหมดไม่รู้จบ",
+      "blessed": "บารมี x2",
+      "sound": "เสียง",
+      "tapClues": "ส่องพิรุธ",
+      "owned": "มี",
+      "reactNormal": "อืม... เข้าใจแล้ว",
+      "reactHappy": "จริงเหรอ ดีใจจัง!",
+      "reactShocked": "ตายแล้ว! ทำไงดีอาจารย์",
+      "reactSuspicious": "แพงไปไหมเนี่ย...",
+      "paid": "จ่ายค่าครูแล้ว",
+      "cost": "ทุน",
+      "upgradeTo": "อัปเป็น",
+      "lastOne": "ปิดตำหนักวันนี้",
+      "tierShort": "ขั้น",
+      "locked": "ล็อก",
+      "bribeCost": "ค่าปิดข่าว",
+      "statsLine": "ขายของขลัง {sold} ชิ้น | ทักตรง {truth} ครั้ง",
+      "blessedToast": "บารมี x2 ทั้งวัน",
+      "reviewToast": "โดนรีวิว 'ไม่แม่น' บารมี -5"
+    },
+    "en": {
+      "title": "Karma Clinic",
+      "subtitle": "Paper oracle. Read fates, close deals.",
+      "newGame": "Open a New Shrine",
+      "continue": "Continue",
+      "day": "Day",
+      "money": "฿",
+      "rep": "Merit",
+      "drama": "Exposure",
+      "flipHint": "Flip the cards, spot the tells",
+      "truth": "Tell the Truth",
+      "flatter": "Flatter",
+      "scare": "Scare Them",
+      "truthSub": "Honest",
+      "flatterSub": "Soothing",
+      "scareSub": "Hustle",
+      "drawer": "Charm Drawer",
+      "pickItem": "Put a charm on the tray",
+      "noStock": "Drawer is empty",
+      "price1": "Merit Price",
+      "price2": "Market Price",
+      "price4": "Rip-off",
+      "ringBell": "Ring the Bell",
+      "letGo": "Let Them Go",
+      "moodHigh": "Looks keen",
+      "moodMid": "Hesitating...",
+      "moodLow": "Frowning",
+      "next": "Next in Line",
+      "closeShop": "Close the Shrine",
+      "newsTitle": "Netizen Feed",
+      "rentPaid": "Rent today",
+      "prepTitle": "Prepare for Tomorrow",
+      "restock": "Restock",
+      "upgrade": "Upgrade Shrine",
+      "needRep": "Needs merit",
+      "maxTier": "Maxed out",
+      "openDay": "Open a New Day",
+      "bribeTitle": "Exposé Incoming!",
+      "bribeText": "Pay half your cash to bury the story?",
+      "bribeYes": "Pay to Bury It",
+      "bribeNo": "Face the Music",
+      "endless": "Keep Going (Endless)",
+      "restart": "Start Over",
+      "sold": "Deal!",
+      "refused": "They walked out!",
+      "released": "You let them go",
+      "fee": "Fee",
+      "tip": "Tip",
+      "stock": "left",
+      "tierLabel": "Tier",
+      "endlessBadge": "Endless",
+      "blessed": "Merit x2",
+      "sound": "Sound",
+      "tapClues": "Spot tells",
+      "owned": "Own",
+      "reactNormal": "Hmm... I see.",
+      "reactHappy": "Really? Wonderful!",
+      "reactShocked": "Oh no! What do I do?",
+      "reactSuspicious": "Isn't that a bit much...?",
+      "paid": "Fee paid",
+      "cost": "Cost",
+      "upgradeTo": "Upgrade to",
+      "lastOne": "Close for Today",
+      "tierShort": "T",
+      "locked": "Locked",
+      "bribeCost": "Hush money",
+      "statsLine": "Charms sold: {sold} | Honest reads: {truth}",
+      "blessedToast": "Merit x2 all day",
+      "reviewToast": "Bad review: merit -5"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2A1D15">
+  <title>ตำหนักแก้กรรม · Karma Clinic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Shared SVG defs: paper texture, card faces, charm icons, props -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix in="noise" type="matrix"
+          values="0 0 0 0 0.14
+                  0 0 0 0 0.10
+                  0 0 0 0 0.08
+                  0 0 0 0.55 0"/>
+      </filter>
+      <filter id="paper-fiber" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="turbulence" baseFrequency="0.012 0.25" numOctaves="2" seed="9" result="f"/>
+        <feColorMatrix in="f" type="matrix"
+          values="0 0 0 0 0.35
+                  0 0 0 0 0.25
+                  0 0 0 0 0.15
+                  0 0 0 0.18 0"/>
+      </filter>
+
+      <!-- Card back: cut-paper lotus -->
+      <symbol id="card-back" viewBox="0 0 60 90">
+        <rect x="0" y="0" width="60" height="90" fill="#6E1F1F"/>
+        <rect x="4" y="4" width="52" height="82" fill="none" stroke="#C99A3B" stroke-width="2"/>
+        <path d="M30 22 L36 40 L30 52 L24 40 Z" fill="#C99A3B"/>
+        <path d="M30 52 L18 36 L14 50 L26 58 Z" fill="#B0832F"/>
+        <path d="M30 52 L42 36 L46 50 L34 58 Z" fill="#B0832F"/>
+        <path d="M14 60 L46 60 L40 66 L20 66 Z" fill="#C99A3B"/>
+        <path d="M8 10 L14 10 L8 16 Z M52 10 L46 10 L52 16 Z M8 80 L14 80 L8 74 Z M52 80 L46 80 L52 74 Z" fill="#C99A3B"/>
+      </symbol>
+      <!-- Card faces -->
+      <symbol id="card-good" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <g fill="#C99A3B">
+          <path d="M30 18 L33 30 L45 26 L37 35 L47 43 L35 42 L36 54 L30 45 L24 54 L25 42 L13 43 L23 35 L15 26 L27 30 Z"/>
+        </g>
+        <circle cx="30" cy="37" r="7" fill="#8B2626"/>
+        <path d="M12 66 Q30 58 48 66 L48 72 L12 72 Z" fill="#4A6B5D"/>
+      </symbol>
+      <symbol id="card-neutral" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <path d="M36 18 A16 16 0 1 0 40 48 A13 13 0 1 1 36 18 Z" fill="#7C8FA6"/>
+        <path d="M10 60 Q16 52 24 56 Q30 48 38 54 Q48 52 50 62 L50 66 L10 66 Z" fill="#E5DEC9" stroke="#231A14" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="card-bad" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <path d="M8 36 Q10 24 22 26 Q28 14 40 20 Q52 20 52 34 L52 38 L8 38 Z" fill="#4A4540"/>
+        <path d="M30 40 L22 56 L30 56 L24 72 L40 50 L32 50 L38 40 Z" fill="#8B2626"/>
+      </symbol>
+
+      <!-- Charm icons (matte cut paper) -->
+      <symbol id="ico-ro_water" viewBox="0 0 64 64">
+        <path d="M26 6 L38 6 L38 14 L44 22 L44 56 L20 56 L20 22 L26 14 Z" fill="#9FC3C9"/>
+        <path d="M20 34 L44 34 L44 56 L20 56 Z" fill="#6F9EA6"/>
+        <rect x="25" y="2" width="14" height="6" fill="#231A14"/>
+        <path d="M32 38 L36 46 A4 4 0 1 1 28 46 Z" fill="#F4ECD8"/>
+      </symbol>
+      <symbol id="ico-anti_ex" viewBox="0 0 64 64">
+        <rect x="10" y="24" width="44" height="14" fill="#C99A3B"/>
+        <path d="M10 24 L54 24 L54 28 L10 28 Z" fill="#E0BE6A"/>
+        <path d="M18 24 V38 M28 24 V38 M38 24 V38 M48 24 V38" stroke="#8A6424" stroke-width="2"/>
+        <path d="M32 38 Q30 50 22 58" stroke="#8B2626" stroke-width="3" fill="none"/>
+        <path d="M40 10 L52 22 M52 10 L40 22" stroke="#8B2626" stroke-width="4"/>
+      </symbol>
+      <symbol id="ico-ot_yantra" viewBox="0 0 64 64">
+        <path d="M10 8 L54 8 L52 56 L12 56 Z" fill="#F0E2B6"/>
+        <path d="M18 16 L46 16 L44 48 L20 48 Z" fill="none" stroke="#8B2626" stroke-width="2.5"/>
+        <path d="M32 20 L40 32 L32 44 L24 32 Z" fill="none" stroke="#8B2626" stroke-width="2.5"/>
+        <path d="M22 24 H28 M36 40 H42 M22 40 H28 M36 24 H42" stroke="#231A14" stroke-width="2"/>
+        <circle cx="32" cy="32" r="3" fill="#8B2626"/>
+      </symbol>
+      <symbol id="ico-sampeng_gem" viewBox="0 0 64 64">
+        <path d="M20 14 L44 14 L56 28 L32 58 L8 28 Z" fill="#B23A48"/>
+        <path d="M8 28 L56 28 L44 14 L20 14 Z" fill="#D86675"/>
+        <path d="M20 14 L32 28 L44 14 M8 28 L32 58 L56 28 M32 28 L32 58" stroke="#7A1F2B" stroke-width="2" fill="none"/>
+        <path d="M44 50 L58 50 L58 60 L44 60 Z" fill="#F4ECD8"/>
+        <text x="51" y="58" font-size="7" text-anchor="middle" fill="#231A14" font-family="sans-serif">฿</text>
+      </symbol>
+      <symbol id="ico-karma_ritual" viewBox="0 0 64 64">
+        <path d="M6 46 L58 46 L52 56 L12 56 Z" fill="#C99A3B"/>
+        <rect x="14" y="26" width="6" height="20" fill="#F4ECD8"/>
+        <rect x="44" y="26" width="6" height="20" fill="#F4ECD8"/>
+        <path d="M17 18 Q14 24 17 26 Q20 24 17 18 Z M47 18 Q44 24 47 26 Q50 24 47 18 Z" fill="#E07B39"/>
+        <path d="M24 46 Q26 30 32 26 Q38 30 40 46 Z" fill="#F2D16B"/>
+        <path d="M32 26 L28 36 L32 34 L36 36 Z" fill="#E0A63A"/>
+      </symbol>
+      <symbol id="ico-vip_rename" viewBox="0 0 64 64">
+        <path d="M12 10 L50 10 L50 52 L12 52 Z" fill="#F4ECD8"/>
+        <rect x="8" y="6" width="8" height="50" fill="#C99A3B"/>
+        <rect x="46" y="6" width="8" height="50" fill="#C99A3B"/>
+        <path d="M20 20 H42 M20 28 H38 M20 36 H40" stroke="#231A14" stroke-width="2.5"/>
+        <circle cx="38" cy="46" r="7" fill="#8B2626"/>
+        <path d="M35 46 L38 43 L41 46 L38 49 Z" fill="#F4ECD8"/>
+      </symbol>
+
+      <!-- Brass offering tray (phan) -->
+      <symbol id="phan" viewBox="0 0 160 70">
+        <path d="M4 20 L156 20 L146 34 L14 34 Z" fill="#C99A3B"/>
+        <path d="M4 20 L156 20 L152 24 L8 24 Z" fill="#E0BE6A"/>
+        <path d="M60 34 L100 34 L92 52 L68 52 Z" fill="#A87E2C"/>
+        <path d="M44 52 L116 52 L122 64 L38 64 Z" fill="#C99A3B"/>
+        <path d="M20 26 L30 30 M40 26 L50 30 M110 26 L120 30 M130 26 L140 30" stroke="#8A6424" stroke-width="2"/>
+      </symbol>
+      <symbol id="ico-bell" viewBox="0 0 32 32">
+        <path d="M16 3 Q8 5 8 16 L5 24 L27 24 L24 16 Q24 5 16 3 Z" fill="#6E4A1E"/>
+        <path d="M11 10 Q12 6 16 5" stroke="#F4ECD8" stroke-width="1.6" fill="none"/>
+        <circle cx="16" cy="27" r="3" fill="#231A14"/>
+        <rect x="14" y="1" width="4" height="4" fill="#231A14"/>
+      </symbol>
+      <symbol id="ico-coin" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="9" fill="#C99A3B"/>
+        <circle cx="10" cy="10" r="6" fill="none" stroke="#8A6424" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="ico-lotus" viewBox="0 0 20 20">
+        <path d="M10 3 L13 10 L10 15 L7 10 Z" fill="#B85C7A"/>
+        <path d="M10 15 L3 8 L2 14 L8 17 Z M10 15 L17 8 L18 14 L12 17 Z" fill="#D9879F"/>
+      </symbol>
+      <symbol id="ico-sound-on" viewBox="0 0 24 24">
+        <path d="M3 9 H8 L13 4 V20 L8 15 H3 Z" fill="#231A14"/>
+        <path d="M16 8 Q19 12 16 16 M18 5 Q23 12 18 19" stroke="#231A14" stroke-width="2" fill="none"/>
+      </symbol>
+      <symbol id="ico-sound-off" viewBox="0 0 24 24">
+        <path d="M3 9 H8 L13 4 V20 L8 15 H3 Z" fill="#231A14"/>
+        <path d="M16 9 L22 15 M22 9 L16 15" stroke="#8B2626" stroke-width="2.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main id="theater">
+    <div id="app">
+      <header id="hud"></header>
+      <section id="scene">
+        <div id="backdrop" class="layer-back"></div>
+        <div id="puppet-wrap" class="layer-mid"></div>
+        <div id="bubble" class="bubble" hidden></div>
+        <div id="toast" class="toast" hidden></div>
+      </section>
+      <section id="table" class="layer-front"></section>
+      <div id="overlay" hidden></div>
+      <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#paper-grain)"/></svg>
+    </div>
+  </main>
+
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
