@@ -4,8 +4,9 @@
  * and in Node (require('./js/engine.js')) so the rules can be tested headless.
  *
  * Phases:
- *   consult  → flip cards / spot tells, then choose a reading
- *   upsell   → (after "scare", or any reading for a believer) pick a charm + price
+ *   consult  → (1) inspect: flip cards / spot tells, then (2) choose a reading
+ *   decide   → (3) customer reacted; player picks "offer an upsell" or "end the queue here"
+ *   upsell   → pick a charm + price, ring the bell or let them go
  *   outcome  → result of this customer, waiting for "next"
  *   bribe    → drama hit 100%, one-time offer to bury the story
  *   dayEnd   → netizen feed + rent; may carry an ending
@@ -35,7 +36,7 @@
    * acceptChance — % chance a customer buys `item` at price multiplier `mult`.
    * Pure; follows the design formula exactly.
    */
-  function acceptChance(rules, tags, category, item, mult) {
+  function acceptChance(rules, tags, category, item, mult, bonus) {
     const A = rules.accept;
     const has = (t) => tags.has(t);
     let c = A.base;
@@ -45,6 +46,7 @@
     if (mult === 2 && !has('rich')) c += A.price2x;
     if (mult === 4) c += (has('rich') && has('gullible')) ? A.price4xRichGullible : A.price4x;
     if (has('broke') && mult > 1) c += A.brokeOverpriced;
+    if (bonus) c += bonus;
     return clamp(c, A.min, A.max);
   }
 
@@ -56,6 +58,7 @@
     const ITEMS = byId(data.items);
     const CUST = byId(data.customers);
     const TIERS = data.shrineTiers;
+    const READINGS = ['truth', 'flatter', 'scare'];
 
     const pick = (arr) => arr[Math.floor(rng() * arr.length)];
     function shuffle(arr) {
@@ -67,6 +70,48 @@
       return a;
     }
     const tierData = (s) => TIERS[s.tier - 1];
+
+    // ---------- story chapters ----------
+    const chapterCount = (c) => (c.chapters ? c.chapters.length : 1);
+
+    /**
+     * The customer as they appear on one visit: base record merged with the
+     * chapter, the chapter branch that matched, and the clue variant rolled.
+     * Single-chapter customers are returned as-is.
+     */
+    function viewOf(id, chapter, branch, variant) {
+      const c = CUST[id];
+      if (!c || !c.chapters) return c;
+      const ch = c.chapters[Math.max(0, Math.min(chapter || 0, c.chapters.length - 1))];
+      const br = ch.branches && branch >= 0 ? ch.branches[branch] : null;
+      const v = Object.assign({}, c, ch, br || {});
+      delete v.chapters; delete v.branches; delete v.when;
+      if (v.clueSets) v.clues = v.clueSets[variant >= 0 ? variant : 0];
+      v.chapter = Math.min(chapter || 0, c.chapters.length - 1);
+      v.chapterCount = c.chapters.length;
+      return v;
+    }
+
+    /** Does a branch condition hold for this player/customer history? */
+    function branchMatches(s, when, memo) {
+      if (!when) return true;
+      if (when.prev && !when.prev.some((t) => memo.indexOf(t) !== -1)) return false;
+      if (when.dramaMin !== undefined && s.drama < when.dramaMin) return false;
+      if (when.dramaMax !== undefined && s.drama > when.dramaMax) return false;
+      if (when.repMin !== undefined && s.rep < when.repMin) return false;
+      if (when.repMax !== undefined && s.rep > when.repMax) return false;
+      return true;
+    }
+
+    /** Tokens describing how the last visit with this customer went. */
+    function memoTokens(v) {
+      const t = [v.reading];
+      if (!v.offered) t.push('nooffer');
+      if (v.sale && v.sale.accepted) { t.push('sold'); if (v.sale.mult === 4) t.push('sold4x'); }
+      if (v.sale && !v.sale.accepted) t.push('refused');
+      if (v.offered && !v.sale) t.push('letgo');
+      return t;
+    }
 
     // ---------- stat helpers ----------
     /** Apply deltas, respecting the merit x2 buff and clamps. Returns what really changed. */
@@ -94,7 +139,7 @@
     // ---------- game lifecycle ----------
     function newGame() {
       const s = {
-        version: 1,
+        version: 2,
         day: 0,
         money: C.startMoney,
         rep: C.startRep,
@@ -103,10 +148,12 @@
         stock: Object.assign({}, C.startStock),
         bribeUsed: false,
         bribeReturn: null,
+        bribedToday: false,
         endless: false,
         ending: null,
         phase: 'consult',
         queue: [],
+        prevQueue: [],
         queueIndex: 0,
         visit: null,
         dayLog: [],
@@ -115,19 +162,31 @@
         pending: [],
         buff: { repDouble: false },
         seen: {},
+        arcs: {},
+        lastFeed: {},
         whiteManSeen: false,
         lastRent: 0,
-        stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0 }
+        stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0, offered: 0, skipped: 0 }
       };
       startDay(s);
       return s;
     }
 
+    /** Long story arcs (3+ chapters) that still have chapters to tell jump the line. */
+    function queueKey(s, c) {
+      const seen = s.seen[c.id] || 0;
+      const boost = chapterCount(c) >= 3 && seen < chapterCount(c) ? R.queue.longArcBoost : 0;
+      return seen - boost;
+    }
+
     function buildQueue(s) {
       const n = C.customersPerDay;
-      const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue);
-      // Least-seen first, random tie-break → everybody shows up before repeats.
-      const ranked = shuffle(pool).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0));
+      const eligible = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue);
+      // No immediate repeat: nobody from yesterday's queue, unless the pool is too small.
+      const fresh = eligible.filter((c) => s.prevQueue.indexOf(c.id) === -1);
+      const pool = fresh.length >= n ? fresh : eligible;
+      // Least-seen first (long arcs boosted), random tie-break.
+      const ranked = shuffle(pool).sort((a, b) => queueKey(s, a) - queueKey(s, b));
       const q = ranked.slice(0, n).map((c) => c.id);
 
       const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
@@ -136,7 +195,7 @@
         if (!s.endless && s.day <= C.maxDays) {
           comes = !s.whiteManSeen && s.day >= 3 && (rng() < 0.35 || s.day >= 7);
         } else {
-          comes = rng() < 0.1;
+          comes = s.prevQueue.indexOf(sp.id) === -1 && rng() < 0.1;
         }
         if (comes) { q[n - 1] = sp.id; s.whiteManSeen = true; }
       });
@@ -147,6 +206,7 @@
       s.day += 1;
       s.morning = [];
       s.buff.repDouble = false;
+      s.bribedToday = false;
       const pending = s.pending;
       s.pending = [];
       pending.forEach((p) => {
@@ -163,6 +223,7 @@
       s.dayLog = [];
       s.news = [];
       s.queue = buildQueue(s);
+      s.prevQueue = s.queue.slice();
       s.queueIndex = 0;
       beginVisit(s);
     }
@@ -178,11 +239,23 @@
 
     function beginVisit(s) {
       const id = s.queue[s.queueIndex];
-      const cust = CUST[id];
-      s.seen[id] = (s.seen[id] || 0) + 1;
+      const base = CUST[id];
+      const seenBefore = s.seen[id] || 0;
+      s.seen[id] = seenBefore + 1;
+      let chapter = 0, branch = -1, variant = -1;
+      if (base.chapters) {
+        chapter = Math.min(seenBefore, base.chapters.length - 1);
+        const ch = base.chapters[chapter];
+        const memo = (s.arcs[id] && s.arcs[id].memo) || [];
+        if (ch.branches) branch = ch.branches.findIndex((b) => branchMatches(s, b.when, memo));
+        const sets = (branch >= 0 && ch.branches[branch].clueSets) || ch.clueSets;
+        if (sets) variant = Math.floor(rng() * sets.length);
+      }
+      const cust = viewOf(id, chapter, branch, variant);
       const rolled = rollCards(cust);
       s.visit = {
         customerId: id,
+        chapter, branch, variant,
         fortune: rolled.fortune,
         cards: rolled.cards,
         flipped: [false, false, false],
@@ -192,16 +265,27 @@
         deltas: { money: 0, rep: 0, drama: 0 },
         fee: 0,
         tip: 0,
+        offered: false,
         sale: null,
         outcome: null,
-        spySold: false
+        spySold: false,
+        arrive: null
       };
       s.phase = 'consult';
+      // Story beats can hit the stats the moment someone walks in.
+      if (cust.arrive) {
+        s.visit.arrive = cust.arrive;
+        apply(s, { rep: cust.arrive.rep || 0, drama: cust.arrive.drama || 0 }, s.visit.deltas);
+        checkDrama(s, 'consult');
+      }
     }
 
-    function current(s) { return s.visit ? CUST[s.visit.customerId] : null; }
+    function current(s) {
+      const v = s.visit;
+      return v ? viewOf(v.customerId, v.chapter, v.branch, v.variant) : null;
+    }
 
-    // ---------- consult ----------
+    // ---------- (1) inspect ----------
     function flipCard(s, i) {
       if (s.phase !== 'consult' || i < 0 || i > 2) return false;
       if (s.visit.flipped[i]) return false;
@@ -210,7 +294,7 @@
     }
 
     function findClue(s, clueId) {
-      if (s.phase !== 'consult' && s.phase !== 'upsell') return null;
+      if (['consult', 'decide', 'upsell'].indexOf(s.phase) === -1) return null;
       const cust = current(s);
       const clue = cust.clues.find((c) => c.id === clueId);
       if (!clue || s.visit.cluesFound.indexOf(clueId) !== -1) return null;
@@ -218,13 +302,15 @@
       return clue;
     }
 
+    // ---------- (2) reading ----------
     function chooseReading(s, type) {
       if (s.phase !== 'consult') throw new Error('Not in consult phase');
-      if (['truth', 'flatter', 'scare'].indexOf(type) === -1) throw new Error('Bad reading: ' + type);
+      if (READINGS.indexOf(type) === -1) throw new Error('Bad reading: ' + type);
       const cust = current(s);
       const v = s.visit;
       const tags = customerTags(cust);
       const RR = R.reading;
+      const F = R.fortune;
       // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
       const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare);
       let rep = RR[type].rep;
@@ -232,6 +318,7 @@
       let tip = Math.round(fee * RR[type].tipShare);
 
       if (type === 'truth') {
+        if (v.fortune === 'good') { rep += F.good.truthRep; drama += F.good.truthDrama; }
         if (tags.has('fragile') && v.fortune === 'bad') { rep = RR.truthFragileBad.rep; tip = 0; }
         if (tags.has('spy')) { rep = RR.truthSpy.rep; drama = RR.truthSpy.drama; }
         v.expression = v.fortune === 'good' ? 'happy' : (tags.has('fragile') && v.fortune === 'bad' ? 'shocked' : 'normal');
@@ -250,20 +337,43 @@
       s.stats.earned += fee + tip;
       apply(s, { money: fee + tip, rep, drama }, v.deltas);
 
-      if (type === 'scare' || tags.has('believer')) {
-        s.phase = 'upsell';
-        // Drama can already be maxed from the reading itself.
-        checkDrama(s, 'upsell');
-      } else {
-        finishVisit(s, type);
-      }
+      // (3) Always hand the choice to the player: upsell or close the queue.
+      s.phase = 'decide';
+      checkDrama(s, 'decide');
       return v;
     }
 
-    // ---------- upsell ----------
+    // ---------- (3) decide: upsell or not ----------
+    function offerUpsell(s) {
+      if (s.phase !== 'decide') throw new Error('Not in decide phase');
+      s.visit.offered = true;
+      s.stats.offered += 1;
+      s.phase = 'upsell';
+    }
+
+    /** Close this customer without opening the drawer: no charm spent, no extra risk. */
+    function endQueue(s) {
+      if (s.phase !== 'decide') throw new Error('Not in decide phase');
+      s.stats.skipped += 1;
+      finishVisit(s, readingOutcome(s.visit.reading));
+    }
+
+    const readingOutcome = (reading) => (reading === 'scare' ? 'released' : reading);
+
+    /** Extra % chance to close from the cards (good: matching charm; bad: after a scare). */
+    function fortuneBonus(s, itemId) {
+      const v = s.visit;
+      const F = R.fortune;
+      const item = ITEMS[itemId];
+      if (!v || !item) return 0;
+      if (v.fortune === 'good' && item.bestCategories.indexOf(current(s).category) !== -1) return F.good.matchChance;
+      if (v.fortune === 'bad' && v.reading === 'scare') return F.bad.scareChance;
+      return 0;
+    }
+
     function chanceFor(s, itemId, mult) {
       const cust = current(s);
-      return acceptChance(R, customerTags(cust), cust.category, ITEMS[itemId], mult);
+      return acceptChance(R, customerTags(cust), cust.category, ITEMS[itemId], mult, fortuneBonus(s, itemId));
     }
 
     function sellable(s) {
@@ -281,15 +391,19 @@
       const v = s.visit;
       const tags = customerTags(cust);
       const chance = chanceFor(s, itemId, mult);
+      const bonus = fortuneBonus(s, itemId);
       const accepted = tags.has('spy') || rng() * 100 < chance;
       const price = item.basePrice * mult;
-      v.sale = { itemId, mult, price, chance, accepted };
+      v.sale = { itemId, mult, price, chance, bonus, accepted };
 
       if (accepted) {
         s.stock[itemId] -= 1;
         s.stats.sold += 1;
         s.stats.earned += price;
-        apply(s, { money: price, drama: item.dramaRisk + (mult === 4 ? R.sale.price4xExtraDrama : 0) }, v.deltas);
+        let drama = item.dramaRisk + (mult === 4 ? R.sale.price4xExtraDrama : 0);
+        // Selling on the back of a "your luck is cursed" scare leaves a trail.
+        if (v.fortune === 'bad' && v.reading === 'scare') drama += R.fortune.bad.scareSaleDrama;
+        apply(s, { money: price, drama }, v.deltas);
         if (tags.has('spy')) v.spySold = true;
         v.expression = 'happy';
         finishVisit(s, 'scam');
@@ -304,7 +418,7 @@
 
     function skipSale(s) {
       if (s.phase !== 'upsell') throw new Error('Not in upsell phase');
-      finishVisit(s, s.visit.reading === 'scare' ? 'released' : s.visit.reading);
+      finishVisit(s, readingOutcome(s.visit.reading));
     }
 
     function finishVisit(s, outcome) {
@@ -315,8 +429,12 @@
         s.pending.push({ type: 'blessing' });
         v.blessed = true;
       }
+      s.arcs[cust.id] = { memo: memoTokens(v), lastDay: s.day, chapter: v.chapter };
       s.dayLog.push({
-        customerId: cust.id, reading: v.reading, outcome, spySold: v.spySold,
+        customerId: cust.id, chapter: v.chapter, branch: v.branch, variant: v.variant,
+        reading: v.reading, outcome, offered: v.offered, fortune: v.fortune,
+        sale: v.sale ? Object.assign({}, v.sale) : null,
+        spy: customerTags(cust).has('spy'), spySold: v.spySold,
         deltas: Object.assign({}, v.deltas)
       });
       s.phase = 'outcome';
@@ -342,10 +460,10 @@
       s.money -= cost;
       s.drama = C.bribe.dramaAfter;
       s.bribeUsed = true;
-      s.news.push({ key: 'bribe', generic: true });
+      s.bribedToday = true;
       const ret = s.bribeReturn;
       s.bribeReturn = null;
-      if (ret === 'dayEnd') finalizeDay(s);
+      if (ret === 'dayEnd') { s.news.unshift({ key: 'bribe', generic: true }); finalizeDay(s); }
       else s.phase = ret;
       return cost;
     }
@@ -357,7 +475,7 @@
       s.phase = 'ended';
     }
 
-    // ---------- day flow ----------
+    // ---------- (4) day flow ----------
     function next(s) {
       if (s.phase !== 'outcome') throw new Error('Not in outcome phase');
       s.queueIndex += 1;
@@ -365,21 +483,67 @@
       else endDay(s);
     }
 
+    /** Pick a variant of a themed post, never the same one twice in a row. */
+    function feedPost(s, key, extra) {
+      const list = data.feed.posts[key];
+      let i = Math.floor(rng() * list.length);
+      if (list.length > 1 && s.lastFeed[key] === i) i = (i + 1) % list.length;
+      s.lastFeed[key] = i;
+      return Object.assign({ feed: key, v: i }, extra || {});
+    }
+
+    const OUTCOME_WEIGHT = { scam: 4, fail: 3, truth: 2, flatter: 2, released: 1 };
+
+    /**
+     * Netizen feed: 2–3 posts that roast what actually happened today.
+     * Exposé alerts always run; then up to two themed posts; then the
+     * juiciest customer story fills the rest.
+     */
+    function buildFeed(s) {
+      const log = s.dayLog;
+      const posts = [];
+      log.forEach((e) => {
+        if (e.spySold) posts.push({ key: 'spyExpose', generic: true, customerId: e.customerId, alert: true });
+      });
+      const sum = (f) => log.reduce((a, e) => a + f(e), 0);
+      const dramaGain = sum((e) => Math.max(0, e.deltas.drama));
+      const repGain = sum((e) => e.deltas.rep);
+      const sold = log.filter((e) => e.sale && e.sale.accepted);
+      const pricey = sold.filter((e) => e.sale.mult === 4 || ITEMS[e.sale.itemId].dramaRisk >= R.feed.riskyItemDrama)
+        .sort((a, b) => b.sale.price - a.sale.price)[0];
+      const refused = log.find((e) => e.sale && !e.sale.accepted);
+      const noOffer = log.filter((e) => !e.offered).length;
+      const themes = [];
+      if (s.bribedToday) themes.push(feedPost(s, 'hushed'));
+      if (log.some((e) => e.spy) || dramaGain >= R.feed.dramaSpike) themes.push(feedPost(s, 'watch'));
+      if (pricey) themes.push(feedPost(s, 'ripoff', { customerId: pricey.customerId, itemId: pricey.sale.itemId, price: pricey.sale.price }));
+      if (log.some((e) => e.reading === 'truth') && repGain > 0) themes.push(feedPost(s, 'praise'));
+      if (noOffer >= R.feed.quietSkips || (log.length && !log.some((e) => e.offered))) themes.push(feedPost(s, 'quiet'));
+      if (refused) themes.push(feedPost(s, 'flop', { customerId: refused.customerId }));
+
+      const cap = R.feed.maxPosts;
+      themes.slice(0, Math.max(0, Math.min(2, cap - posts.length - 1))).forEach((p) => posts.push(p));
+      // Customer stories: juiciest first, fill to at least the minimum (max 3).
+      const stories = shuffle(log).sort((a, b) => OUTCOME_WEIGHT[b.outcome] - OUTCOME_WEIGHT[a.outcome]);
+      for (let i = 0; i < stories.length && posts.length < cap; i++) {
+        if (posts.length >= R.feed.minPosts && i > 0) break;
+        const e = stories[i];
+        if (e.outcome === 'released') posts.push({ key: 'released', generic: true, customerId: e.customerId });
+        else posts.push({ key: e.outcome, customerId: e.customerId, chapter: e.chapter, branch: e.branch, variant: e.variant });
+      }
+      // Still short (e.g. an empty log)? Pad with themes, then a quiet day.
+      themes.slice(2).forEach((p) => { if (posts.length < R.feed.minPosts) posts.push(p); });
+      if (!posts.length) posts.push({ key: 'quiet', generic: true });
+      return posts;
+    }
+
     function endDay(s) {
       s.visit = null;
-      s.news = [];
-      // Netizen posts for each customer
-      s.dayLog.forEach((e) => {
-        if (e.outcome === 'released') s.news.push({ key: 'released', generic: true, customerId: e.customerId });
-        else s.news.push({ key: e.outcome, customerId: e.customerId });
-      });
       // Spies who were sold to post their footage tonight
       s.dayLog.forEach((e) => {
-        if (e.spySold) {
-          apply(s, { drama: R.spyExpose.drama, rep: R.spyExpose.rep });
-          s.news.push({ key: 'spyExpose', generic: true, customerId: e.customerId, alert: true });
-        }
+        if (e.spySold) apply(s, { drama: R.spyExpose.drama, rep: R.spyExpose.rep });
       });
+      s.news = buildFeed(s);
       // Rent
       s.lastRent = tierData(s).rent;
       s.money -= s.lastRent;
@@ -451,10 +615,11 @@
 
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
-      newGame, startDay, current, flipCard, findClue, chooseReading,
+      newGame, startDay, current, viewOf, flipCard, findClue, chooseReading,
+      offerUpsell, endQueue, fortuneBonus,
       chanceFor, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,
-      continueEndless, day10Ending, tierData,
+      continueEndless, day10Ending, tierData, buildFeed,
       tagsOf: (s) => customerTags(current(s))
     };
   }

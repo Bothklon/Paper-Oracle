@@ -16,6 +16,12 @@ function simulate(data, seed, strategy) {
         eng.chooseReading(s, strategy.reading(s, eng, rng));
         break;
       }
+      case 'decide': {
+        // (3) offer_upsell vs end_queue_no_upsell — the bot decides after seeing the reaction.
+        const wants = (strategy.offer || defaultOffer)(s, eng, rng);
+        if (wants && eng.sellable(s).length) eng.offerUpsell(s); else eng.endQueue(s);
+        break;
+      }
       case 'upsell': {
         const opts = eng.sellable(s);
         const deal = opts.length ? (strategy.deal || defaultDeal)(s, eng, opts) : null;
@@ -37,6 +43,9 @@ function simulate(data, seed, strategy) {
 }
 
 function defaultDeal(s, eng, opts) { return { id: opts[0].id, mult: 1 }; }
+
+/** Old-school habit: pitch after a scare, or to a true believer. */
+function defaultOffer(s, eng) { return s.visit.reading === 'scare' || eng.tagsOf(s).has('believer'); }
 
 function defaultPrep(s, eng, data) {
   while (eng.upgrade(s)) { /* upgrade greedily */ }
@@ -62,6 +71,8 @@ const byPrice = (o) => o.slice().sort((a, b) => b.basePrice - a.basePrice)[0].id
 
 const strategies = {
   honest: { reading: () => 'truth', deal: (s, eng, o) => ({ id: byPrice(o), mult: 1 }) },
+  // Scares everyone for free, only sometimes remembers to pitch (at rip-off prices).
+  scaremonger: { reading: () => 'scare', offer: (s, eng, rng) => rng() < 0.35, deal: (s, eng, o) => ({ id: byPrice(o), mult: 4 }) },
   reckless: { reading: () => 'scare', deal: (s, eng, o) => ({ id: byPrice(o), mult: 4 }) },
   mixed: { reading: (s, eng, rng) => ['truth', 'flatter', 'scare'][Math.floor(rng() * 3)], deal: (s, eng, o) => ({ id: o[0].id, mult: 2 }) },
   tycoon: {
@@ -71,6 +82,18 @@ const strategies = {
       return s.drama < 40 && (t.has('rich') || t.has('gullible')) ? 'scare' : 'truth';
     },
     deal: evDeal(60)
+  },
+  // Plays the cards: good → truth, so-so → flatter, bad → scare + sell (skips spies and the fragile).
+  cardReader: {
+    reading: (s, eng) => {
+      const t = eng.tagsOf(s);
+      const f = s.visit.fortune;
+      if (t.has('spy') || f === 'good') return 'truth';
+      if (f === 'bad' && s.drama < 55 && !t.has('broke')) return 'scare';
+      return 'flatter';
+    },
+    offer: (s) => s.visit.reading === 'scare',
+    deal: evDeal(70)
   }
 };
 

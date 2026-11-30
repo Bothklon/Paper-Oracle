@@ -137,6 +137,11 @@
         s += '<path d="M100 156 L100 230" stroke="' + dk + '" stroke-width="2"/>';
         if (a.outfit === 'uniform') s += '<rect x="112" y="166" width="16" height="12" fill="' + dk + '"/><path d="M70 160 L84 160 L82 172 L72 172 Z" fill="' + acc + '"/><rect x="58" y="146" width="22" height="5" fill="' + dk + '"/><rect x="120" y="146" width="22" height="5" fill="' + dk + '"/>';
         if (a.outfit === 'polo') s += '<circle cx="100" cy="164" r="2" fill="' + dk + '"/><circle cx="100" cy="174" r="2" fill="' + dk + '"/>';
+      } else if (a.outfit === 'vest') {
+        // moto-taxi vest over a pale shirt: open front, numbered plate
+        s += '<path d="M84 140 L100 160 L116 140 Z" fill="' + CREAM + '"/><path d="M94 150 L106 150 L104 232 L96 232 Z" fill="' + CREAM + '"/>';
+        s += '<rect x="108" y="170" width="26" height="20" fill="' + acc + '" transform="rotate(-3 121 180)"/><text x="121" y="185" font-size="13" text-anchor="middle" fill="' + INK + '" font-family="Mitr,sans-serif" transform="rotate(-3 121 180)">13</text>';
+        s += '<path d="M62 204 L138 204" stroke="' + dk + '" stroke-width="5" stroke-dasharray="7 4"/>';
       } else if (a.outfit === 'suit') {
         s += '<path d="M88 140 L100 190 L112 140 Z" fill="' + CREAM + '"/><path d="M96 146 L104 146 L106 186 L100 194 L94 186 Z" fill="' + acc + '"/>';
         s += '<path d="M84 140 L100 196 L78 168 L86 160 Z M116 140 L100 196 L122 168 L114 160 Z" fill="' + dk + '"/>';
@@ -178,6 +183,7 @@
       if (k === 'watch') s += '<rect x="42" y="190" width="20" height="8" fill="#C99A3B" transform="rotate(20 52 194)"/><circle cx="52" cy="194" r="4" fill="' + CREAM + '"/>';
       if (k === 'bracelet') s += '<g fill="#B85C7A"><circle cx="44" cy="194" r="3"/><circle cx="50" cy="196" r="3"/><circle cx="56" cy="198" r="3"/></g><g fill="#4A6B5D"><circle cx="46" cy="188" r="2.6"/><circle cx="52" cy="190" r="2.6"/><circle cx="58" cy="192" r="2.6"/></g>';
       if (k === 'beads') s += '<path d="M78 142 Q100 188 122 142" stroke="#8A6E4B" stroke-width="5" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/><rect x="94" y="164" width="14" height="8" fill="' + CREAM + '" stroke="#8B2626" stroke-width="1.2"/>';
+      if (k === 'nosetape') s += '<path d="M92 92 L108 92 L106 101 L94 101 Z" fill="#F4ECD8" stroke="#C9B88F" stroke-width="1"/><path d="M97 94 L97 99 M103 94 L103 99" stroke="#C9B88F" stroke-width="1"/>';
       if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
@@ -193,6 +199,8 @@
       case 'ringlight': return '<path d="M150 204 L162 136" stroke="' + INK + '" stroke-width="4"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + CREAM + '" stroke-width="7"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/>';
       case 'laptop': return '<path d="M26 190 L70 182 L74 214 L30 222 Z" fill="#9A9690"/><circle cx="50" cy="202" r="4" fill="#E5DEC9"/>';
       case 'selfie': return '<path d="M148 204 L170 120" stroke="' + INK + '" stroke-width="3"/><rect x="160" y="96" width="20" height="30" fill="' + INK + '" transform="rotate(14 170 111)"/>';
+      case 'helmet': return '<path d="' + blob(44, 190, 22, 18, 12, 41, 0.08) + '" fill="#2F5D8A"/><path d="M24 196 L64 196 L62 204 L26 204 Z" fill="#1F3F60"/><rect x="34" y="178" width="10" height="12" fill="#F2D16B" transform="rotate(-10 39 184)"/><rect x="48" y="176" width="9" height="11" fill="#F4ECD8" transform="rotate(8 52 181)"/><path d="M36 182 H42 M50 180 H55" stroke="#8B2626" stroke-width="1.4"/>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 13, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'notepad': return '<g transform="rotate(8 152 196)"><rect x="138" y="178" width="28" height="34" fill="' + CREAM + '"/><rect x="138" y="178" width="28" height="5" fill="#8B2626"/><path d="M142 190 H160 M142 196 H158 M142 202 H156" stroke="' + INK + '" stroke-width="1.3"/></g><path d="M126 214 L150 186" stroke="#C99A3B" stroke-width="3"/>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
       default: return '';
     }
@@ -387,7 +395,7 @@
 
     /** Draw/refresh the customer puppet. Returns true if a new customer entered. */
     function renderPuppet(s) {
-      const showing = s.visit && ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
+      const showing = s.visit && ['consult', 'decide', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
       if (!showing) { pwrap.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
       const key = s.day + ':' + s.queueIndex + ':' + cust.id;
@@ -450,13 +458,15 @@
     }
 
     function renderBubble(s) {
-      if (!s.visit || ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
+      if (!s.visit || ['consult', 'decide', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
       const cust = eng.current(s);
-      const name = L(cust.name);
-      if (s.phase === 'consult') return say(name, L(cust.intro));
+      let name = L(cust.name);
+      if (cust.chapterCount > 1) name += ' · ' + t('chapter').replace('{n}', cust.chapter + 1).replace('{m}', cust.chapterCount);
+      const consulting = s.phase === 'consult' || (s.phase === 'bribe' && s.bribeReturn === 'consult');
+      if (consulting) return say(name, L(cust.intro));
       const expr = puppetExpression(s);
-      const map = { normal: 'reactNormal', happy: 'reactHappy', shocked: 'reactShocked', suspicious: 'reactSuspicious' };
-      say(name, t(map[expr]));
+      const pool = data.reactions[expr] || data.reactions.normal;
+      say(name, L(pool[hash(ui.visitKey + expr) % pool.length]));
     }
 
     function showToast(text, bad) {
@@ -503,6 +513,15 @@
       return t('flipHint');
     }
 
+    /** Paper ribbon spelling out what this queue's cards actually do. */
+    function fxRibbon(s) {
+      const v = s.visit;
+      const cat = eng.current(s).category;
+      return '<div class="fx-ribbon fx-' + v.fortune + '">' + use('card-' + v.fortune, 'fx-card') +
+        '<div><b>' + t('fxTitle') + ': ' + esc(t('fortune_' + v.fortune)) + '</b><span class="cat">' + t('problem') + ': ' + esc(t('cat_' + cat)) + '</span>' +
+        '<small>' + esc(t('fx_' + v.fortune)) + '</small></div></div>';
+    }
+
     function tableConsult(s) {
       const v = s.visit;
       const key = 'consult:' + ui.visitKey;
@@ -513,6 +532,8 @@
         const hint = table.querySelector('.hint');
         const line = fortuneLine(s);
         if (hint.textContent !== line) { hint.textContent = line; hint.classList.toggle('ready', v.flipped.every(Boolean)); }
+        const slot = table.querySelector('.fx-slot');
+        if (v.flipped.every(Boolean) && !slot.firstChild) slot.innerHTML = fxRibbon(s);
         return;
       }
       table.dataset.key = key;
@@ -524,11 +545,29 @@
       });
       const all = v.flipped.every(Boolean);
       table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '">' + esc(fortuneLine(s)) + '</div><div class="cards">' + cards + '</div>' +
+        '<div class="fx-slot">' + (all ? fxRibbon(s) : '') + '</div>' +
         '<div class="readings">' +
         '<button class="btn" data-act="read" data-type="truth">' + t('truth') + '<small>' + t('truthSub') + '</small></button>' +
         '<button class="btn" data-act="read" data-type="flatter">' + t('flatter') + '<small>' + t('flatterSub') + '</small></button>' +
         '<button class="btn" data-act="read" data-type="scare">' + t('scare') + '<small>' + t('scareSub') + '</small></button>' +
         '</div>';
+    }
+
+    function tableDecide(s) {
+      const v = s.visit;
+      const key = 'decide:' + ui.visitKey;
+      if (table.dataset.key === key) return;
+      table.dataset.key = key;
+      const canSell = eng.sellable(s).length > 0;
+      const endSub = v.reading === 'scare' ? t('endQueueScare') : t('endQueueSub');
+      table.innerHTML = '<div class="decide">' +
+        '<div class="slip-wrap"><div class="slip"><h3>' + t('decideTitle_' + v.reading) + '</h3>' + deltaChips(v.deltas) + '</div></div>' +
+        fxRibbon(s) +
+        '<div class="hint ready">' + t('decideAsk') + '</div>' +
+        '<div class="decide-row">' +
+        '<button class="btn gold" data-act="offer"' + (canSell ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('offer') + '<small>' + (canSell ? t('offerSub') : t('noStockOffer')) + '</small></button>' +
+        '<button class="btn wood" data-act="endq">' + t('endQueue') + '<small>' + endSub + '</small></button>' +
+        '</div></div>';
     }
 
     function tableUpsell(s) {
@@ -546,7 +585,9 @@
       if (loc.item && loc.mult) {
         const c = eng.chanceFor(s, loc.item, loc.mult);
         const price = eng.items[loc.item].basePrice * loc.mult;
-        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow');
+        const bonus = eng.fortuneBonus(s, loc.item);
+        const bonusTag = bonus ? '<span class="bonus">' + t(s.visit.fortune === 'good' ? 'bonusGood' : 'bonusBad').replace('{n}', bonus) + '</span>' : '';
+        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow') + bonusTag;
       } else {
         mood = t('pickItem');
       }
@@ -607,10 +648,11 @@
 
     function renderTable(s) {
       if (!s) return tableIdle();
-      if (s.phase === 'consult') return tableConsult(s);
-      if (s.phase === 'upsell') return tableUpsell(s);
-      if (s.phase === 'outcome' || (s.phase === 'bribe' && s.bribeReturn === 'outcome')) return tableOutcome(s);
-      if (s.phase === 'bribe' && s.bribeReturn === 'upsell') return tableUpsell(s);
+      const ph = s.phase === 'bribe' ? s.bribeReturn : s.phase;
+      if (ph === 'consult') return tableConsult(s);
+      if (ph === 'decide') return tableDecide(s);
+      if (ph === 'upsell') return tableUpsell(s);
+      if (ph === 'outcome') return tableOutcome(s);
       return tableIdle();
     }
 
@@ -620,25 +662,37 @@
     }
 
     function newsText(n) {
-      const cust = n.customerId ? eng.customers[n.customerId] : null;
+      const cust = n.customerId ? eng.viewOf(n.customerId, n.chapter, n.branch, n.variant) : null;
       const name = cust ? L(cust.name) : '';
+      if (n.feed) {
+        const item = n.itemId ? L(eng.items[n.itemId].name) : '';
+        return L(data.feed.posts[n.feed][n.v].text).replace('{name}', name).replace('{item}', item).replace('{price}', fmt(n.price || 0));
+      }
       if (n.generic) return L(data.genericNews[n.key]).replace('{name}', name);
       return L(cust.news[n.key]);
+    }
+
+    function newsHandle(n, i, day) {
+      if (n.feed) return L(data.feed.handles[data.feed.posts[n.feed][n.v].handle]);
+      const list = ui.lang === 'en' ? data.newsHandlesEn : data.newsHandles;
+      return list[(day + i) % list.length];
     }
 
     function newsAvatar(n) {
       const cust = n.customerId ? eng.customers[n.customerId] : null;
       if (n.alert) return '<div class="av alert">' + use('seal-exposed') + '</div>';
-      if (cust) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
-      return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : 'ico-lotus') + '</div>';
+      if (cust && !n.feed) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
+      if (n.feed === 'ripoff' && n.itemId) return '<div class="av plain">' + use('ico-' + n.itemId) + '</div>';
+      if (n.feed === 'watch') return '<div class="av plain watch">' + use('seal-exposed') + '</div>';
+      if (cust) return '<div class="av">' + puppetSVG(cust, 'suspicious', '46 18 108 108') + '</div>';
+      return '<div class="av plain">' + use(n.key === 'bribe' || n.feed === 'hushed' ? 'ico-coin' : 'ico-lotus') + '</div>';
     }
 
     function overlayDayEnd(s) {
       let posts = '';
-      const handles = data.newsHandles;
       const list = s.news.length ? s.news : [{ key: 'quiet', generic: true }];
       list.forEach((n, i) => {
-        posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
+        posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(newsHandle(n, i, s.day)) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
       return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
         '<div class="rentline"><span>' + t('rentPaid') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
@@ -693,7 +747,7 @@
 
     function overlayHelp() {
       let li = '';
-      for (let i = 1; i <= 6; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
+      for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
       return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol><button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
 

@@ -13,7 +13,7 @@
   function loadSave() {
     return safe(() => {
       const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-      return s && s.version === 1 ? s : null;
+      return s && s.version === 2 ? s : null;
     }, null);
   }
 
@@ -46,7 +46,11 @@
     function draw() {
       if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave() }); return; }
       const r = ui.render(state);
-      if (r.entered) audio.play('chime');
+      if (r.entered) {
+        audio.play('chime');
+        const a = state.visit && state.visit.arrive;
+        if (a && a.note) ui.showToast(ui.L(a.note), (a.drama || 0) > 0);
+      }
     }
 
     function morningNotes() {
@@ -85,8 +89,20 @@
       },
       read(b) {
         eng.chooseReading(state, b.dataset.type);
-        if (state.phase === 'upsell') audio.play('paperFlip');
         return 'react';
+      },
+      offer() {
+        eng.offerUpsell(state);
+        audio.play('paperFlip');
+      },
+      async endq() {
+        eng.endQueue(state);
+        // Close the queue right away: no outcome slip, straight to the next customer.
+        if (state.phase !== 'outcome') return;
+        busy = true;
+        await ui.leavePuppet();
+        eng.next(state);
+        if ((state.news || []).some((n) => n.alert)) audio.play('dramaAlert');
       },
       pick(b) {
         ui.local.item = b.dataset.id;

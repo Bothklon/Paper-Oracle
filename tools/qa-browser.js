@@ -77,7 +77,7 @@ async function audit(page, where) {
   r.small.forEach((s) => report(where.split(' ')[0], 'small touch target ' + s));
 }
 
-const PICK = ['[data-act=bribe-yes]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'DEAL'];
+const PICK = ['[data-act=bribe-yes]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'DECIDE', 'DEAL'];
 
 async function playThrough(page, where, seed) {
   let n = 0, shots = new Set();
@@ -94,6 +94,13 @@ async function playThrough(page, where, seed) {
         if (await page.$('[data-act=read]')) {
           const types = ['truth', 'flatter', 'scare'];
           await page.click('[data-act=read][data-type=' + types[Math.floor(rnd() * 3)] + ']'); clicked = true;
+        }
+      } else if (sel === 'DECIDE') {
+        if (await page.$('[data-act=endq]')) {
+          const canOffer = await page.$('[data-act=offer]:not([disabled])');
+          if (canOffer && rnd() < 0.6) await canOffer.click();
+          else { await page.click('[data-act=endq]'); await page.waitForTimeout(600); }
+          clicked = true;
         }
       } else if (sel === 'DEAL') {
         if (await page.$('[data-act=letgo]')) {
@@ -196,6 +203,37 @@ async function forceState(page, mutate) {
         await forceState(page, 's.phase = "ended"; s.ending = "' + ending + '";');
         await audit(page, where + ' ending-' + ending);
         await page.screenshot({ path: path.join(OUT, where + '_ending_' + ending + '.png') });
+      }
+      // story chapter + decide step + card-effect ribbon
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.drama = 55; s.seen = { kong_admin: 1 }; s.arcs = { kong_admin: { memo: ["truth", "nooffer"] } };');
+      await page.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem('karmaClinic.save.v1'));
+        s.prevQueue = []; localStorage.setItem('karmaClinic.save.v1', JSON.stringify(s));
+      });
+      await page.click('[data-act=openday]');
+      await page.waitForTimeout(700);
+      for (let i = 0; i < 3; i++) await page.click('[data-act=flip][data-i="' + i + '"]').catch(() => {});
+      await page.waitForTimeout(800);
+      await audit(page, where + ' consult-ribbon');
+      await page.screenshot({ path: path.join(OUT, where + '_consult_ribbon.png') });
+      await page.click('[data-act=read][data-type=scare]');
+      await page.waitForTimeout(700);
+      if (!(await page.$('[data-act=endq]'))) report(where, 'decide step did not appear after a reading');
+      await audit(page, where + ' decide');
+      await page.screenshot({ path: path.join(OUT, where + '_decide.png') });
+      await forceState(page, 's.phase = "consult"; s.visit.customerId = "kong_admin"; s.visit.chapter = 1; s.visit.branch = 0; s.visit.variant = -1; s.visit.arrive = null; s.drama = 60;');
+      await audit(page, where + ' chapter2');
+      await page.screenshot({ path: path.join(OUT, where + '_chapter2.png') });
+      // netizen feed with every themed post type
+      await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.lastRent = 250; s.news = [' +
+        '{ key: "spyExpose", generic: true, customerId: "kong_admin", alert: true },' +
+        '{ feed: "ripoff", v: 1, customerId: "jie_meow", chapter: 1, branch: -1, itemId: "sampeng_gem", price: 5196 },' +
+        '{ key: "scam", customerId: "nut_crypto", chapter: 2, branch: 0, variant: -1 }];');
+      await audit(page, where + ' feed');
+      await page.screenshot({ path: path.join(OUT, where + '_feed.png') });
+      for (const f of ['praise', 'watch', 'quiet', 'flop', 'hushed']) {
+        await forceState(page, 's.phase = "dayEnd"; s.news = [{ feed: "' + f + '", v: 0, customerId: "jack_win", chapter: 1 }, { feed: "' + f + '", v: 1, customerId: "ann_clinic" }, { key: "truth", customerId: "sergeant_pe", chapter: 1, variant: 1 }];');
+        await audit(page, where + ' feed-' + f);
       }
       // bribe + prep at tier 4 + endless badge
       await forceState(page, 's.phase = "bribe"; s.bribeReturn = "dayEnd"; s.ending = null; s.drama = 100; s.money = 12345;');

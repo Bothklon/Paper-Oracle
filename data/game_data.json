@@ -33,7 +33,7 @@
   "rules": {
     "reading": {
       "truth": {
-        "rep": 4,
+        "rep": 3,
         "drama": -3,
         "tipShare": 0,
         "feeShare": 1
@@ -51,7 +51,7 @@
         "feeShare": 0
       },
       "truthFragileBad": {
-        "rep": 1
+        "rep": 0
       },
       "truthSpy": {
         "rep": 20,
@@ -87,6 +87,28 @@
     "spyExpose": {
       "drama": 35,
       "rep": -15
+    },
+    "fortune": {
+      "good": {
+        "truthRep": 1,
+        "truthDrama": -2,
+        "matchChance": 10
+      },
+      "neutral": {},
+      "bad": {
+        "scareChance": 15,
+        "scareSaleDrama": 5
+      }
+    },
+    "queue": {
+      "longArcBoost": 1
+    },
+    "feed": {
+      "minPosts": 2,
+      "maxPosts": 3,
+      "dramaSpike": 15,
+      "riskyItemDrama": 12,
+      "quietSkips": 2
     }
   },
   "shrineTiers": [
@@ -458,17 +480,12 @@
       }
     },
     {
-      "id": "jae_meow",
-      "minTier": 2,
+      "id": "jie_meow",
+      "minTier": 1,
       "category": "money",
-      "realFortune": "neutral",
       "name": {
         "th": "เจ๊เหมียว แม่ค้าไลฟ์สด",
         "en": "Meow the Live Seller"
-      },
-      "intro": {
-        "th": "ยอดคนดูตกเหลือ 3 คน ต้องแก้ฮวงจุ้ยด่วน!",
-        "en": "My live stream dropped to 3 viewers. Fix my feng shui!"
       },
       "avatar": {
         "build": "woman",
@@ -483,59 +500,248 @@
         ],
         "prop": "ringlight"
       },
-      "clues": [
+      "chapters": [
         {
-          "id": "rings",
-          "x": 25,
-          "y": 64,
-          "tag": "rich",
-          "desc": {
-            "th": "แหวนเพชรครบทุกนิ้ว",
-            "en": "Diamond rings on every finger"
+          "intro": {
+            "th": "ยอดคนดูตกเหลือ 3 คน ต้องแก้ฮวงจุ้ยด่วน!",
+            "en": "My live stream dropped to 3 viewers. Fix my feng shui!"
+          },
+          "clues": [
+            {
+              "id": "rings",
+              "x": 25,
+              "y": 64,
+              "tag": "rich",
+              "desc": {
+                "th": "แหวนเพชรครบทุกนิ้ว",
+                "en": "Diamond rings on every finger"
+              }
+            },
+            {
+              "id": "light",
+              "x": 82,
+              "y": 37,
+              "tag": "gullible",
+              "desc": {
+                "th": "ไฟไลฟ์สั่นตามมือ",
+                "en": "Her ring light shakes with her hand"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เจ๊เหมียวลดราคาตามคำแนะนำ ยอดขายขยับนิดหน่อย",
+              "en": "Meow cut prices as advised. Sales went up a little."
+            },
+            "flatter": {
+              "th": "เจ๊เหมียวไลฟ์ 10 ชั่วโมงรวด คนดูยังเท่าเดิม",
+              "en": "Meow streamed 10 hours straight. Same 3 viewers."
+            },
+            "scam": {
+              "th": "เจ๊เหมียวโชว์ของขลังกลางไลฟ์ คนดูพุ่งสามพัน!",
+              "en": "Meow showed the charm on stream. Viewers hit 3,000!"
+            },
+            "fail": {
+              "th": "เจ๊เหมียวไลฟ์ด่า 'ตำหนักนี้ขายแพงกว่าเจ๊อีก!'",
+              "en": "Meow ranted live: 'They overcharge more than I do!'"
+            }
+          },
+          "realFortune": "neutral"
+        },
+        {
+          "realFortune": "good",
+          "intro": {
+            "th": "ไลฟ์ยังเงียบ แต่มีคนเม้นต์ 'เจ๊ไปดูดวงมาเหรอ'",
+            "en": "Still quiet. One comment: 'Did auntie see a psychic?'"
+          },
+          "clues": [
+            {
+              "id": "rings",
+              "x": 25,
+              "y": 64,
+              "tag": "rich",
+              "desc": {
+                "th": "แหวนเพชรเพิ่มมาอีกวง",
+                "en": "One more diamond ring than last time"
+              }
+            },
+            {
+              "id": "light",
+              "x": 82,
+              "y": 37,
+              "tag": "believer",
+              "desc": {
+                "th": "แปะยันต์ไว้หลังไฟไลฟ์",
+                "en": "A yantra taped behind her ring light"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "prev": [
+                  "sold4x"
+                ]
+              },
+              "intro": {
+                "th": "ของขลังแพงหูฉี่ คนดูเพิ่มจริง แต่ทัวร์ลงว่าเจ๊โดนหลอก!",
+                "en": "The pricey charm got me viewers... and a 'you got scammed' tour."
+              }
+            },
+            {
+              "when": {
+                "prev": [
+                  "sold"
+                ]
+              },
+              "intro": {
+                "th": "วางของขลังหน้ากล้อง ยอดเด้ง! ขอชุดสองเลยอาจารย์",
+                "en": "Charm on camera, views exploded! Sell me round two."
+              }
+            },
+            {
+              "when": {
+                "prev": [
+                  "truth"
+                ]
+              },
+              "intro": {
+                "th": "ลดราคาตามที่บอก คนดูชมว่าเจ๊จริงใจ แต่กำไรหดนะ",
+                "en": "Cut prices like you said. Viewers love me. Margins don't."
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เจ๊เหมียวไลฟ์ขอบคุณ 'อาจารย์พูดตรง ยอดไม่ปังแต่ใจปัง'",
+              "en": "Meow thanked you live: 'Honest oracle. Sales meh, heart full.'"
+            },
+            "flatter": {
+              "th": "เจ๊เหมียวประกาศ 'อาจารย์บอกปังแน่' แล้วสต็อกของเพิ่มสามเท่า",
+              "en": "Meow: 'The oracle says boom!' Then tripled her stock."
+            },
+            "scam": {
+              "th": "เจ๊เหมียวแกะกล่องของขลังกลางไลฟ์ คนแห่ถาม 'ตำหนักไหนคะ'",
+              "en": "Meow unboxed your charm live. Chat: 'Which shrine??'"
+            },
+            "fail": {
+              "th": "เจ๊เหมียวรีวิวสด 'ตำหนักนี้ขายแพงกว่าของในไลฟ์เจ๊อีก'",
+              "en": "Meow live-reviewed you: 'Pricier than MY stream.'"
+            }
           }
         },
         {
-          "id": "light",
-          "x": 82,
-          "y": 37,
-          "tag": "gullible",
-          "desc": {
-            "th": "ไฟไลฟ์สั่นตามมือ",
-            "en": "Her ring light shakes with her hand"
+          "realFortune": "neutral",
+          "intro": {
+            "th": "ยอดปังยาวสามเดือน! เจ๊มาแก้บน แถมอยากได้ของไปขายต่อ",
+            "en": "Three months of booming sales! Here to thank the spirits... and restock."
+          },
+          "clues": [
+            {
+              "id": "rings",
+              "x": 25,
+              "y": 64,
+              "tag": "rich",
+              "desc": {
+                "th": "แหวนเต็มมือจนงอนิ้วไม่ได้",
+                "en": "So many rings she can't bend her fingers"
+              }
+            },
+            {
+              "id": "light",
+              "x": 82,
+              "y": 37,
+              "tag": "gullible",
+              "desc": {
+                "th": "ไฟไลฟ์เปิดค้าง 'คนดูรออยู่ค่ะ'",
+                "en": "Ring light still on: 'My viewers are waiting'"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "prev": [
+                  "sold4x"
+                ]
+              },
+              "realFortune": "bad",
+              "intro": {
+                "th": "ทัวร์ลงไลฟ์ทุกคืน... ขอพิธีปิดจ็อบจบดราม่าทีเถอะ",
+                "en": "Hate tours every night... I need a ritual to end the drama."
+              },
+              "clues": [
+                {
+                  "id": "rings",
+                  "x": 25,
+                  "y": 64,
+                  "tag": "rich",
+                  "desc": {
+                    "th": "ถอดแหวนออกครึ่งนึง 'กันโดนด่า'",
+                    "en": "Took half the rings off 'to avoid comments'"
+                  }
+                },
+                {
+                  "id": "light",
+                  "x": 82,
+                  "y": 37,
+                  "tag": "fragile",
+                  "desc": {
+                    "th": "ไฟไลฟ์ปิดสนิท ตาบวมเหมือนร้องไห้",
+                    "en": "Ring light off. Eyes puffy from crying"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "prev": [
+                  "truth",
+                  "nooffer"
+                ]
+              },
+              "realFortune": "good",
+              "intro": {
+                "th": "เจ๊เปิดเพจขายเองแล้ว! มาขอฤกษ์ตัดริบบิ้นค่ะ",
+                "en": "I opened my own shop page! Pick me a lucky launch time."
+              },
+              "arrive": {
+                "rep": 3,
+                "note": {
+                  "th": "เจ๊เหมียวแท็กตำหนักในเพจใหม่ บารมี +3",
+                  "en": "Meow tagged your shrine on her new page. Merit +3"
+                }
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เจ๊เหมียวปิดไลฟ์ฉบับจริงใจ 'อาจารย์สอนให้ขายของจริง ไม่ใช่ขายฝัน'",
+              "en": "Meow's farewell stream: 'The oracle taught me to sell goods, not dreams.'"
+            },
+            "flatter": {
+              "th": "เจ๊เหมียวไลฟ์ 'ปีหน้าเจ๊รวยกว่านี้ อาจารย์ยืนยัน' คนดูกดหัวเราะ 2 พัน",
+              "en": "Meow: 'Richer next year, the oracle swore.' 2k laugh reacts."
+            },
+            "scam": {
+              "th": "เจ๊เหมียวเปิดพรีออเดอร์ 'ของขลังรุ่นเจ๊เหมียว' แข่งกับตำหนักซะเลย",
+              "en": "Meow launched 'Meow-brand charms'. You now have a rival."
+            },
+            "fail": {
+              "th": "เจ๊เหมียวบล็อกตำหนักจากทุกแพลตฟอร์ม 'จบกันแค่นี้'",
+              "en": "Meow blocked your shrine on every platform. 'We're done.'"
+            }
           }
         }
-      ],
-      "news": {
-        "truth": {
-          "th": "เจ๊เหมียวลดราคาตามคำแนะนำ ยอดขายขยับนิดหน่อย",
-          "en": "Meow cut prices as advised. Sales went up a little."
-        },
-        "flatter": {
-          "th": "เจ๊เหมียวไลฟ์ 10 ชั่วโมงรวด คนดูยังเท่าเดิม",
-          "en": "Meow streamed 10 hours straight. Same 3 viewers."
-        },
-        "scam": {
-          "th": "เจ๊เหมียวโชว์ของขลังกลางไลฟ์ คนดูพุ่งสามพัน!",
-          "en": "Meow showed the charm on stream. Viewers hit 3,000!"
-        },
-        "fail": {
-          "th": "เจ๊เหมียวไลฟ์ด่า 'ตำหนักนี้ขายแพงกว่าเจ๊อีก!'",
-          "en": "Meow ranted live: 'They overcharge more than I do!'"
-        }
-      }
+      ]
     },
     {
-      "id": "khun_nat",
+      "id": "nut_crypto",
       "minTier": 2,
       "category": "money",
-      "realFortune": "bad",
       "name": {
         "th": "คุณนัท นักเทรดคริปโต",
         "en": "Nat the Crypto Trader"
-      },
-      "intro": {
-        "th": "พอร์ตแดงมาครึ่งปีแล้ว กราฟมันจะกลับตัววันไหนครับ?",
-        "en": "Half a year in the red. When does the chart turn?"
       },
       "avatar": {
         "build": "man",
@@ -551,46 +757,334 @@
         ],
         "prop": "laptop"
       },
-      "clues": [
+      "chapters": [
         {
-          "id": "watch",
-          "x": 24,
-          "y": 60,
-          "tag": "rich",
-          "desc": {
-            "th": "นาฬิกาหรูเรือนละแสน",
-            "en": "A very expensive watch"
+          "intro": {
+            "th": "พอร์ตแดงมาครึ่งปีแล้ว กราฟมันจะกลับตัววันไหนครับ?",
+            "en": "Half a year in the red. When does the chart turn?"
+          },
+          "clues": [
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูเรือนละแสน",
+                "en": "A very expensive watch"
+              }
+            },
+            {
+              "id": "nails",
+              "x": 74,
+              "y": 65,
+              "tag": "fragile",
+              "desc": {
+                "th": "กัดเล็บจนแหว่ง",
+                "en": "Nails bitten to the quick"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "คุณนัทตัดขาดทุน แล้วไปนอนเต็มอิ่มครั้งแรกในรอบปี",
+              "en": "Nat cut his losses and slept well for the first time in a year."
+            },
+            "flatter": {
+              "th": "คุณนัทกู้มาเติมพอร์ต 'อาจารย์บอกว่าพรุ่งนี้ขึ้น'",
+              "en": "Nat borrowed more: 'The oracle says it pumps tomorrow.'"
+            },
+            "scam": {
+              "th": "คุณนัทวางหินบนคีย์บอร์ด เหรียญเด้ง 3% คนในกลุ่มแห่ซื้อตาม",
+              "en": "Nat put the stone on his keyboard. +3%. The group copied him."
+            },
+            "fail": {
+              "th": "คุณนัท: 'ผมขาดทุนพอแล้ว ไม่ต้องมาขูดเพิ่ม'",
+              "en": "Nat: 'I've lost enough already, thanks.'"
+            }
+          },
+          "realFortune": "bad"
+        },
+        {
+          "realFortune": "bad",
+          "intro": {
+            "th": "ตลาดสวิงจนมือลั่น กดผิดไปสองรอบแล้วครับ",
+            "en": "The market swung so hard I fat-fingered twice."
+          },
+          "clues": [
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "gullible",
+              "desc": {
+                "th": "นาฬิกาตั้งปลุกทุกชั่วโมงไว้ดูกราฟ",
+                "en": "Watch alarm set hourly to check charts"
+              }
+            },
+            {
+              "id": "nails",
+              "x": 74,
+              "y": 65,
+              "tag": "fragile",
+              "desc": {
+                "th": "เล็บกัดจนไม่เหลือแล้ว",
+                "en": "No nails left to bite"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "prev": [
+                  "truth"
+                ]
+              },
+              "realFortune": "neutral",
+              "intro": {
+                "th": "ตัดขาดทุนตามที่บอก ตลาดดันเด้งต่อหน้า... ใจสั่นครับ",
+                "en": "Cut losses like you said. Then it pumped. I'm shaking."
+              },
+              "clues": [
+                {
+                  "id": "watch",
+                  "x": 24,
+                  "y": 60,
+                  "tag": "rich",
+                  "desc": {
+                    "th": "นาฬิกาหรูยังอยู่ ไม่ได้ขาย",
+                    "en": "Still has the luxury watch"
+                  }
+                },
+                {
+                  "id": "nails",
+                  "x": 74,
+                  "y": 65,
+                  "tag": "fragile",
+                  "desc": {
+                    "th": "มือสั่นจนถือแก้วน้ำไม่อยู่",
+                    "en": "Hands too shaky to hold a glass"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "prev": [
+                  "flatter"
+                ]
+              },
+              "realFortune": "bad",
+              "intro": {
+                "th": "ถือต่อตามที่บอก กู้มาเติมอีกก้อน กราฟลงต่อครับ",
+                "en": "Held like you said. Borrowed more. It kept dumping."
+              },
+              "clues": [
+                {
+                  "id": "watch",
+                  "x": 24,
+                  "y": 60,
+                  "tag": "broke",
+                  "desc": {
+                    "th": "รอยนาฬิกาที่ข้อมือ ตัวนาฬิกาไปโรงจำนำแล้ว",
+                    "en": "A tan line where the watch was. It's at the pawnshop"
+                  }
+                },
+                {
+                  "id": "nails",
+                  "x": 74,
+                  "y": 65,
+                  "tag": "gullible",
+                  "desc": {
+                    "th": "ใส่เสื้อลาย 'HODL' ตัวเดิมสามวัน",
+                    "en": "Same 'HODL' shirt three days running"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "prev": [
+                  "sold",
+                  "sold4x"
+                ]
+              },
+              "realFortune": "good",
+              "intro": {
+                "th": "วางหินบนคีย์บอร์ด เขียวสามวัน! ผมเชื่อแล้วครับ",
+                "en": "Stone on the keyboard, three green days. I believe now."
+              },
+              "clues": [
+                {
+                  "id": "watch",
+                  "x": 24,
+                  "y": 60,
+                  "tag": "rich",
+                  "desc": {
+                    "th": "นาฬิกาเรือนใหม่ ซื้อฉลองกำไร",
+                    "en": "A new watch to celebrate gains"
+                  }
+                },
+                {
+                  "id": "nails",
+                  "x": 74,
+                  "y": 65,
+                  "tag": "believer",
+                  "desc": {
+                    "th": "ห้อยหินมงคลเพิ่มอีกสองเม็ด",
+                    "en": "Two more lucky stones on a string"
+                  }
+                }
+              ]
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "คุณนัทโพสต์ 'ตัดใจได้แล้ว พอร์ตเล็กลงแต่หลับลึกขึ้น'",
+              "en": "Nat: 'Smaller portfolio, deeper sleep. Worth it.'"
+            },
+            "flatter": {
+              "th": "คุณนัททวีต 'อาจารย์บอกถือต่อ' ใต้กราฟแดงยาวเหมือนพรมแดง",
+              "en": "Nat tweets 'Oracle says hold' under a chart red as a carpet."
+            },
+            "scam": {
+              "th": "คุณนัทตั้งกลุ่ม 'เทรดตามหินมงคล' สมาชิกพุ่งสามร้อยคนในคืนเดียว",
+              "en": "Nat started a 'Trade by Lucky Stone' group. 300 members overnight."
+            },
+            "fail": {
+              "th": "คุณนัท: 'ผมเหลือเงินพอซื้อมาม่า ไม่ใช่ของขลังครับ'",
+              "en": "Nat: 'I can afford instant noodles, not charms.'"
+            }
           }
         },
         {
-          "id": "nails",
-          "x": 74,
-          "y": 65,
-          "tag": "fragile",
-          "desc": {
-            "th": "กัดเล็บจนแหว่ง",
-            "en": "Nails bitten to the quick"
+          "realFortune": "neutral",
+          "intro": {
+            "th": "พอร์ตกลับมาเท่าทุน ผมขอแค่นอนหลับครับ",
+            "en": "Portfolio's back to even. I just want to sleep."
+          },
+          "clues": [
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูเรือนเดิม ตั้งเวลานอนแล้ว",
+                "en": "Same luxury watch, now with a bedtime alarm"
+              }
+            },
+            {
+              "id": "nails",
+              "x": 74,
+              "y": 65,
+              "tag": "fragile",
+              "desc": {
+                "th": "เล็บเริ่มงอกแต่ยังแหว่ง",
+                "en": "Nails growing back, still ragged"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "prev": [
+                  "truth",
+                  "nooffer"
+                ]
+              },
+              "realFortune": "good",
+              "intro": {
+                "th": "ผมเลิกเทรดแล้ว ไปปลูกผักครับ ขอดูดวงชีวิตใหม่",
+                "en": "Quit trading. Growing vegetables now. Read my new life."
+              },
+              "clues": [
+                {
+                  "id": "watch",
+                  "x": 24,
+                  "y": 60,
+                  "tag": "broke",
+                  "desc": {
+                    "th": "ขายนาฬิกาไปซื้อที่ดินแปลงเล็ก",
+                    "en": "Sold the watch for a tiny plot of land"
+                  }
+                },
+                {
+                  "id": "nails",
+                  "x": 74,
+                  "y": 65,
+                  "tag": "fragile",
+                  "desc": {
+                    "th": "มือเปื้อนดิน ยิ้มแต่ตายังล้า",
+                    "en": "Soil on his hands, smiling but tired"
+                  }
+                }
+              ],
+              "arrive": {
+                "rep": 3,
+                "note": {
+                  "th": "คุณนัทโพสต์ 'อาจารย์ช่วยให้ผมเลิกได้' บารมี +3",
+                  "en": "Nat posted 'The oracle helped me quit.' Merit +3"
+                }
+              }
+            },
+            {
+              "when": {
+                "prev": [
+                  "sold",
+                  "sold4x",
+                  "flatter"
+                ]
+              },
+              "realFortune": "bad",
+              "intro": {
+                "th": "ได้บทเรียนแล้ว... แต่ขอของขลังไว้ล่าก้อนสุดท้าย",
+                "en": "Lesson learned... but one last charm for the big one."
+              },
+              "clues": [
+                {
+                  "id": "watch",
+                  "x": 24,
+                  "y": 60,
+                  "tag": "rich",
+                  "desc": {
+                    "th": "กดดูราคาเหรียญบนนาฬิกาไม่หยุด",
+                    "en": "Checking coin prices on his smartwatch nonstop"
+                  }
+                },
+                {
+                  "id": "nails",
+                  "x": 74,
+                  "y": 65,
+                  "tag": "gullible",
+                  "desc": {
+                    "th": "สักคำว่า 'TO THE MOON' ที่ข้อมือ",
+                    "en": "A fresh 'TO THE MOON' tattoo on his wrist"
+                  }
+                }
+              ]
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "คุณนัทเปิดเพจผักออร์แกนิก 'กราฟเดียวที่ผมดูตอนนี้คือความสูงต้นกะเพรา'",
+              "en": "Nat's organic farm page: 'The only chart I watch now is basil height.'"
+            },
+            "flatter": {
+              "th": "คุณนัท: 'อาจารย์บอกรอบนี้รอบสุดท้าย' (เป็นรอบสุดท้ายครั้งที่ 9)",
+              "en": "Nat: 'Oracle says this is the last round.' (Last round #9.)"
+            },
+            "scam": {
+              "th": "คุณนัทวางของขลังไว้ข้างจอสามจอ เพื่อนในกลุ่มขอซื้อต่อราคาสองเท่า",
+              "en": "Nat put the charm between his three monitors. The group offers double for it."
+            },
+            "fail": {
+              "th": "คุณนัทปิดพอร์ต ปิดแอป ปิดเฟซ 'ไม่ต้องขายอะไรผมแล้ว'",
+              "en": "Nat closed his portfolio, his app and his Facebook. 'Stop selling to me.'"
+            }
           }
         }
-      ],
-      "news": {
-        "truth": {
-          "th": "คุณนัทตัดขาดทุน แล้วไปนอนเต็มอิ่มครั้งแรกในรอบปี",
-          "en": "Nat cut his losses and slept well for the first time in a year."
-        },
-        "flatter": {
-          "th": "คุณนัทกู้มาเติมพอร์ต 'อาจารย์บอกว่าพรุ่งนี้ขึ้น'",
-          "en": "Nat borrowed more: 'The oracle says it pumps tomorrow.'"
-        },
-        "scam": {
-          "th": "คุณนัทวางหินบนคีย์บอร์ด เหรียญเด้ง 3% คนในกลุ่มแห่ซื้อตาม",
-          "en": "Nat put the stone on his keyboard. +3%. The group copied him."
-        },
-        "fail": {
-          "th": "คุณนัท: 'ผมขาดทุนพอแล้ว ไม่ต้องมาขูดเพิ่ม'",
-          "en": "Nat: 'I've lost enough already, thanks.'"
-        }
-      }
+      ]
     },
     {
       "id": "nong_fah",
@@ -726,17 +1220,12 @@
       }
     },
     {
-      "id": "khun_kong",
+      "id": "kong_admin",
       "minTier": 2,
       "category": "work",
-      "realFortune": "neutral",
       "name": {
         "th": "คุณก้อง แอดมินเพจแฉ",
         "en": "Kong, Secret Page Admin"
-      },
-      "intro": {
-        "th": "อยากรู้ว่าตำหนักนี้ของจริงไหมครับ จัดชุดใหญ่มาเลย",
-        "en": "Let's see if this place is legit. Give me the full set."
       },
       "avatar": {
         "build": "man",
@@ -751,46 +1240,248 @@
         ],
         "prop": "none"
       },
-      "clues": [
+      "chapters": [
         {
-          "id": "mic",
-          "x": 40,
-          "y": 50,
-          "tag": "spy",
-          "desc": {
-            "th": "ไมค์จิ๋วติดปกเสื้อ!",
-            "en": "A tiny mic on his lapel!"
+          "intro": {
+            "th": "อยากรู้ว่าตำหนักนี้ของจริงไหมครับ จัดชุดใหญ่มาเลย",
+            "en": "Let's see if this place is legit. Give me the full set."
+          },
+          "clues": [
+            {
+              "id": "mic",
+              "x": 40,
+              "y": 50,
+              "tag": "spy",
+              "desc": {
+                "th": "ไมค์จิ๋วติดปกเสื้อ!",
+                "en": "A tiny mic on his lapel!"
+              }
+            },
+            {
+              "id": "shoes",
+              "x": 58,
+              "y": 92,
+              "tag": "rich",
+              "desc": {
+                "th": "รองเท้าหนังแบรนด์เนม",
+                "en": "Designer leather shoes"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เพจดังโพสต์ 'ตำหนักนี้พูดตรง ไม่ขายของ ของจริง!'",
+              "en": "Big page: 'This oracle is honest. The real deal!'"
+            },
+            "flatter": {
+              "th": "เพจดังโพสต์ 'หมอดูปากหวาน ไม่ฟันธงอะไรเลย'",
+              "en": "Big page: 'Sweet talker. Says nothing concrete.'"
+            },
+            "scam": {
+              "th": "คลิปหลุด! 'ตำหนักนี้ขายของขลังปลอม' ยอดแชร์ทะลุหมื่น",
+              "en": "LEAKED: 'Oracle sells fake charms.' 10k shares."
+            },
+            "fail": {
+              "th": "เพจดังโพสต์ 'ตำหนักนี้พยายามขายของแพง แต่ไม่สำเร็จ'",
+              "en": "Big page: 'They tried to upsell me. Nice try.'"
+            }
+          },
+          "realFortune": "neutral"
+        },
+        {
+          "realFortune": "neutral",
+          "intro": {
+            "th": "ผมกลับมาแล้ว คราวนี้พาตากล้องมาด้วยครับ",
+            "en": "I'm back. Brought a camera guy this time."
+          },
+          "clues": [
+            {
+              "id": "pen",
+              "x": 40,
+              "y": 50,
+              "tag": "spy",
+              "desc": {
+                "th": "ปากกาในกระเป๋าเสื้อมีไฟแดงกระพริบ",
+                "en": "The pen in his pocket has a blinking red light"
+              }
+            },
+            {
+              "id": "shoes",
+              "x": 58,
+              "y": 92,
+              "tag": "rich",
+              "desc": {
+                "th": "รองเท้าคู่ใหม่ ยังไม่แกะป้าย",
+                "en": "New designer shoes, tag still on"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "dramaMin": 50
+              },
+              "intro": {
+                "th": "เกจดราม่าตำหนักนี้พุ่งนะครับ ผมมีคลิปอยู่ในมือ",
+                "en": "Your drama meter's spiking. I've got footage."
+              },
+              "arrive": {
+                "drama": 5,
+                "note": {
+                  "th": "คุณก้องไลฟ์สดหน้าตำหนัก แฉ +5",
+                  "en": "Kong is streaming outside your shrine. Exposure +5"
+                }
+              }
+            },
+            {
+              "when": {
+                "prev": [
+                  "sold",
+                  "sold4x"
+                ]
+              },
+              "intro": {
+                "th": "ของขลังที่ขายผมไป ผมส่งแล็บตรวจแล้วนะครับ",
+                "en": "That charm you sold me? I sent it to a lab."
+              }
+            },
+            {
+              "when": {
+                "prev": [
+                  "truth"
+                ]
+              },
+              "intro": {
+                "th": "รอบก่อนพูดตรงจนผมงง วันนี้ขอลองอีกยกครับ",
+                "en": "Last time you were honest. Suspicious. Round two."
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เพจแฉโพสต์ 'ลองสองรอบแล้ว ตำหนักนี้ไม่ขายของจริงๆ' คนในเม้นต์ผิดหวัง",
+              "en": "Exposé page: 'Tested twice. They really don't upsell.' Comments disappointed."
+            },
+            "flatter": {
+              "th": "เพจแฉโพสต์ 'หมอดูเอาใจเก่งกว่าแฟนผมอีก' ยอดไลก์ถล่มทลาย",
+              "en": "Exposé page: 'This oracle flatters better than my girlfriend.' Likes explode."
+            },
+            "scam": {
+              "th": "เพจแฉปล่อย EP.2 'ซื้อของขลังรอบสอง ยังไม่ขลังเหมือนเดิม'",
+              "en": "Exposé page drops EP.2: 'Bought a second charm. Still not magic.'"
+            },
+            "fail": {
+              "th": "เพจแฉโพสต์ 'ตำหนักพยายามขายผมอีกแล้ว ผมเดินออกมาพร้อมคลิป'",
+              "en": "Exposé page: 'They tried to upsell me AGAIN. I left with the clip.'"
+            }
           }
         },
         {
-          "id": "shoes",
-          "x": 58,
-          "y": 92,
-          "tag": "rich",
-          "desc": {
-            "th": "รองเท้าหนังแบรนด์เนม",
-            "en": "Designer leather shoes"
+          "realFortune": "neutral",
+          "intro": {
+            "th": "คลิปผมยังไม่ปังครับ... ขอหาหลักฐานอีกรอบสุดท้าย",
+            "en": "My clip hasn't blown up yet. One last hunt for proof."
+          },
+          "clues": [
+            {
+              "id": "mic",
+              "x": 40,
+              "y": 50,
+              "tag": "spy",
+              "desc": {
+                "th": "ไมค์ตัวใหม่ใหญ่กว่าเดิม ไม่แอบแล้ว",
+                "en": "A bigger mic now. Not even hiding it"
+              }
+            },
+            {
+              "id": "shoes",
+              "x": 58,
+              "y": 92,
+              "tag": "rich",
+              "desc": {
+                "th": "รองเท้าลิมิเต็ดจากสปอนเซอร์เพจ",
+                "en": "Limited sneakers from his page's sponsor"
+              }
+            }
+          ],
+          "branches": [
+            {
+              "when": {
+                "repMin": 60,
+                "dramaMax": 40
+              },
+              "realFortune": "bad",
+              "intro": {
+                "th": "ผมยอมแล้วครับ ตำหนักนี้ของจริง ขอดูดวงจริงๆ สักที",
+                "en": "Fine. You're legit. Read my real fortune for once."
+              },
+              "clues": [
+                {
+                  "id": "mic",
+                  "x": 40,
+                  "y": 50,
+                  "tag": "fragile",
+                  "desc": {
+                    "th": "ถอดไมค์ทิ้งไว้บนโต๊ะ มือสั่นนิดๆ",
+                    "en": "Mic unclipped on the table, hands shaking"
+                  }
+                },
+                {
+                  "id": "shoes",
+                  "x": 58,
+                  "y": 92,
+                  "tag": "rich",
+                  "desc": {
+                    "th": "รองเท้าแบรนด์เนมคู่เดิม ขาดนิดหน่อย",
+                    "en": "The same designer shoes, a bit scuffed now"
+                  }
+                }
+              ],
+              "arrive": {
+                "rep": 5,
+                "note": {
+                  "th": "คุณก้องโพสต์ 'ยอมใจตำหนักนี้' บารมี +5",
+                  "en": "Kong posted 'I respect this shrine.' Merit +5"
+                }
+              }
+            },
+            {
+              "when": {
+                "dramaMin": 60
+              },
+              "intro": {
+                "th": "คืนนี้ผมไลฟ์ปิดจ็อบ ตำหนักนี้ดังแน่ครับ",
+                "en": "Going live tonight. Your shrine's about to trend."
+              },
+              "arrive": {
+                "drama": 10,
+                "note": {
+                  "th": "คุณก้องโพสต์ทีเซอร์ 'คืนนี้เจอกัน' แฉ +10",
+                  "en": "Kong posted a teaser: 'Tonight.' Exposure +10"
+                }
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "เพจแฉโพสต์ปิดซีรีส์ 'สามรอบ ไม่เจออะไร ผมขอโทษตำหนักนี้'",
+              "en": "Exposé finale: 'Three visits, nothing found. I apologise to this shrine.'"
+            },
+            "flatter": {
+              "th": "เพจแฉปิดซีรีส์ 'หมอดูปากหวาน แต่ก็ไม่ผิดกฎหมายนะ' คนดูงงกันทั้งเพจ",
+              "en": "Exposé finale: 'Sweet talker, but technically legal.' Fans confused."
+            },
+            "scam": {
+              "th": "เพจแฉปล่อยตอนจบ 'ซื้อของขลังครบเซ็ต ใบเสร็จยาวกว่าคลิป'",
+              "en": "Exposé finale: 'Bought the full set. The receipt is longer than the video.'"
+            },
+            "fail": {
+              "th": "เพจแฉปิดซีรีส์ 'ตำหนักนี้ขายไม่ออก แต่ยังพยายาม ให้คะแนนความอึด'",
+              "en": "Exposé finale: 'Can't close a sale, never gives up. 10/10 stamina.'"
+            }
           }
         }
-      ],
-      "news": {
-        "truth": {
-          "th": "เพจดังโพสต์ 'ตำหนักนี้พูดตรง ไม่ขายของ ของจริง!'",
-          "en": "Big page: 'This oracle is honest. The real deal!'"
-        },
-        "flatter": {
-          "th": "เพจดังโพสต์ 'หมอดูปากหวาน ไม่ฟันธงอะไรเลย'",
-          "en": "Big page: 'Sweet talker. Says nothing concrete.'"
-        },
-        "scam": {
-          "th": "คลิปหลุด! 'ตำหนักนี้ขายของขลังปลอม' ยอดแชร์ทะลุหมื่น",
-          "en": "LEAKED: 'Oracle sells fake charms.' 10k shares."
-        },
-        "fail": {
-          "th": "เพจดังโพสต์ 'ตำหนักนี้พยายามขายของแพง แต่ไม่สำเร็จ'",
-          "en": "Big page: 'They tried to upsell me. Nice try.'"
-        }
-      }
+      ]
     },
     {
       "id": "sia_peng",
@@ -995,6 +1686,548 @@
       }
     },
     {
+      "id": "jack_win",
+      "minTier": 1,
+      "category": "luck",
+      "name": {
+        "th": "พี่แจ็ค วินมอเตอร์ไซค์สายมู",
+        "en": "Jack the Mystic Moto-Taxi"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#B97D52",
+        "hair": "short",
+        "hairColor": "#1E1714",
+        "outfit": "vest",
+        "outfitColor": "#D9782D",
+        "accent": "#F4ECD8",
+        "pants": "#2F3A4F",
+        "acc": [
+          "amulets"
+        ],
+        "prop": "helmet"
+      },
+      "chapters": [
+        {
+          "realFortune": "neutral",
+          "intro": {
+            "th": "เกือบเฉี่ยวรถตอนรับคนหน้าซอย เลขทะเบียนผมอาถรรพ์ไหมพี่",
+            "en": "Nearly crashed at the soi mouth. Is my plate number cursed?"
+          },
+          "clues": [
+            {
+              "id": "helmet",
+              "x": 22,
+              "y": 60,
+              "tag": "believer",
+              "desc": {
+                "th": "หมวกกันน็อกแปะยันต์รอบใบ",
+                "en": "A helmet plastered with yantras"
+              }
+            },
+            {
+              "id": "vest",
+              "x": 50,
+              "y": 55,
+              "tag": "gullible",
+              "desc": {
+                "th": "เสื้อวินเบอร์ 13 ขอเปลี่ยนเบอร์มาสามรอบแล้ว",
+                "en": "Vest number 13. Asked to swap it three times"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "พี่แจ็คขี่ช้าลงตามคำทัก ลูกค้าประจำชม 'วินนี้ปลอดภัยสุดในซอย'",
+              "en": "Jack rides slower now. Regulars call him 'the safest win in the soi'."
+            },
+            "flatter": {
+              "th": "พี่แจ็คซิ่งมั่นใจ 'หมอดูบอกดวงแข็ง' ป้าซ้อนท้ายเกาะแน่นทั้งทาง",
+              "en": "Jack rides 'fate-proof' now. His passenger auntie held on for dear life."
+            },
+            "scam": {
+              "th": "พี่แจ็คแขวนของขลังหน้ารถ ลูกค้าแห่ขอซ้อน 'วินสายมู'",
+              "en": "Jack hung the charm on his bike. Riders queue for the 'blessed win'."
+            },
+            "fail": {
+              "th": "พี่แจ็ค: 'ค่าบูชาแพงกว่าค่าวินทั้งอาทิตย์!'",
+              "en": "Jack: 'That charm costs more than a week of fares!'"
+            }
+          }
+        },
+        {
+          "realFortune": "bad",
+          "intro": {
+            "th": "มีวินเถื่อนมาแย่งจุดจอด แถมโดนเรียกตรวจทุกวัน ย้ายดีไหม",
+            "en": "A rogue rider took my spot and cops check me daily. Move?"
+          },
+          "clues": [
+            {
+              "id": "vest",
+              "x": 50,
+              "y": 55,
+              "tag": "broke",
+              "desc": {
+                "th": "ใบสั่งยับๆ สามใบเสียบกระเป๋าเสื้อ",
+                "en": "Three crumpled tickets in his vest pocket"
+              }
+            },
+            {
+              "id": "helmet",
+              "x": 22,
+              "y": 60,
+              "tag": "gullible",
+              "desc": {
+                "th": "แปะยันต์เพิ่มอีกสองแผ่น 'กันตำรวจ'",
+                "en": "Two new yantras 'to repel traffic cops'"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "พี่แจ็คย้ายไปปักหลักหน้าตลาด รายได้เท่าเดิม แต่ไม่โดนใบสั่งแล้ว",
+              "en": "Jack moved to the market gate. Same income, zero tickets."
+            },
+            "flatter": {
+              "th": "พี่แจ็คกลับไปจอดที่เดิม 'หมอดูบอกเส้นทางยังเปิด' โดนใบสั่งใบที่สี่",
+              "en": "Jack went back: 'The oracle says my route is open.' Ticket number four."
+            },
+            "scam": {
+              "th": "พี่แจ็คติดของขลังใหม่ วินเถื่อนเห็นแล้วถอยไปเอง (มั้ง)",
+              "en": "Jack's new charm scared off the rogue rider. Probably."
+            },
+            "fail": {
+              "th": "พี่แจ็คบ่นในกลุ่มวิน 'ตำหนักนี้เรียกแพงกว่าผมไปสนามบิน'",
+              "en": "Jack to the rider group: 'Pricier than my airport run.'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mint_minimal",
+      "minTier": 2,
+      "category": "fame",
+      "name": {
+        "th": "คุณมินท์ อินฟลูฯ สายมินิมอล",
+        "en": "Mint the Minimalist Influencer"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F0CDB0",
+        "hair": "bob",
+        "hairColor": "#4A3326",
+        "outfit": "dress",
+        "outfitColor": "#E2D6BF",
+        "accent": "#C99A3B",
+        "acc": [
+          "bag"
+        ],
+        "bagColor": "#8B2626",
+        "prop": "selfie"
+      },
+      "chapters": [
+        {
+          "realFortune": "bad",
+          "intro": {
+            "th": "คลิปมินิมอลของมินท์ดันติดถุงแบรนด์เนม คนจับผิดว่าเฟก!",
+            "en": "My minimalist vlog showed a designer bag. Now I'm 'fake'!"
+          },
+          "clues": [
+            {
+              "id": "bag",
+              "x": 78,
+              "y": 80,
+              "tag": "rich",
+              "desc": {
+                "th": "ถุงแบรนด์เนมแอบหลังขา",
+                "en": "A designer bag hidden behind her leg"
+              }
+            },
+            {
+              "id": "phone",
+              "x": 84,
+              "y": 36,
+              "tag": "fragile",
+              "desc": {
+                "th": "เช็กคอมเมนต์ทุกห้าวินาที",
+                "en": "Refreshing comments every five seconds"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "มินท์ไลฟ์ยอมรับ 'มินท์ไม่ได้มินิมอลขนาดนั้น' คนเอ็นดูกว่าเดิม",
+              "en": "Mint admitted live: 'I'm not THAT minimal.' Fans love her more."
+            },
+            "flatter": {
+              "th": "มินท์โพสต์ 'จักรวาลบอกว่ามินท์ไม่ผิด' ชาวเน็ตแคปเก็บไว้ทันที",
+              "en": "Mint: 'The universe says I did nothing wrong.' Screenshotted instantly."
+            },
+            "scam": {
+              "th": "มินท์ถ่ายของขลังแสงธรรมชาติ แคปชั่น 'ของชิ้นเดียวที่จำเป็น'",
+              "en": "Mint shot the charm in natural light: 'The only thing I need.'"
+            },
+            "fail": {
+              "th": "มินท์: 'ของขลังราคานี้ ไม่มินิมอลเลยค่ะ'",
+              "en": "Mint: 'At that price, it's not very minimal.'"
+            }
+          }
+        },
+        {
+          "realFortune": "neutral",
+          "intro": {
+            "th": "มีคนขุดคลิปเก่า สปอนเซอร์เลื่อนบรีฟ มินท์บอกว่า 'มีคนฝาก'...",
+            "en": "Old clips dug up, sponsor stalled. I said the bags were 'gifts'..."
+          },
+          "clues": [
+            {
+              "id": "bag",
+              "x": 78,
+              "y": 80,
+              "tag": "rich",
+              "desc": {
+                "th": "ถุงแบรนด์เนมใบใหม่ 'ของฝากค่ะ'",
+                "en": "A new designer bag. 'It was a gift'"
+              }
+            },
+            {
+              "id": "phone",
+              "x": 84,
+              "y": 36,
+              "tag": "gullible",
+              "desc": {
+                "th": "ท่องสคริปต์แก้ข่าวพึมพำ",
+                "en": "Mumbling her apology script"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "มินท์ยอมรับว่าซื้อเอง ยอดฟอลโลว์กลับมา คนชอบความจริงใจ",
+              "en": "Mint admitted she bought them. Followers came back for the honesty."
+            },
+            "flatter": {
+              "th": "มินท์ยืนยัน 'ฝากมาจริงๆ' ชาวเน็ตเจอใบเสร็จชื่อมินท์ในคลิป",
+              "en": "Mint insists 'they were gifts.' Netizens spot her name on the receipt."
+            },
+            "scam": {
+              "th": "มินท์ได้สปอนเซอร์ใหม่... เป็นแบรนด์ของขลัง",
+              "en": "Mint landed a new sponsor... a charm brand."
+            },
+            "fail": {
+              "th": "มินท์ลบคลิปรีวิวตำหนัก 'ไม่ตรงกับแบรนด์ดิ้งค่ะ'",
+              "en": "Mint deleted her shrine review: 'Off-brand.'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sergeant_pe",
+      "minTier": 1,
+      "category": "work",
+      "name": {
+        "th": "จ่าเป้ สายตรวจนอกเครื่องแบบ",
+        "en": "Sergeant Pe, Plainclothes Patrol"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#C68E62",
+        "hair": "short",
+        "hairColor": "#151010",
+        "outfit": "shirt",
+        "outfitColor": "#5C6B7A",
+        "accent": "#C99A3B",
+        "pants": "#2A2320",
+        "acc": [
+          "sunglasses"
+        ],
+        "prop": "notepad"
+      },
+      "chapters": [
+        {
+          "realFortune": "neutral",
+          "intro": {
+            "th": "ดูดวงครับ... ว่าแต่โต๊ะนี้ขออนุญาตเขตแล้วหรือยัง?",
+            "en": "A reading, please... Also, got a permit for this table?"
+          },
+          "clueSets": [
+            [
+              {
+                "id": "notepad",
+                "x": 76,
+                "y": 62,
+                "tag": "spy",
+                "desc": {
+                  "th": "จดเลขโต๊ะกับเวลาเปิดร้านยิกๆ",
+                  "en": "Noting your table number and opening hours"
+                }
+              },
+              {
+                "id": "belt",
+                "x": 50,
+                "y": 70,
+                "tag": "odd",
+                "desc": {
+                  "th": "เอวตุงๆ เหมือนพกอะไรไว้",
+                  "en": "Something bulky on his belt"
+                }
+              }
+            ],
+            [
+              {
+                "id": "notepad",
+                "x": 76,
+                "y": 62,
+                "tag": "believer",
+                "desc": {
+                  "th": "สมุดจดเลขเด็ดจากศาลทุกที่",
+                  "en": "A notebook of lucky numbers from every shrine"
+                }
+              },
+              {
+                "id": "belt",
+                "x": 50,
+                "y": 70,
+                "tag": "odd",
+                "desc": {
+                  "th": "เอวตุงๆ เหมือนพกอะไรไว้",
+                  "en": "Something bulky on his belt"
+                }
+              }
+            ]
+          ],
+          "news": {
+            "truth": {
+              "th": "จ่าเป้ปิดสมุด 'ตำหนักนี้พูดตรง ไม่มีอะไรผิด'",
+              "en": "Sgt. Pe closed his notebook: 'Honest shop. Nothing to report.'"
+            },
+            "flatter": {
+              "th": "จ่าเป้บันทึก 'หมอดูชวนคุยจนลืมถามใบอนุญาต'",
+              "en": "Sgt. Pe's note: 'Got sweet-talked. Forgot to ask for the permit.'"
+            },
+            "scam": {
+              "th": "จ่าเป้ถือของขลังกลับโรงพัก... พร้อมใบเสร็จไว้เป็นหลักฐาน",
+              "en": "Sgt. Pe took the charm to the station... receipt kept as evidence."
+            },
+            "fail": {
+              "th": "จ่าเป้จดยาว 'เสนอขายของราคาสูงในที่สาธารณะ'",
+              "en": "Sgt. Pe wrote: 'Aggressive pricing in a public space.'"
+            }
+          }
+        },
+        {
+          "realFortune": "bad",
+          "intro": {
+            "th": "มีคนร้องเรียนเรื่องเสียงระฆังกับคิวยาวในซอยนะครับ",
+            "en": "Got complaints about your bell and the queue in the soi."
+          },
+          "clueSets": [
+            [
+              {
+                "id": "notepad",
+                "x": 76,
+                "y": 62,
+                "tag": "spy",
+                "desc": {
+                  "th": "ถ่ายรูปป้ายตำหนักเก็บไว้",
+                  "en": "Photographing your shrine sign"
+                }
+              },
+              {
+                "id": "belt",
+                "x": 50,
+                "y": 70,
+                "tag": "odd",
+                "desc": {
+                  "th": "วิทยุที่เอวมีเสียงซ่าๆ",
+                  "en": "A radio crackling on his belt"
+                }
+              }
+            ],
+            [
+              {
+                "id": "notepad",
+                "x": 76,
+                "y": 62,
+                "tag": "believer",
+                "desc": {
+                  "th": "จดฤกษ์ซื้อหวยไว้หน้าแรก",
+                  "en": "Lottery dates on the first page"
+                }
+              },
+              {
+                "id": "belt",
+                "x": 50,
+                "y": 70,
+                "tag": "odd",
+                "desc": {
+                  "th": "วิทยุที่เอวมีเสียงซ่าๆ",
+                  "en": "A radio crackling on his belt"
+                }
+              }
+            ]
+          ],
+          "branches": [
+            {
+              "when": {
+                "dramaMin": 50
+              },
+              "intro": {
+                "th": "เรื่องร้องเรียนเป็นปึก วันนี้ผมพาเจ้าหน้าที่เขตมาด้วย",
+                "en": "A stack of complaints. I brought the district officer today."
+              },
+              "arrive": {
+                "drama": 5,
+                "note": {
+                  "th": "เจ้าหน้าที่เขตยืนถ่ายรูปหน้าตำหนัก แฉ +5",
+                  "en": "A district officer is photographing your shrine. Exposure +5"
+                }
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "จ่าเป้: 'หมอดูรับหน้าตรงๆ ลดเสียงระฆังแล้ว เรื่องจบ'",
+              "en": "Sgt. Pe: 'Oracle owned up, turned the bell down. Case closed.'"
+            },
+            "flatter": {
+              "th": "จ่าเป้ถูกชวนคุยเรื่องดวงจนลืมเขียนใบเตือน",
+              "en": "Sgt. Pe got talked into a reading and forgot the warning slip."
+            },
+            "scam": {
+              "th": "จ่าเป้ซื้อของขลัง 'ไว้ตั้งที่ป้อม'... หรือเป็นของกลาง?",
+              "en": "Sgt. Pe bought a charm 'for the police box'... or as evidence?"
+            },
+            "fail": {
+              "th": "จ่าเป้เขียนใบเตือน 'ตั้งโต๊ะกีดขวาง + ขายของเกินราคา'",
+              "en": "Sgt. Pe's warning: 'Blocking the path + overpricing.'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ann_clinic",
+      "minTier": 1,
+      "category": "health",
+      "name": {
+        "th": "คุณแอน สายบิวตี้คลินิก",
+        "en": "Ann the Beauty-Clinic Regular"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F2D2B6",
+        "hair": "long",
+        "hairColor": "#2B1B14",
+        "outfit": "blouse",
+        "outfitColor": "#D98A9F",
+        "accent": "#F4ECD8",
+        "acc": [
+          "sunglasses",
+          "nosetape"
+        ],
+        "prop": "phone"
+      },
+      "chapters": [
+        {
+          "realFortune": "bad",
+          "intro": {
+            "th": "เพิ่งเสริมจมูกมา ฝันว่าหน้าเบี้ยว ดวงความสวยตกไหมคะ",
+            "en": "New nose, then a nightmare my face slid. Is my beauty luck cursed?"
+          },
+          "clues": [
+            {
+              "id": "nose",
+              "x": 50,
+              "y": 31,
+              "tag": "fragile",
+              "desc": {
+                "th": "เทปแปะจมูก ยังบวมนิดๆ",
+                "en": "Tape on her nose, still a bit swollen"
+              }
+            },
+            {
+              "id": "phone",
+              "x": 75,
+              "y": 60,
+              "tag": "gullible",
+              "desc": {
+                "th": "เปิดรีวิวคลินิกค้างไว้สี่สิบแท็บ",
+                "en": "Forty clinic-review tabs open"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "คุณแอนรอแผลยุบตามคำทัก หน้าเข้าที่สวยเป๊ะ",
+              "en": "Ann waited for the swelling like you said. Healed perfectly."
+            },
+            "flatter": {
+              "th": "คุณแอนลงรูปทันที 'หมอดูบอกปัง' คอมเมนต์ถามว่าจมูกใครคะ",
+              "en": "Ann posted at once: 'Oracle says gorgeous!' Comments: 'Whose nose?'"
+            },
+            "scam": {
+              "th": "คุณแอนวางของขลังข้างหมอน ฝันดีครั้งแรก (ตามที่เล่า)",
+              "en": "Ann slept with the charm. First good dream, she claims."
+            },
+            "fail": {
+              "th": "คุณแอน: 'จ่ายค่าจมูกไปแล้ว ไม่มีงบจ่ายค่าดวงค่ะ'",
+              "en": "Ann: 'Paid for the nose. No budget left for fate.'"
+            }
+          }
+        },
+        {
+          "realFortune": "neutral",
+          "intro": {
+            "th": "แผลเข้าที่แล้ว แต่แอบไปเติมคางอีกนิด คนจะทักไหมคะ",
+            "en": "Nose healed... then a tiny chin filler. Will people notice?"
+          },
+          "clues": [
+            {
+              "id": "nose",
+              "x": 50,
+              "y": 31,
+              "tag": "fragile",
+              "desc": {
+                "th": "จับคางตัวเองตลอด",
+                "en": "Keeps touching her chin"
+              }
+            },
+            {
+              "id": "phone",
+              "x": 75,
+              "y": 60,
+              "tag": "gullible",
+              "desc": {
+                "th": "เปิดกล้องหน้าส่องทุกนาที",
+                "en": "Checks her front camera every minute"
+              }
+            }
+          ],
+          "news": {
+            "truth": {
+              "th": "คุณแอนเลิกตอบทุกเม้นต์ 'สวยเพราะนอนเยอะตามที่หมอดูบอก'",
+              "en": "Ann stopped replying: 'Pretty because I sleep more, like the oracle said.'"
+            },
+            "flatter": {
+              "th": "คุณแอนโพสต์ 'ไม่ได้ทำอะไรเลยค่ะ' เพื่อนทักว่าคางคุ้นๆ",
+              "en": "Ann: 'I didn't get anything done!' Friends: 'That chin looks familiar.'"
+            },
+            "scam": {
+              "th": "คุณแอนพกของขลังเข้าคลินิก ขอส่วนลดเพราะ 'ดวงมาแล้ว'",
+              "en": "Ann took the charm to her clinic and asked for a 'fate discount'."
+            },
+            "fail": {
+              "th": "คุณแอนเลือกฟิลเลอร์แทนของขลัง 'คุ้มกว่าค่ะ'",
+              "en": "Ann chose filler over the charm: 'Better value.'"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "white_man",
       "minTier": 1,
       "category": "luck",
@@ -1090,14 +2323,6 @@
       "en": "The story got buried... along with half your cash."
     }
   },
-  "newsHandles": [
-    "@สายมูรีวิว",
-    "@แฉทุกตำหนัก",
-    "@ชาวเน็ตปากแจ๋ว",
-    "@ป้าข้างบ้าน",
-    "@MuReview",
-    "@ExposeEverything"
-  ],
   "endings": {
     "bankrupt": {
       "title": {
@@ -1211,10 +2436,6 @@
       "sound": "เสียง",
       "tapClues": "ส่องพิรุธ",
       "owned": "มี",
-      "reactNormal": "อืม... เข้าใจแล้ว",
-      "reactHappy": "จริงเหรอ ดีใจจัง!",
-      "reactShocked": "ตายแล้ว! ทำไงดีอาจารย์",
-      "reactSuspicious": "แพงไปไหมเนี่ย...",
       "paid": "จ่ายค่าครูแล้ว",
       "cost": "ทุน",
       "upgradeTo": "อัปเป็น",
@@ -1227,17 +2448,43 @@
       "reviewToast": "โดนรีวิว 'ไม่แม่น' บารมี -5",
       "help": "กติกา",
       "helpTitle": "กติกาตำหนัก",
-      "help1": "พลิกไพ่ดูดวงจริง แล้วแตะจุดกระพริบหาป้ายนิสัย",
-      "help2": "ทักตรง = บารมีขึ้น · ทักเอาใจ = ได้ทิป",
-      "help3": "ขู่ = เปิดลิ้นชักขายของขลัง (สายมูซื้อแม้ไม่โดนขู่)",
-      "help4": "ยิ่งแพงยิ่งขายยาก [งบน้อย] จะเดินหนี",
-      "help5": "ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย",
-      "help6": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน",
+      "help1": "ส่องเบาะแส: พลิกไพ่ 3 ใบ แตะจุดกระพริบหาป้ายนิสัย",
+      "help2": "ไพ่มีผลจริง: ดวงดี ทักตรงคุ้ม · ดวงตก ขู่แล้วขายง่าย",
+      "help3": "ทักตรง = บารมี · ทักเอาใจ = ทิป · ขู่ = ไม่ได้ค่าครู",
+      "help4": "ดูหน้าลูกค้า แล้วเลือก 'ชวนขายของขลัง' หรือ 'จบคิวแค่นี้'",
+      "help5": "ยิ่งแพงยิ่งขายยาก [งบน้อย] เดินหนี · ขายให้สายสืบ = โดนแฉ",
+      "help6": "ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย",
       "close": "กลับไปเล่น",
       "fortuneSays": "ไพ่บอกว่า{f} จะทักแบบไหนดี?",
       "fortune_good": "ดวงดี",
       "fortune_neutral": "ดวงกลางๆ",
-      "fortune_bad": "ดวงตก"
+      "fortune_bad": "ดวงตก",
+      "offer": "ชวนขายของขลัง",
+      "offerSub": "เปิดลิ้นชัก · เสี่ยงโดนแฉ",
+      "endQueue": "จบคิวแค่นี้",
+      "endQueueSub": "เก็บผลคำทัก ไม่เสี่ยงเพิ่ม",
+      "endQueueScare": "ขู่แล้วไม่ได้สักบาท",
+      "decideTitle_truth": "ทักตรงไปแล้ว",
+      "decideTitle_flatter": "เอาใจไปแล้ว",
+      "decideTitle_scare": "ขู่ไปแล้ว",
+      "decideAsk": "ดูหน้าลูกค้าแล้ว จะชวนขายของไหม?",
+      "fxTitle": "ผลไพ่",
+      "fx_good": "ทักตรง บารมี +1 แฉ -2 · ของตรงปัญหา ปิดดีล +10%",
+      "fx_neutral": "ไพ่กลางๆ ไม่บวกไม่หัก",
+      "fx_bad": "ขู่แล้วขาย ปิดดีล +15% (ขายได้แฉ +5) · ทักตรงคนใจบาง เจ็บหนัก",
+      "problem": "ปัญหา",
+      "cat_health": "สุขภาพ",
+      "cat_love": "ความรัก",
+      "cat_work": "การงาน",
+      "cat_money": "การเงิน",
+      "cat_luck": "โชคลาภ",
+      "cat_fame": "ชื่อเสียง",
+      "bonusGood": "ไพ่ดี +{n}%",
+      "bonusBad": "ดวงตก +{n}%",
+      "chapter": "ตอน {n}/{m}",
+      "noStockOffer": "ของหมดลิ้นชัก",
+      "help7": "ลูกค้าบางคนจะกลับมาอีก และจำได้ว่าคุณทำอะไรไว้",
+      "help8": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน"
     },
     "en": {
       "title": "Karma Clinic",
@@ -1294,10 +2541,6 @@
       "sound": "Sound",
       "tapClues": "Spot tells",
       "owned": "Own",
-      "reactNormal": "Hmm... I see.",
-      "reactHappy": "Really? Wonderful!",
-      "reactShocked": "Oh no! What do I do?",
-      "reactSuspicious": "Isn't that a bit much...?",
       "paid": "Fee paid",
       "cost": "Cost",
       "upgradeTo": "Upgrade to",
@@ -1310,17 +2553,261 @@
       "reviewToast": "Bad review: merit -5",
       "help": "Rules",
       "helpTitle": "How the Shrine Works",
-      "help1": "Flip the cards, then tap the blinking spots for tells.",
-      "help2": "Truth earns merit. Flattery earns tips.",
-      "help3": "Scare opens the charm drawer. Believers buy anyway.",
-      "help4": "Higher prices sell less. Tight budgets walk out.",
-      "help5": "Incense burns out = exposed. Negative cash = bankrupt.",
-      "help6": "Survive 10 days and see which ending you earn.",
+      "help1": "Inspect: flip 3 cards, tap blinking spots for tells.",
+      "help2": "Cards matter: good luck rewards truth; bad luck makes scare-sales easier.",
+      "help3": "Truth earns merit. Flattery earns tips. A scare earns no fee.",
+      "help4": "Read their face, then choose: Offer a Charm, or End Here.",
+      "help5": "Higher prices sell less. Tight budgets walk. Selling to spies = exposé.",
+      "help6": "Incense burns out = exposed. Negative cash = bankrupt.",
       "close": "Back to the Table",
       "fortuneSays": "The cards say {f}. How will you read it?",
       "fortune_good": "good luck",
       "fortune_neutral": "so-so",
-      "fortune_bad": "bad luck"
+      "fortune_bad": "bad luck",
+      "offer": "Offer a Charm",
+      "offerSub": "Open the drawer · risky",
+      "endQueue": "End Here",
+      "endQueueSub": "Keep the reading, no extra risk",
+      "endQueueScare": "Scared them for free",
+      "decideTitle_truth": "You told the truth",
+      "decideTitle_flatter": "You flattered them",
+      "decideTitle_scare": "You scared them",
+      "decideAsk": "Read their face. Pitch a charm?",
+      "fxTitle": "Card effect",
+      "fx_good": "Truth: merit +1, exposure -2 · Matching charm: +10% close",
+      "fx_neutral": "So-so cards: no bonus, no penalty",
+      "fx_bad": "Scare then sell: +15% close (sale adds exposure +5) · Truth hits fragile hearts hard",
+      "problem": "Problem",
+      "cat_health": "health",
+      "cat_love": "love",
+      "cat_work": "work",
+      "cat_money": "money",
+      "cat_luck": "luck",
+      "cat_fame": "fame",
+      "bonusGood": "Good cards +{n}%",
+      "bonusBad": "Bad luck +{n}%",
+      "chapter": "Part {n}/{m}",
+      "noStockOffer": "Drawer is empty",
+      "help7": "Some customers come back, and they remember what you did.",
+      "help8": "Survive 10 days and see which ending you earn."
     }
-  }
+  },
+  "feed": {
+    "handles": {
+      "expose": {
+        "th": "@แฉทุกตำหนัก",
+        "en": "@ExposeEveryShrine"
+      },
+      "sharp": {
+        "th": "@ชาวเน็ตปากแจ๋ว",
+        "en": "@SharpTongueNetizen"
+      },
+      "auntie": {
+        "th": "@ป้าข้างบ้าน",
+        "en": "@AuntieNextDoor"
+      },
+      "mu": {
+        "th": "@สายมูส่องโพสต์",
+        "en": "@MysticWatch"
+      }
+    },
+    "posts": {
+      "ripoff": [
+        {
+          "handle": "sharp",
+          "text": {
+            "th": "{item} ราคา ฿{price} ... ทองคำแท้ยังถูกกว่าค่ะ",
+            "en": "{item} for ฿{price}... real gold is cheaper."
+          }
+        },
+        {
+          "handle": "auntie",
+          "text": {
+            "th": "ป้าเห็น {name} ถือ{item}ออกมา หน้าเหมือนเพิ่งผ่อนรถ",
+            "en": "Saw {name} leave with the {item}. Face like they just signed a car loan."
+          }
+        },
+        {
+          "handle": "expose",
+          "text": {
+            "th": "รับแจ้ง: ตำหนักซอยนี้เรียกค่าบูชา ฿{price} ทุกคนแคปเก็บไว้ก่อน",
+            "en": "Tip-off: a soi shrine charged ฿{price} for one charm. Screenshot everything."
+          }
+        }
+      ],
+      "praise": [
+        {
+          "handle": "mu",
+          "text": {
+            "th": "หมอดูซอยนี้ทักตรงจนเจ็บ แต่เจ็บแบบมีประโยชน์ ให้ห้าดาว",
+            "en": "This soi oracle tells it straight. It hurts, usefully. Five stars."
+          }
+        },
+        {
+          "handle": "auntie",
+          "text": {
+            "th": "มีคนว่าตำหนักนี้หลอก ป้าเถียงให้แล้ว เขาไม่ขายอะไรป้าสักชิ้น!",
+            "en": "Someone called the shrine a scam. I defended it. They sold me nothing!"
+          }
+        },
+        {
+          "handle": "sharp",
+          "text": {
+            "th": "สัตว์หายาก: หมอดูที่กล้าบอกว่า 'ดวงคุณกลางๆ' แล้วไม่ขายอะไรต่อ",
+            "en": "Rare species: an oracle who says 'your luck is meh' and sells nothing after."
+          }
+        }
+      ],
+      "watch": [
+        {
+          "handle": "expose",
+          "text": {
+            "th": "จับตา: วันนี้มีคนแอบถ่ายในตำหนักนี้ ภาคต่อเร็วๆ นี้",
+            "en": "Eyes on this shrine. Someone filmed inside today. Sequel soon."
+          }
+        },
+        {
+          "handle": "sharp",
+          "text": {
+            "th": "เกจดราม่าตำหนักนี้ขึ้นเร็วกว่ากราฟเหรียญมีม",
+            "en": "This shrine's drama meter climbs faster than a meme coin."
+          }
+        },
+        {
+          "handle": "auntie",
+          "text": {
+            "th": "ป้าเตือนด้วยความหวังดี เห็นใครติดไมค์ที่ปกเสื้อ อย่าเพิ่งพูดเรื่องราคา",
+            "en": "Friendly warning: if they wear a lapel mic, don't mention prices."
+          }
+        }
+      ],
+      "quiet": [
+        {
+          "handle": "sharp",
+          "text": {
+            "th": "วันนี้หมอดูนิ่งผิดปกติ ไม่ขายอะไรเลย ไม่สบายหรือเปล่าคะ",
+            "en": "The oracle sold nothing today. Suspiciously calm. Are they okay?"
+          }
+        },
+        {
+          "handle": "mu",
+          "text": {
+            "th": "ตำหนักนี้วันนี้สงบเหมือนวัดป่า ลิ้นชักของขลังฝุ่นจับแล้ว",
+            "en": "Calm as a forest temple today. The charm drawer is gathering dust."
+          }
+        },
+        {
+          "handle": "auntie",
+          "text": {
+            "th": "ป้าไปนั่งทั้งวัน ไม่มีใครโดนชวนซื้อของสักคน ป้าเลยเบื่อ",
+            "en": "Sat there all day. Nobody got upsold once. Auntie got bored."
+          }
+        }
+      ],
+      "flop": [
+        {
+          "handle": "sharp",
+          "text": {
+            "th": "{name} เดินหนีกลางดีล เหลือแค่เสียงระฆังค้างกลางอากาศ",
+            "en": "{name} walked out mid-deal. The bell is still ringing."
+          }
+        },
+        {
+          "handle": "mu",
+          "text": {
+            "th": "รีวิวจาก {name}: 'ดวงก็ดูแล้ว ของก็ไม่ซื้อ ขอบคุณที่ให้นั่ง'",
+            "en": "Review from {name}: 'Got read, bought nothing, thanks for the chair.'"
+          }
+        }
+      ],
+      "hushed": [
+        {
+          "handle": "expose",
+          "text": {
+            "th": "โพสต์ที่แชร์ทั้งวันหายไปเฉยๆ... ใครจ่ายใครไม่บอก",
+            "en": "The post everyone shared vanished. Nobody says who paid whom."
+          }
+        },
+        {
+          "handle": "auntie",
+          "text": {
+            "th": "ป้าเห็นซองสีน้ำตาลเดินออกจากตำหนัก ข่าวก็เงียบไปพอดี",
+            "en": "Auntie saw a brown envelope leave the shrine. The news went quiet. Funny."
+          }
+        }
+      ]
+    }
+  },
+  "reactions": {
+    "normal": [
+      {
+        "th": "อืม... เข้าใจแล้ว",
+        "en": "Hmm... I see."
+      },
+      {
+        "th": "ก็จริงแฮะ",
+        "en": "Fair enough, I guess."
+      },
+      {
+        "th": "พูดตรงดีนะ แต่เจ็บนิดๆ",
+        "en": "Blunt. Stings a little."
+      }
+    ],
+    "happy": [
+      {
+        "th": "จริงเหรอ ดีใจจัง!",
+        "en": "Really? Wonderful!"
+      },
+      {
+        "th": "ขอจดไว้ก่อนนะคะ ปังแน่!",
+        "en": "Let me write that down. It's happening!"
+      },
+      {
+        "th": "รู้งี้มาตั้งนานแล้ว!",
+        "en": "Should've come here years ago!"
+      }
+    ],
+    "shocked": [
+      {
+        "th": "ตายแล้ว! ทำไงดีอาจารย์",
+        "en": "Oh no! What do I do?"
+      },
+      {
+        "th": "ขนลุกเลย... มีทางแก้ไหม",
+        "en": "Chills... is there a fix?"
+      },
+      {
+        "th": "ใจหล่นไปอยู่ตาตุ่มแล้วค่ะ",
+        "en": "My heart just fell into my shoes."
+      }
+    ],
+    "suspicious": [
+      {
+        "th": "แพงไปไหมเนี่ย...",
+        "en": "Isn't that a bit much...?"
+      },
+      {
+        "th": "ขอคิดดูก่อนนะ...",
+        "en": "Let me think about it..."
+      },
+      {
+        "th": "ทำไมรู้สึกเหมือนโดนขายตรง",
+        "en": "Why does this feel like a sales pitch?"
+      }
+    ]
+  },
+  "newsHandles": [
+    "@สายมูรีวิว",
+    "@แฉทุกตำหนัก",
+    "@ชาวเน็ตปากแจ๋ว",
+    "@ป้าข้างบ้าน",
+    "@สายมูส่องโพสต์"
+  ],
+  "newsHandlesEn": [
+    "@MuReview",
+    "@ExposeEveryShrine",
+    "@SharpTongueNetizen",
+    "@AuntieNextDoor",
+    "@MysticWatch"
+  ]
 }
