@@ -68,7 +68,7 @@ async function audit(page, where) {
     });
     let sheetOut = false;
     const sw = document.querySelector('#overlay:not([hidden]) .sheet-wrap');
-    if (sw) { const s = sw.getBoundingClientRect(); if (s.left < a.left - 1 || s.right > a.right + 1 || s.top < a.top - 1 || s.bottom > a.bottom + 1) sheetOut = document.getElementById('overlay').dataset.key + ' sheet ' + [s.left, s.top, s.right, s.bottom].map(Math.round) + ' stage ' + [a.left, a.top, a.right, a.bottom].map(Math.round) + ' anims ' + sw.getAnimations().length; }
+    if (sw) { const s = sw.getBoundingClientRect(); if (s.left < a.left - 1 || s.right > a.right + 1 || s.top < a.top - 1 || s.bottom > a.bottom + 1) sheetOut = document.getElementById('overlay').dataset.key + ' sheet ' + [s.left, s.top, s.right, s.bottom].map(Math.round) + ' stage ' + [a.left, a.top, a.right, a.bottom].map(Math.round) + ' anims ' + sw.getAnimations().map((x) => x.animationName + ':' + x.playState + '@' + Math.round(x.currentTime)).join('/') + ' tf ' + getComputedStyle(sw).transform + ' app ' + getComputedStyle(document.getElementById('app')).transform; }
     return { leaks, overflowX, small, sheetOut };
   });
   if (r.leaks.length) report(where, 'text leak ' + JSON.stringify(r.leaks));
@@ -166,6 +166,7 @@ async function forceState(page, mutate) {
   for (const [vname, vp] of views) {
     for (const lang of ['th', 'en']) {
       const where = vname + '-' + lang;
+      if (process.env.QA_ONLY && process.env.QA_ONLY !== where) continue;
       const ctx = await browser.newContext({ viewport: vp });
       const page = await ctx.newPage();
       page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
