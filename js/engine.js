@@ -225,7 +225,8 @@
       const v = s.visit;
       const tags = customerTags(cust);
       const RR = R.reading;
-      const fee = cust.noFee ? 0 : tierData(s).baseFee;
+      // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
+      const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare);
       let rep = RR[type].rep;
       let drama = RR[type].drama;
       let tip = Math.round(fee * RR[type].tipShare);

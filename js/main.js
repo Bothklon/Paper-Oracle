@@ -55,15 +55,21 @@
       ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview'));
     }
 
-    function afterStatChange(before) {
+    const snap = () => ({ money: state.money, drama: state.drama, rep: state.rep });
+    /** Sounds + HUD feedback after any state change, run after the redraw. */
+    function feedback(before) {
+      if (!state || !before) return;
       if (state.money > before.money) audio.play('coin');
-      if (state.phase === 'bribe') audio.play('dramaAlert');
+      if (state.phase === 'bribe' || (state.ending === 'exposed' && state.phase === 'ended')) { audio.play('dramaAlert'); ui.fx.bumpHud('alarm'); }
+      else if (state.drama - before.drama >= 10) ui.fx.bumpHud('alarm');
+      else if (state.money !== before.money || state.rep !== before.rep) ui.fx.bumpHud('bump');
     }
 
     const actions = {
       lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
+      help() { ui.help = !ui.help; audio.play('paperFlip'); },
       new() { state = eng.newGame(); onTitle = false; },
       continue() { state = loadSave(); onTitle = !state; },
       restart() { safe(() => localStorage.removeItem(SAVE_KEY)); state = eng.newGame(); onTitle = false; },
@@ -73,14 +79,14 @@
         const id = b.dataset.id;
         if (!eng.findClue(state, id)) return;
         audio.play('clueFound');
+        ui.fx.confettiAt(b);
         ui.local.fresh = id;
         setTimeout(() => { if (ui.local.fresh === id) { ui.local.fresh = null; if (!onTitle) draw(); } }, 2600);
       },
       read(b) {
-        const before = { money: state.money };
         eng.chooseReading(state, b.dataset.type);
         if (state.phase === 'upsell') audio.play('paperFlip');
-        afterStatChange(before);
+        return 'react';
       },
       pick(b) {
         ui.local.item = b.dataset.id;
@@ -90,23 +96,21 @@
       price(b) { ui.local.mult = +b.dataset.m; },
       deal() {
         if (!ui.local.item || !ui.local.mult) return;
-        const before = { money: state.money };
         audio.play('bell');
-        eng.closeDeal(state, ui.local.item, ui.local.mult);
-        afterStatChange(before);
+        const sale = eng.closeDeal(state, ui.local.item, ui.local.mult);
+        return sale.accepted ? 'react' : 'nope';
       },
-      letgo() { eng.skipSale(state); if (state.phase === 'bribe') audio.play('dramaAlert'); },
+      letgo() { eng.skipSale(state); },
       async next() {
         busy = true;
         await ui.leavePuppet();
         eng.next(state);
-        busy = false;
-        if (state.phase === 'bribe' || (state.news || []).some((n) => n.alert)) audio.play('dramaAlert');
+        if ((state.news || []).some((n) => n.alert)) audio.play('dramaAlert');
       },
       'bribe-yes'() { eng.payBribe(state); },
-      'bribe-no'() { eng.declineBribe(state); audio.play('dramaAlert'); },
+      'bribe-no'() { eng.declineBribe(state); },
       dayok() { eng.acknowledgeDayEnd(state); },
-      buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('coin'); },
+      buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { eng.openNextDay(state); morningNotes(); },
       endless() { eng.continueEndless(state); }
@@ -118,13 +122,21 @@
       const fn = actions[b.dataset.act];
       if (!fn) return;
       audio.unlock();
+      busy = true;
+      const before = state ? snap() : null;
+      let anim = null;
       try {
-        await fn(b);
+        anim = await fn(b);
       } catch (err) {
         console.error(err);
       }
+      busy = false;
       save();
       draw();
+      if (!onTitle) {
+        feedback(before);
+        if (anim) ui.fx.react(anim);
+      }
     });
 
     draw();

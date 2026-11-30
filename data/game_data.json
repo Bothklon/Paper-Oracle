@@ -35,17 +35,20 @@
       "truth": {
         "rep": 4,
         "drama": -3,
-        "tipShare": 0
+        "tipShare": 0,
+        "feeShare": 1
       },
       "flatter": {
         "rep": 1,
         "drama": 3,
-        "tipShare": 0.5
+        "tipShare": 0.5,
+        "feeShare": 1
       },
       "scare": {
         "rep": 0,
         "drama": 6,
-        "tipShare": 0
+        "tipShare": 0,
+        "feeShare": 0
       },
       "truthFragileBad": {
         "rep": 1
@@ -1221,7 +1224,20 @@
       "bribeCost": "ค่าปิดข่าว",
       "statsLine": "ขายของขลัง {sold} ชิ้น | ทักตรง {truth} ครั้ง",
       "blessedToast": "บารมี x2 ทั้งวัน",
-      "reviewToast": "โดนรีวิว 'ไม่แม่น' บารมี -5"
+      "reviewToast": "โดนรีวิว 'ไม่แม่น' บารมี -5",
+      "help": "กติกา",
+      "helpTitle": "กติกาตำหนัก",
+      "help1": "พลิกไพ่ดูดวงจริง แล้วแตะจุดกระพริบหาป้ายนิสัย",
+      "help2": "ทักตรง = บารมีขึ้น · ทักเอาใจ = ได้ทิป",
+      "help3": "ขู่ = เปิดลิ้นชักขายของขลัง (สายมูซื้อแม้ไม่โดนขู่)",
+      "help4": "ยิ่งแพงยิ่งขายยาก [งบน้อย] จะเดินหนี",
+      "help5": "ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย",
+      "help6": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน",
+      "close": "กลับไปเล่น",
+      "fortuneSays": "ไพ่บอกว่า{f} จะทักแบบไหนดี?",
+      "fortune_good": "ดวงดี",
+      "fortune_neutral": "ดวงกลางๆ",
+      "fortune_bad": "ดวงตก"
     },
     "en": {
       "title": "Karma Clinic",
@@ -1291,7 +1307,20 @@
       "bribeCost": "Hush money",
       "statsLine": "Charms sold: {sold} | Honest reads: {truth}",
       "blessedToast": "Merit x2 all day",
-      "reviewToast": "Bad review: merit -5"
+      "reviewToast": "Bad review: merit -5",
+      "help": "Rules",
+      "helpTitle": "How the Shrine Works",
+      "help1": "Flip the cards, then tap the blinking spots for tells.",
+      "help2": "Truth earns merit. Flattery earns tips.",
+      "help3": "Scare opens the charm drawer. Believers buy anyway.",
+      "help4": "Higher prices sell less. Tight budgets walk out.",
+      "help5": "Incense burns out = exposed. Negative cash = bankrupt.",
+      "help6": "Survive 10 days and see which ending you earn.",
+      "close": "Back to the Table",
+      "fortuneSays": "The cards say {f}. How will you read it?",
+      "fortune_good": "good luck",
+      "fortune_neutral": "so-so",
+      "fortune_bad": "bad luck"
     }
   }
 }

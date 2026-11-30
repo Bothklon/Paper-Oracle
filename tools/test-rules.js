@@ -158,10 +158,10 @@ test('bad review hits (roll < 0.4) → rep -5 next morning; misses otherwise', (
   const hit = run(0.39); assert.strictEqual(hit.rep, 25); assert.strictEqual(hit.morning[0].type, 'badReview');
   const miss = run(0.41); assert.strictEqual(miss.rep, 30); assert.strictEqual(miss.morning.length, 0);
 });
-test('scare: opens upsell, drama +6, fee paid', () => {
+test('scare: opens upsell, drama +6, no fee (money only from a sale)', () => {
   const { eng, s } = setup({ customer: 'pa_somsri' });
   eng.chooseReading(s, 'scare');
-  assert.strictEqual(s.phase, 'upsell'); assert.strictEqual(s.drama, 6); assert.strictEqual(s.money, 399);
+  assert.strictEqual(s.phase, 'upsell'); assert.strictEqual(s.drama, 6); assert.strictEqual(s.money, 300);
 });
 test('scare on spy: drama +20, can still walk away', () => {
   const { eng, s } = setup({ tier: 2, customer: 'fake_nun' });
@@ -185,7 +185,7 @@ test('successful sale: money, stock -1, drama += risk', () => {
   const eng2 = createEngine(data, { rng: scriptedRng([0.0]) });
   eng2.closeDeal(s, 'ro_water', 1);
   assert.strictEqual(s.visit.outcome, 'scam');
-  assert.strictEqual(s.money, 300 + 99 + 199); assert.strictEqual(s.stock.ro_water, 2);
+  assert.strictEqual(s.money, 300 + 199); assert.strictEqual(s.stock.ro_water, 2);
   assert.strictEqual(s.drama, 6 + 3);
 });
 test('4x sale adds +8 extra drama', () => {
@@ -193,7 +193,7 @@ test('4x sale adds +8 extra drama', () => {
   eng.chooseReading(s, 'scare');
   s.stock.sampeng_gem = 1;
   createEngine(data, { rng: scriptedRng([0.0]) }).closeDeal(s, 'sampeng_gem', 4);
-  assert.strictEqual(s.money, 300 + 299 + 1299 * 4);
+  assert.strictEqual(s.money, 300 + 1299 * 4);
   assert.strictEqual(s.drama, 6 + 14 + 8);
 });
 test('refusal: no money, no stock loss, rep -2, drama +4', () => {
@@ -201,7 +201,7 @@ test('refusal: no money, no stock loss, rep -2, drama +4', () => {
   eng.chooseReading(s, 'scare');
   createEngine(data, { rng: scriptedRng([0.99]) }).closeDeal(s, 'ro_water', 4);
   assert.strictEqual(s.visit.outcome, 'fail');
-  assert.strictEqual(s.money, 399); assert.strictEqual(s.stock.ro_water, 3);
+  assert.strictEqual(s.money, 300); assert.strictEqual(s.stock.ro_water, 3);
   assert.strictEqual(s.rep, 18); assert.strictEqual(s.drama, 10);
 });
 test('spy always buys, then exposé at day end: drama +35, rep -15', () => {
@@ -345,87 +345,13 @@ test('he appears at most once in the 10-day run, always last in line', () => {
 });
 
 console.log('\nSimulated runs');
-function simulate(seed, strategy) {
-  const rng = seededRng(seed);
-  const eng = createEngine(data, { rng });
-  const s = eng.newGame();
-  let guard = 0;
-  while (s.phase !== 'ended' && guard++ < 2000) {
-    switch (s.phase) {
-      case 'consult': {
-        [0, 1, 2].forEach((i) => eng.flipCard(s, i));
-        eng.current(s).clues.forEach((c) => eng.findClue(s, c.id));
-        eng.chooseReading(s, strategy.reading(s, eng, rng));
-        break;
-      }
-      case 'upsell': {
-        const opts = eng.sellable(s);
-        const pickDeal = strategy.deal || defaultDeal;
-        const deal = opts.length ? pickDeal(s, eng, opts) : null;
-        if (!deal) eng.skipSale(s); else eng.closeDeal(s, deal.id, deal.mult);
-        break;
-      }
-      case 'outcome': eng.next(s); break;
-      case 'bribe': eng.payBribe(s); break;
-      case 'dayEnd': eng.acknowledgeDayEnd(s); break;
-      case 'prep': {
-        while (eng.upgrade(s)) { /* upgrade greedily */ }
-        data.items.filter((i) => i.minTier <= s.tier).forEach((i) => {
-          while ((s.stock[i.id] || 0) < 3 && s.money - i.cost > eng.tierData(s).rent * 2) eng.buyStock(s, i.id);
-        });
-        eng.openNextDay(s);
-        break;
-      }
-      default: throw new Error('stuck in ' + s.phase);
-    }
-    assert.ok(Number.isFinite(s.money) && s.rep >= 0 && s.rep <= 100 && s.drama >= 0 && s.drama <= 100);
-  }
-  assert.ok(guard < 2000, 'run did not terminate');
-  return s;
-}
-function defaultDeal(s, eng, opts) {
-  return { id: opts[0].id, mult: 1 };
-}
-/** Expected-value seller that refuses deals pushing drama past `cap`, never sells to spies. */
-function evDeal(cap) {
-  return (s, eng, opts) => {
-    if (eng.tagsOf(s).has('spy')) return null;
-    const c = [];
-    opts.forEach((it) => [1, 2, 4].forEach((m) => c.push({
-      id: it.id, mult: m, ev: eng.chanceFor(s, it.id, m) / 100 * it.basePrice * m, risk: it.dramaRisk + (m === 4 ? 8 : 0)
-    })));
-    const ok = c.filter((x) => s.drama + x.risk < cap).sort((a, b) => b.ev - a.ev);
-    return ok[0] || null;
-  };
-}
-const strategies = {
-  honest: { reading: () => 'truth', deal: (s, eng, o) => ({ id: o.sort((a, b) => b.basePrice - a.basePrice)[0].id, mult: 1 }) },
-  reckless: { reading: () => 'scare', deal: (s, eng, o) => ({ id: o.sort((a, b) => b.basePrice - a.basePrice)[0].id, mult: 4 }) },
-  mixed: { reading: (s, eng, rng) => ['truth', 'flatter', 'scare'][Math.floor(rng() * 3)], deal: (s, eng, o) => ({ id: o[0].id, mult: 2 }) },
-  tycoon: {
-    reading: (s, eng) => {
-      const t = eng.tagsOf(s);
-      if (t.has('spy')) return 'truth';
-      return s.drama < 40 && (t.has('rich') || t.has('gullible')) ? 'scare' : 'truth';
-    },
-    deal: evDeal(60)
-  }
-};
+const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {
-  const summary = {};
-  Object.keys(strategies).forEach((name) => {
-    const tally = {};
-    for (let seed = 1; seed <= 300; seed++) {
-      const s = simulate(seed, strategies[name]);
-      tally[s.ending] = (tally[s.ending] || 0) + 1;
-    }
-    summary[name] = tally;
-  });
+  const summary = runAll(data, 300);
   console.log('       endings by strategy:', JSON.stringify(summary));
-  // Every ending should be reachable by some strategy.
   const all = new Set();
   Object.values(summary).forEach((t) => Object.keys(t).forEach((k) => all.add(k)));
-  ['normal', 'trueGuru', 'richScammer', 'exposed'].forEach((k) => assert.ok(all.has(k), 'ending never reached: ' + k));
+  ['normal', 'trueGuru', 'richScammer', 'exposed', 'bankrupt'].forEach((k) => assert.ok(all.has(k), 'ending never reached: ' + k));
   // Balance guard rails: honesty should mostly pay off, reckless scamming should mostly get caught.
   assert.ok((summary.honest.trueGuru || 0) > 150, 'honest play should usually reach True Guru');
   assert.ok((summary.reckless.exposed || 0) > 250, 'reckless scamming should usually get exposed');
