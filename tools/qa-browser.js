@@ -51,7 +51,7 @@ async function audit(page, where) {
     await page.waitForFunction(() => {
       const w = document.querySelector('#overlay:not([hidden]) .sheet-wrap');
       return !w || w.getAnimations().every((x) => x.playState !== 'running');
-    }, null, { timeout: 2000 }).catch(() => {});
+    }, null, { timeout: 6000, polling: 100 }).catch(() => {});
   }
   const r = await page.evaluate(() => {
     const app = document.getElementById('app');
