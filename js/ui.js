@@ -509,7 +509,8 @@
     // ---------- table ----------
     function fortuneLine(s) {
       const v = s.visit;
-      if (v.flipped.every(Boolean)) return t('fortuneSays').replace('{f}', t('fortune_' + v.fortune));
+      // Once all cards are up, the ribbon below names the fortune; keep the prompt to one line.
+      if (v.flipped.every(Boolean)) return t('readAsk');
       return t('flipHint');
     }
 

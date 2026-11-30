@@ -2484,7 +2484,8 @@
       "chapter": "ตอน {n}/{m}",
       "noStockOffer": "ของหมดลิ้นชัก",
       "help7": "ลูกค้าบางคนจะกลับมาอีก และจำได้ว่าคุณทำอะไรไว้",
-      "help8": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน"
+      "help8": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน",
+      "readAsk": "ไพ่เปิดครบแล้ว จะทักแบบไหนดี?"
     },
     "en": {
       "title": "Karma Clinic",
@@ -2574,9 +2575,9 @@
       "decideTitle_scare": "You scared them",
       "decideAsk": "Read their face. Pitch a charm?",
       "fxTitle": "Card effect",
-      "fx_good": "Truth: merit +1, exposure -2 · Matching charm: +10% close",
+      "fx_good": "Truth: merit +1, exposure -2 · Matching charm +10%",
       "fx_neutral": "So-so cards: no bonus, no penalty",
-      "fx_bad": "Scare then sell: +15% close (sale adds exposure +5) · Truth hits fragile hearts hard",
+      "fx_bad": "Scare + sell: +15% close, sale +5 exposure · Truth hurts the fragile",
       "problem": "Problem",
       "cat_health": "health",
       "cat_love": "love",
@@ -2589,7 +2590,8 @@
       "chapter": "Part {n}/{m}",
       "noStockOffer": "Drawer is empty",
       "help7": "Some customers come back, and they remember what you did.",
-      "help8": "Survive 10 days and see which ending you earn."
+      "help8": "Survive 10 days and see which ending you earn.",
+      "readAsk": "Cards are out. How will you read it?"
     }
   },
   "feed": {

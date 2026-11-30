@@ -460,3 +460,6 @@ button { font: inherit; color: inherit; }
 .decide-row .btn:first-child:active:not(:disabled) { transform: rotate(-1deg) translateY(3px); }
 .mood .bonus { display: block; margin-top: 0.3cqh; background: var(--paper); color: var(--jade); font-family: 'Mitr', sans-serif; font-size: 0.85em; padding: 0 1.5cqw; transform: rotate(-2deg); }
 .post .av.watch svg { width: 80%; height: 80%; }
+/* make room for the card-effect ribbon under the cards */
+#table:has(.fx-ribbon) .card { height: 12.5cqh; }
+#table:has(.fx-ribbon) { gap: 0.9cqh; }
