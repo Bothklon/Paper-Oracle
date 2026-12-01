@@ -5,7 +5,8 @@
  *
  * Phases:
  *   consult  → flip cards / spot tells, then choose a reading
- *   upsell   → (after "scare", or any reading for a believer) pick a charm + price
+ *   pitch    → the customer reacts; pitch a charm or end the visit here
+ *   upsell   → pick a charm + price, ring the bell
  *   outcome  → result of this customer, waiting for "next"
  *   bribe    → drama hit 100%, one-time offer to bury the story
  *   dayEnd   → netizen feed + rent; may carry an ending
@@ -20,15 +21,70 @@
 
   const FORTUNES = ['good', 'neutral', 'bad'];
   const DAY10_ENDINGS = ['trueGuru', 'richScammer', 'normal'];
+  const ENDINGS = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
+  const SAVE_VERSION = 2;
+  const PHASES = ['consult', 'pitch', 'upsell', 'outcome', 'bribe', 'dayEnd', 'prep', 'ended'];
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(list) { const m = {}; list.forEach((x) => { m[x.id] = x; }); return m; }
 
   /** Tags a customer actually has (from their clues). "odd" is flavour only. */
-  function customerTags(customer) {
+  function customerTags(customer, clues) {
     const set = new Set();
-    customer.clues.forEach((c) => { if (c.tag && c.tag !== 'odd') set.add(c.tag); });
+    (clues || customer.clues).forEach((c) => { if (c.tag && c.tag !== 'odd') set.add(c.tag); });
     return set;
+  }
+
+  /**
+   * Story stage for a visit number (1 = first meeting). Stage 1 is the base
+   * customer; stages 2+ come from customer.stages. "storyCycle" customers loop.
+   */
+  function stageFor(customer, visitNo) {
+    const total = 1 + (customer.stages ? customer.stages.length : 0);
+    if (total === 1) return 1;
+    if (customer.storyCycle) return ((visitNo - 1) % total) + 1;
+    return Math.min(Math.max(visitNo, 1), total);
+  }
+
+  /** Merged view of a customer at a story stage: intro lines, clues, news. */
+  function stageData(customer, stage) {
+    const st = stage > 1 && customer.stages ? customer.stages[stage - 2] : null;
+    return {
+      intro: (st && st.intro) || customer.intro,
+      lines: (st && st.lines) || {},
+      clues: (st && st.clues) || customer.clues,
+      news: Object.assign({}, customer.news, (st && st.news) || {})
+    };
+  }
+
+  /**
+   * Card-face modifier on top of acceptChance:
+   *   good fortune + charm matches the problem → +goodCategoryChance
+   *   bad fortune after a scare               → +badScareChance
+   */
+  function fortuneChanceBonus(rules, fortune, reading, category, item) {
+    const F = rules.fortune;
+    let b = 0;
+    if (fortune === 'good' && item.bestCategories.indexOf(category) !== -1) b += F.goodCategoryChance;
+    if (fortune === 'bad' && reading === 'scare') b += F.badScareChance;
+    return b;
+  }
+
+  /** Is a parsed save something this build can resume? */
+  function isCompatibleSave(s, data) {
+    if (!s || typeof s !== 'object' || s.saveVersion !== SAVE_VERSION) return false;
+    if (PHASES.indexOf(s.phase) === -1) return false;
+    if (!Number.isFinite(s.money) || !Number.isFinite(s.rep) || !Number.isFinite(s.drama) || !Number.isFinite(s.day)) return false;
+    if (!s.stock || !s.seen || !s.memory || !Array.isArray(s.queue) || !s.stats) return false;
+    if (data) {
+      const ids = {};
+      data.customers.forEach((c) => { ids[c.id] = true; });
+      if (!s.queue.every((id) => ids[id])) return false;
+      if (s.visit && !ids[s.visit.customerId]) return false;
+      if (!(s.tier >= 1 && s.tier <= data.shrineTiers.length)) return false;
+      if (s.phase === 'ended' && ENDINGS.indexOf(s.ending) === -1) return false;
+    }
+    return true;
   }
 
   /**
@@ -94,7 +150,7 @@
     // ---------- game lifecycle ----------
     function newGame() {
       const s = {
-        version: 1,
+        saveVersion: SAVE_VERSION,
         day: 0,
         money: C.startMoney,
         rep: C.startRep,
@@ -115,6 +171,9 @@
         pending: [],
         buff: { repDouble: false },
         seen: {},
+        memory: {},
+        lastQueue: [],
+        lastSatire: null,
         whiteManSeen: false,
         lastRent: 0,
         stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0 }
@@ -125,9 +184,14 @@
 
     function buildQueue(s) {
       const n = C.customersPerDay;
-      const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue);
-      // Least-seen first, random tie-break → everybody shows up before repeats.
-      const ranked = shuffle(pool).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0));
+      const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue && (c.minDay || 1) <= s.day);
+      // Nobody from yesterday's line comes back today (unless the pool is too small).
+      const recent = {};
+      (s.lastQueue || []).forEach((id) => { recent[id] = true; });
+      // Least-seen first (regulars with a story count as half-seen), random tie-break.
+      const score = (c) => (s.seen[c.id] || 0) / (c.regular ? C.regularWeight : 1);
+      let ranked = shuffle(pool.filter((c) => !recent[c.id])).sort((a, b) => score(a) - score(b));
+      if (ranked.length < n) ranked = ranked.concat(shuffle(pool.filter((c) => recent[c.id])).sort((a, b) => score(a) - score(b)));
       const q = ranked.slice(0, n).map((c) => c.id);
 
       const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
@@ -136,10 +200,11 @@
         if (!s.endless && s.day <= C.maxDays) {
           comes = !s.whiteManSeen && s.day >= 3 && (rng() < 0.35 || s.day >= 7);
         } else {
-          comes = rng() < 0.1;
+          comes = !recent[sp.id] && rng() < 0.1;
         }
         if (comes) { q[n - 1] = sp.id; s.whiteManSeen = true; }
       });
+      s.lastQueue = q.slice();
       return q;
     }
 
@@ -181,8 +246,11 @@
       const cust = CUST[id];
       s.seen[id] = (s.seen[id] || 0) + 1;
       const rolled = rollCards(cust);
+      const stage = stageFor(cust, s.seen[id]);
       s.visit = {
         customerId: id,
+        stage,
+        line: pickLine(s, cust, stage),
         fortune: rolled.fortune,
         cards: rolled.cards,
         flipped: [false, false, false],
@@ -199,7 +267,24 @@
       s.phase = 'consult';
     }
 
+    /** Which reactive line a returning customer opens with (see stageData().lines). */
+    function pickLine(s, cust, stage) {
+      if (stage < 2) return null;
+      const lines = stageData(cust, stage).lines;
+      if (lines.highDrama && s.drama >= C.highDrama) return 'highDrama';
+      const mem = s.memory[cust.id];
+      const last = mem && mem.last && mem.last.outcome;
+      return last && lines[last] ? last : null;
+    }
+
     function current(s) { return s.visit ? CUST[s.visit.customerId] : null; }
+    function visitStage(s) { return stageData(current(s), s.visit.stage || 1); }
+    function visitClues(s) { return visitStage(s).clues; }
+    /** The opening line for this visit, as a {th,en} object. */
+    function visitIntro(s) {
+      const st = visitStage(s);
+      return (s.visit.line && st.lines[s.visit.line]) || st.intro;
+    }
 
     // ---------- consult ----------
     function flipCard(s, i) {
@@ -210,9 +295,8 @@
     }
 
     function findClue(s, clueId) {
-      if (s.phase !== 'consult' && s.phase !== 'upsell') return null;
-      const cust = current(s);
-      const clue = cust.clues.find((c) => c.id === clueId);
+      if (s.phase !== 'consult' && s.phase !== 'pitch' && s.phase !== 'upsell') return null;
+      const clue = visitClues(s).find((c) => c.id === clueId);
       if (!clue || s.visit.cluesFound.indexOf(clueId) !== -1) return null;
       s.visit.cluesFound.push(clueId);
       return clue;
@@ -223,7 +307,7 @@
       if (['truth', 'flatter', 'scare'].indexOf(type) === -1) throw new Error('Bad reading: ' + type);
       const cust = current(s);
       const v = s.visit;
-      const tags = customerTags(cust);
+      const tags = customerTags(cust, visitClues(s));
       const RR = R.reading;
       // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
       const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare);
@@ -232,6 +316,7 @@
       let tip = Math.round(fee * RR[type].tipShare);
 
       if (type === 'truth') {
+        if (v.fortune === 'good') { rep += R.fortune.goodTruth.rep; drama += R.fortune.goodTruth.drama; }
         if (tags.has('fragile') && v.fortune === 'bad') { rep = RR.truthFragileBad.rep; tip = 0; }
         if (tags.has('spy')) { rep = RR.truthSpy.rep; drama = RR.truthSpy.drama; }
         v.expression = v.fortune === 'good' ? 'happy' : (tags.has('fragile') && v.fortune === 'bad' ? 'shocked' : 'normal');
@@ -250,20 +335,28 @@
       s.stats.earned += fee + tip;
       apply(s, { money: fee + tip, rep, drama }, v.deltas);
 
-      if (type === 'scare' || tags.has('believer')) {
-        s.phase = 'upsell';
-        // Drama can already be maxed from the reading itself.
-        checkDrama(s, 'upsell');
-      } else {
-        finishVisit(s, type);
-      }
+      // Every reading ends in the same choice: pitch a charm, or end the visit.
+      s.phase = 'pitch';
+      // Drama can already be maxed from the reading itself.
+      checkDrama(s, 'pitch');
       return v;
+    }
+
+    // ---------- pitch ----------
+    /** Open the charm drawer (from the pitch choice). */
+    function openDrawer(s) {
+      if (s.phase !== 'pitch') throw new Error('Not in pitch phase');
+      s.phase = 'upsell';
+      return true;
     }
 
     // ---------- upsell ----------
     function chanceFor(s, itemId, mult) {
       const cust = current(s);
-      return acceptChance(R, customerTags(cust), cust.category, ITEMS[itemId], mult);
+      const item = ITEMS[itemId];
+      const c = acceptChance(R, customerTags(cust, visitClues(s)), cust.category, item, mult) +
+        fortuneChanceBonus(R, s.visit.fortune, s.visit.reading, cust.category, item);
+      return clamp(c, R.accept.min, R.accept.max);
     }
 
     function sellable(s) {
@@ -277,9 +370,8 @@
       if (C.priceTiers.indexOf(mult) === -1) throw new Error('Bad price tier ' + mult);
       if (item.minTier > s.tier) throw new Error('Item locked');
       if (!(s.stock[itemId] > 0)) throw new Error('Out of stock');
-      const cust = current(s);
       const v = s.visit;
-      const tags = customerTags(cust);
+      const tags = customerTags(current(s), visitClues(s));
       const chance = chanceFor(s, itemId, mult);
       const accepted = tags.has('spy') || rng() * 100 < chance;
       const price = item.basePrice * mult;
@@ -289,7 +381,8 @@
         s.stock[itemId] -= 1;
         s.stats.sold += 1;
         s.stats.earned += price;
-        apply(s, { money: price, drama: item.dramaRisk + (mult === 4 ? R.sale.price4xExtraDrama : 0) }, v.deltas);
+        const badScare = v.fortune === 'bad' && v.reading === 'scare' ? R.fortune.badScareSaleDrama : 0;
+        apply(s, { money: price, drama: item.dramaRisk + (mult === 4 ? R.sale.price4xExtraDrama : 0) + badScare }, v.deltas);
         if (tags.has('spy')) v.spySold = true;
         v.expression = 'happy';
         finishVisit(s, 'scam');
@@ -302,8 +395,9 @@
       return v.sale;
     }
 
+    /** End the visit without a sale (from the pitch choice or the open drawer). */
     function skipSale(s) {
-      if (s.phase !== 'upsell') throw new Error('Not in upsell phase');
+      if (s.phase !== 'upsell' && s.phase !== 'pitch') throw new Error('Not in pitch/upsell phase');
       finishVisit(s, s.visit.reading === 'scare' ? 'released' : s.visit.reading);
     }
 
@@ -315,10 +409,13 @@
         s.pending.push({ type: 'blessing' });
         v.blessed = true;
       }
+      const tags = customerTags(cust, visitClues(s));
       s.dayLog.push({
-        customerId: cust.id, reading: v.reading, outcome, spySold: v.spySold,
+        customerId: cust.id, stage: v.stage || 1, reading: v.reading, outcome, spySold: v.spySold,
+        spy: tags.has('spy'), mult: v.sale ? v.sale.mult : 0, sold: !!(v.sale && v.sale.accepted),
         deltas: Object.assign({}, v.deltas)
       });
+      s.memory[cust.id] = { visits: s.seen[cust.id], last: { reading: v.reading, outcome, mult: v.sale ? v.sale.mult : 0 } };
       s.phase = 'outcome';
       checkDrama(s, 'outcome');
     }
@@ -367,19 +464,16 @@
 
     function endDay(s) {
       s.visit = null;
-      s.news = [];
-      // Netizen posts for each customer
-      s.dayLog.forEach((e) => {
-        if (e.outcome === 'released') s.news.push({ key: 'released', generic: true, customerId: e.customerId });
-        else s.news.push({ key: e.outcome, customerId: e.customerId });
-      });
+      const carried = (s.news || []).filter((n) => n.key === 'bribe');
+      const alerts = [];
       // Spies who were sold to post their footage tonight
       s.dayLog.forEach((e) => {
         if (e.spySold) {
           apply(s, { drama: R.spyExpose.drama, rep: R.spyExpose.rep });
-          s.news.push({ key: 'spyExpose', generic: true, customerId: e.customerId, alert: true });
+          alerts.push({ key: 'spyExpose', generic: true, customerId: e.customerId, alert: true });
         }
       });
+      s.news = alerts.concat(carried, buildFeed(s, C.feedSize - alerts.length - carried.length));
       // Rent
       s.lastRent = tierData(s).rent;
       s.money -= s.lastRent;
@@ -387,6 +481,51 @@
       if (s.money < 0) { s.ending = 'bankrupt'; return; }
       if (checkDrama(s, 'dayEnd')) return;
       finalizeDay(s);
+    }
+
+    /**
+     * Netizen feed: one post that roasts what happened today (4x prices, an
+     * all-honest day, a dodged spy, no sales at all...), then the most
+     * newsworthy customer posts, up to `room` posts in total.
+     */
+    function daySatire(s) {
+      const log = s.dayLog;
+      if (!log.length) return [];
+      const readings = log.map((e) => e.reading);
+      const all = (r) => readings.every((x) => x === r);
+      const earned = log.reduce((a, e) => a + Math.max(0, e.deltas.money), 0);
+      const rip = log.find((e) => e.sold && e.mult === 4);
+      const spyDodged = log.find((e) => e.spy && !e.spySold);
+      const found = [];
+      if (rip) found.push({ key: 'dayRip4x', customerId: rip.customerId });
+      if (spyDodged) found.push({ key: 'daySpyDodged', customerId: spyDodged.customerId });
+      if (all('truth')) found.push({ key: 'dayAllTruth' });
+      if (all('scare')) found.push({ key: 'dayAllScare' });
+      if (log.filter((e) => e.outcome === 'fail').length >= 2) found.push({ key: 'dayRefusedMany' });
+      if (earned >= tierData(s).rent * C.bigDayRent) found.push({ key: 'dayBigMoney' });
+      if (!log.some((e) => e.sold)) found.push({ key: 'dayNoSale' });
+      if (all('flatter')) found.push({ key: 'dayFlatter' });
+      return found;
+    }
+
+    function buildFeed(s, room) {
+      const feed = [];
+      if (room <= 0) return feed;
+      // Prefer a different roast than yesterday's.
+      const roasts = daySatire(s);
+      const roast = roasts.find((r) => r.key !== s.lastSatire) || roasts[0];
+      if (roast) { feed.push(Object.assign({ generic: true, satire: true }, roast)); s.lastSatire = roast.key; }
+      const weight = { scam: 0, fail: 1, released: 2, flatter: 3, truth: 4 };
+      const posts = s.dayLog
+        .filter((e) => !(roast && roast.customerId === e.customerId))
+        .map((e, i) => ({ e, i }))
+        .sort((a, b) => (b.e.stage - a.e.stage) || (weight[a.e.outcome] - weight[b.e.outcome]) || (a.i - b.i));
+      posts.forEach(({ e }) => {
+        if (feed.length >= room) return;
+        if (e.outcome === 'released') feed.push({ key: 'released', generic: true, customerId: e.customerId });
+        else feed.push({ key: e.outcome, customerId: e.customerId, stage: e.stage });
+      });
+      return feed;
     }
 
     function finalizeDay(s) {
@@ -452,10 +591,11 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
-      chanceFor, sellable, closeDeal, skipSale, payBribe, declineBribe,
+      openDrawer, chanceFor, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,
-      continueEndless, day10Ending, tierData,
-      tagsOf: (s) => customerTags(current(s))
+      continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage,
+      isCompatible: (s) => isCompatibleSave(s, data),
+      tagsOf: (s) => customerTags(current(s), visitClues(s))
     };
   }
 
@@ -471,5 +611,8 @@
     };
   }
 
-  return { createEngine, acceptChance, customerTags, seededRng, FORTUNES, DAY10_ENDINGS };
+  return {
+    createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, isCompatibleSave,
+    seededRng, FORTUNES, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
+  };
 });

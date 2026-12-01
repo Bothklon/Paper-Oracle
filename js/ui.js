@@ -114,6 +114,11 @@
         return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/><path d="M84 46 Q104 38 126 48" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
       case 'veil':
         return '<path d="M60 70 Q100 48 140 70 L140 78 Q100 58 60 78 Z" fill="' + shade(c, -30) + '"/>';
+      case 'helmet':
+        return '<path d="M56 78 Q54 28 100 26 Q146 28 144 78 Z" fill="' + c + '"/><path d="M52 72 L148 72 L150 82 L50 82 Z" fill="' + lo + '"/>' +
+          '<g transform="rotate(-12 118 50)"><rect x="110" y="40" width="16" height="18" fill="' + CREAM + '"/><path d="M113 45 H123 M113 50 H123 M118 42 V56" stroke="#8B2626" stroke-width="1.6"/></g>' +
+          '<rect x="70" y="42" width="12" height="12" fill="#F2D16B" transform="rotate(10 76 48)"/><circle cx="76" cy="48" r="3" fill="#8B2626"/>' +
+          '<path d="M74 34 Q100 26 124 32" stroke="' + hi + '" stroke-width="2.5" fill="none"/><path d="M58 82 Q60 110 74 120 M142 82 Q140 110 126 120" stroke="' + INK + '" stroke-width="2" fill="none"/>';
       default: return '';
     }
   }
@@ -137,6 +142,12 @@
         s += '<path d="M100 156 L100 230" stroke="' + dk + '" stroke-width="2"/>';
         if (a.outfit === 'uniform') s += '<rect x="112" y="166" width="16" height="12" fill="' + dk + '"/><path d="M70 160 L84 160 L82 172 L72 172 Z" fill="' + acc + '"/><rect x="58" y="146" width="22" height="5" fill="' + dk + '"/><rect x="120" y="146" width="22" height="5" fill="' + dk + '"/>';
         if (a.outfit === 'polo') s += '<circle cx="100" cy="164" r="2" fill="' + dk + '"/><circle cx="100" cy="174" r="2" fill="' + dk + '"/>';
+      } else if (a.outfit === 'vest') {
+        s += '<path d="M76 140 L124 140 L118 232 L82 232 Z" fill="#5D7A86"/><path d="M88 140 L100 154 L112 140" stroke="#435E69" stroke-width="3" fill="none"/>';
+        s += '<path d="M62 140 L90 140 L94 232 L54 232 Z" fill="' + o + '"/><path d="M110 140 L138 140 L146 232 L106 232 Z" fill="' + o + '"/>';
+        s += '<path d="M110 140 L138 140 L146 232 L128 232 Z" fill="' + dk + '" opacity=".3"/>';
+        s += '<path d="M56 212 L93 212 L93 219 L55 219 Z M107 212 L145 212 L146 219 L107 219 Z" fill="#F2D16B"/>';
+        s += '<rect x="63" y="182" width="26" height="18" fill="' + CREAM + '"/><text x="76" y="196" font-size="13" text-anchor="middle" fill="' + INK + '" font-family="Mitr,sans-serif">19</text>';
       } else if (a.outfit === 'suit') {
         s += '<path d="M88 140 L100 190 L112 140 Z" fill="' + CREAM + '"/><path d="M96 146 L104 146 L106 186 L100 194 L94 186 Z" fill="' + acc + '"/>';
         s += '<path d="M84 140 L100 196 L78 168 L86 160 Z M116 140 L100 196 L122 168 L114 160 Z" fill="' + dk + '"/>';
@@ -179,6 +190,8 @@
       if (k === 'bracelet') s += '<g fill="#B85C7A"><circle cx="44" cy="194" r="3"/><circle cx="50" cy="196" r="3"/><circle cx="56" cy="198" r="3"/></g><g fill="#4A6B5D"><circle cx="46" cy="188" r="2.6"/><circle cx="52" cy="190" r="2.6"/><circle cx="58" cy="192" r="2.6"/></g>';
       if (k === 'beads') s += '<path d="M78 142 Q100 188 122 142" stroke="#8A6E4B" stroke-width="5" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/><rect x="94" y="164" width="14" height="8" fill="' + CREAM + '" stroke="#8B2626" stroke-width="1.2"/>';
       if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
+      if (k === 'radio') s += '<rect x="119" y="151" width="3" height="11" fill="#2B2B2B"/><rect x="116" y="160" width="14" height="24" fill="#2B2B2B"/><rect x="118" y="164" width="10" height="7" fill="#7C8FA6"/><circle cx="123" cy="177" r="2" fill="#C0504D"/>';
+      if (k === 'nosetape') s += '<rect x="93" y="90" width="14" height="11" fill="#FBF7EE" stroke="#C9B88F" stroke-width="1.2"/><path d="M95 95.5 H105" stroke="#C9B88F" stroke-width="1"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
     return s;
@@ -193,6 +206,11 @@
       case 'ringlight': return '<path d="M150 204 L162 136" stroke="' + INK + '" stroke-width="4"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + CREAM + '" stroke-width="7"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/>';
       case 'laptop': return '<path d="M26 190 L70 182 L74 214 L30 222 Z" fill="#9A9690"/><circle cx="50" cy="202" r="4" fill="#E5DEC9"/>';
       case 'selfie': return '<path d="M148 204 L170 120" stroke="' + INK + '" stroke-width="3"/><rect x="160" y="96" width="20" height="30" fill="' + INK + '" transform="rotate(14 170 111)"/>';
+      case 'keys': return '<path d="M48 212 L44 228" stroke="#8A6E4B" stroke-width="2"/><circle cx="46" cy="214" r="5" fill="none" stroke="#9A958D" stroke-width="2.5"/>' +
+        '<g transform="rotate(8 44 236)"><rect x="35" y="228" width="18" height="14" fill="' + CREAM + '"/><path d="M38 232 H50 M38 237 H46" stroke="#8B2626" stroke-width="1.4"/></g>';
+      case 'mirror': return '<path d="M50 204 L42 188" stroke="#8A6424" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="176" rx="13" ry="16" fill="#C99A3B"/>' +
+        '<ellipse cx="38" cy="176" rx="9.5" ry="12.5" fill="#BFD6D9"/><path d="M32 172 L40 163" stroke="#FBF7EE" stroke-width="2"/>' +
+        '<path d="' + blob(HAND_L[0], HAND_L[1] - 2, 9, 8, 8, 13, 0.2) + '" fill="' + a.skin + '"/>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
       default: return '';
     }
@@ -328,16 +346,22 @@
   };
 
   // ---------- incense drama gauge ----------
+  /**
+   * A paper incense stick burning down: the stick is what's left before the
+   * exposé. Red cut-paper ember on the tip, two cut-paper smoke curls rising.
+   */
   function incense(drama) {
-    const len = 84 * (1 - drama / 100);
-    const tip = 10 + len;
-    return '<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">' +
-      '<rect x="0" y="5" width="10" height="5" fill="#8B2626"/>' +
-      '<rect x="10" y="6.4" width="' + len.toFixed(1) + '" height="2.2" fill="#8B5E3C"/>' +
-      (len > 0.5 ? '<rect x="' + (tip - 2).toFixed(1) + '" y="6.1" width="2.6" height="2.8" fill="#8B2626" class="ember"/>' : '') +
-      '<path class="smoke-wisp" d="M' + tip.toFixed(1) + ' 5 Q' + (tip - 2).toFixed(1) + ' 2.5 ' + (tip + 1).toFixed(1) + ' 0" stroke="#A8A08C" stroke-width="0.8" fill="none"/>' +
-      '<g fill="#9A958D">' + (drama > 10 ? '<rect x="' + (tip + 4) + '" y="11.5" width="2" height="1"/>' : '') + (drama > 40 ? '<rect x="' + (tip + 9) + '" y="12" width="3" height="1"/>' : '') + (drama > 70 ? '<rect x="' + (tip + 6) + '" y="12.6" width="2" height="1"/>' : '') + '</g>' +
-      '</svg>';
+    const left = Math.max(0, 100 - drama);
+    const hot = drama >= 70 ? ' hot' : '';
+    const curl = (cls, d) => '<svg class="curl ' + cls + '" viewBox="0 0 20 30" aria-hidden="true"><path d="' + d + '"/></svg>';
+    return '<div class="stick-gauge' + hot + '" role="img" aria-label="' + drama + '%">' +
+      '<span class="holder"></span>' +
+      '<span class="ash-tray" style="left:' + left + '%"></span>' +
+      '<span class="stick" style="width:' + left + '%">' + (left > 0 ? '<span class="tip"></span>' : '') + '</span>' +
+      (left > 0 ? '<span class="smoke" style="left:' + left + '%">' +
+        curl('c1', 'M9 30 C3 24 15 20 9 14 C4 9 12 5 10 0 L13 1 C14 6 7 9 12 14 C18 20 6 24 12 30 Z') +
+        curl('c2', 'M10 30 C16 25 5 21 11 15 C15 11 8 7 11 2 L14 3 C11 8 18 11 14 16 C8 21 19 25 13 30 Z') + '</span>' : '') +
+      '</div>';
   }
 
   // ---------- public renderer ----------
@@ -359,7 +383,7 @@
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
           '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span>' + (s.buff.repDouble ? '<span class="buff">' + t('blessed') + '</span>' : '') + '</div>' +
           btns +
-          '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct">' + s.drama + '%</span></div>'
+          '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct' + (s.drama >= 70 ? ' hot' : '') + '">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
         '</div></div>';
     }
@@ -387,7 +411,7 @@
 
     /** Draw/refresh the customer puppet. Returns true if a new customer entered. */
     function renderPuppet(s) {
-      const showing = s.visit && ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
+      const showing = s.visit && ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
       if (!showing) { pwrap.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
       const key = s.day + ':' + s.queueIndex + ':' + cust.id;
@@ -420,12 +444,11 @@
     }
 
     function renderClues(s) {
-      const cust = eng.current(s);
       const p = pwrap.querySelector('.puppet');
       if (!p) return;
       p.querySelectorAll('.clue, .tagchip, .pinned').forEach((n) => n.remove());
       let html = '';
-      cust.clues.forEach((c) => {
+      eng.visitClues(s).forEach((c) => {
         const found = s.visit.cluesFound.indexOf(c.id) !== -1;
         if (found) {
           html += '<span class="pinned" style="left:' + c.x + '%;top:' + c.y + '%">' + use('pushpin') + '</span>';
@@ -450,10 +473,10 @@
     }
 
     function renderBubble(s) {
-      if (!s.visit || ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
+      if (!s.visit || ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
       const cust = eng.current(s);
       const name = L(cust.name);
-      if (s.phase === 'consult') return say(name, L(cust.intro));
+      if (s.phase === 'consult') return say(name, L(eng.visitIntro(s)));
       const expr = puppetExpression(s);
       const map = { normal: 'reactNormal', happy: 'reactHappy', shocked: 'reactShocked', suspicious: 'reactSuspicious' };
       say(name, t(map[expr]));
@@ -502,6 +525,18 @@
       if (v.flipped.every(Boolean)) return t('fortuneSays').replace('{f}', t('fortune_' + v.fortune));
       return t('flipHint');
     }
+    function fortuneHint(s) {
+      const v = s.visit;
+      const all = v.flipped.every(Boolean);
+      return '<b>' + esc(fortuneLine(s)) + '</b>' + (all ? '<small class="ftip ' + v.fortune + '">' + esc(t('fortuneTip_' + v.fortune)) + '</small>' : '');
+    }
+    /** Little paper ribbon on the reading the cards favour (shown once all cards are up). */
+    function ribbonFor(s, type) {
+      const v = s.visit;
+      if (!v.flipped.every(Boolean)) return '';
+      const k = v.fortune === 'good' && type === 'truth' ? 'ribbon_good_truth' : v.fortune === 'bad' && type === 'scare' ? 'ribbon_bad_scare' : null;
+      return k ? '<span class="ribbon">' + esc(t(k)) + '</span>' : '';
+    }
 
     function tableConsult(s) {
       const v = s.visit;
@@ -511,8 +546,13 @@
           if (v.flipped[i] && !c.classList.contains('flipped')) c.classList.add('flipped', 'just');
         });
         const hint = table.querySelector('.hint');
-        const line = fortuneLine(s);
-        if (hint.textContent !== line) { hint.textContent = line; hint.classList.toggle('ready', v.flipped.every(Boolean)); }
+        const html = fortuneHint(s);
+        if (hint.dataset.h !== html) {
+          hint.dataset.h = html; hint.innerHTML = html; hint.classList.toggle('ready', v.flipped.every(Boolean));
+          table.querySelectorAll('[data-act=read]').forEach((b) => {
+            if (!b.querySelector('.ribbon')) b.insertAdjacentHTML('beforeend', ribbonFor(s, b.dataset.type));
+          });
+        }
         return;
       }
       table.dataset.key = key;
@@ -523,12 +563,24 @@
           '<span class="face front">' + use('card-' + f) + '<span class="cap">' + t('fortune_' + f) + '</span></span></span></span></button>';
       });
       const all = v.flipped.every(Boolean);
-      table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '">' + esc(fortuneLine(s)) + '</div><div class="cards">' + cards + '</div>' +
-        '<div class="readings">' +
-        '<button class="btn" data-act="read" data-type="truth">' + t('truth') + '<small>' + t('truthSub') + '</small></button>' +
-        '<button class="btn" data-act="read" data-type="flatter">' + t('flatter') + '<small>' + t('flatterSub') + '</small></button>' +
-        '<button class="btn" data-act="read" data-type="scare">' + t('scare') + '<small>' + t('scareSub') + '</small></button>' +
-        '</div>';
+      const hint = fortuneHint(s);
+      const rb = (type, sub) => '<button class="btn" data-act="read" data-type="' + type + '">' + t(type) + '<small>' + t(sub) + '</small>' + ribbonFor(s, type) + '</button>';
+      table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div><div class="cards">' + cards + '</div>' +
+        '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
+    }
+
+    function tablePitch(s) {
+      const v = s.visit;
+      const key = 'pitch:' + ui.visitKey;
+      if (table.dataset.key === key) return;
+      table.dataset.key = key;
+      const canSell = eng.sellable(s).length > 0;
+      table.innerHTML = '<div class="pitch">' +
+        '<div class="slip-wrap"><div class="slip mini">' + deltaChips(v.deltas, true) + '<p>' + esc(t('pitchAsk')) + '</p></div></div>' +
+        '<div class="pitch-row">' +
+        '<button class="btn gold" data-act="pitch"' + (canSell ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('pitchSell') + '<small>' + t(canSell ? 'pitchSellSub' : 'pitchNoStock') + '</small></button>' +
+        '<button class="btn wood" data-act="endvisit">' + t('endQueue') + '<small>' + t('endQueueSub') + '</small></button>' +
+        '</div></div>';
     }
 
     function tableUpsell(s) {
@@ -567,9 +619,9 @@
       if (d) d.scrollLeft = scroll;
     }
 
-    function deltaChips(d) {
+    function deltaChips(d, keepEmpty) {
       const chip = (label, val, money, badWhenUp) => {
-        if (!val) return '';
+        if (!val) return keepEmpty && money ? '<span>' + label + ' 0</span>' : '';
         const good = badWhenUp ? val < 0 : val > 0;
         return '<span class="' + (good ? 'up' : 'down') + '">' + label + ' ' + (val > 0 ? '+' : '') + (money ? fmt(val) : val) + '</span>';
       };
@@ -607,10 +659,11 @@
 
     function renderTable(s) {
       if (!s) return tableIdle();
-      if (s.phase === 'consult') return tableConsult(s);
-      if (s.phase === 'upsell') return tableUpsell(s);
-      if (s.phase === 'outcome' || (s.phase === 'bribe' && s.bribeReturn === 'outcome')) return tableOutcome(s);
-      if (s.phase === 'bribe' && s.bribeReturn === 'upsell') return tableUpsell(s);
+      const ph = s.phase === 'bribe' ? s.bribeReturn : s.phase;
+      if (ph === 'consult') return tableConsult(s);
+      if (ph === 'pitch') return tablePitch(s);
+      if (ph === 'upsell') return tableUpsell(s);
+      if (ph === 'outcome') return tableOutcome(s);
       return tableIdle();
     }
 
@@ -623,12 +676,16 @@
       const cust = n.customerId ? eng.customers[n.customerId] : null;
       const name = cust ? L(cust.name) : '';
       if (n.generic) return L(data.genericNews[n.key]).replace('{name}', name);
-      return L(cust.news[n.key]);
+      return L(root.KarmaEngine.stageData(cust, n.stage || 1).news[n.key]);
     }
 
     function newsAvatar(n) {
       const cust = n.customerId ? eng.customers[n.customerId] : null;
       if (n.alert) return '<div class="av alert">' + use('seal-exposed') + '</div>';
+      if (n.satire) {
+        const ico = { dayRip4x: 'ico-coin', dayBigMoney: 'ico-coin', dayNoSale: 'phan', daySpyDodged: 'pushpin', dayAllScare: 'card-bad', dayRefusedMany: 'card-bad', dayAllTruth: 'card-good', dayFlatter: 'ico-lotus' }[n.key] || 'ico-lotus';
+        return '<div class="av plain roast">' + use(ico) + '</div>';
+      }
       if (cust) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
       return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : 'ico-lotus') + '</div>';
     }
@@ -673,19 +730,41 @@
         '<button class="btn gold" data-act="bribe-yes">' + t('bribeYes') + '</button><button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
     }
 
-    function overlayEnded(s) {
+    /** Row of wax seals: earned ones stamped, missing ones as dashed empty rings. */
+    function sealRow(meta, fresh) {
+      const seals = (meta && meta.seals) || {};
+      let row = '';
+      ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'].forEach((k) => {
+        const has = !!seals[k];
+        const name = esc(L(data.endings[k].title));
+        row += '<span class="seal-slot' + (has ? ' got' : '') + (fresh === k ? ' fresh' : '') + '" title="' + (has ? name : esc(t('sealLocked'))) + '">' +
+          (has ? use('seal-' + k) : '<span class="empty"></span>') + '</span>';
+      });
+      const n = Object.keys(seals).filter((k) => seals[k]).length;
+      return '<div class="seals"><div class="seals-title">' + t('seals') + ' ' + n + '/5' + (fresh ? ' · <b>' + t('newSeal') + '</b>' : '') + '</div><div class="seal-row">' + row + '</div></div>';
+    }
+
+    function bestLine(meta) {
+      const b = meta && meta.best;
+      if (!b || !b.day) return '';
+      return '<div class="best">' + esc(t('bestEndless').replace('{day}', b.day).replace('{money}', fmt(b.money))) + '</div>';
+    }
+
+    function overlayEnded(s, opts) {
       const e = data.endings[s.ending];
       const day10 = ['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1;
       const stats = t('statsLine').replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth);
       return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
+        sealRow(opts && opts.meta, opts && opts.newSeal) +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
         '<button class="btn wood" data-act="restart">' + t('restart') + '</button>', 'ending ' + e.kind);
     }
 
-    function overlayTitle(hasSave) {
+    function overlayTitle(hasSave, meta) {
       return sheet('<div class="title-sign"><div class="title-art">' + use('card-back') + use('card-good') + use('card-bad') + '</div>' +
         '<div class="logo">' + data.ui.th.title + '</div><div class="logo-en">' + data.ui.en.title + '</div><p>' + t('subtitle') + '</p></div>' +
+        sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
         '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
@@ -693,18 +772,18 @@
 
     function overlayHelp() {
       let li = '';
-      for (let i = 1; i <= 6; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
+      for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
       return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol><button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
 
     function renderOverlay(s, opts) {
       let html = '', key = '';
       if (ui.help) { html = overlayHelp(); key = 'help'; }
-      else if (opts && opts.title) { html = overlayTitle(opts.hasSave); key = 'title'; }
+      else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
       else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
       else if (s && s.phase === 'prep') { html = overlayPrep(s); key = 'prep'; }
-      else if (s && s.phase === 'ended') { html = overlayEnded(s); key = 'ended'; }
+      else if (s && s.phase === 'ended') { html = overlayEnded(s, opts); key = 'ended'; }
       if (!html) { overlay.hidden = true; overlay.innerHTML = ''; overlay.dataset.key = ''; return; }
       key += ':' + ui.lang;
       const keepScroll = overlay.dataset.key === key;

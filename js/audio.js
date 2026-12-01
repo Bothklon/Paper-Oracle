@@ -6,7 +6,8 @@
 (function (root) {
   'use strict';
   const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert'];
-  let ctx = null, master = null, noiseBuf = null;
+  const MASTER = 0.5;
+  let ctx = null, master = null, noiseBuf = null, primed = false;
   let muted = false;
   const lastPlayed = {};
 
@@ -16,11 +17,13 @@
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.55;
-    // gentle limiter so stacked sounds never clip
+    master.gain.value = MASTER;
+    // soft top end (phone speakers turn bright partials shrill), then a gentle limiter
+    const tame = ctx.createBiquadFilter();
+    tame.type = 'lowpass'; tame.frequency.value = 5200; tame.Q.value = 0.5;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
-    master.connect(comp); comp.connect(ctx.destination);
+    comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master.connect(tame); tame.connect(comp); comp.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -89,12 +92,12 @@
       tone(1320, t, 0.18, { type: 'triangle', gain: 0.12 });
       tone(1976, t + 0.07, 0.35, { type: 'sine', gain: 0.1 });
     },
-    // Brass temple bell: additive partials with long decay.
+    // Brass temple bell: warm low partials, upper partials kept quiet so it never stings.
     bell(t) {
-      const base = 392;
-      [[0.5, 0.10, 3.2], [1, 0.16, 2.6], [1.19, 0.07, 2.0], [1.56, 0.06, 1.6], [2, 0.07, 1.4], [2.51, 0.04, 1.0], [2.66, 0.035, 0.9], [3.01, 0.03, 0.7]]
-        .forEach(([r, g, d]) => tone(base * r, t, d, { gain: g, attack: 0.003, detune: (Math.random() - 0.5) * 8 }));
-      noise(t, 0.03, { freq: 3000, q: 2, gain: 0.08 });
+      const base = 330;
+      [[0.5, 0.11, 3.2], [1, 0.13, 2.6], [1.19, 0.05, 2.0], [1.56, 0.035, 1.5], [2, 0.035, 1.2], [2.51, 0.015, 0.8], [3.01, 0.01, 0.6]]
+        .forEach(([r, g, d]) => tone(base * r, t, d, { gain: g, attack: 0.006, detune: (Math.random() - 0.5) * 8 }));
+      noise(t, 0.025, { freq: 1800, q: 1.5, gain: 0.05 });
     },
     // Coins dropping on the brass tray: short metallic pings, bouncing.
     coin(t) {
@@ -121,25 +124,57 @@
       });
       buzz.connect(lp); lp.connect(bg); bg.connect(master);
       buzz.start(t); buzz.stop(t + 0.45);
-      tone(880, t + 0.05, 0.12, { type: 'square', gain: 0.05 });
-      tone(1175, t + 0.18, 0.12, { type: 'square', gain: 0.05 });
-      tone(1568, t + 0.31, 0.22, { type: 'square', gain: 0.045 });
+      // soft rounded "ding-ding-dong" instead of square-wave beeps
+      tone(659, t + 0.05, 0.16, { type: 'triangle', gain: 0.06 });
+      tone(784, t + 0.19, 0.16, { type: 'triangle', gain: 0.06 });
+      tone(988, t + 0.33, 0.3, { type: 'triangle', gain: 0.05 });
     }
   };
+
+  /** Resume a suspended/"interrupted" (iOS) context and push one silent buffer through it. */
+  function wake() {
+    const c = ensure();
+    if (!c) return;
+    if (c.state !== 'running') { try { c.resume(); } catch (e) { /* ignore */ } }
+    if (!primed) {
+      try {
+        const src = c.createBufferSource();
+        src.buffer = c.createBuffer(1, 1, 22050);
+        src.connect(c.destination);
+        src.start(0);
+        primed = true;
+      } catch (e) { /* ignore */ }
+    }
+  }
 
   root.KarmaAudio = {
     SOUNDS,
     /** Call from a user gesture (tap) so mobile browsers allow sound. */
     unlock() {
       if (muted) return;
-      const c = ensure();
-      if (c && c.state === 'suspended') c.resume();
+      wake();
+    },
+    /**
+     * Unlock on the first touch/pointer/key anywhere (iOS needs touchend/pointerup
+     * inside the gesture), and wake the context again when the tab returns.
+     */
+    installUnlock(target) {
+      const evs = ['touchend', 'pointerup', 'mousedown', 'keydown'];
+      const once = () => {
+        if (muted) return;
+        wake();
+        if (ctx && ctx.state === 'running') evs.forEach((e) => target.removeEventListener(e, once, true));
+      };
+      evs.forEach((e) => target.addEventListener(e, once, true));
+      target.addEventListener('visibilitychange', () => {
+        if (!target.hidden && ctx && ctx.state !== 'running' && !muted) { try { ctx.resume(); } catch (e) { /* ignore */ } }
+      });
     },
     play(name) {
       if (muted || !synth[name]) return;
       const c = ensure();
       if (!c) return;
-      if (c.state === 'suspended') c.resume();
+      if (c.state !== 'running') { try { c.resume(); } catch (e) { /* ignore */ } }
       // de-bounce: rapid taps never stack the same sound more than every 40ms
       const now = c.currentTime;
       if (lastPlayed[name] && now - lastPlayed[name] < 0.04) return;
@@ -148,7 +183,7 @@
     },
     setMuted(m) {
       muted = !!m;
-      if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02);
+      if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : MASTER, ctx.currentTime, 0.02);
     },
     isMuted() { return muted; }
   };

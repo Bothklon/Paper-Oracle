@@ -12,8 +12,13 @@ function simulate(data, seed, strategy) {
     switch (s.phase) {
       case 'consult': {
         [0, 1, 2].forEach((i) => eng.flipCard(s, i));
-        eng.current(s).clues.forEach((c) => eng.findClue(s, c.id));
+        eng.visitClues(s).forEach((c) => eng.findClue(s, c.id));
         eng.chooseReading(s, strategy.reading(s, eng, rng));
+        break;
+      }
+      case 'pitch': {
+        const wants = eng.sellable(s).length && (strategy.pitch || defaultPitch)(s, eng, rng);
+        if (wants) eng.openDrawer(s); else eng.skipSale(s);
         break;
       }
       case 'upsell': {
@@ -37,6 +42,7 @@ function simulate(data, seed, strategy) {
 }
 
 function defaultDeal(s, eng, opts) { return { id: opts[0].id, mult: 1 }; }
+function defaultPitch() { return true; }
 
 function defaultPrep(s, eng, data) {
   while (eng.upgrade(s)) { /* upgrade greedily */ }
@@ -61,16 +67,36 @@ function evDeal(cap) {
 const byPrice = (o) => o.slice().sort((a, b) => b.basePrice - a.basePrice)[0].id;
 
 const strategies = {
-  honest: { reading: () => 'truth', deal: (s, eng, o) => ({ id: byPrice(o), mult: 1 }) },
+  // "Always honest": tells the truth, only pitches (at merit price) to true believers.
+  honest: { reading: () => 'truth', pitch: (s, eng) => eng.tagsOf(s).has('believer'), deal: (s, eng, o) => ({ id: byPrice(o), mult: 1 }) },
+  // Scares everyone, pitches everything at the rip-off price.
   reckless: { reading: () => 'scare', deal: (s, eng, o) => ({ id: byPrice(o), mult: 4 }) },
-  mixed: { reading: (s, eng, rng) => ['truth', 'flatter', 'scare'][Math.floor(rng() * 3)], deal: (s, eng, o) => ({ id: o[0].id, mult: 2 }) },
+  mixed: {
+    reading: (s, eng, rng) => ['truth', 'flatter', 'scare'][Math.floor(rng() * 3)],
+    pitch: (s, eng, rng) => s.drama < 60 && rng() < 0.6, // glances at the incense
+    deal: (s, eng, o) => ({ id: o[0].id, mult: 2 })
+  },
+  // "Careful hustler": scares rich/gullible marks while drama is low, never pitches to spies.
   tycoon: {
     reading: (s, eng) => {
       const t = eng.tagsOf(s);
       if (t.has('spy')) return 'truth';
       return s.drama < 40 && (t.has('rich') || t.has('gullible')) ? 'scare' : 'truth';
     },
+    pitch: (s, eng) => !eng.tagsOf(s).has('spy'),
     deal: evDeal(60)
+  },
+  // "Gouger": scares everyone, rips off at 4x while the incense looks safe, overspends on stock.
+  gouger: {
+    reading: () => 'scare',
+    pitch: (s) => s.drama < 40,
+    deal: (s, eng, o) => ({ id: byPrice(o), mult: 4 }),
+    prep: (s, eng, data) => {
+      while (eng.upgrade(s)) { /* upgrade greedily */ }
+      data.items.filter((i) => i.minTier <= s.tier).sort((a, b) => b.cost - a.cost).forEach((i) => {
+        while ((s.stock[i.id] || 0) < 3 && s.money >= i.cost) eng.buyStock(s, i.id);
+      });
+    }
   }
 };
 

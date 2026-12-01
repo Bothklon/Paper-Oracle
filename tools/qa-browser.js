@@ -3,10 +3,11 @@
  * Browser QA pass (needs Playwright + Chromium installed).
  * Usage: node tools/qa-browser.js [--out <screenshot dir>]
  *
- * For phone (390x844) and desktop (1280x800), in TH and EN:
+ * For phone (390x844), short phone / in-app browser (390x660) and desktop (1280x800), in TH and EN:
  *   - plays a full game with a mixed bot through the real UI
  *   - after every step scans the screen text for undefined / NaN / null / {template} leaks
  *   - checks horizontal overflow, overlays fitting the stage, and buttons smaller than 44px
+ *   - checks table buttons never overlap or fall off the cloth, and clue tags never hide under the bubble
  *   - hammers buttons (rapid taps) to catch state-lock freezes
  *   - forces all five endings and the help sheet and scans them too
  * Exits 1 if any problem is found.
@@ -69,22 +70,50 @@ async function audit(page, where) {
     let sheetOut = false;
     const sw = document.querySelector('#overlay:not([hidden]) .sheet-wrap');
     if (sw) { const s = sw.getBoundingClientRect(); if (s.left < a.left - 1 || s.right > a.right + 1 || s.top < a.top - 1 || s.bottom > a.bottom + 1) sheetOut = document.getElementById('overlay').dataset.key + ' sheet ' + [s.left, s.top, s.right, s.bottom].map(Math.round) + ' stage ' + [a.left, a.top, a.right, a.bottom].map(Math.round) + ' anims ' + sw.getAnimations().length; }
-    return { leaks, overflowX, small, sheetOut };
+    // table controls: inside the table, not overlapping each other
+    const table = document.getElementById('table').getBoundingClientRect();
+    const ctrls = [...document.querySelectorAll('#table .btn, #table .charm, #table .card')].map((b) => ({ n: b.dataset.act + (b.dataset.id || b.dataset.m || b.dataset.type || b.dataset.i || ''), r: b.getBoundingClientRect() })).filter((x) => x.r.width);
+    const clash = [];
+    ctrls.forEach((a, i) => {
+      if (a.r.bottom > table.bottom + 1 || a.r.top < table.top - 1) clash.push(a.n + ' off the table');
+      ctrls.slice(i + 1).forEach((b) => {
+        const ox = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), oy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (ox > 2 && oy > 2) clash.push(a.n + ' overlaps ' + b.n);
+      });
+    });
+    const tray = document.querySelector('#table .tray-row');
+    const drawer = document.querySelector('#table .drawer');
+    if (tray && drawer) {
+      const m = document.querySelector('#table .mood').getBoundingClientRect(), d = drawer.getBoundingClientRect();
+      const pr = document.querySelector('#table .prices').getBoundingClientRect();
+      if (m.top < d.bottom - 2 || m.bottom > pr.top + 2) clash.push('mood text overlaps drawer/prices');
+    }
+    const bub = document.querySelector('#bubble:not([hidden]) .inner');
+    if (bub) {
+      const br = bub.getBoundingClientRect();
+      document.querySelectorAll('.tagchip').forEach((c) => {
+        const r = c.getBoundingClientRect();
+        const ox = Math.min(r.right, br.right) - Math.max(r.left, br.left), oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
+        if (ox > 6 && oy > 6) clash.push('tag chip "' + c.textContent.slice(0, 20) + '" under the bubble');
+      });
+    }
+    return { leaks, overflowX, small, sheetOut, clash };
   });
+  r.clash.forEach((c) => report(where.split(' ')[0], c));
   if (r.leaks.length) report(where, 'text leak ' + JSON.stringify(r.leaks));
   if (r.overflowX) report(where, 'horizontal overflow');
   if (r.sheetOut) report(where, 'overlay sheet clipped outside stage: ' + r.sheetOut);
   r.small.forEach((s) => report(where.split(' ')[0], 'small touch target ' + s));
 }
 
-const PICK = ['[data-act=bribe-yes]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'DEAL'];
+const PICK = ['[data-act=bribe-yes]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'PITCH', 'DEAL'];
 
 async function playThrough(page, where, seed) {
   let n = 0, shots = new Set();
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (let step = 0; step < 900; step++) {
     const phase = await page.evaluate(() => {
-      const s = JSON.parse(localStorage.getItem('karmaClinic.save.v1') || 'null');
+      const s = JSON.parse(localStorage.getItem('karmaClinic.save') || 'null');
       return s ? s.phase : 'none';
     });
     if (phase === 'ended') break;
@@ -94,6 +123,12 @@ async function playThrough(page, where, seed) {
         if (await page.$('[data-act=read]')) {
           const types = ['truth', 'flatter', 'scare'];
           await page.click('[data-act=read][data-type=' + types[Math.floor(rnd() * 3)] + ']'); clicked = true;
+        }
+      } else if (sel === 'PITCH') {
+        if (await page.$('[data-act=endvisit]')) {
+          const can = await page.$('[data-act=pitch]:not([disabled])');
+          await page.click(can && rnd() < 0.7 ? '[data-act=pitch]' : '[data-act=endvisit]');
+          clicked = true;
         }
       } else if (sel === 'DEAL') {
         if (await page.$('[data-act=letgo]')) {
@@ -141,9 +176,9 @@ async function playThrough(page, where, seed) {
 
 async function forceState(page, mutate) {
   await page.evaluate((src) => {
-    const s = JSON.parse(localStorage.getItem('karmaClinic.save.v1'));
+    const s = JSON.parse(localStorage.getItem('karmaClinic.save'));
     (new Function('s', src))(s);
-    localStorage.setItem('karmaClinic.save.v1', JSON.stringify(s));
+    localStorage.setItem('karmaClinic.save', JSON.stringify(s));
   }, mutate);
   await page.reload();
   await page.waitForTimeout(300);
@@ -155,7 +190,7 @@ async function forceState(page, mutate) {
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const browser = await chromium.launch();
-  const views = [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 800 }]];
+  const views = [['phone', { width: 390, height: 844 }], ['short', { width: 390, height: 660 }], ['desktop', { width: 1280, height: 800 }]];
   for (const [vname, vp] of views) {
     for (const lang of ['th', 'en']) {
       const where = vname + '-' + lang;
@@ -186,10 +221,28 @@ async function forceState(page, mutate) {
       for (let i = 0; i < 6; i++) nexts.push(page.click('[data-act=next]', { timeout: 500 }).catch(() => {}));
       await Promise.all(nexts);
       await page.waitForTimeout(900);
-      const qi = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save.v1')).queueIndex);
+      const qi = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')).queueIndex);
       if (qi > 1) report(where, 'rapid "next" taps skipped customers (queueIndex ' + qi + ')');
 
-      await playThrough(page, where, vname === 'phone' ? 7 : 11);
+      await playThrough(page, where, { phone: 7, short: 23, desktop: 11 }[vname]);
+
+      // every customer at every story stage: clue tags vs. bubble, full 6-charm drawer
+      const ids = await page.evaluate(() => fetch('data/game_data.json').then((r) => r.json()).then((d) => d.customers.map((c) => [c.id, 1 + (c.stages || []).length])));
+      for (const [id, stages] of ids) {
+        for (let st = 1; st <= stages; st++) {
+          await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.queue[s.queueIndex] = "' + id + '"; s.visit = Object.assign(s.visit || {}, { customerId: "' + id + '", stage: ' + st + ', line: null, flipped: [true,true,true], cards: ["good","good","bad"], fortune: "good", cluesFound: [], reading: null, expression: "normal", deltas: {money:0,rep:0,drama:0}, sale: null });');
+          const clues = await page.$$eval('[data-act=clue]', (bs) => bs.map((b) => b.dataset.id));
+          for (const c of clues) { await page.click('[data-act=clue][data-id=' + c + ']', { force: true }); }
+          await page.waitForTimeout(400);
+          await audit(page, where + ' ' + id + '@' + st);
+        }
+      }
+      await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 50;');
+      await page.click('[data-act=pick][data-id=vip_rename]');
+      await page.click('[data-act=price][data-m="4"]');
+      await page.waitForTimeout(500);
+      await audit(page, where + ' drawer-6');
+      await page.screenshot({ path: path.join(OUT, where + '_drawer6.png') });
 
       // force each ending
       for (const ending of ['bankrupt', 'exposed', 'trueGuru', 'richScammer', 'normal']) {

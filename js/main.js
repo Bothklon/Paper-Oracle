@@ -3,18 +3,33 @@
  */
 (function () {
   'use strict';
-  const SAVE_KEY = 'karmaClinic.save.v1';
-  const PREF_KEY = 'karmaClinic.prefs.v1';
+  // Run save (wiped on a new run / when its saveVersion is outdated) and
+  // meta progress (seals, endless records, language, sound) that survives runs.
+  const SAVE_KEY = 'karmaClinic.save';
+  const META_KEY = 'karmaClinic.meta';
+  const LEGACY_KEYS = ['karmaClinic.save.v1'];
+  const LEGACY_PREFS = 'karmaClinic.prefs.v1';
   const app = document.getElementById('app');
   const audio = window.KarmaAudio;
 
   const safe = (fn, fallback) => { try { return fn(); } catch (e) { return fallback; } };
 
-  function loadSave() {
-    return safe(() => {
-      const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-      return s && s.version === 1 ? s : null;
-    }, null);
+  const store = {
+    get: (k) => safe(() => JSON.parse(localStorage.getItem(k)), null),
+    set: (k, v) => safe(() => localStorage.setItem(k, JSON.stringify(v))),
+    del: (k) => safe(() => localStorage.removeItem(k))
+  };
+
+  /** Meta progress, migrated from the old prefs key on first run. */
+  function loadMeta() {
+    let m = store.get(META_KEY);
+    if (!m || typeof m !== 'object' || m.metaVersion !== 1) {
+      const old = store.get(LEGACY_PREFS) || {};
+      m = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: old.lang, muted: !!old.muted };
+    }
+    m.seals = m.seals && typeof m.seals === 'object' ? m.seals : {};
+    m.best = m.best && typeof m.best === 'object' ? m.best : { day: 0, money: 0 };
+    return m;
   }
 
   async function boot() {
@@ -30,22 +45,46 @@
 
     const eng = window.KarmaEngine.createEngine(data);
     const ui = window.KarmaUI.createUI(app, eng, data);
-    const prefs = safe(() => JSON.parse(localStorage.getItem(PREF_KEY)), null) || {};
-    ui.lang = prefs.lang === 'en' ? 'en' : 'th';
-    ui.muted = !!prefs.muted;
+
+    /** The run save, or null. An outdated/broken save is cleared quietly. */
+    function loadSave() {
+      LEGACY_KEYS.forEach((k) => { if (safe(() => localStorage.getItem(k), null) !== null) store.del(k); });
+      const s = store.get(SAVE_KEY);
+      if (s === null) return null;
+      if (eng.isCompatible(s)) return s;
+      store.del(SAVE_KEY);
+      return null;
+    }
+
+    const meta = loadMeta();
+    ui.lang = meta.lang === 'en' ? 'en' : 'th';
+    ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
     document.documentElement.lang = ui.lang;
+    store.del(LEGACY_PREFS);
 
     let state = null;
     let onTitle = true;
     let busy = false;
+    let newSeal = null;
 
-    const save = () => { if (state) safe(() => localStorage.setItem(SAVE_KEY, JSON.stringify(state))); };
-    const savePrefs = () => safe(() => localStorage.setItem(PREF_KEY, JSON.stringify({ lang: ui.lang, muted: ui.muted })));
+    const saveMeta = () => { meta.lang = ui.lang; meta.muted = ui.muted; store.set(META_KEY, meta); };
+    /** Record seals + endless bests; remembers which seal is new for the ending sheet. */
+    function track() {
+      if (!state) return;
+      if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
+      if (state.endless) {
+        meta.best.day = Math.max(meta.best.day || 0, state.day);
+        meta.best.money = Math.max(meta.best.money || 0, state.money);
+      }
+      saveMeta();
+    }
+    const save = () => { if (state) { store.set(SAVE_KEY, state); track(); } };
+    const savePrefs = saveMeta;
 
     function draw() {
-      if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave() }); return; }
-      const r = ui.render(state);
+      if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
+      const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null });
       if (r.entered) audio.play('chime');
     }
 
@@ -70,9 +109,9 @@
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
-      new() { state = eng.newGame(); onTitle = false; },
-      continue() { state = loadSave(); onTitle = !state; },
-      restart() { safe(() => localStorage.removeItem(SAVE_KEY)); state = eng.newGame(); onTitle = false; },
+      new() { store.del(SAVE_KEY); state = eng.newGame(); onTitle = false; newSeal = null; },
+      continue() { state = loadSave(); onTitle = !state; newSeal = null; },
+      restart() { store.del(SAVE_KEY); state = eng.newGame(); onTitle = false; newSeal = null; },
 
       flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
       clue(b) {
@@ -85,9 +124,10 @@
       },
       read(b) {
         eng.chooseReading(state, b.dataset.type);
-        if (state.phase === 'upsell') audio.play('paperFlip');
         return 'react';
       },
+      pitch() { eng.openDrawer(state); audio.play('paperFlip'); },
+      endvisit() { eng.skipSale(state); },
       pick(b) {
         ui.local.item = b.dataset.id;
         if (!ui.local.mult) ui.local.mult = 1;
@@ -113,7 +153,7 @@
       buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { eng.openNextDay(state); morningNotes(); },
-      endless() { eng.continueEndless(state); }
+      endless() { eng.continueEndless(state); newSeal = null; }
     };
 
     app.addEventListener('click', async (e) => {
@@ -122,6 +162,7 @@
       const fn = actions[b.dataset.act];
       if (!fn) return;
       audio.unlock();
+      if (b.dataset.act === 'continue' && !state && !loadSave()) { draw(); return; }
       busy = true;
       const before = state ? snap() : null;
       let anim = null;
@@ -142,5 +183,7 @@
     draw();
   }
 
+  // iOS/Safari only start audio inside a real touch: unlock on the very first one.
+  audio.installUnlock(document);
   boot();
 })();
