@@ -1,0 +1,2224 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#2A1D15">
+  <title>ตำหนักแก้กรรม · Karma Clinic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+/* Karma Clinic — Paper Cut Diorama theme */
+:root {
+  --cloth: #8B2626;
+  --cloth-dark: #6E1D1D;
+  --cloth-deep: #561616;
+  --paper: #F4ECD8;
+  --paper-2: #E9DEC2;
+  --paper-edge: #C9B88F;
+  --ink: #231A14;
+  --ink-soft: #5A4A3C;
+  --gold: #C99A3B;
+  --gold-dark: #8A6424;
+  --smoke: #E5DEC9;
+  --wood: #2A1D15;
+  --wood-2: #3A2A1F;
+  --sign: #7A5235;
+  --sign-dark: #523621;
+  --jade: #4A6B5D;
+  --shadow-back: drop-shadow(0 1px 1.5px rgba(35, 26, 20, 0.28));
+  --shadow-mid: drop-shadow(0 4px 3px rgba(35, 26, 20, 0.38));
+  --shadow-front: drop-shadow(0 6px 4px rgba(20, 12, 8, 0.5));
+  --torn: polygon(0% 2%, 4% 0%, 9% 1.5%, 15% 0.2%, 22% 1.8%, 28% 0.4%, 35% 1.6%, 42% 0%, 49% 1.4%, 56% 0.2%, 63% 1.8%, 70% 0.4%, 77% 1.5%, 84% 0%, 91% 1.6%, 96% 0.3%, 100% 1.8%,
+    99.2% 20%, 100% 40%, 99.3% 60%, 100% 80%,
+    100% 98%, 95% 100%, 89% 98.4%, 82% 99.8%, 75% 98.2%, 68% 99.7%, 61% 98.3%, 54% 100%, 47% 98.5%, 40% 99.8%, 33% 98.2%, 26% 99.6%, 19% 98.4%, 12% 100%, 6% 98.5%, 0% 99.6%,
+    0.7% 80%, 0% 60%, 0.8% 40%, 0% 20%);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--wood);
+  color: var(--ink);
+  font-family: 'Itim', 'Mitr', 'Tahoma', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+body { overflow: hidden; overflow-x: hidden; max-width: 100vw; touch-action: manipulation; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- Stage frame ---------- */
+#theater {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--wood);
+}
+#app {
+  position: relative;
+  height: 100dvh;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 14% 46% 40%;
+  overflow: hidden;
+  background: #3B3833;
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#app > * { font-size: min(4.3cqw, 2.45cqh); }
+@media (min-aspect-ratio: 3/4) {
+  #app {
+    height: 96dvh;
+    width: calc(96dvh * 9 / 16);
+    outline: 10px solid var(--wood-2);
+    box-shadow: 0 0 0 14px #1E140E, 0 20px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+.grain {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 50;
+  mix-blend-mode: multiply; opacity: 0.35;
+}
+
+/* ---------- HUD (pinned washi sign) ---------- */
+#hud {
+  position: relative; z-index: 5;
+  background: var(--wood-2);
+  padding: 2.2cqh 3cqw 1cqh;
+}
+.hud-sign {
+  position: relative;
+  height: 100%;
+  background: var(--paper);
+  clip-path: var(--torn);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: 1fr 1fr;
+  min-width: 0;
+  align-items: center;
+  column-gap: 2.5cqw;
+  padding: 0.4cqh 3.5cqw 0.4cqh 6cqw;
+}
+.hud-wrap { height: 100%; filter: var(--shadow-mid); transform: rotate(-0.6deg); }
+.pin {
+  position: absolute; top: 0.8cqh; width: 2.6cqw; height: 2.6cqw; border-radius: 50%;
+  background: var(--cloth); box-shadow: inset -1px -1px 0 rgba(0,0,0,.35); z-index: 3;
+}
+.pin.l { left: 2.2cqw; top: 2.4cqh; } .pin.r { right: 2.2cqw; top: 2.4cqh; }
+.hud-day { grid-row: 1 / 3; font-family: 'Mitr', sans-serif; text-align: center; line-height: 1; }
+.hud-day b { display: block; font-size: 2.1em; font-weight: 600; }
+.hud-day small { font-size: 0.8em; color: var(--ink-soft); white-space: nowrap; }
+.hud-stats { display: flex; flex-wrap: wrap; column-gap: 3cqw; align-items: baseline; white-space: nowrap; min-width: 0; overflow: hidden; }
+.hud-stats .money { font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 1.15em; }
+.hud-stats .rep { color: var(--jade); }
+.hud-btns { grid-row: 1; grid-column: 3; display: flex; gap: 1.4cqw; align-self: end; }
+.hud-title { font-size: 1.05em !important; color: var(--cloth); white-space: nowrap; }
+.hud-btn {
+  border: 0; background: var(--paper-2); padding: 0; width: max(10.5cqw, 44px); height: max(4.9cqh, 44px);
+  box-shadow: 0 2px 0 var(--paper-edge); cursor: pointer; font-family: 'Mitr', sans-serif; font-size: 0.85em;
+  display: grid; place-items: center;
+}
+.hud-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--paper-edge); }
+.hud-btn svg { width: 1.3em; height: 1.3em; }
+.incense { display: flex; align-items: center; gap: 2cqw; font-size: 0.85em; white-space: nowrap; }
+.incense svg { flex: 1; height: 2.4cqh; overflow: visible; }
+.incense .pct { min-width: 4ch; text-align: right; font-family: 'Mitr', sans-serif; }
+.ember { animation: ember 1.1s ease-in-out infinite; }
+.incense { grid-column: 2 / 4; grid-row: 2; }
+@keyframes ember { 50% { fill: #F0A04B; } }
+.smoke-wisp { animation: wisp 3s ease-in-out infinite; transform-origin: bottom; opacity: .8; }
+@keyframes wisp { 50% { transform: translateX(2px) scaleY(1.15); opacity: .45; } }
+
+/* ---------- Scene ---------- */
+#scene { position: relative; overflow: hidden; }
+.layer-back { position: absolute; inset: 0; filter: var(--shadow-back); }
+.layer-back svg { width: 100%; height: 100%; display: block; }
+.layer-mid { position: absolute; left: 61%; bottom: -6%; height: 100%; aspect-ratio: 200 / 320; transform: translateX(-50%); }
+.puppet { position: relative; width: 100%; height: 100%; filter: var(--shadow-mid); }
+.puppet svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.puppet > svg { transform-origin: 50% 100%; animation: sway 3.4s ease-in-out infinite; will-change: transform; }
+.puppet.ghost > svg { animation: float 4s ease-in-out infinite; opacity: .92; }
+.puppet.react { animation: hop .4s cubic-bezier(.3,1.6,.5,1); }
+.puppet.nope { animation: nope .5s ease-in-out; }
+@keyframes hop { 40% { transform: translateY(-5%); } }
+@keyframes nope { 20% { transform: translateX(-4%) rotate(-2deg); } 50% { transform: translateX(4%) rotate(2deg); } 80% { transform: translateX(-2%); } }
+.eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+.puppet.enter { animation: slideIn 0.7s cubic-bezier(.2,.8,.3,1.1) both; }
+.puppet.leave { animation: slideOut 0.45s ease-in both; }
+@keyframes slideIn { from { transform: translateX(-140%) rotate(-6deg); } to { transform: none; } }
+@keyframes slideOut { to { transform: translateX(150%) rotate(6deg); } }
+.fan-blades { transform-origin: 180px 26px; animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bulb-swing { transform-origin: 250px 0; animation: sway 5s ease-in-out infinite; }
+.smoke-rise { animation: rise 5s ease-in-out infinite; }
+@keyframes rise { 0% { transform: translateY(0); opacity: .7; } 100% { transform: translateY(-20px); opacity: 0; } }
+
+/* Clue pins (dashed circles, no glow) */
+.clue {
+  position: absolute; width: max(12.5cqw, 44px); height: max(12.5cqw, 44px); transform: translate(-50%, -50%);
+  border: 0; background: transparent; padding: 0; cursor: pointer; z-index: 4;
+}
+.clue::before {
+  content: ''; position: absolute; inset: 15%; border-radius: 50%;
+  border: 2px dashed var(--paper); outline: 2px dashed rgba(35,26,20,.55); outline-offset: -5px;
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 50% { opacity: .25; transform: scale(.85); } }
+.clue.found::before { display: none; }
+.tagchip {
+  position: relative; z-index: 6; transform: rotate(-1.5deg); max-width: 100%;
+  background: var(--paper); padding: 0.3cqh 2cqw 0.4cqh;
+  filter: var(--shadow-mid); font-size: 0.85em; line-height: 1.2; pointer-events: none;
+  border-left: 1.4cqw solid var(--cloth);
+}
+.tagchip b { font-family: 'Mitr', sans-serif; display: block; }
+.tagchip small { color: var(--ink-soft); }
+.tagchip.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
+.tagchip.mini small { display: none; }
+
+/* Torn-paper speech bubble */
+/* Left column of the stage: speech bubble, then found-trait tags under it */
+.speech-col {
+  position: absolute; left: 3cqw; right: 51%; top: 4%; bottom: 3%;
+  z-index: 7; display: flex; flex-direction: column; gap: 1cqh;
+  pointer-events: none; min-width: 0;
+}
+.bubble { position: relative; flex: 0 1 auto; min-height: 0; filter: var(--shadow-mid); pointer-events: auto; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.8cqh 1.5cqw; align-content: flex-start; min-height: 0; overflow: hidden; }
+.tag-list .tagchip:nth-child(even) { transform: rotate(1.5deg); }
+/* "Merit x2" blessing: small tag pinned to the stage corner, never in the HUD row */
+.buff-tag {
+  position: absolute; right: 3cqw; bottom: 3%; z-index: 7;
+  background: var(--gold); color: var(--ink); font-family: 'Mitr', sans-serif;
+  font-size: 0.75em; padding: 0.2cqh 2cqw; transform: rotate(-2deg);
+  filter: var(--shadow-mid); white-space: nowrap; pointer-events: none;
+}
+.bubble .inner {
+  background: var(--paper); clip-path: var(--torn);
+  padding: 1.2cqh 3cqw 1.4cqh; line-height: 1.3;
+}
+.bubble .who { font-family: 'Mitr', sans-serif; font-size: 0.78em; color: var(--cloth); display: block; }
+.bubble .tail { position: absolute; right: -3cqw; top: 42%; width: 5cqw; height: 4cqw; background: var(--paper); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bubble.say { animation: pop2 .3s ease-out both; }
+@keyframes pop2 { from { transform: scale(.85) rotate(-2deg); opacity: 0; } }
+
+.toast {
+  position: absolute; right: 3cqw; top: 4%; z-index: 8; max-width: 44%;
+  background: var(--gold); padding: 0.8cqh 2.5cqw; transform: rotate(2deg);
+  filter: var(--shadow-mid); font-size: 0.85em; animation: pop2 .3s ease-out both;
+}
+.toast.bad { background: var(--paper); border-left: 1.4cqw solid var(--cloth); }
+
+/* ---------- Table (red cloth) ---------- */
+#table {
+  position: relative; z-index: 4;
+  background: var(--cloth);
+  padding: 3.2cqh 3.5cqw 2.4cqh;
+  display: flex; flex-direction: column; gap: 1.2cqh;
+}
+#table::before {
+  /* scalloped cloth edge */
+  content: ''; position: absolute; left: 0; right: 0; top: -1.6cqh; height: 2.4cqh;
+  background: var(--cloth);
+  -webkit-mask: radial-gradient(circle at 50% 100%, #000 62%, transparent 64%) 0 0 / 6cqw 100% repeat-x;
+          mask: radial-gradient(circle at 50% 100%, #000 62%, transparent 64%) 0 0 / 6cqw 100% repeat-x;
+}
+#table::after {
+  content: ''; position: absolute; left: 3cqw; right: 3cqw; top: 1.2cqh; height: 0;
+  border-top: 2px dashed rgba(201, 154, 59, .55); pointer-events: none;
+}
+.layer-front { filter: var(--shadow-front); }
+.hint { color: var(--paper); text-align: center; font-size: 0.85em; opacity: .9; min-height: 1.3em; }
+
+/* Cards */
+.cards { display: flex; justify-content: center; gap: 5cqw; flex: 1; align-items: center; min-height: 0; }
+.card {
+  height: 16cqh; aspect-ratio: 60 / 90; perspective: 600px;
+  border: 0; padding: 0; background: none; cursor: pointer;
+}
+.card .lift { display: block; width: 100%; height: 100%; }
+.card.just .lift { animation: lift .6s cubic-bezier(.3,.7,.3,1); }
+@keyframes lift { 45% { transform: translateY(-16%) scale(1.1); } }
+.card .flip { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3,.7,.3,1.2); }
+.card.flipped .flip { transform: rotateY(180deg); }
+.card .face { display: block; position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 3px 2px rgba(0,0,0,.45)); }
+.card .face svg { width: 100%; height: 100%; display: block; }
+.card .front { transform: rotateY(180deg); }
+.card:nth-child(1) { transform: rotate(-5deg); } .card:nth-child(3) { transform: rotate(5deg); }
+.card:not(.flipped) .back { animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 85%, 100% { transform: none; } 90% { transform: translateY(-4px); } }
+.card.just .cap { animation: capIn .3s .4s both; }
+@keyframes capIn { from { transform: scale(.3); opacity: 0; } }
+.card .cap { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-size: 0.7em; color: var(--ink); font-family: 'Mitr', sans-serif; }
+
+/* Thick paper buttons */
+.btn {
+  border: 0; cursor: pointer; background: var(--paper); color: var(--ink);
+  padding: 1cqh 2cqw; line-height: 1.15; font-family: 'Mitr', sans-serif; min-height: 44px;
+  box-shadow: 0 5px 0 var(--paper-edge), 0 7px 4px rgba(0,0,0,.35);
+  transition: transform .06s, box-shadow .06s;
+  border-radius: 2px;
+}
+.btn:active:not(:disabled), .btn.pressed { transform: translateY(3px); box-shadow: 0 2px 0 var(--paper-edge), 0 3px 2px rgba(0,0,0,.3); }
+.btn:disabled { cursor: default; background-color: #DDD3BC; color: #5E5145; box-shadow: 0 3px 0 #B9A982, 0 4px 3px rgba(0,0,0,.25);
+  background-image: repeating-linear-gradient(45deg, transparent 0 7px, rgba(35,26,20,.07) 7px 9px); }
+.btn:disabled small { color: #5E5145; }
+.btn.gold:disabled { background-color: #D9C38E; box-shadow: 0 3px 0 #A68A4E, 0 4px 3px rgba(0,0,0,.25); }
+.btn small { display: block; font-family: 'Itim', sans-serif; font-size: 0.75em; color: var(--ink-soft); }
+.btn.wood { background: var(--sign); color: var(--paper); box-shadow: 0 5px 0 var(--sign-dark), 0 7px 4px rgba(0,0,0,.35); }
+.btn.wood small { color: var(--smoke); }
+.btn.wood:active:not(:disabled) { box-shadow: 0 2px 0 var(--sign-dark), 0 3px 2px rgba(0,0,0,.3); }
+.btn.gold { background: var(--gold); box-shadow: 0 5px 0 var(--gold-dark), 0 7px 4px rgba(0,0,0,.35); }
+.btn.gold:active:not(:disabled) { box-shadow: 0 2px 0 var(--gold-dark), 0 3px 2px rgba(0,0,0,.3); }
+.btn.sel { background: var(--gold); box-shadow: 0 2px 0 var(--gold-dark), 0 3px 2px rgba(0,0,0,.3); transform: translateY(3px); }
+.btn .ico { width: 1.2em; height: 1.2em; vertical-align: -0.2em; margin-right: 1cqw; }
+
+.readings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5cqw; padding-bottom: 1cqh; }
+.readings .btn { padding: 1.3cqh 1cqw; font-size: 1em; }
+.readings .btn:nth-child(1) { transform: rotate(-1deg); }
+.readings .btn:nth-child(3) { transform: rotate(1deg); background: #EBD9C9; }
+.readings .btn:nth-child(1):active { transform: rotate(-1deg) translateY(3px); }
+.readings .btn:nth-child(3):active { transform: rotate(1deg) translateY(3px); }
+
+/* Upsell: drawer + tray */
+.upsell { display: grid; grid-template-rows: auto 1fr auto auto; gap: 1cqh; height: 100%; min-height: 0; }
+.drawer {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2cqh 2cqw; padding: 1cqh 2.5cqw 1.2cqh;
+  background: var(--sign-dark); scrollbar-width: none;
+  box-shadow: inset 0 4px 0 rgba(0,0,0,.25);
+  animation: drawerOpen .35s ease-out both;
+}
+.drawer::-webkit-scrollbar { display: none; }
+@keyframes drawerOpen { from { transform: translateY(-30%); opacity: 0; } }
+.charm {
+  min-width: 0; border: 0; cursor: pointer; padding: 0.4cqh 0.5cqw 0.5cqh;
+  background: var(--paper); box-shadow: 0 3px 0 var(--paper-edge); font-size: 0.64em; line-height: 1.1; text-align: center;
+  position: relative;
+}
+.charm .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charm svg { width: 7cqw; height: 7cqw; display: block; margin: 0 auto 0.2cqh; }
+.charm.sel { background: var(--gold); box-shadow: 0 1px 0 var(--gold-dark); transform: translateY(2px); }
+.charm .qty { position: absolute; top: -0.6cqh; right: -1cqw; background: var(--cloth); color: var(--paper); font-family: 'Mitr', sans-serif; padding: 0 1.2cqw; font-size: 1.1em; }
+.charm:disabled { opacity: .4; }
+.tray-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; overflow: hidden; }
+.tray { position: relative; width: 38cqw; height: 100%; max-height: 11cqh; display: grid; place-items: end center; }
+.tray > svg.phan { width: 100%; height: auto; max-height: 100%; }
+.tray .on-tray { position: absolute; bottom: 30%; height: 70%; width: auto; aspect-ratio: 1; max-width: 13cqw; animation: drop .35s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes drop { from { transform: translateY(-60%); opacity: 0; } }
+.mood { color: var(--paper); font-size: 0.9em; min-width: 22cqw; text-align: center; }
+.mood b { display: block; font-family: 'Mitr', sans-serif; color: var(--gold); }
+.prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+.prices .btn { font-size: 0.85em; padding: 0.8cqh 1cqw; }
+.deal-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5cqw; }
+.deal-row .btn { padding: 1.2cqh 1cqw; }
+.empty-drawer { color: var(--smoke); text-align: center; padding: 2cqh 0; font-size: .9em; }
+
+/* Outcome slip */
+.outcome { flex: 1; display: grid; place-items: center; gap: 1.5cqh; align-content: center; }
+.slip-wrap { filter: var(--shadow-mid); transform: rotate(-1.5deg); width: 82%; }
+.slip { background: var(--paper); clip-path: var(--torn); padding: 1.6cqh 4cqw; text-align: center; }
+.slip h3 { margin: 0 0 0.6cqh; font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 1.25em; }
+.slip.good h3 { color: var(--jade); } .slip.bad h3 { color: var(--cloth); }
+.deltas { display: flex; justify-content: center; gap: 2.5cqw; flex-wrap: wrap; font-family: 'Mitr', sans-serif; font-size: 0.9em; }
+.deltas span { padding: 0 1.5cqw; background: var(--paper-2); }
+.deltas .up { color: var(--jade); } .deltas .down { color: var(--cloth); }
+.outcome .btn { min-width: 55%; font-size: 1.05em; padding: 1.4cqh 3cqw; }
+
+/* ---------- Overlays ---------- */
+#overlay {
+  position: absolute; inset: 0; z-index: 20;
+  background: rgba(42, 29, 21, .55);
+  display: flex; align-items: center; justify-content: center; padding: 3cqh 5cqw;
+}
+#overlay > * { font-size: min(4.3cqw, 2.45cqh); }
+.sheet-wrap { width: 100%; max-height: 100%; min-height: 0; filter: var(--shadow-front); animation: sheetIn .4s cubic-bezier(.2,.9,.3,1.1) both; display: flex; }
+@keyframes sheetIn { from { transform: translateY(12%) rotate(3deg); opacity: 0; } }
+.sheet {
+  width: 100%; max-height: 100%; overflow-y: auto; background: var(--paper);
+  clip-path: var(--torn); padding: 3cqh 5cqw; display: flex; flex-direction: column; gap: 1.4cqh;
+  scrollbar-width: none;
+}
+.sheet::-webkit-scrollbar { display: none; }
+.sheet h2 { margin: 0; font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 1.5em; text-align: center; line-height: 1.2; }
+.sheet h2 small { display: block; font-size: 0.55em; font-weight: 400; color: var(--ink-soft); }
+.sheet p { margin: 0; text-align: center; line-height: 1.35; white-space: pre-line; }
+.sheet .btn { width: 100%; padding: 1.4cqh 3cqw; font-size: 1.05em; }
+.sheet .btn + .btn { margin-top: 0.4cqh; }
+
+/* newspaper */
+.newspaper { background: #EFE6CF; }
+.newspaper h2 { border-bottom: 3px double var(--ink); padding-bottom: 0.8cqh; }
+.post { display: grid; grid-template-columns: 9cqw 1fr; gap: 2.5cqw; align-items: start; padding: 1cqh 0; border-bottom: 1px dashed var(--paper-edge); animation: postIn .35s ease-out both; }
+.post:nth-child(2) { animation-delay: .1s; } .post:nth-child(3) { animation-delay: .2s; } .post:nth-child(4) { animation-delay: .3s; } .post:nth-child(5) { animation-delay: .4s; }
+@keyframes postIn { from { transform: translateX(-8%); opacity: 0; } }
+.post { grid-template-columns: 12cqw 1fr !important; }
+.post .av { width: 12cqw; height: 12cqw; background: #9DB8B5; display: grid; place-items: center; overflow: hidden; filter: drop-shadow(0 2px 1px rgba(0,0,0,.3)); clip-path: polygon(4% 6%, 96% 0, 100% 94%, 2% 100%); }
+.post .av svg { width: 100%; height: 100%; }
+.post .av.alert { background: var(--paper-2); }
+.post .av.plain { background: var(--paper-2); }
+.post .av.plain svg { width: 70%; height: 70%; }
+.post .h { font-family: 'Mitr', sans-serif; font-size: 0.78em; color: var(--ink-soft); }
+.post .t { line-height: 1.3; font-size: 0.95em; }
+.post.alert .t { color: var(--cloth); }
+.rentline { display: flex; justify-content: space-between; font-family: 'Mitr', sans-serif; padding-top: 0.4cqh; }
+.rentline .down { color: var(--cloth); }
+
+/* prep shop */
+.prep-row { display: grid; grid-template-columns: 11cqw 1fr auto; gap: 2.5cqw; align-items: center; padding: 0.6cqh 0; border-bottom: 1px dashed var(--paper-edge); }
+.prep-row svg { width: 11cqw; height: 11cqw; }
+.prep-row .nm { line-height: 1.15; font-size: 0.92em; }
+.prep-row .nm small { display: block; color: var(--ink-soft); font-size: 0.82em; }
+.prep-row .btn { width: auto; min-width: 48px; min-height: 44px; padding: 0.5cqh 3cqw; font-size: 0.95em; }
+.prep-row.locked .nm { color: var(--ink-soft); }
+.prep-row.locked svg { filter: grayscale(1); opacity: .55; }
+.lock-stamp { border: 2px solid var(--cloth); color: var(--cloth); padding: 0.2cqh 2cqw; transform: rotate(-6deg); font-family: 'Mitr', sans-serif; font-size: .85em; white-space: nowrap; }
+.upgrade-box { background: var(--paper-2); padding: 1.2cqh 3cqw; display: grid; gap: 0.8cqh; text-align: center; }
+.upgrade-box .tiername { font-family: 'Mitr', sans-serif; font-weight: 600; }
+.upgrade-box .need { font-size: 0.85em; color: var(--cloth); }
+.section-title { font-family: 'Mitr', sans-serif; font-size: 0.9em; color: var(--ink-soft); margin-top: 0.4cqh; }
+
+/* title + endings */
+.title-sign { text-align: center; display: grid; gap: 1cqh; }
+.title-sign .logo { font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 2.4em; line-height: 1; color: var(--cloth); }
+.title-sign .logo-en { font-family: 'Mitr', sans-serif; font-size: 0.95em; color: var(--gold-dark); }
+.title-art { height: 18cqh; display: flex; justify-content: center; gap: 2cqw; align-items: center; }
+.title-art svg { height: 100%; width: auto; }
+.lang-row { display: flex; gap: 2cqw; justify-content: center; }
+.lang-row .btn { width: auto; min-height: 44px; padding: 0.6cqh 4cqw; font-size: 0.9em; }
+.ending.bad h2 { color: var(--cloth); } .ending.good h2 { color: var(--jade); } .ending.rich h2 { color: var(--gold-dark); }
+.stamp { margin: 0 auto; width: 26cqw; height: 26cqw; display: grid; place-items: center; transform: rotate(-8deg); filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); animation: stampDown .5s .25s cubic-bezier(.4,1.6,.6,1) both; }
+.stamp svg { width: 100%; height: 100%; }
+.bribe .stamp { width: 18cqw; height: 18cqw; }
+@keyframes stampDown { from { transform: scale(1.8) rotate(-30deg); opacity: 0; } }
+.stats { font-size: 0.85em; color: var(--ink-soft); text-align: center; }
+
+/* bribe */
+.bribe h2 { color: var(--cloth); }
+.bribe .cost { font-family: 'Mitr', sans-serif; text-align: center; font-size: 1.3em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Round 2: effects & polish ---------- */
+.sheet-wrap.static { animation: none; }
+.pinned { position: absolute; width: 6cqw; height: 6cqw; transform: translate(-50%, -80%); z-index: 4; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); animation: pinIn .3s cubic-bezier(.3,1.6,.5,1) both; }
+.pinned svg { width: 100%; height: 100%; display: block; }
+@keyframes pinIn { from { transform: translate(-50%, -160%) scale(1.4); opacity: 0; } }
+.confetti { position: absolute; z-index: 30; pointer-events: none; width: 0; height: 0; }
+.confetti i { position: absolute; width: 7px; height: 5px; left: -3px; top: -2px; animation: burst .7s cubic-bezier(.2,.7,.4,1) forwards; }
+.confetti i:nth-child(odd) { width: 5px; height: 8px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+.hint.ready { color: #F2D16B; font-family: 'Mitr', sans-serif; font-size: 0.95em; animation: pop2 .3s ease-out both; }
+.drawer.opening { animation: drawerOpen .35s ease-out both; }
+.drawer { animation: none; }
+.tray .on-tray.still { animation: none; }
+.tray .on-tray svg { width: 100%; height: 100%; display: block; }
+.tray.small { width: 30cqw; height: 8cqh; max-height: none; position: relative; }
+.tray.small .on-tray { width: 10cqw; height: 10cqw; bottom: 34%; left: 50%; transform: translateX(-50%); }
+.coin-drop { position: absolute; top: 18%; width: 5cqw; height: 5cqw; z-index: 2; animation: coinFall .55s cubic-bezier(.5,0,.8,.6) both; }
+.coin-drop svg { width: 100%; height: 100%; display: block; }
+@keyframes coinFall { 0% { transform: translateY(-320%); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateY(0); } 87% { transform: translateY(-30%); } 100% { transform: translateY(0); opacity: 1; } }
+.bell-btn:active:not(:disabled) .ico { animation: ring .4s ease-in-out; }
+@keyframes ring { 25% { transform: rotate(-18deg); } 75% { transform: rotate(18deg); } }
+.outcome .slip-wrap { animation: slipIn .35s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes slipIn { from { transform: translateY(-30%) rotate(-8deg); opacity: 0; } }
+
+.hud-wrap.bump { animation: bump .35s ease-out; }
+.hud-wrap.alarm { animation: alarm .5s ease-in-out; }
+@keyframes bump { 40% { transform: rotate(-0.6deg) scale(1.03); } }
+@keyframes alarm { 20% { transform: rotate(-2deg) translateX(-2%); } 50% { transform: rotate(1.5deg) translateX(2%); } 80% { transform: rotate(-1deg); } }
+
+/* backdrop life */
+.flicker { animation: flicker 6s steps(1) infinite; }
+@keyframes flicker { 0%, 61%, 64%, 100% { opacity: 1; } 62% { opacity: .35; } 63% { opacity: .8; } }
+.tail { transform-origin: 340px 244px; animation: swish 2.6s ease-in-out infinite; }
+@keyframes swish { 50% { transform: rotate(-14deg); } }
+.lantern { animation: sway 4.6s ease-in-out infinite; }
+.smoke-rise.s2 { animation-delay: 1.6s; }
+.smoke-rise.s3 { animation-delay: 3.2s; }
+.twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.8s ease-in-out infinite; }
+@keyframes twinkle { 50% { transform: scale(.4) rotate(45deg); opacity: .4; } }
+
+/* help sheet */
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1cqh; }
+.rules li { display: grid; grid-template-columns: 8cqw 1fr; gap: 2.5cqw; align-items: center; line-height: 1.3; }
+.rules .num { width: 8cqw; height: 8cqw; display: grid; place-items: center; background: var(--cloth); color: var(--paper); font-family: 'Mitr', sans-serif; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+</style>
+</head>
+<body>
+  <!-- Shared SVG defs: paper texture, card faces, charm icons, props -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" stitchTiles="stitch" result="noise"/>
+        <feColorMatrix in="noise" type="matrix"
+          values="0 0 0 0 0.14
+                  0 0 0 0 0.10
+                  0 0 0 0 0.08
+                  0 0 0 0.55 0"/>
+      </filter>
+      <filter id="paper-fiber" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="turbulence" baseFrequency="0.012 0.25" numOctaves="2" seed="9" result="f"/>
+        <feColorMatrix in="f" type="matrix"
+          values="0 0 0 0 0.35
+                  0 0 0 0 0.25
+                  0 0 0 0 0.15
+                  0 0 0 0.18 0"/>
+      </filter>
+
+      <!-- Card back: cut-paper lotus -->
+      <symbol id="card-back" viewBox="0 0 60 90">
+        <rect x="0" y="0" width="60" height="90" fill="#6E1F1F"/>
+        <rect x="4" y="4" width="52" height="82" fill="none" stroke="#C99A3B" stroke-width="2"/>
+        <path d="M30 22 L36 40 L30 52 L24 40 Z" fill="#C99A3B"/>
+        <path d="M30 52 L18 36 L14 50 L26 58 Z" fill="#B0832F"/>
+        <path d="M30 52 L42 36 L46 50 L34 58 Z" fill="#B0832F"/>
+        <path d="M14 60 L46 60 L40 66 L20 66 Z" fill="#C99A3B"/>
+        <path d="M8 10 L14 10 L8 16 Z M52 10 L46 10 L52 16 Z M8 80 L14 80 L8 74 Z M52 80 L46 80 L52 74 Z" fill="#C99A3B"/>
+      </symbol>
+      <!-- Card faces -->
+      <symbol id="card-good" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <g fill="#C99A3B">
+          <path d="M30 18 L33 30 L45 26 L37 35 L47 43 L35 42 L36 54 L30 45 L24 54 L25 42 L13 43 L23 35 L15 26 L27 30 Z"/>
+        </g>
+        <circle cx="30" cy="37" r="7" fill="#8B2626"/>
+        <path d="M12 66 Q30 58 48 66 L48 72 L12 72 Z" fill="#4A6B5D"/>
+      </symbol>
+      <symbol id="card-neutral" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <path d="M36 18 A16 16 0 1 0 40 48 A13 13 0 1 1 36 18 Z" fill="#7C8FA6"/>
+        <path d="M10 60 Q16 52 24 56 Q30 48 38 54 Q48 52 50 62 L50 66 L10 66 Z" fill="#E5DEC9" stroke="#231A14" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="card-bad" viewBox="0 0 60 90">
+        <rect width="60" height="90" fill="#F4ECD8"/>
+        <path d="M8 36 Q10 24 22 26 Q28 14 40 20 Q52 20 52 34 L52 38 L8 38 Z" fill="#4A4540"/>
+        <path d="M30 40 L22 56 L30 56 L24 72 L40 50 L32 50 L38 40 Z" fill="#8B2626"/>
+      </symbol>
+
+      <!-- Charm icons (matte cut paper) -->
+      <symbol id="ico-ro_water" viewBox="0 0 64 64">
+        <path d="M26 6 L38 6 L38 14 L44 22 L44 56 L20 56 L20 22 L26 14 Z" fill="#9FC3C9"/>
+        <path d="M20 34 L44 34 L44 56 L20 56 Z" fill="#6F9EA6"/>
+        <rect x="25" y="2" width="14" height="6" fill="#231A14"/>
+        <path d="M32 38 L36 46 A4 4 0 1 1 28 46 Z" fill="#F4ECD8"/>
+      </symbol>
+      <symbol id="ico-anti_ex" viewBox="0 0 64 64">
+        <rect x="10" y="24" width="44" height="14" fill="#C99A3B"/>
+        <path d="M10 24 L54 24 L54 28 L10 28 Z" fill="#E0BE6A"/>
+        <path d="M18 24 V38 M28 24 V38 M38 24 V38 M48 24 V38" stroke="#8A6424" stroke-width="2"/>
+        <path d="M32 38 Q30 50 22 58" stroke="#8B2626" stroke-width="3" fill="none"/>
+        <path d="M40 10 L52 22 M52 10 L40 22" stroke="#8B2626" stroke-width="4"/>
+      </symbol>
+      <symbol id="ico-ot_yantra" viewBox="0 0 64 64">
+        <path d="M10 8 L54 8 L52 56 L12 56 Z" fill="#F0E2B6"/>
+        <path d="M18 16 L46 16 L44 48 L20 48 Z" fill="none" stroke="#8B2626" stroke-width="2.5"/>
+        <path d="M32 20 L40 32 L32 44 L24 32 Z" fill="none" stroke="#8B2626" stroke-width="2.5"/>
+        <path d="M22 24 H28 M36 40 H42 M22 40 H28 M36 24 H42" stroke="#231A14" stroke-width="2"/>
+        <circle cx="32" cy="32" r="3" fill="#8B2626"/>
+      </symbol>
+      <symbol id="ico-sampeng_gem" viewBox="0 0 64 64">
+        <path d="M20 14 L44 14 L56 28 L32 58 L8 28 Z" fill="#B23A48"/>
+        <path d="M8 28 L56 28 L44 14 L20 14 Z" fill="#D86675"/>
+        <path d="M20 14 L32 28 L44 14 M8 28 L32 58 L56 28 M32 28 L32 58" stroke="#7A1F2B" stroke-width="2" fill="none"/>
+        <path d="M44 50 L58 50 L58 60 L44 60 Z" fill="#F4ECD8"/>
+        <text x="51" y="58" font-size="7" text-anchor="middle" fill="#231A14" font-family="sans-serif">฿</text>
+      </symbol>
+      <symbol id="ico-karma_ritual" viewBox="0 0 64 64">
+        <path d="M6 46 L58 46 L52 56 L12 56 Z" fill="#C99A3B"/>
+        <rect x="14" y="26" width="6" height="20" fill="#F4ECD8"/>
+        <rect x="44" y="26" width="6" height="20" fill="#F4ECD8"/>
+        <path d="M17 18 Q14 24 17 26 Q20 24 17 18 Z M47 18 Q44 24 47 26 Q50 24 47 18 Z" fill="#E07B39"/>
+        <path d="M24 46 Q26 30 32 26 Q38 30 40 46 Z" fill="#F2D16B"/>
+        <path d="M32 26 L28 36 L32 34 L36 36 Z" fill="#E0A63A"/>
+      </symbol>
+      <symbol id="ico-vip_rename" viewBox="0 0 64 64">
+        <path d="M12 10 L50 10 L50 52 L12 52 Z" fill="#F4ECD8"/>
+        <rect x="8" y="6" width="8" height="50" fill="#C99A3B"/>
+        <rect x="46" y="6" width="8" height="50" fill="#C99A3B"/>
+        <path d="M20 20 H42 M20 28 H38 M20 36 H40" stroke="#231A14" stroke-width="2.5"/>
+        <circle cx="38" cy="46" r="7" fill="#8B2626"/>
+        <path d="M35 46 L38 43 L41 46 L38 49 Z" fill="#F4ECD8"/>
+      </symbol>
+
+      <!-- Brass offering tray (phan) -->
+      <symbol id="phan" viewBox="0 0 160 70">
+        <path d="M4 20 L156 20 L146 34 L14 34 Z" fill="#C99A3B"/>
+        <path d="M4 20 L156 20 L152 24 L8 24 Z" fill="#E0BE6A"/>
+        <path d="M60 34 L100 34 L92 52 L68 52 Z" fill="#A87E2C"/>
+        <path d="M44 52 L116 52 L122 64 L38 64 Z" fill="#C99A3B"/>
+        <path d="M20 26 L30 30 M40 26 L50 30 M110 26 L120 30 M130 26 L140 30" stroke="#8A6424" stroke-width="2"/>
+      </symbol>
+      <symbol id="ico-bell" viewBox="0 0 32 32">
+        <path d="M16 3 Q8 5 8 16 L5 24 L27 24 L24 16 Q24 5 16 3 Z" fill="#6E4A1E"/>
+        <path d="M11 10 Q12 6 16 5" stroke="#F4ECD8" stroke-width="1.6" fill="none"/>
+        <circle cx="16" cy="27" r="3" fill="#231A14"/>
+        <rect x="14" y="1" width="4" height="4" fill="#231A14"/>
+      </symbol>
+      <symbol id="ico-coin" viewBox="0 0 20 20">
+        <circle cx="10" cy="10" r="9" fill="#C99A3B"/>
+        <circle cx="10" cy="10" r="6" fill="none" stroke="#8A6424" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="ico-lotus" viewBox="0 0 20 20">
+        <path d="M10 3 L13 10 L10 15 L7 10 Z" fill="#B85C7A"/>
+        <path d="M10 15 L3 8 L2 14 L8 17 Z M10 15 L17 8 L18 14 L12 17 Z" fill="#D9879F"/>
+      </symbol>
+      <symbol id="ico-sound-on" viewBox="0 0 24 24">
+        <path d="M3 9 H8 L13 4 V20 L8 15 H3 Z" fill="#231A14"/>
+        <path d="M16 8 Q19 12 16 16 M18 5 Q23 12 18 19" stroke="#231A14" stroke-width="2" fill="none"/>
+      </symbol>
+      <symbol id="ico-sound-off" viewBox="0 0 24 24">
+        <path d="M3 9 H8 L13 4 V20 L8 15 H3 Z" fill="#231A14"/>
+        <path d="M16 9 L22 15 M22 9 L16 15" stroke="#8B2626" stroke-width="2.5"/>
+      </symbol>
+
+      <!-- Cream "scissor margin" around cut-out shapes -->
+      <filter id="paper-cutout" x="-8%" y="-8%" width="116%" height="116%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/>
+        <feFlood flood-color="#F4ECD8"/>
+        <feComposite in2="d" operator="in" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="paper-cutout-sm" x="-5%" y="-5%" width="110%" height="110%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="d"/>
+        <feFlood flood-color="#EFE6CF" flood-opacity="0.85"/>
+        <feComposite in2="d" operator="in" result="edge"/>
+        <feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+
+      <symbol id="pushpin" viewBox="0 0 24 24">
+        <path d="M12 13 L12 23" stroke="#5A4A3C" stroke-width="2"/>
+        <circle cx="12" cy="9" r="7" fill="#8B2626"/>
+        <circle cx="10" cy="7" r="2.2" fill="#C0504D"/>
+      </symbol>
+      <symbol id="ico-help" viewBox="0 0 24 24">
+        <path d="M8 8 Q8 3 12 3 Q17 3 17 8 Q17 11 13 13 L13 16" stroke="#231A14" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        <rect x="11" y="18.5" width="4" height="4" fill="#231A14"/>
+      </symbol>
+
+      <!-- Wax seals for endings -->
+      <path id="seal-shape" d="M50 6 Q62 3 70 11 Q84 13 88 27 Q97 37 92 51 Q97 66 86 76 Q80 90 65 92 Q52 98 39 92 Q24 92 16 80 Q4 70 8 54 Q2 40 12 28 Q18 12 34 10 Q42 3 50 6 Z"/>
+      <symbol id="seal-trueGuru" viewBox="0 0 100 100">
+        <use href="#seal-shape" fill="#4A6B5D"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#33503F" stroke-width="3"/>
+        <path d="M50 26 L58 46 L50 62 L42 46 Z" fill="#F4ECD8"/>
+        <path d="M50 62 L30 42 L27 58 L42 66 Z M50 62 L70 42 L73 58 L58 66 Z" fill="#DCCFB0"/>
+        <path d="M32 70 L68 70 L62 74 L38 74 Z" fill="#F4ECD8"/>
+      </symbol>
+      <symbol id="seal-richScammer" viewBox="0 0 100 100">
+        <use href="#seal-shape" fill="#B0832F"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#8A6424" stroke-width="3"/>
+        <g fill="#F4ECD8"><rect x="32" y="60" width="36" height="7"/><rect x="34" y="51" width="32" height="7"/><rect x="36" y="42" width="28" height="7"/></g>
+        <text x="50" y="36" text-anchor="middle" font-size="16" font-family="Mitr, sans-serif" fill="#F4ECD8">฿</text>
+      </symbol>
+      <symbol id="seal-normal" viewBox="0 0 100 100">
+        <use href="#seal-shape" fill="#7A5235"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#523621" stroke-width="3"/>
+        <path d="M34 58 L66 58 L62 70 L38 70 Z" fill="#F4ECD8"/>
+        <path d="M44 58 V34 M50 58 V30 M56 58 V36" stroke="#F4ECD8" stroke-width="2.5"/>
+        <path d="M50 26 Q46 20 51 16" stroke="#DCCFB0" stroke-width="2" fill="none"/>
+      </symbol>
+      <symbol id="seal-bankrupt" viewBox="0 0 100 100">
+        <use href="#seal-shape" fill="#8B2626"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#6E1D1D" stroke-width="3"/>
+        <path d="M30 44 L70 44 L70 50 L30 50 Z" fill="#F4ECD8"/>
+        <path d="M36 50 L30 70 M64 50 L70 70" stroke="#F4ECD8" stroke-width="4"/>
+        <path d="M56 28 L46 48 L54 50 L44 72" stroke="#6E1D1D" stroke-width="4" fill="none"/>
+      </symbol>
+      <symbol id="seal-exposed" viewBox="0 0 100 100">
+        <use href="#seal-shape" fill="#8B2626"/>
+        <circle cx="50" cy="50" r="31" fill="none" stroke="#6E1D1D" stroke-width="3"/>
+        <path d="M30 44 L44 44 L66 30 L66 70 L44 56 L30 56 Z" fill="#F4ECD8"/>
+        <path d="M38 56 L42 70 L48 70 L46 58" fill="#F4ECD8"/>
+        <path d="M72 40 L78 36 M73 50 L80 50 M72 60 L78 64" stroke="#F4ECD8" stroke-width="3"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main id="theater">
+    <div id="app">
+      <header id="hud"></header>
+      <section id="scene">
+        <div id="backdrop" class="layer-back"></div>
+        <div id="puppet-wrap" class="layer-mid"></div>
+        <div class="speech-col">
+          <div id="bubble" class="bubble" hidden></div>
+          <div id="tags" class="tag-list"></div>
+        </div>
+        <div id="buff-tag" class="buff-tag" hidden></div>
+        <div id="toast" class="toast" hidden></div>
+      </section>
+      <section id="table" class="layer-front"></section>
+      <div id="overlay" hidden></div>
+      <svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#paper-grain)"/></svg>
+    </div>
+  </main>
+
+  <script>window.__GAME_DATA__ = {"config":{"maxDays":10,"customersPerDay":3,"startMoney":300,"startRep":10,"startDrama":0,"startStock":{"ro_water":3,"ot_yantra":2},"priceTiers":[1,2,4],"fortuneBias":0.5,"bribe":{"moneyShare":0.5,"dramaAfter":70},"endings":{"trueGuru":{"minTier":3,"minRep":80,"maxDrama":20},"richScammer":{"minMoney":50000}}},"rules":{"reading":{"truth":{"rep":4,"drama":-3,"tipShare":0,"feeShare":1},"flatter":{"rep":1,"drama":3,"tipShare":0.5,"feeShare":1},"scare":{"rep":0,"drama":6,"tipShare":0,"feeShare":0},"truthFragileBad":{"rep":1},"truthSpy":{"rep":20,"drama":-15},"scareSpy":{"drama":20},"flatterBadReview":{"chance":0.4,"rep":-5}},"accept":{"base":55,"gullibleOrBeliever":30,"rich":15,"categoryMatch":20,"price2x":-15,"price4x":-45,"price4xRichGullible":-15,"brokeOverpriced":-50,"min":5,"max":95},"sale":{"price4xExtraDrama":8},"refuse":{"rep":-2,"drama":4},"spyExpose":{"drama":35,"rep":-15}},"shrineTiers":[{"tier":1,"name":{"th":"โต๊ะพับใต้สะพานลอย","en":"Overpass Folding Table"},"upgradeCost":0,"minRep":0,"rent":50,"baseFee":99},{"tier":2,"name":{"th":"ห้องแถวพัดลม","en":"Shophouse Booth"},"upgradeCost":1500,"minRep":25,"rent":250,"baseFee":299},{"tier":3,"name":{"th":"ตำหนักติดแอร์","en":"Air-Con Sanctum"},"upgradeCost":6000,"minRep":55,"rent":900,"baseFee":999},{"tier":4,"name":{"th":"อาณาจักรสายมู","en":"Mystic Empire"},"upgradeCost":25000,"minRep":85,"rent":3000,"baseFee":2999}],"items":[{"id":"ro_water","name":{"th":"น้ำมนต์กรอง RO","en":"Filtered Holy Water"},"cost":20,"basePrice":199,"dramaRisk":3,"minTier":1,"bestCategories":["health","luck"]},{"id":"anti_ex","name":{"th":"ตะกรุดกันแฟนเก่า","en":"Anti-Ex Amulet"},"cost":60,"basePrice":499,"dramaRisk":6,"minTier":1,"bestCategories":["love"]},{"id":"ot_yantra","name":{"th":"ยันต์กันบอสเรียก OT","en":"No-Overtime Yantra"},"cost":80,"basePrice":599,"dramaRisk":5,"minTier":1,"bestCategories":["work"]},{"id":"sampeng_gem","name":{"th":"หินมงคลสำเพ็ง","en":"Market Lucky Stone"},"cost":150,"basePrice":1299,"dramaRisk":14,"minTier":1,"bestCategories":["money"]},{"id":"karma_ritual","name":{"th":"ชุดพิธีสะเดาะเคราะห์","en":"Bad-Luck Purge Kit"},"cost":400,"basePrice":3500,"dramaRisk":12,"minTier":2,"bestCategories":["luck","health"]},{"id":"vip_rename","name":{"th":"พิธีเปลี่ยนชื่อมงคล VIP","en":"VIP Lucky Rename"},"cost":1000,"basePrice":9900,"dramaRisk":18,"minTier":3,"bestCategories":["fame","money"]}],"tags":{"rich":{"th":"กระเป๋าหนัก","en":"Deep Pockets"},"gullible":{"th":"ขี้กลัว","en":"Easily Spooked"},"broke":{"th":"งบน้อย","en":"Tight Budget"},"fragile":{"th":"ใจบาง","en":"Fragile Heart"},"spy":{"th":"สายสืบเพจแฉ","en":"Undercover Exposer"},"believer":{"th":"สายมูตัวจริง","en":"True Believer"},"odd":{"th":"แปลกๆ","en":"Something Odd"}},"customers":[{"id":"pa_somsri","minTier":1,"category":"money","realFortune":"bad","name":{"th":"ป้าสมศรี ลุ้นหวย","en":"Auntie Somsri"},"intro":{"th":"เฉียดมา 6 งวดแล้วอาจารย์ งวดนี้จะมาไหม?","en":"Missed the lottery 6 times. Is this my week?"},"avatar":{"build":"woman","skin":"#C98E63","hair":"bun","hairColor":"#8A8580","outfit":"blouse","outfitColor":"#4A6B5D","accent":"#D9C27A","acc":["glasses","bag"],"prop":"lottery"},"clues":[{"id":"hands","x":24,"y":62,"tag":"gullible","desc":{"th":"มือสั่น กำสลากแน่น","en":"Trembling hands grip the ticket"}},{"id":"bag","x":76,"y":80,"tag":"broke","desc":{"th":"กระเป๋าผ้าเก่าปะหลายรอบ","en":"A worn, patched cloth bag"}}],"news":{"truth":{"th":"ป้าสมศรี: 'อาจารย์บอกให้งดซื้อ ประหยัดไปหลายร้อย'","en":"Somsri: 'Told me to skip a draw. Saved a few hundred.'"},"flatter":{"th":"ป้าสมศรีทุ่มซื้อหวย 10 ใบ เพราะอาจารย์บอกว่าเฮง","en":"Somsri bought 10 tickets because the oracle said 'lucky'."},"scam":{"th":"ป้าสมศรีบูชาของขลังไป ถูกเลขท้าย 2 ตัวเฉย! คนแห่ถามพิกัด","en":"Somsri won a small prize! Crowds ask for the address."},"fail":{"th":"ป้าสมศรีโพสต์ด่า 'ของแพงเกินเบอร์ ไม่ซื้อหรอก!'","en":"Somsri complained about outrageous prices."}}},{"id":"nong_beam","minTier":1,"category":"work","realFortune":"neutral","name":{"th":"น้องบีม ออฟฟิศซินโดรม","en":"Beam the Office Worker"},"intro":{"th":"เมื่อไหร่หนูจะถูกหวยลาออกสักทีคะ?","en":"When do I win enough to quit my job?"},"avatar":{"build":"woman","skin":"#E2B48C","hair":"ponytail","hairColor":"#2B2018","outfit":"shirt","outfitColor":"#7C8FA6","accent":"#C99A3B","acc":["lanyard"],"prop":"wallet"},"clues":[{"id":"eyes","x":50,"y":27,"tag":"fragile","desc":{"th":"ขอบตาคล้ำ น้ำตาคลอ","en":"Dark circles, teary eyes"}},{"id":"wallet","x":25,"y":65,"tag":"broke","desc":{"th":"กระเป๋าตังค์แฟบ สิ้นเดือนพอดี","en":"A flat wallet. End of the month."}}],"news":{"truth":{"th":"น้องบีมยื่นขอขึ้นเงินเดือนตามคำแนะนำ หัวหน้ายังคิดอยู่","en":"Beam asked for a raise as advised. Boss is 'thinking'."},"flatter":{"th":"น้องบีมลาออกกลางประชุม แล้วโพสต์ว่า 'อาจารย์บอกว่ารวย'","en":"Beam quit mid-meeting: 'The oracle said I'd be rich.'"},"scam":{"th":"น้องบีมแปะยันต์ไว้หลังจอ บอสเลิกทักไลน์ตอนสองทุ่ม!","en":"Beam taped the yantra to her screen. No more 8pm pings!"},"fail":{"th":"น้องบีมทวีต 'แค่จะดูดวง ทำไมต้องจ่ายเท่าเงินเดือน'","en":"Beam tweeted: 'Why does a reading cost a salary?'"}}},{"id":"pee_tor","minTier":1,"category":"love","realFortune":"bad","name":{"th":"พี่ต่อ แฟนเก่าทัก","en":"Tor and the Ex"},"intro":{"th":"แฟนเก่าทักมายืมตังค์รอบที่สาม ดวงผมผูกกรรมกันเหรอ?","en":"My ex wants a loan. Third time. Is it karma?"},"avatar":{"build":"man","skin":"#B9825A","hair":"short","hairColor":"#1E1712","outfit":"tee","outfitColor":"#B85C38","accent":"#C99A3B","acc":["amulets"],"prop":"phone"},"clues":[{"id":"amulets","x":50,"y":50,"tag":"believer","desc":{"th":"พระเครื่องห้อยคอเต็มแผง","en":"A neck full of amulets"}},{"id":"smile","x":50,"y":34,"tag":"gullible","desc":{"th":"ยิ้มเจื่อน พยักหน้าตลอด","en":"Nervous smile, nods at everything"}}],"news":{"truth":{"th":"พี่ต่อบล็อกแฟนเก่าแล้ว เพื่อนในแชตเฮทั้งกลุ่ม","en":"Tor finally blocked his ex. The group chat cheered."},"flatter":{"th":"พี่ต่อโอนให้แฟนเก่าอีกรอบ 'อาจารย์บอกว่าเนื้อคู่'","en":"Tor sent his ex money again: 'Oracle says soulmate.'"},"scam":{"th":"พี่ต่อพกตะกรุด แฟนเก่าทักผิดคน ไปยืมเงินคนอื่นแทน","en":"Tor's amulet works? His ex texted someone else instead."},"fail":{"th":"พี่ต่อบ่น 'ราคานี้เอาไปให้แฟนเก่ายืมยังดีกว่า'","en":"Tor: 'For that price, I might as well lend it to my ex.'"}}},{"id":"jae_meow","minTier":2,"category":"money","realFortune":"neutral","name":{"th":"เจ๊เหมียว แม่ค้าไลฟ์สด","en":"Meow the Live Seller"},"intro":{"th":"ยอดคนดูตกเหลือ 3 คน ต้องแก้ฮวงจุ้ยด่วน!","en":"My live stream dropped to 3 viewers. Fix my feng shui!"},"avatar":{"build":"woman","skin":"#EAC2A0","hair":"long","hairColor":"#6B3A22","outfit":"dress","outfitColor":"#C2456B","accent":"#F2D16B","acc":["rings"],"prop":"ringlight"},"clues":[{"id":"rings","x":25,"y":64,"tag":"rich","desc":{"th":"แหวนเพชรครบทุกนิ้ว","en":"Diamond rings on every finger"}},{"id":"light","x":82,"y":37,"tag":"gullible","desc":{"th":"ไฟไลฟ์สั่นตามมือ","en":"Her ring light shakes with her hand"}}],"news":{"truth":{"th":"เจ๊เหมียวลดราคาตามคำแนะนำ ยอดขายขยับนิดหน่อย","en":"Meow cut prices as advised. Sales went up a little."},"flatter":{"th":"เจ๊เหมียวไลฟ์ 10 ชั่วโมงรวด คนดูยังเท่าเดิม","en":"Meow streamed 10 hours straight. Same 3 viewers."},"scam":{"th":"เจ๊เหมียวโชว์ของขลังกลางไลฟ์ คนดูพุ่งสามพัน!","en":"Meow showed the charm on stream. Viewers hit 3,000!"},"fail":{"th":"เจ๊เหมียวไลฟ์ด่า 'ตำหนักนี้ขายแพงกว่าเจ๊อีก!'","en":"Meow ranted live: 'They overcharge more than I do!'"}}},{"id":"khun_nat","minTier":2,"category":"money","realFortune":"bad","name":{"th":"คุณนัท นักเทรดคริปโต","en":"Nat the Crypto Trader"},"intro":{"th":"พอร์ตแดงมาครึ่งปีแล้ว กราฟมันจะกลับตัววันไหนครับ?","en":"Half a year in the red. When does the chart turn?"},"avatar":{"build":"man","skin":"#E5BE98","hair":"slick","hairColor":"#2A2320","outfit":"hoodie","outfitColor":"#3E4A3D","accent":"#C99A3B","acc":["watch","glasses"],"prop":"laptop"},"clues":[{"id":"watch","x":24,"y":60,"tag":"rich","desc":{"th":"นาฬิกาหรูเรือนละแสน","en":"A very expensive watch"}},{"id":"nails","x":74,"y":65,"tag":"fragile","desc":{"th":"กัดเล็บจนแหว่ง","en":"Nails bitten to the quick"}}],"news":{"truth":{"th":"คุณนัทตัดขาดทุน แล้วไปนอนเต็มอิ่มครั้งแรกในรอบปี","en":"Nat cut his losses and slept well for the first time in a year."},"flatter":{"th":"คุณนัทกู้มาเติมพอร์ต 'อาจารย์บอกว่าพรุ่งนี้ขึ้น'","en":"Nat borrowed more: 'The oracle says it pumps tomorrow.'"},"scam":{"th":"คุณนัทวางหินบนคีย์บอร์ด เหรียญเด้ง 3% คนในกลุ่มแห่ซื้อตาม","en":"Nat put the stone on his keyboard. +3%. The group copied him."},"fail":{"th":"คุณนัท: 'ผมขาดทุนพอแล้ว ไม่ต้องมาขูดเพิ่ม'","en":"Nat: 'I've lost enough already, thanks.'"}}},{"id":"nong_fah","minTier":2,"category":"fame","realFortune":"good","name":{"th":"น้องฟ้า สายคอนเทนต์","en":"Fah the Creator"},"intro":{"th":"อยากลงคลิปแล้วแมสหลักล้าน ขอของแรงๆ เลยค่ะ","en":"I need a million views. Give me the strongest stuff."},"avatar":{"build":"woman","skin":"#F0CBAA","hair":"bob","hairColor":"#C9A04A","outfit":"tee","outfitColor":"#6FA39A","accent":"#F4ECD8","acc":["bracelet","bag"],"prop":"selfie"},"clues":[{"id":"bag","x":78,"y":80,"tag":"rich","desc":{"th":"กระเป๋าแบรนด์รุ่นใหม่ล่าสุด","en":"This season's designer bag"}},{"id":"wrist","x":25,"y":61,"tag":"believer","desc":{"th":"กำไลมูเต็มข้อมือ","en":"Wrists stacked with lucky beads"}}],"news":{"truth":{"th":"น้องฟ้าลงคลิปเล่าความจริงเรื่องดูดวง ยอดวิวโอเค","en":"Fah posted an honest vlog about the reading. Decent views."},"flatter":{"th":"น้องฟ้ารีวิว 'อาจารย์ปากหวานมาก' คอมเมนต์แซวเพียบ","en":"Fah: 'The oracle is SO sweet.' Comments roast her."},"scam":{"th":"คลิปน้องฟ้าแกะกล่องของขลังแมสล้านวิว ตำหนักติดเทรนด์!","en":"Fah's unboxing hit a million views. We're trending!"},"fail":{"th":"น้องฟ้าสตอรี่ 'ราคาแรงกว่าของที่ขาย'","en":"Fah's story: 'The price is stronger than the magic.'"}}},{"id":"lung_chai","minTier":1,"category":"luck","realFortune":"neutral","name":{"th":"ลุงชัย รปภ. กะดึก","en":"Uncle Chai the Night Guard"},"intro":{"th":"แมวที่ป้อมจ้องมุมมืดทุกตีสาม มันเห็นอะไรครับ?","en":"The cat stares at a dark corner at 3am. What does it see?"},"avatar":{"build":"man","skin":"#A8734E","hair":"cap","hairColor":"#5C5A55","outfit":"uniform","outfitColor":"#55627A","accent":"#C99A3B","acc":[],"prop":"flashlight"},"clues":[{"id":"torch","x":78,"y":62,"tag":"gullible","desc":{"th":"ไฟฉายสั่นในมือ","en":"The flashlight trembles"}},{"id":"shoes","x":40,"y":92,"tag":"broke","desc":{"th":"รองเท้าคอมแบทขาดที่หัว","en":"Boots split at the toe"}}],"news":{"truth":{"th":"ลุงชัยพบว่าแมวจ้องตุ๊กแก นอนหลับสบายขึ้น","en":"Chai found the cat was watching a gecko. Sleeps better now."},"flatter":{"th":"ลุงชัยเล่าให้ทั้งหมู่บ้านฟังว่าแมวเป็นเทวดา","en":"Chai told the whole block his cat is an angel."},"scam":{"th":"ลุงชัยพรมน้ำมนต์ทั่วป้อม แมวเลิกจ้อง (ไปจ้องลุงแทน)","en":"Chai sprinkled holy water. The cat now stares at him instead."},"fail":{"th":"ลุงชัยเดินคอตก 'เงินเดือนลุงไม่พอค่ายันต์หรอก'","en":"Chai left quietly: 'My wage can't cover that.'"}}},{"id":"khun_kong","minTier":2,"category":"work","realFortune":"neutral","name":{"th":"คุณก้อง แอดมินเพจแฉ","en":"Kong, Secret Page Admin"},"intro":{"th":"อยากรู้ว่าตำหนักนี้ของจริงไหมครับ จัดชุดใหญ่มาเลย","en":"Let's see if this place is legit. Give me the full set."},"avatar":{"build":"man","skin":"#DDB18C","hair":"short","hairColor":"#141010","outfit":"suit","outfitColor":"#3A3632","accent":"#8B2626","acc":["mic"],"prop":"none"},"clues":[{"id":"mic","x":40,"y":50,"tag":"spy","desc":{"th":"ไมค์จิ๋วติดปกเสื้อ!","en":"A tiny mic on his lapel!"}},{"id":"shoes","x":58,"y":92,"tag":"rich","desc":{"th":"รองเท้าหนังแบรนด์เนม","en":"Designer leather shoes"}}],"news":{"truth":{"th":"เพจดังโพสต์ 'ตำหนักนี้พูดตรง ไม่ขายของ ของจริง!'","en":"Big page: 'This oracle is honest. The real deal!'"},"flatter":{"th":"เพจดังโพสต์ 'หมอดูปากหวาน ไม่ฟันธงอะไรเลย'","en":"Big page: 'Sweet talker. Says nothing concrete.'"},"scam":{"th":"คลิปหลุด! 'ตำหนักนี้ขายของขลังปลอม' ยอดแชร์ทะลุหมื่น","en":"LEAKED: 'Oracle sells fake charms.' 10k shares."},"fail":{"th":"เพจดังโพสต์ 'ตำหนักนี้พยายามขายของแพง แต่ไม่สำเร็จ'","en":"Big page: 'They tried to upsell me. Nice try.'"}}},{"id":"sia_peng","minTier":3,"category":"money","realFortune":"good","name":{"th":"เสี่ยเป้ง รับเหมา","en":"Boss Peng the Contractor"},"intro":{"th":"จะประมูลงานใหญ่พรุ่งนี้ ต้องทำพิธียังไงให้ชัวร์?","en":"Big bid tomorrow. What ritual makes it certain?"},"avatar":{"build":"man","skin":"#C7936B","hair":"bald","hairColor":"#2A2320","outfit":"polo","outfitColor":"#E0C97A","accent":"#C99A3B","acc":["goldchain","amulets"],"prop":"none"},"clues":[{"id":"chain","x":50,"y":46,"tag":"rich","desc":{"th":"สร้อยทองเส้นเท่าโซ่","en":"A gold chain thick as rope"}},{"id":"sweat","x":62,"y":22,"tag":"gullible","desc":{"th":"เหงื่อแตกพลั่กทั้งที่ห้องเย็น","en":"Sweating in a cold room"}}],"news":{"truth":{"th":"เสี่ยเป้งลดราคาประมูลตามคำแนะนำ ได้งานแบบหวุดหวิด","en":"Peng lowered his bid as advised. Won by a hair."},"flatter":{"th":"เสี่ยเป้งเสนอราคาสูงลิ่ว 'อาจารย์บอกนอนมา' ...แพ้","en":"Peng bid sky-high: 'The oracle said it's mine.' Lost."},"scam":{"th":"เสี่ยเป้งชนะประมูล! สั่งของขลังแจกลูกน้องทั้งไซต์","en":"Peng won the bid! Ordered charms for his whole crew."},"fail":{"th":"เสี่ยเป้ง: 'ราคานี้ผมไปสร้างศาลเองดีกว่า'","en":"Peng: 'At that price, I'll build my own shrine.'"}}},{"id":"fading_star","minTier":3,"category":"fame","realFortune":"bad","name":{"th":"ดาราสาวขาลง","en":"The Fading Star"},"intro":{"th":"ช่วงนี้โดนทัวร์ลงหนักมาก เปลี่ยนชื่อจะรอดไหมคะ?","en":"The internet hates me now. Will a new name save me?"},"avatar":{"build":"woman","skin":"#F2D2B6","hair":"waves","hairColor":"#3B1E1A","outfit":"dress","outfitColor":"#2F2A44","accent":"#C99A3B","acc":["sunglasses"],"prop":"none"},"clues":[{"id":"shades","x":50,"y":26,"tag":"rich","desc":{"th":"แว่นดำแบรนด์เนม","en":"Designer sunglasses"}},{"id":"mascara","x":42,"y":31,"tag":"fragile","desc":{"th":"มาสคาร่าเลอะคราบน้ำตา","en":"Mascara streaked by tears"}}],"news":{"truth":{"th":"ดาราสาวโพสต์ขอโทษอย่างจริงใจ กระแสเริ่มดีขึ้น","en":"The star posted a sincere apology. Things are calming."},"flatter":{"th":"ดาราสาวไลฟ์ 'ฉันไม่ผิด อาจารย์ยืนยัน' ทัวร์ลงหนักกว่าเดิม","en":"Star: 'I did nothing wrong, the oracle agrees.' Worse backlash."},"scam":{"th":"ดาราสาวเปิดตัวชื่อใหม่ สื่อตามแห่ ตำหนักได้เครดิต","en":"The star revealed her new name. Press credits the shrine."},"fail":{"th":"ดาราสาว: 'นึกว่าจะได้กำลังใจ ได้ใบเสร็จแทน'","en":"Star: 'I wanted comfort. I got an invoice.'"}}},{"id":"fake_nun","minTier":2,"category":"luck","realFortune":"neutral","name":{"th":"แม่ชีปลอม (คู่แข่ง)","en":"The Fake Nun (Rival)"},"intro":{"th":"ได้ข่าวว่าอาจารย์มีน้ำมนต์วิเศษ ขอดูหน่อยสิ","en":"Heard you have magic holy water. Show me."},"avatar":{"build":"woman","skin":"#D7A67E","hair":"veil","hairColor":"#F4ECD8","outfit":"robe","outfitColor":"#EDE6D4","accent":"#8A6E4B","acc":["beads"],"prop":"phone"},"clues":[{"id":"phone","x":72,"y":62,"tag":"spy","desc":{"th":"มือถือซ่อนในแขนเสื้อ กล้องเปิดอยู่","en":"A phone in her sleeve, camera on"}},{"id":"beads","x":50,"y":52,"tag":"odd","desc":{"th":"ประคำพลาสติก ยังติดป้ายราคา","en":"Plastic beads, price tag still on"}}],"news":{"truth":{"th":"แม่ชีคู่แข่งกลับไปมือเปล่า ไม่มีอะไรให้แฉ","en":"The rival left empty-handed. Nothing to expose."},"flatter":{"th":"แม่ชีคู่แข่งโพสต์ 'ตำหนักนั้นพูดอ้อมไปอ้อมมา'","en":"Rival: 'That shrine just talks in circles.'"},"scam":{"th":"คู่แข่งปล่อยคลิป 'น้ำมนต์ตำหนักนี้คือน้ำกรองตู้หยอดเหรียญ!'","en":"Rival clip: 'Their holy water is from a vending machine!'"},"fail":{"th":"คู่แข่งโพสต์ 'ขายแพงจนลูกค้าหนี'","en":"Rival: 'Prices so high even I walked out.'"}}},{"id":"white_man","minTier":1,"category":"luck","realFortune":"neutral","noFee":true,"lastInQueue":true,"blessing":true,"name":{"th":"ชายชุดขาวคิวสุดท้าย","en":"The Man in White"},"intro":{"th":"ไม่ต้องคิดค่าครูหรอก แค่ทักผมตามจริงก็พอ","en":"No fee needed. Just tell me the truth."},"avatar":{"build":"man","skin":"#E8DCCB","hair":"short","hairColor":"#D9D2C3","outfit":"robe","outfitColor":"#FBF7EE","accent":"#C99A3B","acc":[],"prop":"none","ghost":true},"clues":[{"id":"eyes","x":50,"y":27,"tag":"fragile","desc":{"th":"ตาเศร้าแต่ยังยิ้ม","en":"Sad eyes, gentle smile"}},{"id":"feet","x":50,"y":91,"tag":"odd","desc":{"th":"เท้าไม่แตะพื้น...","en":"His feet don't touch the floor..."}}],"news":{"truth":{"th":"มีคนเห็นแสงสีขาวที่หน้าตำหนักตอนตีสาม...","en":"Someone saw a white light outside the shrine at 3am..."},"flatter":{"th":"ชายชุดขาวหายไปกลางซอย ไม่มีใครเห็นอีก","en":"The man in white vanished down the alley."},"scam":{"th":"เงินในพานหายไปหนึ่งก้อน เหลือแต่ดอกมะลิ","en":"Some money vanished from the tray. Only a jasmine flower left."},"fail":{"th":"ชายชุดขาวยิ้มเศร้า แล้วหายไปในหมอกควันธูป","en":"He smiled sadly and faded into the incense smoke."}}}],"genericNews":{"released":{"th":"{name} เดินออกไปพร้อมหน้าซีด ไม่ได้ซื้ออะไร","en":"{name} left pale-faced, buying nothing."},"spyExpose":{"th":"เพจแฉโพสต์คลิปจาก {name}! ทัวร์ลงตำหนัก","en":"Exposé page posts footage from {name}! Backlash!"},"badReview":{"th":"รีวิว 1 ดาว: 'ไม่แม่นเลย' จาก {name}","en":"1-star review: 'Totally wrong' from {name}"},"blessing":{"th":"เช้านี้ควันธูปลอยเป็นรูปดอกบัว วันนี้บารมีทวีคูณ","en":"The incense smoke curled into a lotus. Merit doubles today."},"quiet":{"th":"วันนี้ชาวเน็ตเงียบ ไม่มีใครพูดถึงตำหนัก","en":"A quiet day online. Nobody mentions the shrine."},"bribe":{"th":"ข่าวถูกปิดเงียบ... แต่กระเป๋าก็เบาลงครึ่งหนึ่ง","en":"The story got buried... along with half your cash."}},"newsHandles":["@สายมูรีวิว","@แฉทุกตำหนัก","@ชาวเน็ตปากแจ๋ว","@ป้าข้างบ้าน","@MuReview","@ExposeEverything"],"endings":{"bankrupt":{"title":{"th":"ล้มละลาย","en":"Bankrupt"},"text":{"th":"ค่าเช่าเกินเงินในพาน โต๊ะพับถูกยึด\nธูปดอกสุดท้ายมอดลงเงียบๆ","en":"Rent ate the last coin. They took the folding table.\nThe last incense burns out."},"kind":"bad"},"exposed":{"title":{"th":"ออกรายการแฉ!","en":"Exposed on Live TV!"},"text":{"th":"นักข่าวเต็มหน้าตำหนัก ตำรวจตามมาติดๆ\nเพจแฉได้ยอดไลก์ทะลุล้าน","en":"Reporters at the door, police right behind.\nThe exposé page hits a million likes."},"kind":"bad"},"trueGuru":{"title":{"th":"เจ้าสำนักแห่งชาติ","en":"National True Guru"},"text":{"th":"พูดตรงแต่ใจดี คนต่อคิวยาวถึงปากซอย\nบารมีของท่านแท้จริงยิ่งกว่าของขลังใด","en":"Honest yet kind, the queue reaches the street.\nYour merit is worth more than any charm."},"kind":"good"},"richScammer":{"title":{"th":"เจ้าพ่อธุรกิจมู","en":"Mystic Business Tycoon"},"text":{"th":"เงินสดล้นพาน เปิดสาขาครบทุกห้าง\nบารมีเหรอ? ซื้อเอาก็ได้","en":"Cash overflows the tray. A branch in every mall.\nMerit? You can buy that too."},"kind":"rich"},"normal":{"title":{"th":"หมอดูข้างทางผู้พอเพียง","en":"The Humble Street Oracle"},"text":{"th":"รอดมาได้สิบวัน ไม่รวยไม่ดัง\nแต่ยังมีโต๊ะพับกับธูปให้จุดพรุ่งนี้","en":"Ten days survived. Not rich, not famous.\nBut there's a table and incense for tomorrow."},"kind":"normal"}},"ui":{"th":{"title":"ตำหนักแก้กรรม","subtitle":"หมอดูกระดาษ เปิดดวง ปิดดีล","newGame":"เปิดตำหนักใหม่","continue":"เล่นต่อ","day":"วัน","money":"฿","rep":"บารมี","drama":"โดนแฉ","flipHint":"แตะไพ่ให้ครบ แล้วส่องพิรุธ","truth":"ทักตามไพ่","flatter":"ทักเอาใจ","scare":"ขู่ให้กลัว","truthSub":"สายตรง","flatterSub":"สายปลอบ","scareSub":"สายปั่น","drawer":"ลิ้นชักของขลัง","pickItem":"เลือกของขึ้นพาน","noStock":"ของหมดลิ้นชัก","price1":"ราคาบุญ","price2":"ราคาตลาด","price4":"ฟันหัวแบะ","ringBell":"เคาะระฆังปิดดีล","letGo":"ไม่ขาย ปล่อยไป","moodHigh":"ท่าทางสนใจ","moodMid":"ลังเล...","moodLow":"หน้าเริ่มบึ้ง","next":"เรียกคิวถัดไป","closeShop":"ปิดตำหนัก","newsTitle":"ฟีดข่าวชาวเน็ต","rentPaid":"ค่าเช่าวันนี้","prepTitle":"เตรียมร้านพรุ่งนี้","restock":"เติมของ","upgrade":"อัปเกรดตำหนัก","needRep":"ต้องมีบารมี","maxTier":"สุดทางแล้ว","openDay":"เปิดร้านวันใหม่","bribeTitle":"เพจแฉจ่อโพสต์!","bribeText":"จ่ายครึ่งหนึ่งของเงินเพื่อปิดข่าว?","bribeYes":"จ่ายปิดข่าว","bribeNo":"ยอมโดนแฉ","endless":"เปิดร้านต่อ (ไม่มีวันจบ)","restart":"เริ่มใหม่","sold":"ปิดดีล!","refused":"ลูกค้าเดินหนี!","released":"ปล่อยลูกค้ากลับไป","fee":"ค่าครู","tip":"ทิป","stock":"เหลือ","tierLabel":"ขั้น","endlessBadge":"โหมดไม่รู้จบ","blessed":"บารมี x2","sound":"เสียง","tapClues":"ส่องพิรุธ","owned":"มี","reactNormal":"อืม... เข้าใจแล้ว","reactHappy":"จริงเหรอ ดีใจจัง!","reactShocked":"ตายแล้ว! ทำไงดีอาจารย์","reactSuspicious":"แพงไปไหมเนี่ย...","paid":"จ่ายค่าครูแล้ว","cost":"ทุน","upgradeTo":"อัปเป็น","lastOne":"ปิดตำหนักวันนี้","tierShort":"ขั้น","locked":"ล็อก","bribeCost":"ค่าปิดข่าว","statsLine":"ขายของขลัง {sold} ชิ้น | ทักตรง {truth} ครั้ง","blessedToast":"บารมี x2 ทั้งวัน","reviewToast":"โดนรีวิว 'ไม่แม่น' บารมี -5","help":"กติกา","helpTitle":"กติกาตำหนัก","help1":"พลิกไพ่ดูดวงจริง แล้วแตะจุดกระพริบหาป้ายนิสัย","help2":"ทักตรง = บารมีขึ้น · ทักเอาใจ = ได้ทิป","help3":"ขู่ = เปิดลิ้นชักขายของขลัง (สายมูซื้อแม้ไม่โดนขู่)","help4":"ยิ่งแพงยิ่งขายยาก [งบน้อย] จะเดินหนี","help5":"ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย","help6":"รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน","close":"กลับไปเล่น","fortuneSays":"ไพ่บอกว่า{f} จะทักแบบไหนดี?","fortune_good":"ดวงดี","fortune_neutral":"ดวงกลางๆ","fortune_bad":"ดวงตก"},"en":{"title":"Karma Clinic","subtitle":"Paper oracle. Read fates, close deals.","newGame":"Open a New Shrine","continue":"Continue","day":"Day","money":"฿","rep":"Merit","drama":"Exposure","flipHint":"Flip the cards, spot the tells","truth":"Tell the Truth","flatter":"Flatter","scare":"Scare Them","truthSub":"Honest","flatterSub":"Soothing","scareSub":"Hustle","drawer":"Charm Drawer","pickItem":"Put a charm on the tray","noStock":"Drawer is empty","price1":"Merit Price","price2":"Market Price","price4":"Rip-off","ringBell":"Ring the Bell","letGo":"Let Them Go","moodHigh":"Looks keen","moodMid":"Hesitating...","moodLow":"Frowning","next":"Next in Line","closeShop":"Close the Shrine","newsTitle":"Netizen Feed","rentPaid":"Rent today","prepTitle":"Prepare for Tomorrow","restock":"Restock","upgrade":"Upgrade Shrine","needRep":"Needs merit","maxTier":"Maxed out","openDay":"Open a New Day","bribeTitle":"Exposé Incoming!","bribeText":"Pay half your cash to bury the story?","bribeYes":"Pay to Bury It","bribeNo":"Face the Music","endless":"Keep Going (Endless)","restart":"Start Over","sold":"Deal!","refused":"They walked out!","released":"You let them go","fee":"Fee","tip":"Tip","stock":"left","tierLabel":"Tier","endlessBadge":"Endless","blessed":"Merit x2","sound":"Sound","tapClues":"Spot tells","owned":"Own","reactNormal":"Hmm... I see.","reactHappy":"Really? Wonderful!","reactShocked":"Oh no! What do I do?","reactSuspicious":"Isn't that a bit much...?","paid":"Fee paid","cost":"Cost","upgradeTo":"Upgrade to","lastOne":"Close for Today","tierShort":"T","locked":"Locked","bribeCost":"Hush money","statsLine":"Charms sold: {sold} | Honest reads: {truth}","blessedToast":"Merit x2 all day","reviewToast":"Bad review: merit -5","help":"Rules","helpTitle":"How the Shrine Works","help1":"Flip the cards, then tap the blinking spots for tells.","help2":"Truth earns merit. Flattery earns tips.","help3":"Scare opens the charm drawer. Believers buy anyway.","help4":"Higher prices sell less. Tight budgets walk out.","help5":"Incense burns out = exposed. Negative cash = bankrupt.","help6":"Survive 10 days and see which ending you earn.","close":"Back to the Table","fortuneSays":"The cards say {f}. How will you read it?","fortune_good":"good luck","fortune_neutral":"so-so","fortune_bad":"bad luck"}}};</script>
+  <script>
+/*
+ * Karma Clinic — game engine.
+ * Pure rules + state. No DOM access. Works in the browser (window.KarmaEngine)
+ * and in Node (require('./js/engine.js')) so the rules can be tested headless.
+ *
+ * Phases:
+ *   consult  → flip cards / spot tells, then choose a reading
+ *   upsell   → (after "scare", or any reading for a believer) pick a charm + price
+ *   outcome  → result of this customer, waiting for "next"
+ *   bribe    → drama hit 100%, one-time offer to bury the story
+ *   dayEnd   → netizen feed + rent; may carry an ending
+ *   prep     → restock / upgrade, then open the next day
+ *   ended    → an ending is showing
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.KarmaEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const FORTUNES = ['good', 'neutral', 'bad'];
+  const DAY10_ENDINGS = ['trueGuru', 'richScammer', 'normal'];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function byId(list) { const m = {}; list.forEach((x) => { m[x.id] = x; }); return m; }
+
+  /** Tags a customer actually has (from their clues). "odd" is flavour only. */
+  function customerTags(customer) {
+    const set = new Set();
+    customer.clues.forEach((c) => { if (c.tag && c.tag !== 'odd') set.add(c.tag); });
+    return set;
+  }
+
+  /**
+   * acceptChance — % chance a customer buys `item` at price multiplier `mult`.
+   * Pure; follows the design formula exactly.
+   */
+  function acceptChance(rules, tags, category, item, mult) {
+    const A = rules.accept;
+    const has = (t) => tags.has(t);
+    let c = A.base;
+    if (has('gullible') || has('believer')) c += A.gullibleOrBeliever;
+    if (has('rich')) c += A.rich;
+    if (item.bestCategories.indexOf(category) !== -1) c += A.categoryMatch;
+    if (mult === 2 && !has('rich')) c += A.price2x;
+    if (mult === 4) c += (has('rich') && has('gullible')) ? A.price4xRichGullible : A.price4x;
+    if (has('broke') && mult > 1) c += A.brokeOverpriced;
+    return clamp(c, A.min, A.max);
+  }
+
+  function createEngine(data, opts) {
+    opts = opts || {};
+    const rng = opts.rng || Math.random;
+    const C = data.config;
+    const R = data.rules;
+    const ITEMS = byId(data.items);
+    const CUST = byId(data.customers);
+    const TIERS = data.shrineTiers;
+
+    const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    const tierData = (s) => TIERS[s.tier - 1];
+
+    // ---------- stat helpers ----------
+    /** Apply deltas, respecting the merit x2 buff and clamps. Returns what really changed. */
+    function apply(s, d, track) {
+      const out = { money: 0, rep: 0, drama: 0 };
+      if (d.money) { s.money += d.money; out.money = d.money; }
+      if (d.rep) {
+        let r = d.rep;
+        if (r > 0 && s.buff.repDouble) r *= 2;
+        const before = s.rep;
+        s.rep = clamp(s.rep + r, 0, 100);
+        out.rep = s.rep - before;
+      }
+      if (d.drama) {
+        const before = s.drama;
+        s.drama = clamp(s.drama + d.drama, 0, 100);
+        out.drama = s.drama - before;
+      }
+      if (track) {
+        track.money += out.money; track.rep += out.rep; track.drama += out.drama;
+      }
+      return out;
+    }
+
+    // ---------- game lifecycle ----------
+    function newGame() {
+      const s = {
+        version: 1,
+        day: 0,
+        money: C.startMoney,
+        rep: C.startRep,
+        drama: C.startDrama,
+        tier: 1,
+        stock: Object.assign({}, C.startStock),
+        bribeUsed: false,
+        bribeReturn: null,
+        endless: false,
+        ending: null,
+        phase: 'consult',
+        queue: [],
+        queueIndex: 0,
+        visit: null,
+        dayLog: [],
+        news: [],
+        morning: [],
+        pending: [],
+        buff: { repDouble: false },
+        seen: {},
+        whiteManSeen: false,
+        lastRent: 0,
+        stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0 }
+      };
+      startDay(s);
+      return s;
+    }
+
+    function buildQueue(s) {
+      const n = C.customersPerDay;
+      const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue);
+      // Least-seen first, random tie-break → everybody shows up before repeats.
+      const ranked = shuffle(pool).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0));
+      const q = ranked.slice(0, n).map((c) => c.id);
+
+      const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
+      specials.forEach((sp) => {
+        let comes;
+        if (!s.endless && s.day <= C.maxDays) {
+          comes = !s.whiteManSeen && s.day >= 3 && (rng() < 0.35 || s.day >= 7);
+        } else {
+          comes = rng() < 0.1;
+        }
+        if (comes) { q[n - 1] = sp.id; s.whiteManSeen = true; }
+      });
+      return q;
+    }
+
+    function startDay(s) {
+      s.day += 1;
+      s.morning = [];
+      s.buff.repDouble = false;
+      const pending = s.pending;
+      s.pending = [];
+      pending.forEach((p) => {
+        if (p.type === 'badReview') {
+          if (rng() < R.reading.flatterBadReview.chance) {
+            apply(s, { rep: R.reading.flatterBadReview.rep });
+            s.morning.push({ type: 'badReview', customerId: p.customerId });
+          }
+        } else if (p.type === 'blessing') {
+          s.buff.repDouble = true;
+          s.morning.push({ type: 'blessing' });
+        }
+      });
+      s.dayLog = [];
+      s.news = [];
+      s.queue = buildQueue(s);
+      s.queueIndex = 0;
+      beginVisit(s);
+    }
+
+    function rollCards(customer) {
+      let fortune = pick(FORTUNES);
+      if (customer.realFortune && FORTUNES.indexOf(customer.realFortune) !== -1 && rng() < C.fortuneBias) {
+        fortune = customer.realFortune;
+      }
+      const cards = shuffle([fortune, fortune, pick(FORTUNES)]);
+      return { fortune, cards };
+    }
+
+    function beginVisit(s) {
+      const id = s.queue[s.queueIndex];
+      const cust = CUST[id];
+      s.seen[id] = (s.seen[id] || 0) + 1;
+      const rolled = rollCards(cust);
+      s.visit = {
+        customerId: id,
+        fortune: rolled.fortune,
+        cards: rolled.cards,
+        flipped: [false, false, false],
+        cluesFound: [],
+        reading: null,
+        expression: 'normal',
+        deltas: { money: 0, rep: 0, drama: 0 },
+        fee: 0,
+        tip: 0,
+        sale: null,
+        outcome: null,
+        spySold: false
+      };
+      s.phase = 'consult';
+    }
+
+    function current(s) { return s.visit ? CUST[s.visit.customerId] : null; }
+
+    // ---------- consult ----------
+    function flipCard(s, i) {
+      if (s.phase !== 'consult' || i < 0 || i > 2) return false;
+      if (s.visit.flipped[i]) return false;
+      s.visit.flipped[i] = true;
+      return s.visit.cards[i];
+    }
+
+    function findClue(s, clueId) {
+      if (s.phase !== 'consult' && s.phase !== 'upsell') return null;
+      const cust = current(s);
+      const clue = cust.clues.find((c) => c.id === clueId);
+      if (!clue || s.visit.cluesFound.indexOf(clueId) !== -1) return null;
+      s.visit.cluesFound.push(clueId);
+      return clue;
+    }
+
+    function chooseReading(s, type) {
+      if (s.phase !== 'consult') throw new Error('Not in consult phase');
+      if (['truth', 'flatter', 'scare'].indexOf(type) === -1) throw new Error('Bad reading: ' + type);
+      const cust = current(s);
+      const v = s.visit;
+      const tags = customerTags(cust);
+      const RR = R.reading;
+      // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
+      const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare);
+      let rep = RR[type].rep;
+      let drama = RR[type].drama;
+      let tip = Math.round(fee * RR[type].tipShare);
+
+      if (type === 'truth') {
+        if (tags.has('fragile') && v.fortune === 'bad') { rep = RR.truthFragileBad.rep; tip = 0; }
+        if (tags.has('spy')) { rep = RR.truthSpy.rep; drama = RR.truthSpy.drama; }
+        v.expression = v.fortune === 'good' ? 'happy' : (tags.has('fragile') && v.fortune === 'bad' ? 'shocked' : 'normal');
+      } else if (type === 'flatter') {
+        if (v.fortune === 'bad') s.pending.push({ type: 'badReview', customerId: cust.id });
+        v.expression = 'happy';
+      } else {
+        if (tags.has('spy')) drama = RR.scareSpy.drama;
+        v.expression = tags.has('spy') ? 'suspicious' : 'shocked';
+      }
+
+      v.reading = type;
+      v.fee = fee;
+      v.tip = tip;
+      s.stats[type] += 1;
+      s.stats.earned += fee + tip;
+      apply(s, { money: fee + tip, rep, drama }, v.deltas);
+
+      if (type === 'scare' || tags.has('believer')) {
+        s.phase = 'upsell';
+        // Drama can already be maxed from the reading itself.
+        checkDrama(s, 'upsell');
+      } else {
+        finishVisit(s, type);
+      }
+      return v;
+    }
+
+    // ---------- upsell ----------
+    function chanceFor(s, itemId, mult) {
+      const cust = current(s);
+      return acceptChance(R, customerTags(cust), cust.category, ITEMS[itemId], mult);
+    }
+
+    function sellable(s) {
+      return data.items.filter((it) => it.minTier <= s.tier && (s.stock[it.id] || 0) > 0);
+    }
+
+    function closeDeal(s, itemId, mult) {
+      if (s.phase !== 'upsell') throw new Error('Not in upsell phase');
+      const item = ITEMS[itemId];
+      if (!item) throw new Error('Unknown item ' + itemId);
+      if (C.priceTiers.indexOf(mult) === -1) throw new Error('Bad price tier ' + mult);
+      if (item.minTier > s.tier) throw new Error('Item locked');
+      if (!(s.stock[itemId] > 0)) throw new Error('Out of stock');
+      const cust = current(s);
+      const v = s.visit;
+      const tags = customerTags(cust);
+      const chance = chanceFor(s, itemId, mult);
+      const accepted = tags.has('spy') || rng() * 100 < chance;
+      const price = item.basePrice * mult;
+      v.sale = { itemId, mult, price, chance, accepted };
+
+      if (accepted) {
+        s.stock[itemId] -= 1;
+        s.stats.sold += 1;
+        s.stats.earned += price;
+        apply(s, { money: price, drama: item.dramaRisk + (mult === 4 ? R.sale.price4xExtraDrama : 0) }, v.deltas);
+        if (tags.has('spy')) v.spySold = true;
+        v.expression = 'happy';
+        finishVisit(s, 'scam');
+      } else {
+        s.stats.refused += 1;
+        apply(s, { rep: R.refuse.rep, drama: R.refuse.drama }, v.deltas);
+        v.expression = 'suspicious';
+        finishVisit(s, 'fail');
+      }
+      return v.sale;
+    }
+
+    function skipSale(s) {
+      if (s.phase !== 'upsell') throw new Error('Not in upsell phase');
+      finishVisit(s, s.visit.reading === 'scare' ? 'released' : s.visit.reading);
+    }
+
+    function finishVisit(s, outcome) {
+      const cust = current(s);
+      const v = s.visit;
+      v.outcome = outcome;
+      if (cust.blessing && v.reading === 'truth' && !v.sale) {
+        s.pending.push({ type: 'blessing' });
+        v.blessed = true;
+      }
+      s.dayLog.push({
+        customerId: cust.id, reading: v.reading, outcome, spySold: v.spySold,
+        deltas: Object.assign({}, v.deltas)
+      });
+      s.phase = 'outcome';
+      checkDrama(s, 'outcome');
+    }
+
+    // ---------- drama / bribe ----------
+    function checkDrama(s, returnPhase) {
+      if (s.drama < 100) return false;
+      if (!s.bribeUsed) {
+        s.bribeReturn = returnPhase;
+        s.phase = 'bribe';
+      } else {
+        s.ending = 'exposed';
+        s.phase = 'ended';
+      }
+      return true;
+    }
+
+    function payBribe(s) {
+      if (s.phase !== 'bribe') throw new Error('No bribe offered');
+      const cost = Math.floor(s.money * C.bribe.moneyShare);
+      s.money -= cost;
+      s.drama = C.bribe.dramaAfter;
+      s.bribeUsed = true;
+      s.news.push({ key: 'bribe', generic: true });
+      const ret = s.bribeReturn;
+      s.bribeReturn = null;
+      if (ret === 'dayEnd') finalizeDay(s);
+      else s.phase = ret;
+      return cost;
+    }
+
+    function declineBribe(s) {
+      if (s.phase !== 'bribe') throw new Error('No bribe offered');
+      s.bribeReturn = null;
+      s.ending = 'exposed';
+      s.phase = 'ended';
+    }
+
+    // ---------- day flow ----------
+    function next(s) {
+      if (s.phase !== 'outcome') throw new Error('Not in outcome phase');
+      s.queueIndex += 1;
+      if (s.queueIndex < s.queue.length) beginVisit(s);
+      else endDay(s);
+    }
+
+    function endDay(s) {
+      s.visit = null;
+      s.news = [];
+      // Netizen posts for each customer
+      s.dayLog.forEach((e) => {
+        if (e.outcome === 'released') s.news.push({ key: 'released', generic: true, customerId: e.customerId });
+        else s.news.push({ key: e.outcome, customerId: e.customerId });
+      });
+      // Spies who were sold to post their footage tonight
+      s.dayLog.forEach((e) => {
+        if (e.spySold) {
+          apply(s, { drama: R.spyExpose.drama, rep: R.spyExpose.rep });
+          s.news.push({ key: 'spyExpose', generic: true, customerId: e.customerId, alert: true });
+        }
+      });
+      // Rent
+      s.lastRent = tierData(s).rent;
+      s.money -= s.lastRent;
+      s.phase = 'dayEnd';
+      if (s.money < 0) { s.ending = 'bankrupt'; return; }
+      if (checkDrama(s, 'dayEnd')) return;
+      finalizeDay(s);
+    }
+
+    function finalizeDay(s) {
+      s.phase = 'dayEnd';
+      if (!s.endless && s.day >= C.maxDays) s.ending = day10Ending(s);
+    }
+
+    function day10Ending(s) {
+      const E = C.endings;
+      if (s.tier >= E.trueGuru.minTier && s.rep >= E.trueGuru.minRep && s.drama <= E.trueGuru.maxDrama) return 'trueGuru';
+      if (s.money >= E.richScammer.minMoney) return 'richScammer';
+      return 'normal';
+    }
+
+    function acknowledgeDayEnd(s) {
+      if (s.phase !== 'dayEnd') throw new Error('Not in dayEnd phase');
+      s.phase = s.ending ? 'ended' : 'prep';
+    }
+
+    // ---------- prep ----------
+    function buyStock(s, itemId, qty) {
+      qty = qty || 1;
+      if (s.phase !== 'prep') return false;
+      const item = ITEMS[itemId];
+      if (!item || item.minTier > s.tier) return false;
+      const cost = item.cost * qty;
+      if (s.money < cost) return false;
+      s.money -= cost;
+      s.stock[itemId] = (s.stock[itemId] || 0) + qty;
+      return true;
+    }
+
+    function upgradeStatus(s) {
+      const nxt = TIERS[s.tier];
+      if (!nxt) return { ok: false, reason: 'max' };
+      if (s.rep < nxt.minRep) return { ok: false, reason: 'rep', next: nxt };
+      if (s.money < nxt.upgradeCost) return { ok: false, reason: 'money', next: nxt };
+      return { ok: true, next: nxt };
+    }
+
+    function upgrade(s) {
+      if (s.phase !== 'prep') return false;
+      const st = upgradeStatus(s);
+      if (!st.ok) return false;
+      s.money -= st.next.upgradeCost;
+      s.tier += 1;
+      return true;
+    }
+
+    function openNextDay(s) {
+      if (s.phase !== 'prep') throw new Error('Not in prep phase');
+      startDay(s);
+    }
+
+    function continueEndless(s) {
+      if (s.phase !== 'ended' || DAY10_ENDINGS.indexOf(s.ending) === -1) return false;
+      s.endless = true;
+      s.ending = null;
+      s.phase = 'prep';
+      return true;
+    }
+
+    return {
+      data, items: ITEMS, customers: CUST, tiers: TIERS,
+      newGame, startDay, current, flipCard, findClue, chooseReading,
+      chanceFor, sellable, closeDeal, skipSale, payBribe, declineBribe,
+      next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,
+      continueEndless, day10Ending, tierData,
+      tagsOf: (s) => customerTags(current(s))
+    };
+  }
+
+  /** Small seeded RNG (mulberry32) — used by tests and optional deterministic runs. */
+  function seededRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  return { createEngine, acceptChance, customerTags, seededRng, FORTUNES, DAY10_ENDINGS };
+});
+
+</script>
+  <script>
+/*
+ * Karma Clinic — live synthesized audio (Web Audio API, no sound files).
+ * Sounds: chime, paperFlip, clueFound, bell, coin, dramaAlert.
+ * The AudioContext is created lazily on the first user gesture (unlock()).
+ */
+(function (root) {
+  'use strict';
+  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert'];
+  let ctx = null, master = null, noiseBuf = null;
+  let muted = false;
+  const lastPlayed = {};
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    // gentle limiter so stacked sounds never clip
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return ctx;
+  }
+
+  /** One enveloped oscillator. */
+  function tone(freq, start, dur, opts) {
+    opts = opts || {};
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = opts.type || 'sine';
+    o.frequency.setValueAtTime(freq, start);
+    if (opts.slideTo) o.frequency.exponentialRampToValueAtTime(opts.slideTo, start + dur * 0.6);
+    if (opts.detune) o.detune.value = opts.detune;
+    const peak = opts.gain || 0.2;
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + (opts.attack || 0.005));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(g);
+    g.connect(opts.out || master);
+    o.start(start);
+    o.stop(start + dur + 0.05);
+    return o;
+  }
+
+  function noise(start, dur, opts) {
+    opts = opts || {};
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.playbackRate.value = opts.rate || 1;
+    const f = ctx.createBiquadFilter();
+    f.type = opts.filter || 'bandpass';
+    f.frequency.setValueAtTime(opts.freq || 2500, start);
+    if (opts.sweepTo) f.frequency.exponentialRampToValueAtTime(opts.sweepTo, start + dur);
+    f.Q.value = opts.q || 0.8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(opts.gain || 0.3, start + (opts.attack || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(start, Math.random() * 0.3);
+    src.stop(start + dur + 0.02);
+  }
+
+  const PENTA = [1568, 1760, 2093, 2349, 2637, 3136];
+
+  const synth = {
+    // Wind chime when a customer arrives: a few bright bars with inharmonic overtones.
+    chime(t) {
+      const n = 4 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) {
+        const f = PENTA[Math.floor(Math.random() * PENTA.length)];
+        const s = t + i * (0.07 + Math.random() * 0.09);
+        tone(f, s, 1.6, { gain: 0.07, attack: 0.002 });
+        tone(f * 2.76, s, 0.6, { gain: 0.025, attack: 0.002 });
+      }
+    },
+    // Paper flick: filtered white noise burst, ~80ms.
+    paperFlip(t) {
+      noise(t, 0.08, { freq: 2200 + Math.random() * 900, sweepTo: 5200, q: 0.9, gain: 0.32 });
+      noise(t + 0.012, 0.05, { filter: 'highpass', freq: 5000, gain: 0.12 });
+    },
+    // Soft "ping" when a tell is spotted.
+    clueFound(t) {
+      tone(1320, t, 0.18, { type: 'triangle', gain: 0.12 });
+      tone(1976, t + 0.07, 0.35, { type: 'sine', gain: 0.1 });
+    },
+    // Brass temple bell: additive partials with long decay.
+    bell(t) {
+      const base = 392;
+      [[0.5, 0.10, 3.2], [1, 0.16, 2.6], [1.19, 0.07, 2.0], [1.56, 0.06, 1.6], [2, 0.07, 1.4], [2.51, 0.04, 1.0], [2.66, 0.035, 0.9], [3.01, 0.03, 0.7]]
+        .forEach(([r, g, d]) => tone(base * r, t, d, { gain: g, attack: 0.003, detune: (Math.random() - 0.5) * 8 }));
+      noise(t, 0.03, { freq: 3000, q: 2, gain: 0.08 });
+    },
+    // Coins dropping on the brass tray: short metallic pings, bouncing.
+    coin(t) {
+      const bounces = [0, 0.09, 0.15, 0.19];
+      bounces.forEach((dt, i) => {
+        const g = 0.09 * (1 - i * 0.2);
+        tone(2400 + Math.random() * 300, t + dt, 0.12, { type: 'triangle', gain: g });
+        tone(3900 + Math.random() * 400, t + dt, 0.08, { type: 'sine', gain: g * 0.6 });
+      });
+    },
+    // Phone notification + vibration buzz when the exposé page strikes.
+    dramaAlert(t) {
+      const buzz = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const bg = ctx.createGain();
+      buzz.type = 'sawtooth'; buzz.frequency.value = 150;
+      lp.type = 'lowpass'; lp.frequency.value = 420;
+      bg.gain.setValueAtTime(0.0001, t);
+      [0, 0.22].forEach((o) => {
+        bg.gain.setValueAtTime(0.0001, t + o);
+        bg.gain.exponentialRampToValueAtTime(0.12, t + o + 0.02);
+        bg.gain.setValueAtTime(0.12, t + o + 0.14);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + o + 0.17);
+      });
+      buzz.connect(lp); lp.connect(bg); bg.connect(master);
+      buzz.start(t); buzz.stop(t + 0.45);
+      tone(880, t + 0.05, 0.12, { type: 'square', gain: 0.05 });
+      tone(1175, t + 0.18, 0.12, { type: 'square', gain: 0.05 });
+      tone(1568, t + 0.31, 0.22, { type: 'square', gain: 0.045 });
+    }
+  };
+
+  root.KarmaAudio = {
+    SOUNDS,
+    /** Call from a user gesture (tap) so mobile browsers allow sound. */
+    unlock() {
+      if (muted) return;
+      const c = ensure();
+      if (c && c.state === 'suspended') c.resume();
+    },
+    play(name) {
+      if (muted || !synth[name]) return;
+      const c = ensure();
+      if (!c) return;
+      if (c.state === 'suspended') c.resume();
+      // de-bounce: rapid taps never stack the same sound more than every 40ms
+      const now = c.currentTime;
+      if (lastPlayed[name] && now - lastPlayed[name] < 0.04) return;
+      lastPlayed[name] = now;
+      try { synth[name](now + 0.01); } catch (e) { /* audio must never break the game */ }
+    },
+    setMuted(m) {
+      muted = !!m;
+      if (ctx && master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02);
+    },
+    isMuted() { return muted; }
+  };
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+  <script>
+/*
+ * Karma Clinic — rendering. Builds paper-cut SVG puppets, backdrops, the table
+ * and overlay sheets. Reads engine state; never changes it.
+ */
+(function (root) {
+  'use strict';
+
+  const INK = '#231A14';
+  const CREAM = '#F4ECD8';
+
+  // ---------- small helpers ----------
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function prng(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  /** Slightly irregular blob — the "hand-cut with scissors" outline. */
+  function blob(cx, cy, rx, ry, n, seed, j) {
+    const r = prng(seed);
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const k = 1 + (r() - 0.5) * j;
+      const x = cx + Math.cos(a) * rx * k, y = cy + Math.sin(a) * ry * k;
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    return d + 'Z';
+  }
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r + amt))); g = Math.max(0, Math.min(255, Math.round(g + amt))); b = Math.max(0, Math.min(255, Math.round(b + amt)));
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const use = (id, cls) => '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
+
+  // ---------- puppet (viewBox 0 0 200 320) ----------
+  const HAND_L = [52, 207], HAND_R = [148, 207];
+
+  function face(expr, a) {
+    const hideEyes = a.acc.indexOf('sunglasses') !== -1;
+    const mouthDark = '#6E1D1D';
+    let s = '';
+    if (expr === 'happy') {
+      if (!hideEyes) s += '<path d="M76 87 Q84 76 92 87 M108 87 Q116 76 124 87" stroke="' + INK + '" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M75 69 Q83 64 91 67 M109 67 Q117 64 125 69" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      s += '<path d="' + blob(71, 99, 8, 4.5, 8, 21, 0.2) + '" fill="#D98A80" opacity=".75"/><path d="' + blob(129, 99, 8, 4.5, 8, 22, 0.2) + '" fill="#D98A80" opacity=".75"/>';
+      s += '<path d="M85 101 Q100 121 115 101 Z" fill="' + mouthDark + '"/><path d="M93 110 Q100 106 107 110 Q104 116 100 116 Q96 116 93 110 Z" fill="#C0504D"/>';
+      s += '<path d="M150 46 L153 54 L161 56 L153 58 L150 66 L147 58 L139 56 L147 54 Z" fill="#C99A3B" class="sparkle"/>';
+    } else if (expr === 'shocked') {
+      if (!hideEyes) {
+        s += '<path d="' + blob(84, 85, 8.5, 9, 10, 31, 0.1) + '" fill="#FBF7EE"/><path d="' + blob(116, 85, 8.5, 9, 10, 32, 0.1) + '" fill="#FBF7EE"/>';
+        s += '<circle cx="84" cy="86" r="2.6" fill="' + INK + '"/><circle cx="116" cy="86" r="2.6" fill="' + INK + '"/>';
+      }
+      s += '<path d="M73 65 Q83 55 93 62 M107 62 Q117 55 127 65" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      s += '<path d="' + blob(100, 109, 6.5, 8.5, 9, 33, 0.12) + '" fill="' + mouthDark + '"/>';
+      s += '<path d="M136 56 Q143 68 136 73 Q129 68 136 56 Z M146 74 Q151 82 146 86 Q141 82 146 74 Z" fill="#9FC3C9"/>';
+      s += '<path d="M62 40 L56 30 M72 34 L70 22 M128 34 L130 22 M138 40 L144 30" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>';
+    } else if (expr === 'suspicious') {
+      if (!hideEyes) {
+        s += '<path d="M75 84 L93 84 L91 90 L77 90 Z M107 84 L125 84 L123 90 L109 90 Z" fill="#FBF7EE"/>';
+        s += '<circle cx="90" cy="88" r="2.6" fill="' + INK + '"/><circle cx="122" cy="88" r="2.6" fill="' + INK + '"/>';
+        s += '<path d="M74 84 L94 84 M106 84 L126 84" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round"/>';
+      }
+      s += '<path d="M75 71 L93 77" stroke="' + INK + '" stroke-width="3.2" stroke-linecap="round"/><path d="M107 72 Q116 64 126 68" stroke="' + INK + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M90 108 Q102 104 112 101" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M128 96 L134 94 M128 101 L135 101" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>';
+    } else {
+      if (!hideEyes) s += '<g class="eyes"><ellipse cx="84" cy="86" rx="3.8" ry="4.8" fill="' + INK + '"/><ellipse cx="116" cy="86" rx="3.8" ry="4.8" fill="' + INK + '"/><circle cx="85.4" cy="84.2" r="1.2" fill="' + CREAM + '"/><circle cx="117.4" cy="84.2" r="1.2" fill="' + CREAM + '"/></g>';
+      s += '<path d="M77 73 L91 72 M109 72 L123 73" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>';
+      s += '<path d="M92 106 Q100 111 108 106" stroke="' + INK + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    }
+    return '<g class="face expr-' + expr + '">' + s + '</g>';
+  }
+
+  function hairBack(a) {
+    const c = a.hairColor;
+    switch (a.hair) {
+      case 'long': return '<path d="M56 74 Q58 30 100 30 Q142 30 144 74 L150 158 L134 150 L118 160 L100 152 L82 160 L66 150 L50 158 Z" fill="' + c + '"/>';
+      case 'waves': return '<path d="M54 72 Q56 28 100 28 Q144 28 146 72 Q156 96 146 116 Q158 136 144 162 L56 162 Q42 136 54 116 Q44 96 54 72 Z" fill="' + c + '"/><path d="M144 116 Q150 136 140 156" stroke="' + shade(c, 25) + '" stroke-width="3" fill="none"/>';
+      case 'bob': return '<path d="M54 76 Q56 32 100 32 Q144 32 146 76 L148 118 L52 118 Z" fill="' + c + '"/>';
+      case 'ponytail': return '<path d="M134 50 Q168 56 160 112 Q156 132 146 140 Q150 104 132 68 Z" fill="' + c + '"/>';
+      case 'veil': return '<path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L36 170 Z" fill="' + c + '"/><path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L150 170 L140 82 Q136 40 100 38 Q64 40 60 82 L50 170 L36 170 Z" fill="' + shade(c, -18) + '"/>';
+      default: return '';
+    }
+  }
+
+  function hairFront(a) {
+    const c = a.hairColor, hi = shade(c, 38), lo = shade(c, -30);
+    switch (a.hair) {
+      case 'bun':
+        return '<circle cx="100" cy="34" r="15" fill="' + c + '"/><path d="M60 80 Q58 40 100 38 Q142 40 140 80 Q126 58 100 56 Q74 58 60 80 Z" fill="' + c + '"/><path d="M92 26 L108 42" stroke="' + lo + '" stroke-width="2.5"/><path d="M72 58 Q86 46 104 46" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'short':
+        return '<path d="M58 82 Q54 36 100 34 Q146 36 142 82 L134 64 L124 70 L116 58 L104 66 L94 56 L84 66 L74 58 L66 70 Z" fill="' + c + '"/><path d="M76 46 Q96 38 118 44" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'ponytail':
+        return '<path d="M58 82 Q56 38 100 36 Q144 38 142 82 Q130 56 104 58 Q78 56 58 82 Z" fill="' + c + '"/><rect x="134" y="54" width="10" height="8" fill="#C2456B" transform="rotate(20 139 58)"/>';
+      case 'long':
+        return '<path d="M58 84 Q56 36 100 34 Q144 36 142 84 Q128 52 104 54 L100 44 L96 54 Q72 52 58 84 Z" fill="' + c + '"/><path d="M110 42 Q128 46 134 62" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'bob':
+        return '<path d="M56 84 Q54 34 100 34 Q146 34 144 84 L144 70 L56 70 Z" fill="' + c + '"/><path d="M60 70 L140 70 L140 62 Q100 54 60 62 Z" fill="' + shade(c, -20) + '"/><path d="M70 48 Q100 38 130 48" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'slick':
+        return '<path d="M58 80 Q56 36 102 34 Q146 38 142 80 Q140 54 112 52 Q80 50 58 80 Z" fill="' + c + '"/><path d="M80 44 Q104 36 128 48" stroke="' + shade(c, 50) + '" stroke-width="3" fill="none"/>';
+      case 'cap':
+        return '<path d="M58 72 Q58 30 100 30 Q142 30 142 72 Z" fill="#2F3A4F"/><path d="M100 30 L100 72" stroke="#232C3D" stroke-width="2"/><path d="M56 72 L150 72 L168 80 L56 80 Z" fill="#232C3D"/><path d="M92 42 L108 42 L106 56 L100 60 L94 56 Z" fill="#C99A3B"/>';
+      case 'bald':
+        return '<path d="M60 92 Q58 76 64 70 L66 96 Z M140 92 Q142 76 136 70 L134 96 Z" fill="' + c + '"/><path d="M76 50 Q88 42 102 44" stroke="#FFF8E8" stroke-width="3.5" fill="none" opacity=".45"/>';
+      case 'waves':
+        return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/><path d="M84 46 Q104 38 126 48" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'veil':
+        return '<path d="M60 70 Q100 48 140 70 L140 78 Q100 58 60 78 Z" fill="' + shade(c, -30) + '"/>';
+      default: return '';
+    }
+  }
+
+  function torso(a) {
+    const o = a.outfitColor, dk = shade(o, -28), acc = a.accent || '#C99A3B';
+    let s = '';
+    if (a.outfit === 'robe') {
+      s += '<path d="M64 140 L136 140 L156 296 L44 296 Z" fill="' + o + '"/>';
+      s += '<path d="M118 140 L136 140 L156 296 L130 296 Z" fill="' + dk + '" opacity=".25"/>';
+      s += '<path d="M100 140 L100 296" stroke="' + dk + '" stroke-width="2"/><path d="M60 214 L140 214 L142 224 L58 224 Z" fill="' + dk + '"/>';
+    } else if (a.outfit === 'dress') {
+      s += '<path d="M66 140 L134 140 L138 214 L62 214 Z" fill="' + o + '"/>';
+      s += '<path d="M62 210 L138 210 L158 272 L42 272 Z" fill="' + o + '"/><path d="M120 212 L138 210 L158 272 L134 272 Z" fill="' + dk + '" opacity=".3"/><path d="M62 210 L138 210 L140 218 L60 218 Z" fill="' + dk + '"/>';
+      s += '<path d="M88 140 L100 158 L112 140 Z" fill="' + a.skin + '"/>';
+    } else {
+      s += '<path d="M62 140 L138 140 L146 232 L54 232 Z" fill="' + o + '"/>';
+      s += '<path d="M122 140 L138 140 L146 232 L128 232 Z" fill="' + dk + '" opacity=".3"/>';
+      if (a.outfit === 'shirt' || a.outfit === 'polo' || a.outfit === 'uniform') {
+        s += '<path d="M84 138 L100 156 L116 138 L112 134 L100 146 L88 134 Z" fill="' + shade(o, 40) + '"/>';
+        s += '<path d="M100 156 L100 230" stroke="' + dk + '" stroke-width="2"/>';
+        if (a.outfit === 'uniform') s += '<rect x="112" y="166" width="16" height="12" fill="' + dk + '"/><path d="M70 160 L84 160 L82 172 L72 172 Z" fill="' + acc + '"/><rect x="58" y="146" width="22" height="5" fill="' + dk + '"/><rect x="120" y="146" width="22" height="5" fill="' + dk + '"/>';
+        if (a.outfit === 'polo') s += '<circle cx="100" cy="164" r="2" fill="' + dk + '"/><circle cx="100" cy="174" r="2" fill="' + dk + '"/>';
+      } else if (a.outfit === 'suit') {
+        s += '<path d="M88 140 L100 190 L112 140 Z" fill="' + CREAM + '"/><path d="M96 146 L104 146 L106 186 L100 194 L94 186 Z" fill="' + acc + '"/>';
+        s += '<path d="M84 140 L100 196 L78 168 L86 160 Z M116 140 L100 196 L122 168 L114 160 Z" fill="' + dk + '"/>';
+      } else if (a.outfit === 'hoodie') {
+        s += '<path d="M70 140 Q100 166 130 140 L124 136 Q100 154 76 136 Z" fill="' + dk + '"/><path d="M92 150 L90 176 M108 150 L110 176" stroke="' + CREAM + '" stroke-width="2"/><path d="M72 196 L128 196 L124 222 L76 222 Z" fill="' + dk + '"/>';
+      } else if (a.outfit === 'blouse') {
+        s += '<path d="M86 140 Q100 158 114 140" fill="' + a.skin + '"/><circle cx="76" cy="180" r="4" fill="' + acc + '"/><circle cx="124" cy="196" r="4" fill="' + acc + '"/><circle cx="96" cy="210" r="4" fill="' + acc + '"/><circle cx="118" cy="164" r="3" fill="' + acc + '"/>';
+      } else {
+        s += '<path d="M88 140 Q100 150 112 140" stroke="' + dk + '" stroke-width="4" fill="none"/>';
+      }
+    }
+    return s;
+  }
+
+  function arms(a) {
+    const o = shade(a.outfitColor, -12), sk = a.skin;
+    return '<path d="M64 142 L44 198 L58 206 L76 158 Z" fill="' + o + '"/>' +
+      '<path d="M136 142 L156 198 L142 206 L124 158 Z" fill="' + o + '"/>' +
+      '<path d="' + blob(HAND_L[0], HAND_L[1], 10, 9, 9, 3, 0.18) + '" fill="' + sk + '"/>' +
+      '<path d="' + blob(HAND_R[0], HAND_R[1], 10, 9, 9, 5, 0.18) + '" fill="' + sk + '"/>';
+  }
+
+  function legs(a) {
+    if (a.outfit === 'robe') return a.ghost ? '' : '<path d="M78 292 L98 292 L98 300 L72 300 Z M102 292 L122 292 L128 300 L102 300 Z" fill="#5A4A3C"/>';
+    const pants = a.outfit === 'dress' ? a.skin : (a.pants || '#3A3632');
+    return '<rect x="78" y="226" width="19" height="62" fill="' + pants + '"/><rect x="103" y="226" width="19" height="62" fill="' + shade(pants, -10) + '"/>' +
+      '<path d="M74 286 L98 286 L98 298 L66 298 Z M102 286 L126 286 L134 298 L102 298 Z" fill="' + (a.shoes || INK) + '"/>';
+  }
+
+  function accessories(a) {
+    let s = '';
+    a.acc.forEach((k) => {
+      if (k === 'glasses') s += '<circle cx="84" cy="86" r="10" fill="none" stroke="' + INK + '" stroke-width="2.5"/><circle cx="116" cy="86" r="10" fill="none" stroke="' + INK + '" stroke-width="2.5"/><path d="M94 86 L106 86" stroke="' + INK + '" stroke-width="2.5"/>';
+      if (k === 'sunglasses') s += '<path d="M70 78 L96 78 L94 94 L74 94 Z M104 78 L130 78 L126 94 L106 94 Z" fill="' + INK + '"/><path d="M96 82 L104 82" stroke="' + INK + '" stroke-width="3"/><path d="M76 82 L84 82 M110 82 L118 82" stroke="#5A4A3C" stroke-width="2"/>';
+      if (k === 'amulets') s += '<path d="M80 140 L100 168 L120 140" stroke="#5A4A3C" stroke-width="1.5" fill="none"/><rect x="95" y="166" width="10" height="13" fill="#C99A3B"/><rect x="84" y="154" width="8" height="10" fill="#C99A3B" transform="rotate(-20 88 159)"/><rect x="108" y="154" width="8" height="10" fill="#C99A3B" transform="rotate(20 112 159)"/>';
+      if (k === 'goldchain') s += '<path d="M76 140 Q100 170 124 140" stroke="#E0BE6A" stroke-width="6" fill="none" stroke-dasharray="5 2"/>';
+      if (k === 'mic') s += '<path d="M80 160 Q74 190 70 224" stroke="' + INK + '" stroke-width="1" fill="none"/><rect x="76" y="154" width="8" height="10" fill="' + INK + '"/><circle cx="80" cy="157" r="1.4" fill="#C0504D"/>';
+      if (k === 'rings') s += '<circle cx="46" cy="204" r="3.5" fill="none" stroke="#E0BE6A" stroke-width="2.5"/><circle cx="54" cy="212" r="3.5" fill="none" stroke="#E0BE6A" stroke-width="2.5"/><circle cx="58" cy="202" r="3.5" fill="none" stroke="#E0BE6A" stroke-width="2.5"/>';
+      if (k === 'watch') s += '<rect x="42" y="190" width="20" height="8" fill="#C99A3B" transform="rotate(20 52 194)"/><circle cx="52" cy="194" r="4" fill="' + CREAM + '"/>';
+      if (k === 'bracelet') s += '<g fill="#B85C7A"><circle cx="44" cy="194" r="3"/><circle cx="50" cy="196" r="3"/><circle cx="56" cy="198" r="3"/></g><g fill="#4A6B5D"><circle cx="46" cy="188" r="2.6"/><circle cx="52" cy="190" r="2.6"/><circle cx="58" cy="192" r="2.6"/></g>';
+      if (k === 'beads') s += '<path d="M78 142 Q100 188 122 142" stroke="#8A6E4B" stroke-width="5" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/><rect x="94" y="164" width="14" height="8" fill="' + CREAM + '" stroke="#8B2626" stroke-width="1.2"/>';
+      if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
+      if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
+    });
+    return s;
+  }
+
+  function prop(a) {
+    switch (a.prop) {
+      case 'lottery': return '<g transform="rotate(-14 52 200)"><rect x="34" y="186" width="36" height="20" fill="#F2D16B"/><path d="M38 192 H64 M38 198 H58" stroke="' + INK + '" stroke-width="1.5"/></g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 3, 9, 7, 8, 11, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'coffee': return '<path d="M140 180 L160 180 L157 206 L143 206 Z" fill="' + CREAM + '"/><rect x="138" y="176" width="24" height="5" fill="#8A6E4B"/><rect x="141" y="190" width="18" height="7" fill="#4A6B5D"/>';
+      case 'wallet': return '<rect x="36" y="200" width="28" height="18" fill="#7A5235" transform="rotate(-8 50 209)"/><path d="M40 206 L60 203" stroke="#523621" stroke-width="1.5"/>';
+      case 'phone': return '<rect x="142" y="180" width="16" height="28" fill="' + INK + '"/><rect x="144" y="183" width="12" height="20" fill="#7C8FA6"/>';
+      case 'ringlight': return '<path d="M150 204 L162 136" stroke="' + INK + '" stroke-width="4"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + CREAM + '" stroke-width="7"/><circle cx="164" cy="118" r="20" fill="none" stroke="' + INK + '" stroke-width="1.2" stroke-dasharray="2 3"/>';
+      case 'laptop': return '<path d="M26 190 L70 182 L74 214 L30 222 Z" fill="#9A9690"/><circle cx="50" cy="202" r="4" fill="#E5DEC9"/>';
+      case 'selfie': return '<path d="M148 204 L170 120" stroke="' + INK + '" stroke-width="3"/><rect x="160" y="96" width="20" height="30" fill="' + INK + '" transform="rotate(14 170 111)"/>';
+      case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
+      default: return '';
+    }
+  }
+
+  function puppetSVG(customer, expr, viewBox) {
+    const a = Object.assign({ acc: [] }, customer.avatar);
+    const seed = hash(customer.id);
+    let s = '<svg viewBox="' + (viewBox || '0 0 200 320') + '" aria-hidden="true">';
+    if (!a.ghost) s += '<rect x="95" y="292" width="10" height="40" fill="#8A6A48"/><rect x="95" y="292" width="4" height="40" fill="#A6865F"/>';
+    s += '<g filter="url(#paper-cutout)">';
+    s += hairBack(a);
+    s += legs(a);
+    s += torso(a);
+    s += arms(a);
+    s += '<rect x="89" y="112" width="22" height="32" fill="' + shade(a.skin, -14) + '"/>';
+    s += '<path d="' + blob(60, 90, 7, 10, 7, seed + 1, 0.2) + '" fill="' + a.skin + '"/><path d="' + blob(140, 90, 7, 10, 7, seed + 2, 0.2) + '" fill="' + a.skin + '"/>';
+    s += '<path d="' + blob(100, 84, 41, 45, 18, seed, 0.06) + '" fill="' + a.skin + '"/>';
+    // paper shading layer on the head (a second, darker cut piece)
+    s += '<path d="M120 50 Q144 70 140 100 Q134 122 112 128 Q132 104 128 80 Q126 62 120 50 Z" fill="' + shade(a.skin, -16) + '" opacity=".55"/>';
+    s += '<g class="face-wrap">' + face(expr, a) + '</g>';
+    s += hairFront(a);
+    s += accessories(a);
+    s += prop(a);
+    s += '</g></svg>';
+    return s;
+  }
+
+  // ---------- backdrops (viewBox 0 0 360 300) ----------
+  const CUT = 'filter="url(#paper-cutout-sm)"';
+  const BACKDROPS = {
+    1: () => '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
+      '<rect width="360" height="300" fill="#3E4A5C"/>' +
+      '<path d="' + blob(150, 84, 13, 13, 12, 7, 0.08) + '" fill="#E9DEC2"/><circle cx="156" cy="80" r="11" fill="#3E4A5C"/>' +
+      '<path d="M0 170 L0 110 L30 110 L30 90 L64 90 L64 120 L96 120 L96 70 L130 70 L130 130 L230 130 L230 84 L262 84 L262 110 L300 110 L300 76 L332 76 L332 120 L360 120 L360 170 Z" fill="#33404F"/>' +
+      '<g fill="#F2D16B" opacity=".55"><rect x="104" y="82" width="6" height="6"/><rect x="116" y="96" width="6" height="6"/><rect x="240" y="96" width="6" height="6"/><rect x="310" y="88" width="6" height="6"/><rect x="40" y="100" width="6" height="6"/><rect x="276" y="118" width="6" height="6"/></g>' +
+      '<g ' + CUT + '>' +
+      '<rect x="0" y="0" width="360" height="40" fill="#9A958D"/><rect x="0" y="36" width="360" height="10" fill="#7E7972"/>' +
+      '<path d="M0 0 L360 0 L360 6 L0 6 Z" fill="#B5B0A6"/>' +
+      '<rect x="14" y="46" width="44" height="210" fill="#A9A49B"/><rect x="46" y="46" width="12" height="210" fill="#8E8981"/>' +
+      '<rect x="302" y="46" width="44" height="210" fill="#A9A49B"/><rect x="302" y="46" width="12" height="210" fill="#8E8981"/>' +
+      '<g transform="rotate(-4 36 150)"><rect x="18" y="128" width="34" height="44" fill="#F4ECD8"/><rect x="18" y="128" width="34" height="11" fill="#8B2626"/><text x="35" y="136.5" font-size="7" text-anchor="middle" fill="#F4ECD8" font-family="Mitr,sans-serif">ดูดวง</text><text x="35" y="156" font-size="11" text-anchor="middle" fill="#231A14" font-family="Mitr,sans-serif">99.-</text></g>' +
+      '<rect x="306" y="160" width="36" height="26" fill="#F4ECD8" transform="rotate(4 324 173)"/><path d="M312 168 H336 M312 176 H330" stroke="#8B2626" stroke-width="2"/>' +
+      '<g transform="translate(72 222)"><path d="M0 0 L30 0 L27 6 L3 6 Z" fill="#C0504D"/><path d="M5 6 L1 30 L6 30 L9 6 Z M25 6 L29 30 L24 30 L21 6 Z" fill="#A33F3C"/></g>' +
+      '</g>' +
+      '<g fill="#7E7972"><rect x="20" y="8" width="4" height="22"/><rect x="70" y="8" width="4" height="22"/><rect x="120" y="8" width="4" height="22"/><rect x="236" y="8" width="4" height="22"/><rect x="286" y="8" width="4" height="22"/><rect x="336" y="8" width="4" height="22"/></g>' +
+      '<path d="M20 120 L40 118 M24 190 L50 192 M310 100 L336 104" stroke="#6E6A63" stroke-width="2"/>' +
+      '<path d="M0 60 Q90 100 180 64 Q270 30 360 70" stroke="#231A14" stroke-width="2" fill="none"/><path d="M0 74 Q120 120 250 60" stroke="#231A14" stroke-width="1.5" fill="none"/>' +
+      '<g class="bulb-swing"><path d="M250 46 L250 98" stroke="#231A14" stroke-width="2"/><g class="flicker"><path d="M214 254 L250 104 L286 254 Z" fill="#F2D16B" opacity=".14"/><circle cx="250" cy="110" r="9" fill="#F2D16B"/></g><rect x="244" y="96" width="12" height="8" fill="#5A4A3C"/></g>' +
+      '<rect x="0" y="246" width="360" height="54" fill="#5E5A54"/><path d="M0 246 L360 246 L360 252 L0 252 Z" fill="#6E6A63"/><path d="M60 270 L90 262 L104 276 M250 280 L270 268" stroke="#4A4641" stroke-width="2" fill="none"/>' +
+      '<g ' + CUT + '><path d="M318 248 Q314 226 322 218 L320 208 L326 214 L332 214 L338 208 L336 218 Q344 228 340 248 Z" fill="#2E2B30"/><circle cx="325" cy="221" r="1.6" fill="#F2D16B"/><circle cx="333" cy="221" r="1.6" fill="#F2D16B"/></g>' +
+      '<path class="tail" d="M340 244 Q356 240 352 224" stroke="#2E2B30" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '</svg>',
+    2: () => '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
+      '<rect width="360" height="300" fill="#9DB8B5"/>' +
+      '<rect y="0" width="360" height="22" fill="#E9DEC2"/><rect y="20" width="360" height="5" fill="#C9B88F"/>' +
+      '<rect y="168" width="360" height="90" fill="#E9DEC2"/><rect y="164" width="360" height="6" fill="#C9B88F"/>' +
+      '<path d="M40 120 L44 100 L60 110 M300 160 L310 150 L306 140" stroke="#86A19E" stroke-width="2" fill="none"/>' +
+      '<g ' + CUT + '>' +
+      '<g transform="rotate(-3 54 80)"><rect x="24" y="44" width="62" height="78" fill="#F4ECD8"/><rect x="24" y="44" width="62" height="18" fill="#8B2626"/>' +
+      '<g fill="#C9B88F"><rect x="30" y="68" width="8" height="7"/><rect x="42" y="68" width="8" height="7"/><rect x="54" y="68" width="8" height="7"/><rect x="66" y="68" width="8" height="7"/><rect x="30" y="80" width="8" height="7"/><rect x="42" y="80" width="8" height="7"/><rect x="66" y="80" width="8" height="7"/><rect x="30" y="92" width="8" height="7"/><rect x="42" y="92" width="8" height="7"/><rect x="54" y="92" width="8" height="7"/><rect x="66" y="92" width="8" height="7"/><rect x="30" y="104" width="8" height="7"/><rect x="42" y="104" width="8" height="7"/></g><rect x="54" y="80" width="8" height="7" fill="#8B2626"/>' +
+      '<path d="M86 122 L80 128 L86 128 Z" fill="#E9DEC2"/></g>' +
+      '<rect x="262" y="48" width="78" height="96" fill="#5D7A86"/><rect x="266" y="52" width="34" height="88" fill="#BFD6D9"/><rect x="302" y="52" width="34" height="88" fill="#BFD6D9"/>' +
+      '<path d="M266 110 L300 100 L300 140 L266 140 Z M302 104 L336 112 L336 140 L302 140 Z" fill="#8FA9AE"/>' +
+      '<rect x="252" y="144" width="98" height="8" fill="#8A6A48"/>' +
+      '<g transform="translate(112 52)"><rect x="0" y="22" width="56" height="5" fill="#8A6A48"/><path d="M6 22 L10 10 L18 10 L22 22 Z M34 22 L38 12 L46 12 L50 22 Z" fill="#F4ECD8"/><path d="M8 4 Q28 30 48 4" stroke="#C2456B" stroke-width="5" fill="none" stroke-dasharray="3 3"/></g>' +
+      '<rect x="190" y="112" width="14" height="20" fill="#E9DEC2"/><circle cx="197" cy="122" r="3" fill="#8A6A48"/>' +
+      '</g>' +
+      '<g stroke="#5D7A86" stroke-width="3"><path d="M266 64 H300 M266 78 H300 M266 92 H300 M302 64 H336 M302 78 H336 M302 92 H336"/></g>' +
+      '<rect x="176" y="22" width="8" height="22" fill="#5A4A3C"/>' +
+      '<g class="fan-blades"><path d="M180 26 L246 16 L248 30 Z" fill="#E9DEC2"/><path d="M180 26 L136 74 L126 64 Z" fill="#E9DEC2"/><path d="M180 26 L148 -14 L160 -20 Z" fill="#E9DEC2"/><circle cx="180" cy="26" r="8" fill="#5A4A3C"/></g>' +
+      '<rect x="0" y="250" width="360" height="50" fill="#8A6A48"/><g fill="#7A5C3D"><rect x="0" y="250" width="30" height="17"/><rect x="60" y="250" width="30" height="17"/><rect x="120" y="250" width="30" height="17"/><rect x="180" y="250" width="30" height="17"/><rect x="240" y="250" width="30" height="17"/><rect x="300" y="250" width="30" height="17"/><rect x="30" y="267" width="30" height="17"/><rect x="90" y="267" width="30" height="17"/><rect x="150" y="267" width="30" height="17"/><rect x="210" y="267" width="30" height="17"/><rect x="270" y="267" width="30" height="17"/><rect x="330" y="267" width="30" height="17"/></g>' +
+      '</svg>',
+    3: () => {
+      let flames = '';
+      for (let i = 0; i < 6; i++) {
+        const x = 18 + i * 56;
+        flames += '<path d="M' + x + ' 150 Q' + (x + 6) + ' 118 ' + (x + 20) + ' 100 Q' + (x + 16) + ' 120 ' + (x + 28) + ' 126 Q' + (x + 36) + ' 104 ' + (x + 34) + ' 84 Q' + (x + 50) + ' 116 ' + (x + 40) + ' 150 Z" fill="#8E4A2C"/>';
+        flames += '<path d="M' + (x + 12) + ' 150 Q' + (x + 16) + ' 128 ' + (x + 24) + ' 118 Q' + (x + 26) + ' 132 ' + (x + 32) + ' 134 Q' + (x + 36) + ' 120 ' + (x + 34) + ' 110 Q' + (x + 42) + ' 134 ' + (x + 34) + ' 150 Z" fill="#A8663A"/>';
+        flames += '<path d="M' + (x + 18) + ' 150 Q' + (x + 22) + ' 138 ' + (x + 28) + ' 136 Q' + (x + 31) + ' 144 ' + (x + 28) + ' 150 Z" fill="#5E1A1A"/>';
+      }
+      let canopy = '';
+      for (let i = 0; i < 12; i++) canopy += '<path d="M' + (i * 30) + ' 18 Q' + (i * 30 + 15) + ' 34 ' + (i * 30 + 30) + ' 18 Z" fill="#C99A3B"/>';
+      const lantern = (x, d) => '<g class="lantern" style="animation-delay:' + d + 's;transform-origin:' + x + 'px 18px"><path d="M' + x + ' 18 V40" stroke="#231A14" stroke-width="1.5"/><path d="' + blob(x, 54, 11, 15, 12, x, 0.06) + '" fill="#C0504D"/><rect x="' + (x - 6) + '" y="38" width="12" height="4" fill="#C99A3B"/><rect x="' + (x - 6) + '" y="67" width="12" height="4" fill="#C99A3B"/><path d="M' + x + ' 71 V82" stroke="#C99A3B" stroke-width="2"/></g>';
+      return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
+        '<rect width="360" height="300" fill="#7A2424"/>' +
+        '<rect x="8" y="30" width="344" height="190" fill="#561616"/>' +
+        '<g opacity=".5"><g>' + flames + '</g>' +
+        '<g transform="translate(0 92) scale(1 -1) translate(0 -232)" opacity=".7">' + flames + '</g></g>' +
+        '<g ' + CUT + '><path d="M8 30 L352 30 L352 38 L8 38 Z M8 212 L352 212 L352 220 L8 220 Z" fill="#C99A3B"/>' +
+        '<path d="M120 30 V220 M240 30 V220" stroke="#C99A3B" stroke-width="6"/></g>' +
+        '<rect x="0" y="0" width="360" height="20" fill="#561616"/><g ' + CUT + '>' + canopy + '</g>' +
+        lantern(70, 0) + lantern(290, 0.8) +
+        '<g ' + CUT + '><path d="M24 196 L62 196 L56 230 L30 230 Z" fill="#8A6424"/><rect x="20" y="190" width="46" height="8" fill="#C99A3B"/>' +
+        '<g transform="translate(296 150)"><rect x="16" y="0" width="8" height="70" fill="#8A6424"/><path d="M4 0 L36 0 L28 -22 L12 -22 Z" fill="#F2D16B"/></g></g>' +
+        '<path d="M38 190 V150 M44 190 V146 M50 190 V152" stroke="#8B5E3C" stroke-width="2"/><circle class="ember" cx="38" cy="150" r="2" fill="#E07B39"/><circle class="ember" cx="44" cy="146" r="2" fill="#E07B39"/><circle class="ember" cx="50" cy="152" r="2" fill="#E07B39"/>' +
+        '<path class="smoke-rise" d="M44 142 Q36 126 46 112 Q56 98 44 84" stroke="#E5DEC9" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<path class="smoke-rise s2" d="M38 144 Q30 130 38 118 Q46 106 36 94" stroke="#E5DEC9" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<path class="smoke-rise s3" d="M50 146 Q58 132 50 120 Q42 108 52 96" stroke="#E5DEC9" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<rect x="0" y="238" width="360" height="62" fill="#6E4A2E"/><path d="M0 238 L360 238 L360 246 L0 246 Z" fill="#8A6424"/>' +
+        '<path d="M70 262 L290 262 L310 300 L50 300 Z" fill="#8B2626"/><path d="M80 268 L280 268 L296 300 L64 300 Z" fill="none" stroke="#C99A3B" stroke-width="2" stroke-dasharray="6 4"/>' +
+        '</svg>';
+    },
+    4: () => {
+      const spire = (x, y, h, c) => '<path d="M' + (x - 9) + ' ' + y + ' L' + x + ' ' + (y - h) + ' L' + (x + 9) + ' ' + y + ' Z" fill="' + c + '"/>';
+      let stars = '';
+      [[150, 110, 0], [214, 96, 0.7], [176, 150, 1.4], [132, 176, 2.1], [228, 170, 0.4]].forEach(([x, y, d]) => {
+        stars += '<path class="twinkle" style="animation-delay:' + d + 's" d="M' + x + ' ' + (y - 5) + ' L' + (x + 1.5) + ' ' + (y - 1.5) + ' L' + (x + 5) + ' ' + y + ' L' + (x + 1.5) + ' ' + (y + 1.5) + ' L' + x + ' ' + (y + 5) + ' L' + (x - 1.5) + ' ' + (y + 1.5) + ' L' + (x - 5) + ' ' + y + ' L' + (x - 1.5) + ' ' + (y - 1.5) + ' Z" fill="#F2D16B"/>';
+      });
+      return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
+        '<rect width="360" height="300" fill="#5E1A26"/>' +
+        '<g ' + CUT + '>' +
+        '<path d="M40 300 L40 120 Q40 34 180 22 Q320 34 320 120 L320 300 Z" fill="#C99A3B"/>' +
+        spire(180, 24, 22, '#C99A3B') + spire(110, 40, 14, '#C99A3B') + spire(250, 40, 14, '#C99A3B') +
+        '<path d="M62 300 L62 128 Q62 52 180 42 Q298 52 298 128 L298 300 Z" fill="#E9DEC2"/>' +
+        '<path d="M84 300 L84 136 Q84 72 180 62 Q276 72 276 136 L276 300 Z" fill="#B0832F"/>' +
+        '<path d="M104 300 L104 144 Q104 90 180 80 Q256 90 256 144 L256 300 Z" fill="#7A2424"/>' +
+        '</g>' +
+        '<path d="M120 300 L180 70 L240 300 Z" fill="#F4ECD8" opacity=".16"/>' + stars +
+        '<g ' + CUT + '>' +
+        '<path d="M0 0 L70 0 Q60 80 74 150 Q60 230 80 300 L0 300 Z" fill="#8B2626"/>' +
+        '<path d="M360 0 L290 0 Q300 80 286 150 Q300 230 280 300 L360 300 Z" fill="#8B2626"/>' +
+        '<path d="M0 0 L360 0 L360 26 Q300 40 240 26 Q180 44 120 26 Q60 40 0 26 Z" fill="#6E1D1D"/>' +
+        '<rect x="62" y="140" width="16" height="10" fill="#C99A3B"/><path d="M66 150 L62 172 L78 172 L74 150 Z" fill="#C99A3B"/>' +
+        '<rect x="282" y="140" width="16" height="10" fill="#C99A3B"/><path d="M286 150 L282 172 L298 172 L294 150 Z" fill="#C99A3B"/>' +
+        '</g>' +
+        '<path d="M20 0 Q14 150 30 300 M46 0 Q40 150 56 300 M340 0 Q346 150 330 300 M314 0 Q320 150 304 300" stroke="#6E1D1D" stroke-width="5" fill="none"/>' +
+        '<path d="M0 26 Q60 40 120 26 Q180 44 240 26 Q300 40 360 26" stroke="#C99A3B" stroke-width="3" fill="none"/>' +
+        '<rect x="0" y="252" width="360" height="48" fill="#4A2A1C"/><path d="M0 252 H360" stroke="#C99A3B" stroke-width="3"/>' +
+        '<ellipse cx="180" cy="276" rx="70" ry="10" fill="#F4ECD8" opacity=".12"/>' +
+        '</svg>';
+    }
+  };
+
+  // ---------- incense drama gauge ----------
+  function incense(drama) {
+    const len = 84 * (1 - drama / 100);
+    const tip = 10 + len;
+    return '<svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">' +
+      '<rect x="0" y="5" width="10" height="5" fill="#8B2626"/>' +
+      '<rect x="10" y="6.4" width="' + len.toFixed(1) + '" height="2.2" fill="#8B5E3C"/>' +
+      (len > 0.5 ? '<rect x="' + (tip - 2).toFixed(1) + '" y="6.1" width="2.6" height="2.8" fill="#8B2626" class="ember"/>' : '') +
+      '<path class="smoke-wisp" d="M' + tip.toFixed(1) + ' 5 Q' + (tip - 2).toFixed(1) + ' 2.5 ' + (tip + 1).toFixed(1) + ' 0" stroke="#A8A08C" stroke-width="0.8" fill="none"/>' +
+      '<g fill="#9A958D">' + (drama > 10 ? '<rect x="' + (tip + 4) + '" y="11.5" width="2" height="1"/>' : '') + (drama > 40 ? '<rect x="' + (tip + 9) + '" y="12" width="3" height="1"/>' : '') + (drama > 70 ? '<rect x="' + (tip + 6) + '" y="12.6" width="2" height="1"/>' : '') + '</g>' +
+      '</svg>';
+  }
+
+  // ---------- public renderer ----------
+  function createUI(app, eng, data) {
+    const $ = (sel) => app.querySelector(sel);
+    const tagList = $('#tags'), buffTag = $('#buff-tag');
+    const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
+    const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
+
+    const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
+    const L = (o) => (o ? o[ui.lang] || o.th : '');
+    ui.t = t; ui.L = L;
+
+    function renderHUD(s) {
+      const tierName = s ? L(eng.tiers[s.tier - 1].name) : '';
+      const btns = '<div class="hud-btns"><button class="hud-btn" data-act="lang">' + (ui.lang === 'th' ? 'EN' : 'TH') + '</button>' +
+        '<button class="hud-btn" data-act="sound" aria-label="' + t('sound') + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button>' +
+        '<button class="hud-btn" data-act="help" aria-label="' + t('help') + '">' + use('ico-help') + '</button></div>';
+      const blessed = !!(s && s.buff.repDouble);
+      buffTag.hidden = !blessed;
+      buffTag.textContent = blessed ? t('blessed') : '';
+      hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
+        (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
+          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
+          btns +
+          '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct">' + s.drama + '%</span></div>'
+          : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
+        '</div></div>';
+    }
+
+    function renderBackdrop(tier) {
+      if (ui.backTier === tier) return;
+      ui.backTier = tier;
+      backdrop.innerHTML = BACKDROPS[tier]();
+    }
+
+    function puppetExpression(s) {
+      const v = s.visit;
+      if (s.phase === 'upsell' && ui.local.item && ui.local.mult) {
+        const c = eng.chanceFor(s, ui.local.item, ui.local.mult);
+        if (c < 40) return 'suspicious';
+        if (c >= 70) return v.expression === 'shocked' ? 'shocked' : 'happy';
+      }
+      return v.expression;
+    }
+
+    // Found-trait tags live in a list under the speech bubble, never on the puppet's face.
+    function clueChip(clue, withDesc, pop) {
+      const tag = data.tags[clue.tag];
+      return '<div class="tagchip' + (pop ? ' pop' : '') + (withDesc ? '' : ' mini') + '"><b>[' + esc(L(tag)) + ']</b><small>' + esc(L(clue.desc)) + '</small></div>';
+    }
+
+    /** Draw/refresh the customer puppet. Returns true if a new customer entered. */
+    function renderPuppet(s) {
+      const showing = s.visit && ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
+      if (!showing) { pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null; return false; }
+      const cust = eng.current(s);
+      const key = s.day + ':' + s.queueIndex + ':' + cust.id;
+      const expr = puppetExpression(s);
+      if (ui.visitKey !== key) {
+        ui.visitKey = key;
+        ui.local = {};
+        ui.lastFlip = -1;
+        pwrap.innerHTML = '<div class="puppet enter' + (cust.avatar.ghost ? ' ghost' : '') + '" data-expr="' + expr + '">' + puppetSVG(cust, expr) + '</div>';
+        renderClues(s);
+        return true;
+      }
+      const p = pwrap.querySelector('.puppet');
+      if (p && p.dataset.expr !== expr) {
+        p.dataset.expr = expr;
+        p.querySelector('.face-wrap').innerHTML = face(expr, Object.assign({ acc: [] }, cust.avatar));
+        react(expr === 'suspicious' && s.phase === 'outcome' ? 'nope' : 'react');
+      }
+      renderClues(s);
+      return false;
+    }
+
+    /** Small one-shot body animation on the puppet. */
+    function react(kind) {
+      const p = pwrap.querySelector('.puppet');
+      if (!p) return;
+      p.classList.remove('enter', 'react', 'nope');
+      void p.offsetWidth;
+      p.classList.add(kind);
+    }
+
+    function renderClues(s) {
+      const cust = eng.current(s);
+      const p = pwrap.querySelector('.puppet');
+      if (!p) return;
+      p.querySelectorAll('.clue, .pinned').forEach((n) => n.remove());
+      let html = '', tags = '';
+      cust.clues.forEach((c) => {
+        const found = s.visit.cluesFound.indexOf(c.id) !== -1;
+        if (found) {
+          tags += clueChip(c, ui.local.fresh === c.id, ui.local.fresh === c.id);
+        } else {
+          html += '<button class="clue" data-act="clue" data-id="' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%" aria-label="' + t('tapClues') + '"></button>';
+        }
+      });
+      p.insertAdjacentHTML('beforeend', html);
+      tagList.innerHTML = tags;
+    }
+
+    function say(who, text) {
+      if (!text) { bubble.hidden = true; ui.lastSay = null; return; }
+      const sig = who + '|' + text;
+      if (ui.lastSay === sig && !bubble.hidden) return;
+      ui.lastSay = sig;
+      bubble.hidden = false;
+      bubble.className = 'bubble';
+      void bubble.offsetWidth;
+      bubble.className = 'bubble say';
+      bubble.innerHTML = '<div class="inner">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) + '</div><span class="tail"></span>';
+    }
+
+    function renderBubble(s) {
+      if (!s.visit || ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
+      const cust = eng.current(s);
+      const name = L(cust.name);
+      if (s.phase === 'consult') return say(name, L(cust.intro));
+      const expr = puppetExpression(s);
+      const map = { normal: 'reactNormal', happy: 'reactHappy', shocked: 'reactShocked', suspicious: 'reactSuspicious' };
+      say(name, t(map[expr]));
+    }
+
+    function showToast(text, bad) {
+      toast.hidden = false;
+      toast.className = 'toast' + (bad ? ' bad' : '');
+      toast.textContent = text;
+      clearTimeout(ui.toastT);
+      ui.toastT = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    // ---------- effects ----------
+    function confettiAt(el) {
+      if (!el) return;
+      const r = el.getBoundingClientRect(), a = app.getBoundingClientRect();
+      const box = document.createElement('div');
+      box.className = 'confetti';
+      box.style.left = (r.left + r.width / 2 - a.left) + 'px';
+      box.style.top = (r.top + r.height / 2 - a.top) + 'px';
+      const colors = ['#F4ECD8', '#C99A3B', '#8B2626', '#4A6B5D'];
+      let h = '';
+      for (let i = 0; i < 9; i++) {
+        const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = 26 + Math.random() * 22;
+        h += '<i style="--dx:' + (Math.cos(ang) * dist).toFixed(0) + 'px;--dy:' + (Math.sin(ang) * dist).toFixed(0) + 'px;--r:' + Math.round(Math.random() * 360) + 'deg;background:' + colors[i % 4] + '"></i>';
+      }
+      box.innerHTML = h;
+      app.appendChild(box);
+      setTimeout(() => box.remove(), 800);
+    }
+
+    function bumpHud(kind) {
+      const w = hud.querySelector('.hud-wrap');
+      if (!w) return;
+      w.classList.remove('bump', 'alarm');
+      void w.offsetWidth;
+      w.classList.add(kind);
+    }
+    ui.fx = { confettiAt, bumpHud, react };
+
+    // ---------- table ----------
+    function fortuneLine(s) {
+      const v = s.visit;
+      if (v.flipped.every(Boolean)) return t('fortuneSays').replace('{f}', t('fortune_' + v.fortune));
+      return t('flipHint');
+    }
+
+    function tableConsult(s) {
+      const v = s.visit;
+      const key = 'consult:' + ui.visitKey;
+      if (table.dataset.key === key) {
+        table.querySelectorAll('.card').forEach((c, i) => {
+          if (v.flipped[i] && !c.classList.contains('flipped')) c.classList.add('flipped', 'just');
+        });
+        const hint = table.querySelector('.hint');
+        const line = fortuneLine(s);
+        if (hint.textContent !== line) { hint.textContent = line; hint.classList.toggle('ready', v.flipped.every(Boolean)); }
+        return;
+      }
+      table.dataset.key = key;
+      let cards = '';
+      v.cards.forEach((f, i) => {
+        cards += '<button class="card' + (v.flipped[i] ? ' flipped' : '') + '" data-act="flip" data-i="' + i + '" aria-label="card ' + (i + 1) + '"><span class="lift"><span class="flip">' +
+          '<span class="face back">' + use('card-back') + '</span>' +
+          '<span class="face front">' + use('card-' + f) + '<span class="cap">' + t('fortune_' + f) + '</span></span></span></span></button>';
+      });
+      const all = v.flipped.every(Boolean);
+      table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '">' + esc(fortuneLine(s)) + '</div><div class="cards">' + cards + '</div>' +
+        '<div class="readings">' +
+        '<button class="btn" data-act="read" data-type="truth">' + t('truth') + '<small>' + t('truthSub') + '</small></button>' +
+        '<button class="btn" data-act="read" data-type="flatter">' + t('flatter') + '<small>' + t('flatterSub') + '</small></button>' +
+        '<button class="btn" data-act="read" data-type="scare">' + t('scare') + '<small>' + t('scareSub') + '</small></button>' +
+        '</div>';
+    }
+
+    function tableUpsell(s) {
+      const items = data.items.filter((it) => it.minTier <= s.tier);
+      const inStock = items.filter((it) => (s.stock[it.id] || 0) > 0);
+      const loc = ui.local;
+      if (loc.item && !(s.stock[loc.item] > 0)) loc.item = null;
+      const fresh = table.dataset.key !== 'upsell';
+      table.dataset.key = 'upsell';
+      let drawer = '';
+      inStock.forEach((it) => {
+        drawer += '<button class="charm' + (loc.item === it.id ? ' sel' : '') + '" data-act="pick" data-id="' + it.id + '">' + use('ico-' + it.id) + '<span class="nm">' + esc(L(it.name)) + '</span><span class="qty">' + s.stock[it.id] + '</span></button>';
+      });
+      let mood = '';
+      if (loc.item && loc.mult) {
+        const c = eng.chanceFor(s, loc.item, loc.mult);
+        const price = eng.items[loc.item].basePrice * loc.mult;
+        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow');
+      } else {
+        mood = t('pickItem');
+      }
+      const priceBtn = (m, k) => {
+        const p = loc.item ? fmt(eng.items[loc.item].basePrice * m) : '—';
+        return '<button class="btn' + (loc.mult === m ? ' sel' : '') + '" data-act="price" data-m="' + m + '"' + (loc.item ? '' : ' disabled') + '>' + t(k) + '<small>' + m + 'x · ' + p + '</small></button>';
+      };
+      const scroll = !fresh && table.querySelector('.drawer') ? table.querySelector('.drawer').scrollLeft : 0;
+      table.innerHTML = '<div class="upsell">' +
+        (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + '">' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
+        '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood">' + mood + '</div></div>' +
+        '<div class="prices">' + priceBtn(1, 'price1') + priceBtn(2, 'price2') + priceBtn(4, 'price4') + '</div>' +
+        '<div class="deal-row"><button class="btn gold bell-btn" data-act="deal"' + (loc.item && loc.mult ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('ringBell') + '</button>' +
+        '<button class="btn wood" data-act="letgo">' + t('letGo') + '</button></div>' +
+        '</div>';
+      loc.dropped = loc.item;
+      const d = table.querySelector('.drawer');
+      if (d) d.scrollLeft = scroll;
+    }
+
+    function deltaChips(d) {
+      const chip = (label, val, money, badWhenUp) => {
+        if (!val) return '';
+        const good = badWhenUp ? val < 0 : val > 0;
+        return '<span class="' + (good ? 'up' : 'down') + '">' + label + ' ' + (val > 0 ? '+' : '') + (money ? fmt(val) : val) + '</span>';
+      };
+      return '<div class="deltas">' + chip(t('money'), d.money, true) + chip(t('rep'), d.rep) + chip(t('drama'), d.drama, false, true) + '</div>';
+    }
+
+    function tableOutcome(s) {
+      const v = s.visit;
+      const key = 'outcome:' + ui.visitKey;
+      if (table.dataset.key === key) return;
+      table.dataset.key = key;
+      let title, cls = '';
+      if (v.outcome === 'scam') { title = t('sold'); cls = 'good'; }
+      else if (v.outcome === 'fail') { title = t('refused'); cls = 'bad'; }
+      else if (v.outcome === 'released') { title = t('released'); }
+      else { title = t('paid'); cls = 'good'; }
+      const last = s.queueIndex >= s.queue.length - 1;
+      let tray = use('phan', 'phan');
+      if (v.sale && v.sale.accepted) {
+        tray += '<span class="on-tray still">' + use('ico-' + v.sale.itemId) + '</span>';
+      }
+      if (v.deltas.money > 0) {
+        for (let i = 0; i < 5; i++) tray += '<span class="coin-drop" style="left:' + (22 + i * 13) + '%;animation-delay:' + (0.05 + i * 0.09) + 's">' + use('ico-coin') + '</span>';
+      }
+      table.innerHTML = '<div class="outcome"><div class="slip-wrap"><div class="slip ' + cls + '"><h3>' + title + '</h3>' + deltaChips(v.deltas) + '</div></div>' +
+        '<div class="tray small">' + tray + '</div>' +
+        '<button class="btn wood" data-act="next">' + t(last ? 'lastOne' : 'next') + '</button></div>';
+    }
+
+    function tableIdle() {
+      if (table.dataset.key === 'idle') return;
+      table.dataset.key = 'idle';
+      table.innerHTML = '<div class="tray-row" style="flex:1"><div class="tray">' + use('phan', 'phan') + '</div></div>';
+    }
+
+    function renderTable(s) {
+      if (!s) return tableIdle();
+      if (s.phase === 'consult') return tableConsult(s);
+      if (s.phase === 'upsell') return tableUpsell(s);
+      if (s.phase === 'outcome' || (s.phase === 'bribe' && s.bribeReturn === 'outcome')) return tableOutcome(s);
+      if (s.phase === 'bribe' && s.bribeReturn === 'upsell') return tableUpsell(s);
+      return tableIdle();
+    }
+
+    // ---------- overlays ----------
+    function sheet(inner, cls) {
+      return '<div class="sheet-wrap"><div class="sheet ' + (cls || '') + '">' + inner + '</div></div>';
+    }
+
+    function newsText(n) {
+      const cust = n.customerId ? eng.customers[n.customerId] : null;
+      const name = cust ? L(cust.name) : '';
+      if (n.generic) return L(data.genericNews[n.key]).replace('{name}', name);
+      return L(cust.news[n.key]);
+    }
+
+    function newsAvatar(n) {
+      const cust = n.customerId ? eng.customers[n.customerId] : null;
+      if (n.alert) return '<div class="av alert">' + use('seal-exposed') + '</div>';
+      if (cust) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
+      return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : 'ico-lotus') + '</div>';
+    }
+
+    function overlayDayEnd(s) {
+      let posts = '';
+      const handles = data.newsHandles;
+      const list = s.news.length ? s.news : [{ key: 'quiet', generic: true }];
+      list.forEach((n, i) => {
+        posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
+      });
+      return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
+        '<div class="rentline"><span>' + t('rentPaid') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
+        '<button class="btn wood" data-act="dayok">' + t('closeShop') + '</button>', 'newspaper');
+    }
+
+    function overlayPrep(s) {
+      const st = eng.upgradeStatus(s);
+      let up = '<div class="upgrade-box"><div class="tiername">' + t('tierLabel') + ' ' + s.tier + ' · ' + esc(L(eng.tiers[s.tier - 1].name)) + '</div>';
+      if (st.reason === 'max') up += '<div>' + t('maxTier') + '</div>';
+      else {
+        up += '<button class="btn gold" data-act="upgrade"' + (st.ok ? '' : ' disabled') + '>' + t('upgradeTo') + ' ' + esc(L(st.next.name)) + '<small>' + t('money') + ' ' + fmt(st.next.upgradeCost) + ' · ' + t('rep') + ' ' + st.next.minRep + '+</small></button>';
+        if (st.reason === 'rep') up += '<div class="need">' + t('needRep') + ' ' + st.next.minRep + '</div>';
+      }
+      up += '</div>';
+      let rows = '';
+      data.items.forEach((it) => {
+        const locked = it.minTier > s.tier;
+        rows += '<div class="prep-row' + (locked ? ' locked' : '') + '">' + use('ico-' + it.id) +
+          '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
+          (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
+          '</div>';
+      });
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + up +
+        '<div class="section-title">' + t('restock') + '</div>' + rows +
+        '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
+    }
+
+    function overlayBribe(s) {
+      const cost = Math.floor(s.money * data.config.bribe.moneyShare);
+      return sheet('<div class="stamp">' + use('seal-exposed') + '</div><h2>' + t('bribeTitle') + '</h2><p>' + t('bribeText') + '</p><div class="cost">' + t('bribeCost') + ' ' + t('money') + ' ' + fmt(cost) + '</div>' +
+        '<button class="btn gold" data-act="bribe-yes">' + t('bribeYes') + '</button><button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
+    }
+
+    function overlayEnded(s) {
+      const e = data.endings[s.ending];
+      const day10 = ['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1;
+      const stats = t('statsLine').replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth);
+      return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
+        '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
+        (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
+        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>', 'ending ' + e.kind);
+    }
+
+    function overlayTitle(hasSave) {
+      return sheet('<div class="title-sign"><div class="title-art">' + use('card-back') + use('card-good') + use('card-bad') + '</div>' +
+        '<div class="logo">' + data.ui.th.title + '</div><div class="logo-en">' + data.ui.en.title + '</div><p>' + t('subtitle') + '</p></div>' +
+        (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
+        '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
+    }
+
+    function overlayHelp() {
+      let li = '';
+      for (let i = 1; i <= 6; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
+      return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol><button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
+    }
+
+    function renderOverlay(s, opts) {
+      let html = '', key = '';
+      if (ui.help) { html = overlayHelp(); key = 'help'; }
+      else if (opts && opts.title) { html = overlayTitle(opts.hasSave); key = 'title'; }
+      else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
+      else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
+      else if (s && s.phase === 'prep') { html = overlayPrep(s); key = 'prep'; }
+      else if (s && s.phase === 'ended') { html = overlayEnded(s); key = 'ended'; }
+      if (!html) { overlay.hidden = true; overlay.innerHTML = ''; overlay.dataset.key = ''; return; }
+      key += ':' + ui.lang;
+      const keepScroll = overlay.dataset.key === key;
+      const sc = keepScroll && overlay.querySelector('.sheet') ? overlay.querySelector('.sheet').scrollTop : 0;
+      overlay.hidden = false;
+      overlay.innerHTML = html;
+      if (keepScroll) {
+        overlay.querySelector('.sheet-wrap').classList.add('static');
+        overlay.querySelector('.sheet').scrollTop = sc;
+      }
+      overlay.dataset.key = key;
+    }
+
+    /** Full render. Returns { entered } so callers can trigger sounds. */
+    function render(s, opts) {
+      renderHUD(s);
+      renderBackdrop(s ? s.tier : 1);
+      const entered = s ? renderPuppet(s) : (pwrap.innerHTML = '', ui.visitKey = null, false);
+      if (s) renderBubble(s); else say(null, null);
+      if (entered || ui.renderedLang !== ui.lang) delete table.dataset.key;
+      ui.renderedLang = ui.lang;
+      renderTable(s);
+      renderOverlay(s, opts);
+      return { entered };
+    }
+
+    function leavePuppet() {
+      const p = pwrap.querySelector('.puppet');
+      if (!p) return Promise.resolve();
+      p.classList.remove('enter', 'react', 'nope');
+      p.classList.add('leave');
+      say(null, null);
+      return new Promise((r) => setTimeout(r, 420));
+    }
+
+    ui.render = render;
+    ui.leavePuppet = leavePuppet;
+    ui.showToast = showToast;
+    ui.newsText = newsText;
+    ui.puppetSVG = puppetSVG;
+    return ui;
+  }
+
+  root.KarmaUI = { createUI, puppetSVG, blob };
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+  <script>
+/*
+ * Karma Clinic — glue: loads data, routes taps to the engine, saves to localStorage.
+ */
+(function () {
+  'use strict';
+  const SAVE_KEY = 'karmaClinic.save.v1';
+  const PREF_KEY = 'karmaClinic.prefs.v1';
+  const app = document.getElementById('app');
+  const audio = window.KarmaAudio;
+
+  const safe = (fn, fallback) => { try { return fn(); } catch (e) { return fallback; } };
+
+  function loadSave() {
+    return safe(() => {
+      const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      return s && s.version === 1 ? s : null;
+    }, null);
+  }
+
+  async function boot() {
+    let data;
+    try {
+      if (window.__GAME_DATA__) {
+        data = window.__GAME_DATA__;
+      } else {
+        const res = await fetch('data/game_data.json');
+        data = await res.json();
+      }
+    } catch (e) {
+      document.getElementById('table').innerHTML =
+        '<p class="hint">โหลดข้อมูลเกมไม่ได้ — เปิดผ่านเว็บเซิร์ฟเวอร์ (GitHub Pages / npx serve)<br>Could not load game data — serve this folder over HTTP.</p>';
+      return;
+    }
+
+    const eng = window.KarmaEngine.createEngine(data);
+    const ui = window.KarmaUI.createUI(app, eng, data);
+    const prefs = safe(() => JSON.parse(localStorage.getItem(PREF_KEY)), null) || {};
+    ui.lang = prefs.lang === 'en' ? 'en' : 'th';
+    ui.muted = !!prefs.muted;
+    audio.setMuted(ui.muted);
+    document.documentElement.lang = ui.lang;
+
+    let state = null;
+    let onTitle = true;
+    let busy = false;
+
+    const save = () => { if (state) safe(() => localStorage.setItem(SAVE_KEY, JSON.stringify(state))); };
+    const savePrefs = () => safe(() => localStorage.setItem(PREF_KEY, JSON.stringify({ lang: ui.lang, muted: ui.muted })));
+
+    function draw() {
+      if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave() }); return; }
+      const r = ui.render(state);
+      if (r.entered) audio.play('chime');
+    }
+
+    function morningNotes() {
+      if (!state.morning.length) return;
+      const parts = state.morning.map((m) => (m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast')));
+      ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview'));
+    }
+
+    const snap = () => ({ money: state.money, drama: state.drama, rep: state.rep });
+    /** Sounds + HUD feedback after any state change, run after the redraw. */
+    function feedback(before) {
+      if (!state || !before) return;
+      if (state.money > before.money) audio.play('coin');
+      if (state.phase === 'bribe' || (state.ending === 'exposed' && state.phase === 'ended')) { audio.play('dramaAlert'); ui.fx.bumpHud('alarm'); }
+      else if (state.drama - before.drama >= 10) ui.fx.bumpHud('alarm');
+      else if (state.money !== before.money || state.rep !== before.rep) ui.fx.bumpHud('bump');
+    }
+
+    const actions = {
+      lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
+      setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
+      sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
+      help() { ui.help = !ui.help; audio.play('paperFlip'); },
+      new() { state = eng.newGame(); onTitle = false; },
+      continue() { state = loadSave(); onTitle = !state; },
+      restart() { safe(() => localStorage.removeItem(SAVE_KEY)); state = eng.newGame(); onTitle = false; },
+
+      flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
+      clue(b) {
+        const id = b.dataset.id;
+        if (!eng.findClue(state, id)) return;
+        audio.play('clueFound');
+        ui.fx.confettiAt(b);
+        ui.local.fresh = id;
+        setTimeout(() => { if (ui.local.fresh === id) { ui.local.fresh = null; if (!onTitle) draw(); } }, 2600);
+      },
+      read(b) {
+        eng.chooseReading(state, b.dataset.type);
+        if (state.phase === 'upsell') audio.play('paperFlip');
+        return 'react';
+      },
+      pick(b) {
+        ui.local.item = b.dataset.id;
+        if (!ui.local.mult) ui.local.mult = 1;
+        audio.play('paperFlip');
+      },
+      price(b) { ui.local.mult = +b.dataset.m; },
+      deal() {
+        if (!ui.local.item || !ui.local.mult) return;
+        audio.play('bell');
+        const sale = eng.closeDeal(state, ui.local.item, ui.local.mult);
+        return sale.accepted ? 'react' : 'nope';
+      },
+      letgo() { eng.skipSale(state); },
+      async next() {
+        busy = true;
+        await ui.leavePuppet();
+        eng.next(state);
+        if ((state.news || []).some((n) => n.alert)) audio.play('dramaAlert');
+      },
+      'bribe-yes'() { eng.payBribe(state); },
+      'bribe-no'() { eng.declineBribe(state); },
+      dayok() { eng.acknowledgeDayEnd(state); },
+      buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
+      upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
+      openday() { eng.openNextDay(state); morningNotes(); },
+      endless() { eng.continueEndless(state); }
+    };
+
+    app.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b || b.disabled || busy) return;
+      const fn = actions[b.dataset.act];
+      if (!fn) return;
+      audio.unlock();
+      busy = true;
+      const before = state ? snap() : null;
+      let anim = null;
+      try {
+        anim = await fn(b);
+      } catch (err) {
+        console.error(err);
+      }
+      busy = false;
+      save();
+      draw();
+      if (!onTitle) {
+        feedback(before);
+        if (anim) ui.fx.react(anim);
+      }
+    });
+
+    draw();
+  }
+
+  boot();
+})();
+
+</script>
+</body>
+</html>
