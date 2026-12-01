@@ -511,3 +511,7 @@ button { font: inherit; color: inherit; }
 .title-art svg { filter: drop-shadow(0 3px 2px rgba(35,26,20,.4)); }
 .title-art svg:nth-child(1) { transform: rotate(-7deg) translateY(4%); }
 .title-art svg:nth-child(3) { transform: rotate(7deg) translateY(4%); }
+/* cards give way to the hint instead of sliding under the reading buttons */
+.cards { min-height: 0; align-items: stretch; }
+.card { height: auto; max-height: 16cqh; align-self: center; }
+.cards .card { height: 100%; }
