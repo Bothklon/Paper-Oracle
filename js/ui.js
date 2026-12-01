@@ -288,9 +288,9 @@
       let flames = '';
       for (let i = 0; i < 6; i++) {
         const x = 18 + i * 56;
-        flames += '<path d="M' + x + ' 150 Q' + (x + 6) + ' 118 ' + (x + 20) + ' 100 Q' + (x + 16) + ' 120 ' + (x + 28) + ' 126 Q' + (x + 36) + ' 104 ' + (x + 34) + ' 84 Q' + (x + 50) + ' 116 ' + (x + 40) + ' 150 Z" fill="#C99A3B"/>';
-        flames += '<path d="M' + (x + 12) + ' 150 Q' + (x + 16) + ' 128 ' + (x + 24) + ' 118 Q' + (x + 26) + ' 132 ' + (x + 32) + ' 134 Q' + (x + 36) + ' 120 ' + (x + 34) + ' 110 Q' + (x + 42) + ' 134 ' + (x + 34) + ' 150 Z" fill="#E9DEC2"/>';
-        flames += '<path d="M' + (x + 18) + ' 150 Q' + (x + 22) + ' 138 ' + (x + 28) + ' 136 Q' + (x + 31) + ' 144 ' + (x + 28) + ' 150 Z" fill="#8B2626"/>';
+        flames += '<path d="M' + x + ' 150 Q' + (x + 6) + ' 118 ' + (x + 20) + ' 100 Q' + (x + 16) + ' 120 ' + (x + 28) + ' 126 Q' + (x + 36) + ' 104 ' + (x + 34) + ' 84 Q' + (x + 50) + ' 116 ' + (x + 40) + ' 150 Z" fill="#8E4A2C"/>';
+        flames += '<path d="M' + (x + 12) + ' 150 Q' + (x + 16) + ' 128 ' + (x + 24) + ' 118 Q' + (x + 26) + ' 132 ' + (x + 32) + ' 134 Q' + (x + 36) + ' 120 ' + (x + 34) + ' 110 Q' + (x + 42) + ' 134 ' + (x + 34) + ' 150 Z" fill="#A8663A"/>';
+        flames += '<path d="M' + (x + 18) + ' 150 Q' + (x + 22) + ' 138 ' + (x + 28) + ' 136 Q' + (x + 31) + ' 144 ' + (x + 28) + ' 150 Z" fill="#5E1A1A"/>';
       }
       let canopy = '';
       for (let i = 0; i < 12; i++) canopy += '<path d="M' + (i * 30) + ' 18 Q' + (i * 30 + 15) + ' 34 ' + (i * 30 + 30) + ' 18 Z" fill="#C99A3B"/>';
@@ -298,9 +298,9 @@
       return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
         '<rect width="360" height="300" fill="#7A2424"/>' +
         '<rect x="8" y="30" width="344" height="190" fill="#561616"/>' +
-        '<g ' + CUT + '><g>' + flames + '</g>' +
-        '<g transform="translate(0 92) scale(1 -1) translate(0 -232)" opacity=".85">' + flames + '</g>' +
-        '<path d="M8 30 L352 30 L352 38 L8 38 Z M8 212 L352 212 L352 220 L8 220 Z" fill="#C99A3B"/>' +
+        '<g opacity=".5"><g>' + flames + '</g>' +
+        '<g transform="translate(0 92) scale(1 -1) translate(0 -232)" opacity=".7">' + flames + '</g></g>' +
+        '<g ' + CUT + '><path d="M8 30 L352 30 L352 38 L8 38 Z M8 212 L352 212 L352 220 L8 220 Z" fill="#C99A3B"/>' +
         '<path d="M120 30 V220 M240 30 V220" stroke="#C99A3B" stroke-width="6"/></g>' +
         '<rect x="0" y="0" width="360" height="20" fill="#561616"/><g ' + CUT + '>' + canopy + '</g>' +
         lantern(70, 0) + lantern(290, 0.8) +
@@ -367,6 +367,7 @@
   // ---------- public renderer ----------
   function createUI(app, eng, data) {
     const $ = (sel) => app.querySelector(sel);
+    const tagList = $('#tags'), buffTag = $('#buff-tag');
     const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
@@ -379,9 +380,12 @@
       const btns = '<div class="hud-btns"><button class="hud-btn" data-act="lang">' + (ui.lang === 'th' ? 'EN' : 'TH') + '</button>' +
         '<button class="hud-btn" data-act="sound" aria-label="' + t('sound') + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button>' +
         '<button class="hud-btn" data-act="help" aria-label="' + t('help') + '">' + use('ico-help') + '</button></div>';
+      const blessed = !!(s && s.buff.repDouble);
+      buffTag.hidden = !blessed;
+      buffTag.textContent = blessed ? t('blessed') : '';
       hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
-          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span>' + (s.buff.repDouble ? '<span class="buff">' + t('blessed') + '</span>' : '') + '</div>' +
+          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
           btns +
           '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct' + (s.drama >= 70 ? ' hot' : '') + '">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
@@ -404,15 +408,16 @@
       return v.expression;
     }
 
+    // Found-trait tags live in a list under the speech bubble, never on the puppet's face.
     function clueChip(clue, withDesc, pop) {
       const tag = data.tags[clue.tag];
-      return '<div class="tagchip' + (pop ? ' pop' : '') + (withDesc ? '' : ' mini') + (clue.y < 30 ? ' below' : '') + '" style="left:' + clue.x + '%;top:' + clue.y + '%"><b>[' + esc(L(tag)) + ']</b><small>' + esc(L(clue.desc)) + '</small></div>';
+      return '<div class="tagchip' + (pop ? ' pop' : '') + (withDesc ? '' : ' mini') + '"><b>[' + esc(L(tag)) + ']</b><small>' + esc(L(clue.desc)) + '</small></div>';
     }
 
     /** Draw/refresh the customer puppet. Returns true if a new customer entered. */
     function renderPuppet(s) {
       const showing = s.visit && ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
-      if (!showing) { pwrap.innerHTML = ''; ui.visitKey = null; return false; }
+      if (!showing) { pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
       const key = s.day + ':' + s.queueIndex + ':' + cust.id;
       const expr = puppetExpression(s);
@@ -446,18 +451,18 @@
     function renderClues(s) {
       const p = pwrap.querySelector('.puppet');
       if (!p) return;
-      p.querySelectorAll('.clue, .tagchip, .pinned').forEach((n) => n.remove());
-      let html = '';
+      p.querySelectorAll('.clue, .pinned').forEach((n) => n.remove());
+      let html = '', tags = '';
       eng.visitClues(s).forEach((c) => {
         const found = s.visit.cluesFound.indexOf(c.id) !== -1;
         if (found) {
-          html += '<span class="pinned" style="left:' + c.x + '%;top:' + c.y + '%">' + use('pushpin') + '</span>';
-          html += clueChip(c, ui.local.fresh === c.id, ui.local.fresh === c.id);
+          tags += clueChip(c, ui.local.fresh === c.id, ui.local.fresh === c.id);
         } else {
           html += '<button class="clue" data-act="clue" data-id="' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%" aria-label="' + t('tapClues') + '"></button>';
         }
       });
       p.insertAdjacentHTML('beforeend', html);
+      tagList.innerHTML = tags;
     }
 
     function say(who, text) {

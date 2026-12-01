@@ -35,7 +35,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-body { overflow: hidden; touch-action: manipulation; }
+body { overflow: hidden; overflow-x: hidden; max-width: 100vw; touch-action: manipulation; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -51,6 +51,9 @@ button { font: inherit; color: inherit; }
   position: relative;
   height: 100dvh;
   width: min(100vw, calc(100dvh * 9 / 16));
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: 14% 46% 40%;
   overflow: hidden;
@@ -86,8 +89,9 @@ button { font: inherit; color: inherit; }
   background: var(--paper);
   clip-path: var(--torn);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: 1fr 1fr;
+  min-width: 0;
   align-items: center;
   column-gap: 2.5cqw;
   padding: 0.4cqh 3.5cqw 0.4cqh 6cqw;
@@ -101,10 +105,9 @@ button { font: inherit; color: inherit; }
 .hud-day { grid-row: 1 / 3; font-family: 'Mitr', sans-serif; text-align: center; line-height: 1; }
 .hud-day b { display: block; font-size: 2.1em; font-weight: 600; }
 .hud-day small { font-size: 0.8em; color: var(--ink-soft); white-space: nowrap; }
-.hud-stats { display: flex; gap: 3cqw; align-items: baseline; white-space: nowrap; }
+.hud-stats { display: flex; flex-wrap: wrap; column-gap: 3cqw; align-items: baseline; white-space: nowrap; min-width: 0; overflow: hidden; }
 .hud-stats .money { font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 1.15em; }
 .hud-stats .rep { color: var(--jade); }
-.hud-stats .buff { background: var(--gold); color: var(--ink); padding: 0 1.4cqw; font-size: 0.8em; }
 .hud-btns { grid-row: 1; grid-column: 3; display: flex; gap: 1.4cqw; align-self: end; }
 .hud-title { font-size: 1.05em !important; color: var(--cloth); white-space: nowrap; }
 .hud-btn {
@@ -161,21 +164,33 @@ button { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: .25; transform: scale(.85); } }
 .clue.found::before { display: none; }
 .tagchip {
-  position: absolute; z-index: 6; transform: translate(-50%, -115%) rotate(-3deg);
-  background: var(--paper); padding: 0.3cqh 2cqw 0.4cqh; white-space: nowrap;
+  position: relative; z-index: 6; transform: rotate(-1.5deg); max-width: 100%;
+  background: var(--paper); padding: 0.3cqh 2cqw 0.4cqh;
   filter: var(--shadow-mid); font-size: 0.85em; line-height: 1.2; pointer-events: none;
   border-left: 1.4cqw solid var(--cloth);
 }
 .tagchip b { font-family: 'Mitr', sans-serif; display: block; }
 .tagchip small { color: var(--ink-soft); }
 .tagchip.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1) both; }
-@keyframes pop { from { transform: translate(-50%, -80%) scale(.4) rotate(-12deg); opacity: 0; } }
+@keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
 .tagchip.mini small { display: none; }
 
 /* Torn-paper speech bubble */
-.bubble {
-  position: absolute; left: 3cqw; right: 51%; top: 4%;
-  z-index: 7; filter: var(--shadow-mid);
+/* Left column of the stage: speech bubble, then found-trait tags under it */
+.speech-col {
+  position: absolute; left: 3cqw; right: 51%; top: 4%; bottom: 3%;
+  z-index: 7; display: flex; flex-direction: column; gap: 1cqh;
+  pointer-events: none; min-width: 0;
+}
+.bubble { position: relative; flex: 0 1 auto; min-height: 0; filter: var(--shadow-mid); pointer-events: auto; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.8cqh 1.5cqw; align-content: flex-start; min-height: 0; overflow: hidden; }
+.tag-list .tagchip:nth-child(even) { transform: rotate(1.5deg); }
+/* "Merit x2" blessing: small tag pinned to the stage corner, never in the HUD row */
+.buff-tag {
+  position: absolute; right: 3cqw; bottom: 3%; z-index: 7;
+  background: var(--gold); color: var(--ink); font-family: 'Mitr', sans-serif;
+  font-size: 0.75em; padding: 0.2cqh 2cqw; transform: rotate(-2deg);
+  filter: var(--shadow-mid); white-space: nowrap; pointer-events: none;
 }
 .bubble .inner {
   background: var(--paper); clip-path: var(--torn);
@@ -267,7 +282,7 @@ button { font: inherit; color: inherit; }
 /* Upsell: drawer + tray */
 .upsell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1cqh; height: 100%; min-height: 0; }
 .drawer {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1cqh 2cqw; padding: 0.9cqh 2cqw 1.1cqh;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2cqh 2cqw; padding: 1cqh 2.5cqw 1.2cqh;
   background: var(--sign-dark); scrollbar-width: none;
   box-shadow: inset 0 4px 0 rgba(0,0,0,.25);
   animation: drawerOpen .35s ease-out both;
@@ -284,10 +299,10 @@ button { font: inherit; color: inherit; }
 .charm.sel { background: var(--gold); box-shadow: 0 1px 0 var(--gold-dark); transform: translateY(2px); }
 .charm .qty { position: absolute; top: -0.6cqh; right: -1cqw; background: var(--cloth); color: var(--paper); font-family: 'Mitr', sans-serif; padding: 0 1.2cqw; font-size: 1.1em; }
 .charm:disabled { opacity: .4; }
-.tray-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; }
+.tray-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; overflow: hidden; }
 .tray { position: relative; width: 38cqw; height: 100%; max-height: 11cqh; display: grid; place-items: end center; }
 .tray > svg.phan { width: 100%; height: auto; max-height: 100%; }
-.tray .on-tray { position: absolute; bottom: 38%; width: 13cqw; height: 13cqw; animation: drop .35s cubic-bezier(.3,1.5,.5,1) both; }
+.tray .on-tray { position: absolute; bottom: 30%; height: 70%; width: auto; aspect-ratio: 1; max-width: 13cqw; animation: drop .35s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes drop { from { transform: translateY(-60%); opacity: 0; } }
 .mood { color: var(--paper); font-size: 0.9em; min-width: 22cqw; text-align: center; }
 .mood b { display: block; font-family: 'Mitr', sans-serif; color: var(--gold); }
@@ -387,7 +402,6 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Round 2: effects & polish ---------- */
 .sheet-wrap.static { animation: none; }
-.tagchip.below { transform: translate(-50%, 35%) rotate(-3deg); }
 .pinned { position: absolute; width: 6cqw; height: 6cqw; transform: translate(-50%, -80%); z-index: 4; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); animation: pinIn .3s cubic-bezier(.3,1.6,.5,1) both; }
 .pinned svg { width: 100%; height: 100%; display: block; }
 @keyframes pinIn { from { transform: translate(-50%, -160%) scale(1.4); opacity: 0; } }

@@ -35,8 +35,12 @@
   async function boot() {
     let data;
     try {
-      const res = await fetch('data/game_data.json');
-      data = await res.json();
+      if (window.__GAME_DATA__) {
+        data = window.__GAME_DATA__;
+      } else {
+        const res = await fetch('data/game_data.json');
+        data = await res.json();
+      }
     } catch (e) {
       document.getElementById('table').innerHTML =
         '<p class="hint">โหลดข้อมูลเกมไม่ได้ — เปิดผ่านเว็บเซิร์ฟเวอร์ (GitHub Pages / npx serve)<br>Could not load game data — serve this folder over HTTP.</p>';
