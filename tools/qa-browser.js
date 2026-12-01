@@ -174,6 +174,98 @@ async function playThrough(page, where, seed) {
   await audit(page, where + ' end');
 }
 
+/** Comic panels / buttons inside the stage, no scrolling needed. */
+async function auditComic(page, where) {
+  const r = await page.evaluate(() => {
+    const a = document.getElementById('app').getBoundingClientRect();
+    const pg = document.querySelector('#comic .comic-page');
+    const out = [];
+    if (pg.scrollHeight > pg.clientHeight + 1) out.push('comic page needs scrolling (' + pg.scrollHeight + ' > ' + pg.clientHeight + ')');
+    document.querySelectorAll('#comic .panel, #comic .btn:not([hidden])').forEach((el) => {
+      const b = el.getBoundingClientRect();
+      if (b.top < a.top - 1 || b.bottom > a.bottom + 1 || b.left < a.left - 1 || b.right > a.right + 1) out.push((el.className || '') + ' outside the stage');
+    });
+    document.querySelectorAll('#comic .panel p').forEach((p) => { if (p.scrollHeight > p.clientHeight + 2) out.push('panel caption clipped'); });
+    return out;
+  });
+  r.forEach((m) => report(where, m));
+  await audit(page, where);
+}
+
+/** Coach note visible, on the right step, inside the stage and not covering any highlighted target. */
+async function auditCoach(page, where, step) {
+  await page.waitForTimeout(900);
+  const r = await page.evaluate((step) => {
+    const c = document.getElementById('coach');
+    if (c.hidden) return ['coach hidden at step ' + step];
+    const out = [];
+    const note = c.querySelector('.coach-note').getBoundingClientRect();
+    const txt = c.querySelector('.coach-note p').textContent;
+    if (!txt.startsWith(step + '/5')) out.push('coach shows "' + txt.slice(0, 6) + '" at step ' + step);
+    const a = document.getElementById('app').getBoundingClientRect();
+    if (note.top < a.top - 1 || note.bottom > a.bottom + 1) out.push('coach note outside the stage');
+    const rings = [...c.querySelectorAll('.coach-ring')].map((x) => x.getBoundingClientRect());
+    if (!rings.length) out.push('no highlight at step ' + step);
+    rings.forEach((g) => {
+      const ox = Math.min(g.right, note.right) - Math.max(g.left, note.left), oy = Math.min(g.bottom, note.bottom) - Math.max(g.top, note.top);
+      if (ox > 4 && oy > 4) out.push('coach note covers a highlighted target at step ' + step);
+    });
+    return out;
+  }, step);
+  r.forEach((m) => report(where, m));
+  await audit(page, where + ' coach' + step);
+}
+
+async function onboarding(page, where, vname) {
+  await page.click('[data-act=new]');
+  await page.waitForTimeout(600);
+  if (await page.$eval('#comic', (c) => c.hidden)) { report(where, 'intro comic did not open on the first new game'); return; }
+  await auditComic(page, where + ' comic1');
+  for (let i = 0; i < 3; i++) { await page.click('#comic .comic-grid'); await page.waitForTimeout(250); }
+  await page.waitForTimeout(500);
+  const on = await page.$$eval('#comic .panel.on', (p) => p.length);
+  if (on !== 4) report(where, 'comic revealed ' + on + '/4 panels after 3 taps');
+  await auditComic(page, where + ' comic4');
+  await page.screenshot({ path: path.join(OUT, where + '_comic.png') });
+  await page.click('#comic .comic-go');
+  await page.waitForTimeout(900);
+  // step 1-5, played for real
+  await auditCoach(page, where, 1);
+  await page.screenshot({ path: path.join(OUT, where + '_tut1.png') });
+  for (const i of [0, 1, 2]) await page.click('[data-act=flip][data-i="' + i + '"]');
+  await auditCoach(page, where, 2);
+  await page.click('[data-act=clue]', { force: true });
+  await auditCoach(page, where, 3);
+  const tags = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('karmaClinic.save')); return s.visit.customerId; });
+  if (['pa_somsri', 'nong_beam', 'lung_chai'].indexOf(tags) === -1) report(where, 'tutorial customer is ' + tags);
+  await page.click('[data-act=read][data-type=scare]');
+  await auditCoach(page, where, 4);
+  await page.screenshot({ path: path.join(OUT, where + '_tut4.png') });
+  await page.click('[data-act=pitch]');
+  await auditCoach(page, where, 5);
+  await page.screenshot({ path: path.join(OUT, where + '_tut5.png') });
+  await page.click('[data-act=pick]');
+  await page.click('[data-act=deal]');
+  await page.waitForTimeout(600);
+  const m = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')));
+  if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'coach still up after the first deal');
+  if (!m.hasSeenIntro || !m.hasCompletedTutorial) report(where, 'onboarding flags not saved: ' + JSON.stringify(m));
+  // "End the visit" at step 4 also finishes it; and Skip works mid-way
+  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+  await page.reload(); await page.waitForTimeout(400);
+  await page.click('[data-act=new]'); await page.waitForTimeout(900);
+  if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic shown again after it was seen');
+  await page.click('[data-act=read][data-type=truth]'); await page.waitForTimeout(300);
+  await page.click('[data-act=endvisit]'); await page.waitForTimeout(300);
+  if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, '"End the visit" did not finish the tutorial');
+  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+  await page.reload(); await page.waitForTimeout(400);
+  await page.click('[data-act=new]'); await page.waitForTimeout(900);
+  await page.click('[data-act=skiptut]'); await page.waitForTimeout(300);
+  if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'skip tutorial did not close the coach');
+  if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, 'skip tutorial not saved');
+}
+
 async function forceState(page, mutate) {
   await page.evaluate((src) => {
     const s = JSON.parse(localStorage.getItem('karmaClinic.save'));
@@ -202,9 +294,24 @@ async function forceState(page, mutate) {
       await page.waitForTimeout(500);
       await page.click('[data-act=setlang][data-l=' + lang + ']');
       await audit(page, where + ' title');
+      // ---- onboarding: intro comic + first-visit tutorial ----
+      await onboarding(page, where, vname);
+
+      // fresh run with onboarding already done
+      await page.evaluate(() => localStorage.removeItem('karmaClinic.save'));
+      await page.reload(); await page.waitForTimeout(400);
       await page.click('[data-act=new]');
       await page.waitForTimeout(800);
+      if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'intro comic shown again on the 2nd run');
+      if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'tutorial shown again on the 2nd run');
       await audit(page, where + ' first-turn');
+
+      // replay the intro from the rules sheet
+      await page.click('[data-act=help]'); await page.waitForTimeout(400);
+      await page.click('[data-act=replayintro]'); await page.waitForTimeout(400);
+      if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'replay intro did not open the comic');
+      await page.click('.comic-skip'); await page.waitForTimeout(300);
+      if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic skip did not close it');
 
       // help sheet
       await page.click('[data-act=help]');

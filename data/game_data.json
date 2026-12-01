@@ -33,7 +33,12 @@
     "highDrama": 50,
     "feedSize": 3,
     "bigDayRent": 6,
-    "shareUrl": "https://bothklon.github.io/Paper-Oracle/"
+    "shareUrl": "https://bothklon.github.io/Paper-Oracle/",
+    "tutorialCustomers": [
+      "pa_somsri",
+      "nong_beam",
+      "lung_chai"
+    ]
   },
   "rules": {
     "reading": {
@@ -2711,7 +2716,21 @@
       "shareBtn": "คัดลอกผลไปอวด",
       "shareDone": "คัดลอกแล้ว! ไปแปะอวดได้เลย",
       "shareFail": "คัดลอกไม่ได้ ลองกดค้างที่ข้อความแทน",
-      "shareText": "ตำหนักแก้กรรม: ฉันได้ฉากจบ \"{ending}\"\nวัน {day} · ฿ {money} · บารมี {rep} · โดนแฉ {drama}%\nขายของขลัง {sold} ชิ้น · ทักตรง {truth} ครั้ง\nมาลองเปิดตำหนักของคุณ: {url}"
+      "shareText": "ตำหนักแก้กรรม: ฉันได้ฉากจบ \"{ending}\"\nวัน {day} · ฿ {money} · บารมี {rep} · โดนแฉ {drama}%\nขายของขลัง {sold} ชิ้น · ทักตรง {truth} ครั้ง\nมาลองเปิดตำหนักของคุณ: {url}",
+      "comic1": "โดนเลย์ออฟฟ้าผ่า... ในบัญชีเหลือ ฿300 กับโต๊ะพับเก่าๆ หนึ่งตัว",
+      "comic2": "งานประจำไม่รอด งั้นเปิด 'ตำหนักแก้กรรม' ใต้สะพานลอยนี่แหละ!",
+      "comic3": "อยู่ให้รอด 10 วัน ปั่นเงินหรือปั่นบารมีให้ดัง... แต่อย่าให้ธูป 'โดนแฉ' ไหม้หมดดอก!",
+      "comic4": "ลูกค้าคนแรกเดินเข้ามาแล้ว... ได้เวลาสวมบทอาจารย์!",
+      "comicSkip": "ข้าม",
+      "comicTap": "แตะเพื่อเปิดช่องถัดไป",
+      "comicGo": "เปิดตำหนัก!",
+      "replayIntro": "ดูคัตซีนใหม่",
+      "tut1": "1/5 แตะพลิกไพ่ให้ครบ 3 ใบ เพื่อดูว่าลูกค้าดวงดี กลาง หรือตก",
+      "tut2": "2/5 แตะจุดวงประบนตัวลูกค้า เพื่อแอบส่อง 'นิสัยซ่อนเร้น' (เช่น ใจบาง / ขี้กลัว)",
+      "tut3": "3/5 เลือกวิธีทัก — สายตรงได้บารมี, สายปลอบได้ทิป, สายปั่นไว้ขู่ขายของ",
+      "tut4": "4/5 ลองกด 'ชวนขายของขลัง' ดู แต่อย่ารีบฟันราคาโหดจนธูป 'โดนแฉ' เต็ม 100%!",
+      "tut5": "5/5 แตะเลือกของขึ้นพาน ตั้งราคาที่เหมาะกับนิสัยลูกค้า แล้วเคาะระฆังปิดดีล!",
+      "tutSkip": "ข้ามบทสอน"
     },
     "en": {
       "title": "Karma Clinic",
@@ -2814,7 +2833,21 @@
       "shareBtn": "Copy Result to Brag",
       "shareDone": "Copied! Go brag.",
       "shareFail": "Couldn't copy. Long-press the text instead.",
-      "shareText": "Karma Clinic: I got the \"{ending}\" ending\nDay {day} · ฿ {money} · Merit {rep} · Exposure {drama}%\nCharms sold: {sold} · Honest reads: {truth}\nOpen your own shrine: {url}"
+      "shareText": "Karma Clinic: I got the \"{ending}\" ending\nDay {day} · ฿ {money} · Merit {rep} · Exposure {drama}%\nCharms sold: {sold} · Honest reads: {truth}\nOpen your own shrine: {url}",
+      "comic1": "Laid off out of nowhere... ฿300 left and one wobbly folding table.",
+      "comic2": "The day job's dead. Time to open a 'Karma Clinic' under the overpass!",
+      "comic3": "Survive 10 days. Farm cash or farm merit... just don't let the 'Exposure' incense burn out!",
+      "comic4": "The first customer walks in... time to play the master!",
+      "comicSkip": "Skip",
+      "comicTap": "Tap for the next panel",
+      "comicGo": "Open Stall!",
+      "replayIntro": "Replay the Intro",
+      "tut1": "1/5 Flip all 3 cards to see if their luck is good, so-so, or bad.",
+      "tut2": "2/5 Tap a dashed circle on the customer to spot a hidden trait (Fragile, Spooked...).",
+      "tut3": "3/5 Pick a reading: Truth earns merit, Flatter earns tips, Scare sets up a sale.",
+      "tut4": "4/5 Try 'Pitch a Charm'. But don't gouge so hard the 'Exposure' incense hits 100%!",
+      "tut5": "5/5 Put a charm on the tray, price it for their traits, then ring the bell!",
+      "tutSkip": "Skip Tutorial"
     }
   }
 }

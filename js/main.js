@@ -29,6 +29,8 @@
     }
     m.seals = m.seals && typeof m.seals === 'object' ? m.seals : {};
     m.best = m.best && typeof m.best === 'object' ? m.best : { day: 0, money: 0 };
+    m.hasSeenIntro = !!m.hasSeenIntro;
+    m.hasCompletedTutorial = !!m.hasCompletedTutorial;
     return m;
   }
 
@@ -89,6 +91,36 @@
     let newSeal = null;
 
     const saveMeta = () => { meta.lang = ui.lang; meta.muted = ui.muted; store.set(META_KEY, meta); };
+
+    /**
+     * Tutorial step (1-5) for the first visit of day 1, or 0. Derived from the
+     * game state every time, so it can never get stuck on a step.
+     */
+    function tutorialStep() {
+      if (meta.hasCompletedTutorial || !state || onTitle) return 0;
+      if (state.day !== 1 || state.queueIndex !== 0 || !state.visit) return 0;
+      const v = state.visit;
+      if (state.phase === 'consult') {
+        if (!v.flipped.every(Boolean)) return 1;
+        return v.cluesFound.length ? 3 : 2;
+      }
+      if (state.phase === 'pitch') return 4;
+      if (state.phase === 'upsell') return 5;
+      return 0;
+    }
+    /** The first visit is over (or skipped): never coach again. */
+    function finishTutorialIfDone() {
+      if (meta.hasCompletedTutorial || !state || onTitle) return;
+      const firstVisit = state.day === 1 && state.queueIndex === 0 && ['consult', 'pitch', 'upsell', 'bribe'].indexOf(state.phase) !== -1;
+      if (!firstVisit) { meta.hasCompletedTutorial = true; saveMeta(); }
+    }
+    function newRun() {
+      store.del(SAVE_KEY);
+      state = eng.newGame();
+      onTitle = false; newSeal = null;
+      if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
+      if (!meta.hasSeenIntro) ui.comic = 1;
+    }
     /** Record seals + endless bests; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
@@ -99,14 +131,19 @@
       }
       saveMeta();
     }
-    const save = () => { if (state) { store.set(SAVE_KEY, state); track(); } };
+    const save = () => { if (state) { store.set(SAVE_KEY, state); finishTutorialIfDone(); track(); } };
     const savePrefs = saveMeta;
 
     function draw() {
       if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
-      const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null });
+      const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null, coachStep: tutorialStep() });
       if (r.entered) audio.play('chime');
+      // the puppet slides in / cards settle: re-place the coach marks once they land
+      clearTimeout(coachTimer);
+      if (tutorialStep()) coachTimer = setTimeout(() => ui.renderCoach(tutorialStep()), 800);
     }
+    let coachTimer = null;
+    window.addEventListener('resize', () => { if (!onTitle) ui.renderCoach(tutorialStep()); });
 
     function morningNotes() {
       if (!state.morning.length) return;
@@ -129,9 +166,13 @@
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
-      new() { store.del(SAVE_KEY); state = eng.newGame(); onTitle = false; newSeal = null; },
+      new() { newRun(); },
       continue() { state = loadSave(); onTitle = !state; newSeal = null; },
-      restart() { store.del(SAVE_KEY); state = eng.newGame(); onTitle = false; newSeal = null; },
+      restart() { newRun(); },
+      comicnext() { if (ui.comic && ui.comic < 4) { ui.comic += 1; audio.play('paperFlip'); } },
+      comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); audio.play('chime'); },
+      replayintro() { ui.help = false; ui.comic = 1; audio.play('paperFlip'); },
+      skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
       flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
       clue(b) {

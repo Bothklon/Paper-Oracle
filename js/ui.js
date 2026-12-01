@@ -364,6 +364,43 @@
       '</div>';
   }
 
+  // ---------- intro comic panels (viewBox 0 0 160 100) ----------
+  const u = (id, x, y, w, h, extra) => '<use href="#' + id + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (extra || '') + '/>';
+  const COMIC = [
+    // 1: laid off — white envelope, office box, ฿300
+    () => '<rect width="160" height="100" fill="#9DB8B5"/><rect y="70" width="160" height="30" fill="#8A6A48"/>' +
+      '<g filter="url(#paper-cutout-sm)">' +
+      '<path d="M18 46 L70 46 L74 82 L14 82 Z" fill="#C9B88F"/><path d="M14 46 L30 36 L58 36 L74 46 Z" fill="#E9DEC2"/><path d="M24 58 H62" stroke="#8A6E4B" stroke-width="2"/>' +
+      '<g transform="rotate(-8 100 40)"><rect x="80" y="24" width="44" height="30" fill="#FBF7EE"/><path d="M80 24 L102 42 L124 24" stroke="#C9B88F" stroke-width="1.6" fill="none"/><rect x="108" y="44" width="12" height="7" fill="#8B2626"/></g>' +
+      '<g transform="rotate(6 128 76)"><rect x="110" y="66" width="38" height="20" fill="#9CC5A6"/><text x="129" y="80" font-size="10" text-anchor="middle" fill="#231A14" font-family="Mitr,sans-serif">฿300</text></g>' +
+      '</g>' + u('ico-coin', 86, 70, 14, 14) + u('ico-coin', 96, 76, 12, 12) +
+      '<path d="M30 20 L36 8 M40 22 L50 12" stroke="#231A14" stroke-width="2" stroke-linecap="round"/>',
+    // 2: red cloth under the overpass, RO water, cards
+    () => '<rect width="160" height="100" fill="#3E4A5C"/><rect width="160" height="18" fill="#9A958D"/><rect y="16" width="160" height="5" fill="#7E7972"/>' +
+      '<rect x="8" y="21" width="16" height="60" fill="#A9A49B"/><rect x="136" y="21" width="16" height="60" fill="#A9A49B"/><rect y="80" width="160" height="20" fill="#5E5A54"/>' +
+      '<g filter="url(#paper-cutout-sm)"><path d="M34 58 L126 58 L134 86 L26 86 Z" fill="#8B2626"/><path d="M34 58 L126 58 L127 62 L33 62 Z" fill="#6E1D1D"/>' +
+      '<path d="M40 86 L36 96 M120 86 L124 96" stroke="#5A4A3C" stroke-width="3"/></g>' +
+      u('ico-ro_water', 38, 36, 20, 24) + u('card-back', 66, 40, 12, 18, ' transform="rotate(-8 72 49)"') + u('card-good', 80, 40, 12, 18) + u('card-bad', 94, 40, 12, 18, ' transform="rotate(8 100 49)"') +
+      '<g transform="rotate(-4 120 36)"><rect x="110" y="28" width="22" height="16" fill="#F4ECD8"/><rect x="110" y="28" width="22" height="5" fill="#8B2626"/></g>',
+    // 3: money / merit / the exposure incense burning
+    () => '<rect width="160" height="100" fill="#E9DEC2"/>' +
+      '<g filter="url(#paper-cutout-sm)"><circle cx="34" cy="34" r="20" fill="#F4ECD8"/><circle cx="126" cy="34" r="20" fill="#F4ECD8"/></g>' +
+      u('ico-coin', 20, 20, 28, 28) + u('ico-lotus', 112, 20, 28, 28) +
+      '<text x="80" y="40" font-size="13" text-anchor="middle" fill="#8A6424" font-family="Mitr,sans-serif">vs</text>' +
+      '<rect x="18" y="74" width="10" height="8" fill="#8B2626"/><rect x="28" y="76.5" width="74" height="3.5" fill="#8B5E3C"/>' +
+      '<path d="M100 74 L106 73 L110 78 L106 83 L100 82 Z" fill="#B3261E"/><path d="M103 76 L107 77 L106 80 L103 80 Z" fill="#E8862E"/>' +
+      '<path d="M104 72 C98 64 110 58 104 50 C100 44 108 40 106 34 L109 35 C110 41 103 44 107 50 C113 58 101 64 107 72 Z" fill="#E5DEC9" stroke="#7E7666" stroke-width=".8" class="comic-smoke"/>' +
+      '<g fill="#9A958D"><rect x="114" y="84" width="4" height="2"/><rect x="122" y="85" width="6" height="2"/><rect x="132" y="84" width="3" height="2"/></g>' +
+      '<text x="140" y="80" font-size="11" text-anchor="middle" fill="#8B2626" font-family="Mitr,sans-serif">100%</text>',
+    // 4: first customer's shadow walks up to the 99.- sign
+    () => '<rect width="160" height="100" fill="#3E4A5C"/><path d="' + blob(124, 22, 8, 8, 10, 4, 0.08) + '" fill="#E9DEC2"/><rect y="78" width="160" height="22" fill="#5E5A54"/>' +
+      '<path d="M86 100 L118 30 L150 100 Z" fill="#F2D16B" opacity=".14"/>' +
+      '<g filter="url(#paper-cutout-sm)"><path d="M14 70 L74 70 L80 92 L8 92 Z" fill="#8B2626"/>' +
+      '<g transform="rotate(-5 30 44)"><rect x="18" y="30" width="26" height="30" fill="#F4ECD8"/><rect x="18" y="30" width="26" height="8" fill="#8B2626"/>' +
+      '<text x="31" y="36.5" font-size="5.5" text-anchor="middle" fill="#F4ECD8" font-family="Mitr,sans-serif">ดูดวง</text><text x="31" y="52" font-size="9" text-anchor="middle" fill="#231A14" font-family="Mitr,sans-serif">99.-</text></g></g>' +
+      '<g class="comic-walker" fill="#231A14" opacity=".88"><circle cx="118" cy="40" r="8"/><path d="M106 50 L130 50 L134 80 L102 80 Z"/><path d="M106 80 L112 80 L110 96 L102 96 Z M124 80 L130 80 L136 96 L128 96 Z"/></g>'
+  ];
+
   // ---------- public renderer ----------
   function createUI(app, eng, data) {
     const $ = (sel) => app.querySelector(sel);
@@ -371,7 +408,10 @@
     const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
-    const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
+    const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
+    const comicEl = layer('comic'), coachEl = layer('coach');
+    ui.comic = 0; // 0 = closed, 1..4 = panels revealed
+        const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
     const L = (o) => (o ? o[ui.lang] || o.th : '');
     ui.t = t; ui.L = L;
 
@@ -790,7 +830,9 @@
     function overlayHelp() {
       let li = '';
       for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
-      return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol><button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
+      return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol>' +
+        '<button class="btn" data-act="replayintro">' + t('replayIntro') + '</button>' +
+        '<button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
 
     function renderOverlay(s, opts) {
@@ -814,6 +856,72 @@
       overlay.dataset.key = key;
     }
 
+    // ---------- intro comic ----------
+    function renderComic() {
+      if (!ui.comic) { comicEl.hidden = true; comicEl.innerHTML = ''; comicEl.dataset.shown = ''; return; }
+      const shown = +comicEl.dataset.shown || 0;
+      const lang = ui.lang;
+      if (comicEl.dataset.lang !== lang || !comicEl.firstChild) {
+        let panels = '';
+        COMIC.forEach((art, i) => {
+          panels += '<div class="panel" data-n="' + (i + 1) + '"><div class="art"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + art() + '</svg><span class="num">' + (i + 1) + '</span></div><p>' + esc(t('comic' + (i + 1))) + '</p></div>';
+        });
+        comicEl.innerHTML = '<div class="comic-page" data-act="comicnext"><div class="comic-head"><b>' + esc(t('title')) + '</b>' +
+          '<button class="btn comic-skip" data-act="comicdone">' + t('comicSkip') + '</button></div>' +
+          '<div class="comic-grid">' + panels + '</div>' +
+          '<div class="comic-foot"><span class="comic-tap">' + t('comicTap') + '</span><button class="btn gold comic-go" data-act="comicdone" hidden>' + t('comicGo') + '</button></div></div>';
+        comicEl.dataset.lang = lang;
+        comicEl.dataset.shown = '0';
+      }
+      comicEl.hidden = false;
+      comicEl.querySelectorAll('.panel').forEach((p) => {
+        const n = +p.dataset.n;
+        if (n <= ui.comic && !p.classList.contains('on')) { p.classList.add('on'); if (n > (+comicEl.dataset.shown || 0)) p.classList.add('drop'); }
+      });
+      comicEl.dataset.shown = String(Math.max(shown, ui.comic));
+      const last = ui.comic >= COMIC.length;
+      comicEl.querySelector('.comic-go').hidden = !last;
+      comicEl.querySelector('.comic-tap').hidden = last;
+    }
+
+    // ---------- first-visit coach marks ----------
+    const COACH_TARGETS = {
+      1: ['#table .card'],
+      2: ['#puppet-wrap .clue'],
+      3: ['#table [data-act=read]'],
+      4: ['#table [data-act=pitch]', '#hud .incense'],
+      5: ['#table .drawer', '#table .prices', '#table [data-act=deal]']
+    };
+    /** Draw dashed highlight frames around this step's targets and a note that avoids them. */
+    function renderCoach(step) {
+      if (!step || ui.comic || ui.help || !overlay.hidden) { coachEl.hidden = true; coachEl.innerHTML = ''; ui.coachStep = 0; return; }
+      const a = app.getBoundingClientRect();
+      const rects = [];
+      COACH_TARGETS[step].forEach((sel) => app.querySelectorAll(sel).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height) rects.push({ l: r.left - a.left - 4, t: r.top - a.top - 4, w: r.width + 8, h: r.height + 8 });
+      }));
+      let frames = '';
+      rects.forEach((r) => { frames += '<span class="coach-ring" style="left:' + r.l + 'px;top:' + r.t + 'px;width:' + r.w + 'px;height:' + r.h + 'px"></span>'; });
+      if (ui.coachStep !== step || coachEl.dataset.lang !== ui.lang || !coachEl.querySelector('.coach-note')) {
+        coachEl.innerHTML = '<div class="coach-rings"></div><div class="coach-note"><p>' + esc(t('tut' + step)) + '</p><button class="btn coach-skip" data-act="skiptut">' + t('tutSkip') + '</button></div>';
+        coachEl.dataset.lang = ui.lang;
+        ui.coachStep = step;
+      }
+      coachEl.hidden = false;
+      coachEl.querySelector('.coach-rings').innerHTML = frames;
+      // place the note where it covers none of the targets: above the table, under the HUD, or at the very bottom
+      const note = coachEl.querySelector('.coach-note');
+      const H = a.height, nh = note.offsetHeight || 80;
+      const tableTop = table.getBoundingClientRect().top - a.top;
+      const hudBottom = hud.getBoundingClientRect().bottom - a.top;
+      const spots = [tableTop - nh - 6, hudBottom + 4, H - nh - 4, (hudBottom + tableTop - nh) / 2];
+      const hits = (y) => rects.some((r) => y < r.t + r.h && y + nh > r.t);
+      const y = spots.find((sp) => !hits(sp));
+      note.style.top = Math.max(0, y === undefined ? spots[1] : y) + 'px';
+    }
+    ui.renderCoach = renderCoach;
+
     /** Full render. Returns { entered } so callers can trigger sounds. */
     function render(s, opts) {
       renderHUD(s);
@@ -824,6 +932,8 @@
       ui.renderedLang = ui.lang;
       renderTable(s);
       renderOverlay(s, opts);
+      renderComic();
+      renderCoach(opts && opts.coachStep);
       return { entered };
     }
 

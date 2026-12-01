@@ -584,6 +584,30 @@ test('every satire key has th + en text', () => {
     .forEach((k) => assert.ok(data.genericNews[k] && data.genericNews[k].th && data.genericNews[k].en, k));
 });
 
+console.log('\nTutorial');
+test('tutorial seats a plain non-spy customer first; the rest of the line is kept', () => {
+  const safe = data.config.tutorialCustomers;
+  assert.ok(safe.length && safe.every((id) => !customerTags(data.customers.find((c) => c.id === id)).has('spy')));
+  for (let seed = 1; seed <= 60; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame();
+    const before = s.queue.slice();
+    assert.strictEqual(eng.seatTutorialCustomer(s), true);
+    assert.ok(safe.indexOf(s.queue[0]) !== -1, 'seed ' + seed + ' got ' + s.queue[0]);
+    assert.strictEqual(s.visit.customerId, s.queue[0]);
+    assert.strictEqual(new Set(s.queue).size, 3);
+    assert.strictEqual(Object.values(s.seen).reduce((a, b) => a + b, 0), 1, 'only the visitor counts as seen');
+    assert.ok(before.filter((id) => s.queue.indexOf(id) === -1).length <= 1, 'at most one customer replaced');
+    assert.deepStrictEqual([s.money, s.rep, s.drama, s.phase], [300, 10, 0, 'consult']);
+  }
+});
+test('tutorial seat-swap refuses once the visit has started', () => {
+  const eng = createEngine(data, { rng: seededRng(4) });
+  const s = eng.newGame();
+  eng.flipCard(s, 0);
+  assert.strictEqual(eng.seatTutorialCustomer(s), false);
+});
+
 console.log('\nSave versioning');
 test('fresh state carries saveVersion and survives a JSON round trip', () => {
   const { s } = setup();

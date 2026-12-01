@@ -583,6 +583,28 @@
       startDay(s);
     }
 
+    /**
+     * Tutorial: put a plain, non-spy customer first in line on day 1, before
+     * anything has happened. Touches no rules; just who walks in first.
+     */
+    function seatTutorialCustomer(s) {
+      if (s.day !== 1 || s.queueIndex !== 0 || s.phase !== 'consult') return false;
+      const v = s.visit;
+      if (v.reading || v.flipped.some(Boolean) || v.cluesFound.length) return false;
+      const safe = (C.tutorialCustomers || []).filter((id) => CUST[id] && !customerTags(CUST[id]).has('spy'));
+      if (!safe.length || safe.indexOf(s.queue[0]) !== -1) return !!safe.length;
+      const inLine = safe.find((id) => s.queue.indexOf(id) !== -1);
+      const id = inLine || pick(safe);
+      const old = s.queue[0];
+      s.seen[old] -= 1;
+      if (!s.seen[old]) delete s.seen[old];
+      if (inLine) s.queue[s.queue.indexOf(id)] = old;
+      s.queue[0] = id;
+      s.lastQueue = s.queue.slice();
+      beginVisit(s);
+      return true;
+    }
+
     function continueEndless(s) {
       if (s.phase !== 'ended' || DAY10_ENDINGS.indexOf(s.ending) === -1) return false;
       s.endless = true;
@@ -596,7 +618,7 @@
       newGame, startDay, current, flipCard, findClue, chooseReading,
       openDrawer, chanceFor, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,
-      continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage,
+      continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer,
       isCompatible: (s) => isCompatibleSave(s, data),
       tagsOf: (s) => customerTags(current(s), visitClues(s))
     };
