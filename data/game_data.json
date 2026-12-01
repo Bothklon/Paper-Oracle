@@ -32,7 +32,8 @@
     "regularWeight": 2,
     "highDrama": 50,
     "feedSize": 3,
-    "bigDayRent": 6
+    "bigDayRent": 6,
+    "shareUrl": "https://bothklon.github.io/Paper-Oracle/"
   },
   "rules": {
     "reading": {
@@ -334,6 +335,34 @@
           "th": "ป้าสมศรีโพสต์ด่า 'ของแพงเกินเบอร์ ไม่ซื้อหรอก!'",
           "en": "Somsri complained about outrageous prices."
         }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "เลขที่ป้าขูดน่ะ รอยเล็บป้าเองครับ ไม่ใช่เลขเด็ด",
+          "en": "Those 'lucky numbers' you scratched? Your own nail marks, auntie."
+        },
+        "flatter": {
+          "th": "งวดนี้ป้ามีเกณฑ์รับทรัพย์ใหญ่ครับ แต่เงียบๆ ไว้เดี๋ยวเจ้ามืออั้น",
+          "en": "Big money's coming this draw. Keep it quiet or the bookie caps your bet."
+        },
+        "scare": {
+          "th": "เจ้าที่บ้านป้างอนหนักมาก! ขืนแทงงวดนี้โดนกินเรียบทั้งล่างทั้งบนแน่",
+          "en": "Your house spirit is FURIOUS! Bet this draw and you lose top AND bottom."
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อ้าว ไอ้หมอนี่! พูดงี้เดี๋ยวป้าเอาแป้งป้ายหน้านะ",
+          "en": "Why you little—! Say that again and I'll powder your face!"
+        },
+        "flatter": {
+          "th": "สาธุ! ถ้าถูกสามตัวตรงเดี๋ยวป้าหิ้วทุเรียนมาฝากเลยอาจารย์",
+          "en": "Blessed be! Hit all three digits and I'll bring you a durian!"
+        },
+        "scare": {
+          "th": "ว้ายตายแล้ว! งวดที่แล้วก็เฉียดไปแต้มเดียว ต้องแก้ด่วนเลยอาจารย์!",
+          "en": "Oh my god! I missed by ONE digit last time! Fix it now, master!"
+        }
       }
     },
     {
@@ -401,6 +430,34 @@
           "th": "น้องบีมทวีต 'แค่จะดูดวง ทำไมต้องจ่ายเท่าเงินเดือน'",
           "en": "Beam tweeted: 'Why does a reading cost a salary?'"
         }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ที่ปวดไหล่ไม่ใช่ผีขี่คอครับ คุณนั่งหลังค่อมปั่นสไลด์ทั้งวัน",
+          "en": "That's no ghost on your shoulders. That's you hunched over slides all day."
+        },
+        "flatter": {
+          "th": "ออร่าคนเก่งมันแรงครับ งานเลยวิ่งเข้าหา เดี๋ยวสิ้นปีโบนัสจุกๆ",
+          "en": "Your talent aura is so strong work chases you. Fat bonus at year-end."
+        },
+        "scare": {
+          "th": "มีเงาดำเกาะบ่าคุณแน่นเลย! นี่มันอาถรรพ์วิญญาณบอสเก่าชัดๆ",
+          "en": "A dark shadow clings to your shoulders! Clearly your old boss's spirit!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "โหอาจารย์ พูดเหมือนหมอกายภาพเลย... แต่ก็จริงแหละ",
+          "en": "Wow, you sound like my physiotherapist... but fair."
+        },
+        "flatter": {
+          "th": "ขอบคุณครับอาจารย์ ฟังแล้วมีแรงกลับไปแก้ไฟล์ต่อเลย",
+          "en": "Thanks, master. Now I have the strength to go fix that file."
+        },
+        "scare": {
+          "th": "เห้ยจริงดิ! มิน่าล่ะ ไลน์เด้งตอนเที่ยงคืนทุกวันเลยอาจารย์!",
+          "en": "No way! That's why my chat pings at midnight every night!"
+        }
       }
     },
     {
@@ -467,6 +524,34 @@
         "fail": {
           "th": "พี่ต่อบ่น 'ราคานี้เอาไปให้แฟนเก่ายืมยังดีกว่า'",
           "en": "Tor: 'For that price, I might as well lend it to my ex.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ไพ่ขึ้นชัดมากครับ... เขาทักมาจะยืมตังค์ บล็อกเถอะเชื่อผม",
+          "en": "The cards are clear... your ex is texting to borrow money. Block them."
+        },
+        "flatter": {
+          "th": "ถ่านไฟเก่ายังคุครับ เขายังมูฟออนจากความดีของคุณไม่ได้หรอก",
+          "en": "Old embers still glow. They never got over how good you were."
+        },
+        "scare": {
+          "th": "ดวงคุณกำลังจะวนลูปนรก! ไม่แก้เคล็ดคืนนี้ได้โอนไวแล้วร้องไห้แน่",
+          "en": "You're about to loop through hell! Fix it tonight or you'll transfer, then cry."
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "เชี่ย... แม่นเกิน เมื่อกี้เขาก็เพิ่งถามว่าเงินเดือนออกยัง",
+          "en": "Damn... too accurate. They just asked if I got paid yet."
+        },
+        "flatter": {
+          "th": "จริงเหรออาจารย์ งั้นผมตอบแชทเขาเลยนะ มือสั่นหมดแล้วเนี่ย",
+          "en": "Really? Then I'm replying right now. My hands are shaking."
+        },
+        "scare": {
+          "th": "ไม่เอานะอาจารย์! รอบก่อนก็หมดไปครึ่งแสน มีของกันมั้ยครับ!",
+          "en": "No, master! Last time cost me fifty grand! Got anything to ward it off?"
         }
       }
     },
@@ -582,6 +667,34 @@
               "th": "เจ๊เหมียวตั้งชื่อไลฟ์ 'ตำหนักนี้ฟันโหด EP.2'",
               "en": "Meow's new stream: 'Rip-off Shrine, Episode 2.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ยอดเด้งเพราะเจ๊ลดราคาครับ ไม่ใช่เพราะน้ำมนต์ผมหรอก",
+              "en": "Sales jumped because you cut prices. Not because of my holy water."
+            },
+            "flatter": {
+              "th": "ระดับตัวแม่แล้วเจ๊ เดี๋ยวแบรนด์ใหญ่จ่อคิวจ้างรีวิวเพียบ",
+              "en": "You're a queen now. Big brands will queue up for reviews."
+            },
+            "scare": {
+              "th": "ระวังเพจปลอมก๊อปรูปเจ๊ไปยิงแอด! ไม่รีบกันไว้ยอดปลิวหมดแน่",
+              "en": "A fake page is stealing your photos for ads! Block it or your sales fly away."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เอ้า! พูดงี้เจ๊ก็เสียเซลฟ์สิอาจารย์ อุตส่าห์มาอวด",
+              "en": "Hey! Now you've killed my vibe. I came here to brag."
+            },
+            "flatter": {
+              "th": "สาธุค่ะ! เดี๋ยวถ้าปิดดีลใหญ่ได้ เจ๊ส่งเซตครีมมาให้ใช้ทั้งตำหนัก!",
+              "en": "Blessed! Close the big deal and I'll send skincare for the whole shrine!"
+            },
+            "scare": {
+              "th": "ว้าย! เพิ่งมีลูกค้าทักมาถามว่าเพจสำรองใช่ของเจ๊มั้ย จัดของกันด่วน!",
+              "en": "Eek! A customer just asked if my 'backup page' is real! Protect me, now!"
+            }
           }
         },
         {
@@ -628,9 +741,65 @@
               "th": "เจ๊เหมียวปิดไลฟ์ถาวร โพสต์สุดท้าย 'ไปหางานจริงแล้ว'",
               "en": "Meow quit streaming. Last post: 'Getting a real job.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เจ๊รอดมาถึงจุดนี้เพราะปากเจ๊ล้วนๆ ครับ เลิกพึ่งดวงได้แล้ว",
+              "en": "You got this far on your mouth alone. Stop leaning on luck."
+            },
+            "flatter": {
+              "th": "มงลงแล้วครับเจ๊ เตรียมขึ้นแท่นเจ้าแม่ไลฟ์สดแห่งปีได้เลย",
+              "en": "The crown is yours. Live-Stream Queen of the Year, easy."
+            },
+            "scare": {
+              "th": "ดวงขึ้นสุดแล้วมันจะดิ่งสุดนะเจ๊! ต้องบูชาของปิดจ็อบล็อกยอดไว้ก่อน",
+              "en": "What goes all the way up crashes all the way down! Lock your numbers in first."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ เออจริงของอาจารย์! งั้นรอบนี้ถือว่ามาอุดหนุนค่าเช่าที่ละกัน",
+              "en": "Haha, fair! Then call this visit my rent contribution."
+            },
+            "flatter": {
+              "th": "ปังไม่ไหว! ขอบคุณมากอาจารย์ เดี๋ยวเจ๊ปักหมุดรีวิวตำหนักให้เลย!",
+              "en": "Too iconic! Thanks, master, I'll pin a review of the shrine!"
+            },
+            "scare": {
+              "th": "อย่านะ! กว่าจะปั้นเพจมาได้ขนาดนี้ เอาชุดใหญ่สุดมาล็อกยอดเลยอาจารย์!",
+              "en": "Don't! I built this page from nothing. Give me the biggest lock you've got!"
+            }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "ยอดตกเพราะอัลกอริทึมกับเจ๊ตะโกนดังไปครับ คนดูหูแตกหนีหมด",
+          "en": "Views fell because of the algorithm and your yelling. Their eardrums quit."
+        },
+        "flatter": {
+          "th": "โหงวเฮ้งตัวแม่ครับ แค่เปลี่ยนมุมกล้องนิดเดียว เดี๋ยวออเดอร์แตกแสน",
+          "en": "You have a queen's face. Tilt the camera a bit and orders explode."
+        },
+        "scare": {
+          "th": "มีคนปักตะปูแช่งเพจเจ๊อยู่! ไม่แก้ด่วนพรุ่งนี้โดนปิดกั้นการมองเห็นแน่",
+          "en": "Someone's nailing curses into your page! Fix it or you're shadowbanned tomorrow."
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อุ๊ยแรงมาก! แต่จริง วันก่อนลูกค้าก็คอมเมนต์ว่าลำโพงแตก",
+          "en": "Ouch, harsh! But true, someone commented my speaker was blown."
+        },
+        "flatter": {
+          "th": "ปังมากอาจารย์! เดี๋ยวคืนนี้เจ๊ปักตะกร้าไลฟ์ยันเช้าเลย!",
+          "en": "Iconic, master! I'm pinning the basket and streaming till dawn!"
+        },
+        "scare": {
+          "th": "ว่าแล้ว! อีร้านคู่แข่งแน่ๆ อาจารย์จัดของแรงสุดมาให้เจ๊ด่วน!",
+          "en": "I KNEW it! That rival shop! Give me your strongest stuff, now!"
+        }
+      }
     },
     {
       "id": "khun_nat",
@@ -745,6 +914,34 @@
               "th": "คุณนัทรีวิว 'ของขลังแพงกว่าค่าธรรมเนียมเทรด'",
               "en": "Nat: 'Charms cost more than trading fees.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ตลาดสวิงเพราะข่าวดอกเบี้ยครับ ไม่ใช่เพราะพระศุกร์เข้า",
+              "en": "The market swings on rate news. Not because Venus moved in."
+            },
+            "flatter": {
+              "th": "ใจคุณมันนิ่งระดับเจ้ามือแล้วครับ จังหวะนี้แหละช้อนแล้วรวย",
+              "en": "Your nerves are market-maker steady. Buy this dip and get rich."
+            },
+            "scare": {
+              "th": "สัญญาณล้างพอร์ตลอยมาแต่ไกล! ไม่บูชาของกันมือลั่นคืนนี้หมดตัวแน่",
+              "en": "A liquidation omen drifts in! No charm and your trigger finger wipes you out tonight."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "โห อาจารย์ตามข่าวเศรษฐกิจด้วยเหรอ... แต่ผมเข้าออเดอร์ไปแล้วอ่ะดิ",
+              "en": "You follow macro news? ...I already placed the order though."
+            },
+            "flatter": {
+              "th": "ใช่เลยครับอาจารย์! มือมันต้องกล้า ไม้สุดท้ายจัดเต็ม!",
+              "en": "Yes, master! Fortune favors the bold. Last shot, all in!"
+            },
+            "scare": {
+              "th": "เห้ย อย่าทักแรงดิ! นี่นิ้วผมก็จ่อปุ่มเลเวอเรจอยู่แล้ว ช่วยด้วยอาจารย์!",
+              "en": "Don't jinx it! My finger's already on the leverage button! Help!"
+            }
           }
         },
         {
@@ -791,9 +988,65 @@
               "th": "คุณนัทเลิกมู หันไปเชื่อกราฟอย่างเดียว",
               "en": "Nat quit mysticism. Trusts only charts now."
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "พักจอแล้วไปทำงานประจำเถอะครับ ไพ่ฟ้องว่าตาคุณโหลกว่าผีแล้ว",
+              "en": "Step away from the screen and get a day job. The cards say your eyes look deader than a ghost's."
+            },
+            "flatter": {
+              "th": "ผ่านศึกหนักขนาดนี้มาได้ คุณคือผู้รอดชีวิตตัวจริงครับ นับถือเลย",
+              "en": "You lived through all that. A true survivor. Respect."
+            },
+            "scare": {
+              "th": "วิญญาณแท่งแดงยังตามติดคุณอยู่! ต้องทำพิธีล้างอาถรรพ์ก่อนเข้าเหรียญใหม่",
+              "en": "The ghost of red candles still haunts you! Cleanse it before you buy a new coin."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เออ... พูดถูกครับอาจารย์ ผมปิดแอปแล้ว กลับไปกินมาม่าตั้งหลักก่อน",
+              "en": "Yeah... you're right. App closed. Back to instant noodles to regroup."
+            },
+            "flatter": {
+              "th": "ขอบคุณครับอาจารย์! รอดตายมารอบนี้เดี๋ยวผมเลิกเทรดซิ่งแล้ว (มั้ง)",
+              "en": "Thank you, master! I survived, so I'm quitting degen trading. (Probably.)"
+            },
+            "scare": {
+              "th": "ไม่เอาแท่งแดงแล้วอาจารย์! จัดของแก้เคล็ดมาด่วน ขอเขียวสักวันเถอะ!",
+              "en": "No more red candles! Fix it now, just give me one green day!"
+            }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "กราฟลงเพราะคุณไม่คัทลอสครับ ไม่ใช่เพราะราหูอม",
+          "en": "The chart fell because you never cut losses. Not because Rahu ate it."
+        },
+        "flatter": {
+          "th": "ดวงเศรษฐีมาแล้วครับ แค่ตอนนี้มันย่อเพื่อพุ่ง... ย่อมาสามปีแล้ว",
+          "en": "Millionaire luck is here. It's just dipping to pump... for three years now."
+        },
+        "scare": {
+          "th": "เจ้ากรรมนายเวรนั่งรอคุณอยู่บนดอยแล้ว! ไม่รีบแก้พอร์ตแตกคืนนี้แน่",
+          "en": "Your karmic creditors wait at the top! Fix it or you're liquidated tonight."
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "เจ็บจี๊ดเลยอาจารย์... แทงใจดำกว่าแท่งแดงอีก",
+          "en": "That stung, master... deeper than any red candle."
+        },
+        "flatter": {
+          "th": "ใช่เลยอาจารย์! ถัวไม้สุดท้ายนี่แหละ เดี๋ยวเจอกันบนดวงจันทร์!",
+          "en": "Exactly! One last average-down. See you on the moon!"
+        },
+        "scare": {
+          "th": "ฉิบหายแล้ว! ผมเปิดฟิวเจอร์สค้างไว้ด้วย อาจารย์ช่วยที!",
+          "en": "Oh crap! I left a futures position open! Help me!"
+        }
+      }
     },
     {
       "id": "nong_fah",
@@ -861,6 +1114,34 @@
           "th": "น้องฟ้าสตอรี่ 'ราคาแรงกว่าของที่ขาย'",
           "en": "Fah's story: 'The price is stronger than the magic.'"
         }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "คลิปไม่ไวรัลเพราะคุณก๊อปเทรนด์ช้าไปสองอาทิตย์ครับ ไม่ใช่ดวงตก",
+          "en": "Your clips flop because you copy trends two weeks late. Not bad luck."
+        },
+        "flatter": {
+          "th": "หน้ากล้องคุณมีเสน่ห์มากครับ คลิปหน้ามีแววติดฟีดล้านวิวแน่",
+          "en": "You're magnetic on camera. Next clip has million-view energy."
+        },
+        "scare": {
+          "th": "มีพลังงานลบจากแอนตี้แฟนเกาะมือถือคุณ! ระวังดราม่าทัวร์ลงคืนนี้นะ",
+          "en": "Hater energy is clinging to your phone! A pile-on is coming tonight!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "แง้ อาจารย์พูดตรงเกิ๊น หนูตัดต่อไม่ทันจริงๆ นะ",
+          "en": "Waah, too honest! I really can't edit fast enough."
+        },
+        "flatter": {
+          "th": "กรี๊ด! ขอถ่ายสตอรี่กับอาจารย์หน่อยนะคะ เอาฤกษ์เอาชัย!",
+          "en": "Eek! Can I take a story with you, master? For good luck!"
+        },
+        "scare": {
+          "th": "ฮือ อย่าทัวร์ลงหนูเลย ช่องเพิ่งเปิดสร้างรายได้เอง อาจารย์ช่วยด้วย!",
+          "en": "Nooo, don't let them pile on me! I just got monetized! Help!"
+        }
       }
     },
     {
@@ -925,6 +1206,34 @@
         "fail": {
           "th": "ลุงชัยเดินคอตก 'เงินเดือนลุงไม่พอค่ายันต์หรอก'",
           "en": "Chai left quietly: 'My wage can't cover that.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "แมวมันจ้องจิ้งจกครับลุง ลุงอดนอนเลยหลอนไปเอง",
+          "en": "The cat's staring at a gecko, uncle. You're just sleep-deprived."
+        },
+        "flatter": {
+          "th": "เจ้าที่ท่านเอ็นดูลุงครับ ส่งน้องแมวมานั่งเฝ้าป้อมเป็นเพื่อน",
+          "en": "The guardian spirit likes you. It sent a cat to keep you company."
+        },
+        "scare": {
+          "th": "นั่นไม่ใช่แมวธรรมดาครับลุง! คืนนี้ห้ามหันหลังเด็ดขาดถ้าไม่มีของกัน!",
+          "en": "That's no ordinary cat, uncle! Don't turn your back tonight without protection!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อ้าว เหรอครับอาจารย์ ไอ้เราก็นึกว่านางตานี สวดมนต์ซะคอแห้ง",
+          "en": "Oh, really? I thought it was a banana-tree ghost. Prayed my throat dry."
+        },
+        "flatter": {
+          "th": "สาธุครับ ค่อยอุ่นใจหน่อย คืนนี้เดี๋ยวซื้อปลาทูมาฝากเจ้าที่",
+          "en": "Blessed. What a relief. I'll bring the spirit some mackerel tonight."
+        },
+        "scare": {
+          "th": "เห้ยอาจารย์! คืนนี้ผมต้องเดินตรวจตึกร้างคนเดียวด้วยนะ อย่าทิ้งผม!",
+          "en": "Hey, master! I patrol an abandoned building alone tonight! Don't leave me!"
         }
       }
     },
@@ -1044,6 +1353,34 @@
               "th": "เพจแฉโพสต์ 'ยังพยายามขายอยู่ ชื่นชมความขยัน'",
               "en": "Exposé page: 'Still trying to upsell. Respect the hustle.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "รอบนี้พกไมค์จิ๋วมาด้วยใช่ไหมครับ ไฟมันทะลุกระเป๋าเสื้อแล้ว",
+              "en": "Brought the tiny mic again? The light shines through your pocket."
+            },
+            "flatter": {
+              "th": "แอดมินเพจดังแวะมาบ่อยแบบนี้ ตำหนักผมถือเป็นเกียรติมากครับ",
+              "en": "A famous admin visiting this often? My shrine is honored."
+            },
+            "scare": {
+              "th": "ระวังโดนฟ้องหมิ่นประมาทนะครับ! ดวงคุณมีเกณฑ์ขึ้นศาลเพราะปากพาซวย",
+              "en": "Beware a defamation suit! Your mouth is booking you a court date."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เห้ย... ตาดีจังวะ เก็บก็ได้ แต่อย่านึกว่าผมจะปล่อยผ่านนะ",
+              "en": "Whoa... good eyes. Fine, I'll put it away. Don't think I'll let this slide."
+            },
+            "flatter": {
+              "th": "ปากหวานไม่เปลี่ยนเลยนะอาจารย์ เดี๋ยวรอดูยอดแชร์คืนนี้ละกัน",
+              "en": "Sweet as ever, master. Let's see tonight's share count."
+            },
+            "scare": {
+              "th": "ขู่ผมเหรออาจารย์? ระวังคลิปนี้จะยอดวิวทะลุล้านก่อนหมายศาลนะ!",
+              "en": "Threatening me? This clip hits a million views before any summons!"
+            }
           }
         },
         {
@@ -1094,9 +1431,65 @@
               "th": "เพจแฉปิดซีรีส์ 'ขายไม่ออกสามรอบ ขอแสดงความเสียใจ'",
               "en": "Series ends: 'Three failed upsells. Condolences.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "จะแฉก็แฉไปครับ แต่ระวังลูกเพจรู้ว่าคุณก็แอบมาดูดวงกับผมบ่อยเหมือนกัน",
+              "en": "Expose me if you like. Just pray your followers never learn you come here for readings too."
+            },
+            "flatter": {
+              "th": "เราจบกันสวยๆ เถอะครับคุณก้อง วงการนี้ต้องพึ่งพากันไปอีกนาน",
+              "en": "Let's end this nicely, Kong. In this business we'll need each other for years."
+            },
+            "scare": {
+              "th": "กรรมจากการขุดเรื่องชาวบ้านกำลังย้อนเข้าตัวคุณแล้ว! รีบแก้ก่อนเพจปลิว!",
+              "en": "The karma of digging up dirt is coming for you! Fix it before your page dies!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เอ๊ะ... อย่านะอาจารย์ ถ้าลูกเพจรู้ผมเสียหมาหมด! โอเคๆ รอบนี้เจ๊ากันไป",
+              "en": "Wait... don't, master! If my followers knew, I'm finished! Okay, okay, call it a draw."
+            },
+            "flatter": {
+              "th": "หึ... ถือว่าคุณมีกึ๋นดี รอบนี้ผมปิดจ็อบให้ก็ได้ แต่อย่าพลาดให้เห็นอีกล่ะ",
+              "en": "Heh... you've got guts. I'll close the case this time. Don't slip again."
+            },
+            "scare": {
+              "th": "เพจปลิวบ้านป้าดิ! พอเลยอาจารย์ คืนนี้เจอกันหน้าฟีดแน่!",
+              "en": "My page, die? Not a chance! Enough, master. See you on the feed tonight!"
+            }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "ช่วงนี้ดวงคุณระวังหน้าแตกนะครับ... โดยเฉพาะเวลาแอบอัดคลิปคนอื่น",
+          "en": "Watch out for losing face lately... especially while secretly filming people."
+        },
+        "flatter": {
+          "th": "โหงวเฮ้งคนดังครับ ยอดไลก์พุ่งแน่ แต่อย่าเพิ่งไปยุ่งเรื่องชาวบ้านเลย",
+          "en": "A celebrity's face. Likes will soar. Just stop poking into other people's business."
+        },
+        "scare": {
+          "th": "ชะตาคุณขาดแล้วครับ! ...เอ๊ะ ทำไมกระดุมเสื้อมันมีไฟแดงกะพริบ?",
+          "en": "Your fate is sealed! ...wait, why is your shirt button blinking red?"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "หึ... ตาไวดีนี่อาจารย์ รอบนี้ผมยอมถอยให้ก่อนก็ได้",
+          "en": "Heh... sharp eyes, master. I'll back off this round."
+        },
+        "flatter": {
+          "th": "ปากหวานดีนี่ครับ เดี๋ยวผมเก็บไปเขียนรีวิวให้... แบบละเอียดเลย",
+          "en": "Sweet talker. I'll put that in my review... in great detail."
+        },
+        "scare": {
+          "th": "อ้าวโป๊ะแล้วดิ—เอ๊ย ไม่ใช่! ขอบคุณสำหรับคอนเทนต์ครับอาจารย์!",
+          "en": "Oh, busted— I mean, no! Thanks for the content, master!"
+        }
+      }
     },
     {
       "id": "sia_peng",
@@ -1163,6 +1556,34 @@
         "fail": {
           "th": "เสี่ยเป้ง: 'ราคานี้ผมไปสร้างศาลเองดีกว่า'",
           "en": "Peng: 'At that price, I'll build my own shrine.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "งานชะงักเพราะเสี่ยเบี้ยวค่าแรงลูกน้องครับ ดวงเสี่ยไม่ได้เกี่ยวเลย",
+          "en": "The site stalled because you stiffed your workers, boss. Luck has nothing to do with it."
+        },
+        "flatter": {
+          "th": "โหงวเฮ้งเสี่ยใหญ่ครับ ปีนี้มีเกณฑ์ได้จับโปรเจกต์ร้อยล้านแน่นอน",
+          "en": "A tycoon's face. A hundred-million project is coming your way this year."
+        },
+        "scare": {
+          "th": "ที่ดินแปลงใหม่ของเสี่ยเจ้าที่แรงมาก! ไม่ทำพิธีเปิดทางเดี๋ยวรถขุดพังยกชุด",
+          "en": "The spirit on your new land is fierce! Skip the ritual and every excavator breaks."
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "เฮ้ย! ไอ้หมอนี่รู้ได้ไงวะ ปากดีแบบนี้เดี๋ยวเถอะ",
+          "en": "Hey! How'd you know that? Keep mouthing off and see what happens."
+        },
+        "flatter": {
+          "th": "ฮ่าๆๆ พูดถูกใจอั๊ว! ถ้าประมูลผ่านเดี๋ยวอั๊วเหมาโต๊ะจีนให้เลย",
+          "en": "Hahaha, I like you! Win the bid and I'll book you a whole banquet!"
+        },
+        "scare": {
+          "th": "ชิบหาย! เมื่อเช้าแม็คโครก็เพิ่งสตาร์ทไม่ติด อาจารย์จัดชุดใหญ่มา!",
+          "en": "Damn! My backhoe wouldn't start this morning! Give me the full set!"
         }
       }
     },
@@ -1231,6 +1652,34 @@
           "th": "ดาราสาว: 'นึกว่าจะได้กำลังใจ ได้ใบเสร็จแทน'",
           "en": "Star: 'I wanted comfort. I got an invoice.'"
         }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "งานหดเพราะเด็กรุ่นใหม่มาแรงครับ รับบทแม่ก็ปังได้นะ อย่ายึดติดเลย",
+          "en": "Work dried up because the new kids are hot. Play the mom and still shine. Let go."
+        },
+        "flatter": {
+          "th": "ออร่านางเอกยังจับอยู่เลยครับ เดี๋ยวมีผู้จัดตาถึงเรียกตัวกลับไปเปรี้ยงแน่",
+          "en": "Leading-lady aura, still there. A sharp producer will call you back for a comeback."
+        },
+        "scare": {
+          "th": "มีคนในวงการเล่นของใส่คุณ! ขืนปล่อยไว้เดี๋ยวข่าวฉาวหลุดหน้าหนึ่งแน่",
+          "en": "Someone in the industry cursed you! Leave it and a scandal hits the front page!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "ว้าย! พูดจาไม่ให้เกียรตินางเอกเก่าเลยนะคะ หมดอารมณ์!",
+          "en": "How dare you! No respect for a former leading lady. Mood ruined!"
+        },
+        "flatter": {
+          "th": "จริงนะคะอาจารย์ ช่วงนี้หนูก็ฟิตหุ่นรอรับบทนางเอกอยู่ตลอดเลยค่ะ",
+          "en": "Really, master? I've been staying in shape for a lead role all along."
+        },
+        "scare": {
+          "th": "กรี๊ด! ยัยเด็กใหม่นั่นแน่ๆ อาจารย์ต้องช่วยกู้กระแสให้หนูนะคะ!",
+          "en": "Eek! It's that new girl! You have to save my career, master!"
+        }
       }
     },
     {
@@ -1297,6 +1746,34 @@
         "fail": {
           "th": "คู่แข่งโพสต์ 'ขายแพงจนลูกค้าหนี'",
           "en": "Rival: 'Prices so high even I walked out.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ไพ่ฟ้องว่าคุณไม่ใช่สายบุญครับ... บทสวดเมื่อกี้ยังท่องผิดท่อนเลย",
+          "en": "The cards say you're no holy woman... you botched that chant a minute ago."
+        },
+        "flatter": {
+          "th": "บารมีคุณพี่ไม่ธรรมดาเลยครับ ไว้เรามาจับมือแบ่งโซนลูกค้ากันดีกว่า",
+          "en": "Your aura is extraordinary. Let's shake hands and split the customers by zone."
+        },
+        "scare": {
+          "th": "เจ้ากรรมนายเวรของลูกค้าที่คุณเคยหลอก มายืนออกันเต็มหลังคุณแล้ว!",
+          "en": "The karmic creditors of everyone you've conned are crowding behind you!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อุ๊ย... จุ๊ๆ สิยะ พูดดังเดี๋ยวลูกค้าหน้าร้านฉันก็แห่มาทางนี้หมดหรอก",
+          "en": "Oops... shh! Say it louder and all my customers will come over here."
+        },
+        "flatter": {
+          "th": "แหม ปากเป็นเอกนะเรา งั้นซอยนี้แบ่งกันกินคนละครึ่งก็แล้วกัน",
+          "en": "My, what a sweet tongue. Fine, we split this alley half and half."
+        },
+        "scare": {
+          "th": "หน็อย! อย่ามาขู่คนในวงการเดียวกันนะยะ... แต่เอ๊ะ ขนลุกจริงแฮะ",
+          "en": "How dare you threaten a colleague... though, ooh, I do have goosebumps."
         }
       }
     },
@@ -1424,7 +1901,35 @@
             }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "ที่เกือบชนเพราะพี่ปาดขวาไม่เปิดไฟเลี้ยวครับ ทะเบียนไม่ได้ซวย",
+          "en": "You nearly crashed because you cut right without signaling. The plate isn't cursed."
+        },
+        "flatter": {
+          "th": "ดวงเจ้าถิ่นครับ ขี่เส้นไหนก็คล่อง เดี๋ยวลูกค้าประจำเรียกเหมาทั้งวัน",
+          "en": "King-of-the-road luck. Regulars will book you all day."
+        },
+        "scare": {
+          "th": "โค้งหน้าซอยมีตัวตายตัวแทนจ้องพี่อยู่! ไม่ติดของกันไว้ระวังยางแตกกลางด่าน!",
+          "en": "A soul-swapper waits at that corner! No charm and you blow a tire at a checkpoint!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "โหจารย์ อย่าแฉดิ ก็ลูกค้าเขารีบไปขึ้นบีทีเอสนี่หว่า",
+          "en": "Aw, master, don't rat me out. The customer was late for the train!"
+        },
+        "flatter": {
+          "th": "แจ่มเลยจารย์! งั้นเดี๋ยววิ่งรับส่งหน้าตำหนักให้ฟรีเลยเอ้า",
+          "en": "Sweet, master! Then I'll ferry your customers here for free!"
+        },
+        "scare": {
+          "th": "เห้ยจริงดิ! มิน่าเมื่อเช้าหมาเห่าล้อรถผมไม่หยุดเลย จัดของขลังมาด่วน!",
+          "en": "For real?! That's why a dog barked at my wheels all morning! Charm, now!"
+        }
+      }
     },
     {
       "id": "mint_minimal",
@@ -1541,7 +2046,35 @@
             }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "คนจับโป๊ะเพราะถุงแบรนด์เนมมันโผล่เต็มเฟรมครับ ไม่ใช่เพราะดวงตก",
+          "en": "You got busted because the luxury bag filled the frame. Not bad luck."
+        },
+        "flatter": {
+          "th": "ภาพลักษณ์คุณยังดูแพงและคลีนมากครับ แค่บอกว่ายืมเพื่อนมาก็จบแล้ว",
+          "en": "You still look expensive and clean. Just say you borrowed it from a friend."
+        },
+        "scare": {
+          "th": "เพจขุดกำลังรวมหลักฐานคุณอยู่! ไม่แก้เคล็ดคืนนี้สปอนเซอร์ถอนยกแผงแน่",
+          "en": "A dirt-digging page is compiling evidence! Fix it tonight or every sponsor bails!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "เอ่อ... นั่นมันถุงรีไซเคิลค่ะอาจารย์ พูดเบาๆ สิคะเดี๋ยวคนได้ยิน!",
+          "en": "Um... that's a recycled bag, master. Keep your voice down, people will hear!"
+        },
+        "flatter": {
+          "th": "ใช่เลยค่ะอาจารย์ มินท์แค่เน้นใช้ของดีชิ้นเดียวจบ... สิบชิ้นเองค่ะ",
+          "en": "Exactly! I just own one good piece of everything... only ten of each."
+        },
+        "scare": {
+          "th": "ว้ายไม่ได้นะคะ! แบรนด์คลีนนัดโอนพรุ่งนี้แล้ว อาจารย์ช่วยปิดปากชาวเน็ตที!",
+          "en": "No no no! The clean brand pays tomorrow! Shut the netizens up for me!"
+        }
+      }
     },
     {
       "id": "sergeant_pe",
@@ -1682,7 +2215,35 @@
             }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "ดวงจ่าช่วงนี้... เอ๊ย ดวงคุณพี่ช่วงนี้จะได้เดินตรวจซอยฟรีครับ ผมถูกกฎหมาย",
+          "en": "Your fortune, Sarge... er, sir, says free alley patrols. I'm fully licensed."
+        },
+        "flatter": {
+          "th": "ราศีผู้พิทักษ์สันติราษฎร์จับมากครับ ซอยนี้สงบสุขเพราะมีคนแบบคุณพี่เลย",
+          "en": "A guardian-of-the-peace aura. This alley is safe because of men like you."
+        },
+        "scare": {
+          "th": "ระวังผู้บังคับบัญชาเพ่งเล็งนะครับ! ต้องบูชาของเสริมบารมีเลื่อนขั้นด่วน!",
+          "en": "Your commander has his eye on you! You need a promotion charm, fast!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "ฮั่นแน่... รู้ทันอีกนะเรา เอาเถอะ เดี๋ยววันหลังพี่แวะมาจิบชาใหม่",
+          "en": "Aha... sharp one, aren't you. Fine, I'll drop by for tea another day."
+        },
+        "flatter": {
+          "th": "แหม รู้ใจนะอาจารย์ เอาเป็นว่าวันนี้เสียงไม่ดัง พี่ถือว่าผ่าน",
+          "en": "You get me, master. Let's say the noise was fine today. You pass."
+        },
+        "scare": {
+          "th": "เดี๋ยวนะอาจารย์ นี่ดูดวงหรือจะติดสินบนเจ้าพนักงานเนี่ย ฮะ?!",
+          "en": "Hold on, master. Is this a reading or are you bribing an officer, huh?!"
+        }
+      }
     },
     {
       "id": "ann_clinic",
@@ -1797,7 +2358,35 @@
             }
           }
         }
-      ]
+      ],
+      "oracleLines": {
+        "truth": {
+          "th": "จมูกมันยังบวมเพราะเพิ่งทำมาสามวันครับ รอมันยุบก่อน อย่าเพิ่งหลอน",
+          "en": "Your nose is swollen because it's three days old. Let it settle before you panic."
+        },
+        "flatter": {
+          "th": "ทรงนี้ปังมากครับคุณแอน พอเข้าที่แล้วรับรองโหงวเฮ้งรับทรัพย์รัวๆ",
+          "en": "That shape is stunning, Ann. Once it settles, the money pours in."
+        },
+        "scare": {
+          "th": "โหงวเฮ้งสันจมูกไปขวางเส้นวาสนา! ไม่รีบแก้เคล็ดเดี๋ยวซิลิโคนเอียงนะ!",
+          "en": "Your nose bridge blocks your fortune line! Fix it or the silicone tilts!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "จริงเหรอคะอาจารย์ แอนก็ส่องกระจกทุกชั่วโมงจนตาจะเหล่แล้วเนี่ย",
+          "en": "Really, master? I check the mirror every hour, I'm going cross-eyed."
+        },
+        "flatter": {
+          "th": "กรี๊ด! หมอคลินิกก็บอกทรงนี้เรียกทรัพย์ เดี๋ยวเดือนหน้าไปเติมคางต่อเลยค่ะ",
+          "en": "Eek! My doctor said this shape attracts wealth too. Chin filler next month!"
+        },
+        "scare": {
+          "th": "กรี๊ด! อย่าแช่งจมูกแสนสองของแอนนะอาจารย์! เอาของแก้ด่วนเลยค่ะ!",
+          "en": "Eek! Don't curse my 120,000-baht nose, master! Give me the fix now!"
+        }
+      }
     },
     {
       "id": "white_man",
@@ -1865,6 +2454,34 @@
         "fail": {
           "th": "ชายชุดขาวยิ้มเศร้า แล้วหายไปในหมอกควันธูป",
           "en": "He smiled sadly and faded into the incense smoke."
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ไพ่ทุกใบว่างเปล่าครับ... คุณไม่ได้มาดูดวง คุณมาเช็กบิลผมใช่ไหม",
+          "en": "Every card is blank... you're not here for a reading. You're here to settle my bill, aren't you?"
+        },
+        "flatter": {
+          "th": "รัศมีคุณสูงส่งเกินผมจะทายครับ เชิญรับน้ำชาเย็นๆ ให้ชื่นใจก่อน",
+          "en": "Your radiance is beyond my reading. Please, have some iced tea first."
+        },
+        "scare": {
+          "th": "กรรมหนักมากนะครับคุณ! ...เดี๋ยว ทำไมคุณไม่มีเงาที่พื้นล่ะ?!",
+          "en": "Heavy karma on you, sir! ...wait, why don't you have a shadow?!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "หึ... อย่างน้อยเจ้าก็ยังรู้จักพูดความจริงเป็น น่าสนใจดี",
+          "en": "Heh... at least you know how to tell the truth. Interesting."
+        },
+        "flatter": {
+          "th": "คำหวานใช้ไม่ได้กับข้าหรอกหมอดู... แต่ก็ถือว่ามีมารยาทดี",
+          "en": "Sweet words don't work on me, fortune teller... but you have manners."
+        },
+        "scare": {
+          "th": "กล้าขู่กระทั่งข้าเชียวรึ... ระวังคำพูดตัวเองให้ดีเถอะเจ้ามนุษย์",
+          "en": "You dare threaten even me... mind your words, mortal."
         }
       }
     }
@@ -2090,7 +2707,11 @@
       "newSeal": "ได้ตราใหม่!",
       "bestEndless": "สถิติโหมดไม่รู้จบ: วัน {day} · ฿ {money}",
       "sealLocked": "ยังไม่ได้",
-      "help7": "ไพ่ดีหนุนการทักตรง ไพ่ร้ายหนุนการขู่ขาย"
+      "help7": "ไพ่ดีหนุนการทักตรง ไพ่ร้ายหนุนการขู่ขาย",
+      "shareBtn": "คัดลอกผลไปอวด",
+      "shareDone": "คัดลอกแล้ว! ไปแปะอวดได้เลย",
+      "shareFail": "คัดลอกไม่ได้ ลองกดค้างที่ข้อความแทน",
+      "shareText": "ตำหนักแก้กรรม: ฉันได้ฉากจบ \"{ending}\"\nวัน {day} · ฿ {money} · บารมี {rep} · โดนแฉ {drama}%\nขายของขลัง {sold} ชิ้น · ทักตรง {truth} ครั้ง\nมาลองเปิดตำหนักของคุณ: {url}"
     },
     "en": {
       "title": "Karma Clinic",
@@ -2189,7 +2810,11 @@
       "newSeal": "New seal!",
       "bestEndless": "Endless best: Day {day} · ฿ {money}",
       "sealLocked": "Locked",
-      "help7": "Good cards reward truth. Bad cards reward scare-selling."
+      "help7": "Good cards reward truth. Bad cards reward scare-selling.",
+      "shareBtn": "Copy Result to Brag",
+      "shareDone": "Copied! Go brag.",
+      "shareFail": "Couldn't copy. Long-press the text instead.",
+      "shareText": "Karma Clinic: I got the \"{ending}\" ending\nDay {day} · ฿ {money} · Merit {rep} · Exposure {drama}%\nCharms sold: {sold} · Honest reads: {truth}\nOpen your own shrine: {url}"
     }
   }
 }

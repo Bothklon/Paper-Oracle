@@ -235,6 +235,13 @@ async function forceState(page, mutate) {
           for (const c of clues) { await page.click('[data-act=clue][data-id=' + c + ']', { force: true }); }
           await page.waitForTimeout(400);
           await audit(page, where + ' ' + id + '@' + st);
+          // the pitch slip (oracle's words) + the customer's answer, for every reading
+          if (vname !== 'desktop') {
+            for (const r of ['truth', 'flatter', 'scare']) {
+              await forceState(page, 's.phase = "pitch"; s.visit.reading = "' + r + '"; s.visit.expression = "normal";');
+              await audit(page, where + ' ' + id + '@' + st + ' pitch-' + r);
+            }
+          }
         }
       }
       await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 50;');
@@ -250,6 +257,15 @@ async function forceState(page, mutate) {
         await audit(page, where + ' ending-' + ending);
         await page.screenshot({ path: path.join(OUT, where + '_ending_' + ending + '.png') });
       }
+      // brag button copies a filled-in result with the link
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+      await forceState(page, 's.phase = "ended"; s.ending = "richScammer"; s.day = 10;');
+      await page.click('[data-act=share]');
+      await page.waitForTimeout(300);
+      const copied = await page.evaluate(() => navigator.clipboard.readText()).catch((e) => 'ERR ' + e.message);
+      if (!copied.includes('https://bothklon.github.io/Paper-Oracle/') || /\{[a-z]+\}|undefined|NaN/.test(copied)) report(where, 'brag text wrong: ' + JSON.stringify(copied));
+      await audit(page, where + ' ending-share');
+      await page.screenshot({ path: path.join(OUT, where + '_share.png') });
       // bribe + prep at tier 4 + endless badge
       await forceState(page, 's.phase = "bribe"; s.bribeReturn = "dayEnd"; s.ending = null; s.drama = 100; s.money = 12345;');
       await audit(page, where + ' bribe');

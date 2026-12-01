@@ -125,6 +125,43 @@ test('intro and story lines are short (<= 2 lines on a phone)', () => {
   });
 });
 
+test('all 16 customers have oracleLines + reactLines for every reading (th + en)', () => {
+  data.customers.forEach((c) => {
+    ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
+      const l = c[k] && c[k][r];
+      assert.ok(l && l.th && l.en, c.id + '.' + k + '.' + r);
+    }));
+  });
+});
+test('regulars speak their own stage 2 and stage 3 lines', () => {
+  ['jae_meow', 'khun_nat', 'khun_kong'].forEach((id) => {
+    const c = data.customers.find((x) => x.id === id);
+    [2, 3].forEach((st) => {
+      const sd = stageData(c, st);
+      ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
+        assert.ok(sd[k][r] && sd[k][r].th && sd[k][r].en, id + '@' + st + '.' + k + '.' + r);
+        assert.notStrictEqual(sd[k][r].th, c[k][r].th, id + '@' + st + ' reuses the stage 1 line for ' + k + '.' + r);
+      }));
+    });
+  });
+});
+test('Thai comedy lines are verbatim from the brief (spot checks)', () => {
+  const get = (id, k, r, st) => stageData(data.customers.find((c) => c.id === id), st || 1)[k][r].th;
+  assert.strictEqual(get('pa_somsri', 'oracleLines', 'truth'), 'เลขที่ป้าขูดน่ะ รอยเล็บป้าเองครับ ไม่ใช่เลขเด็ด');
+  assert.strictEqual(get('khun_kong', 'reactLines', 'scare'), 'อ้าวโป๊ะแล้วดิ—เอ๊ย ไม่ใช่! ขอบคุณสำหรับคอนเทนต์ครับอาจารย์!');
+  assert.strictEqual(get('white_man', 'oracleLines', 'scare'), 'กรรมหนักมากนะครับคุณ! ...เดี๋ยว ทำไมคุณไม่มีเงาที่พื้นล่ะ?!');
+  assert.strictEqual(get('ann_clinic', 'reactLines', 'scare'), 'กรี๊ด! อย่าแช่งจมูกแสนสองของแอนนะอาจารย์! เอาของแก้ด่วนเลยค่ะ!');
+  assert.strictEqual(get('khun_nat', 'reactLines', 'flatter', 3), 'ขอบคุณครับอาจารย์! รอดตายมารอบนี้เดี๋ยวผมเลิกเทรดซิ่งแล้ว (มั้ง)');
+  assert.strictEqual(get('khun_kong', 'reactLines', 'scare', 3), 'เพจปลิวบ้านป้าดิ! พอเลยอาจารย์ คืนนี้เจอกันหน้าฟีดแน่!');
+});
+test('brag text fills every placeholder and carries the game link', () => {
+  ['th', 'en'].forEach((lang) => {
+    const txt = data.ui[lang].shareText;
+    ['{ending}', '{day}', '{money}', '{rep}', '{drama}', '{sold}', '{truth}', '{url}'].forEach((k) => assert.ok(txt.includes(k), lang + ' missing ' + k));
+  });
+  assert.strictEqual(data.config.shareUrl, 'https://bothklon.github.io/Paper-Oracle/');
+});
+
 console.log('\nacceptChance formula');
 test('base 55, no tags, no match, 1x', () => assert.strictEqual(chance(tags(), 'love', 'ro_water', 1), 55));
 test('category match +20', () => assert.strictEqual(chance(tags(), 'health', 'ro_water', 1), 75));

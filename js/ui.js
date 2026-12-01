@@ -482,6 +482,11 @@
       const cust = eng.current(s);
       const name = L(cust.name);
       if (s.phase === 'consult') return say(name, L(eng.visitIntro(s)));
+      // Right after a reading (and while the drawer is still empty) the customer
+      // answers in their own words; once a price is on the tray, their mood shows.
+      const ph = s.phase === 'bribe' ? s.bribeReturn : s.phase;
+      const own = s.visit.reading && eng.visitStage(s).reactLines[s.visit.reading];
+      if (own && (ph === 'pitch' || (ph === 'upsell' && !(ui.local.item && ui.local.mult)))) return say(name, L(own));
       const expr = puppetExpression(s);
       const map = { normal: 'reactNormal', happy: 'reactHappy', shocked: 'reactShocked', suspicious: 'reactSuspicious' };
       say(name, t(map[expr]));
@@ -574,6 +579,12 @@
         '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
     }
 
+    /** The oracle's own words for the reading just given, in Thai-style quote marks. */
+    function oracleSays(s) {
+      const line = eng.visitStage(s).oracleLines[s.visit.reading];
+      return line ? '“' + L(line) + '”' : t('pitchAsk');
+    }
+
     function tablePitch(s) {
       const v = s.visit;
       const key = 'pitch:' + ui.visitKey;
@@ -581,7 +592,7 @@
       table.dataset.key = key;
       const canSell = eng.sellable(s).length > 0;
       table.innerHTML = '<div class="pitch">' +
-        '<div class="slip-wrap"><div class="slip mini">' + deltaChips(v.deltas, true) + '<p>' + esc(t('pitchAsk')) + '</p></div></div>' +
+        '<div class="slip-wrap"><div class="slip mini oracle">' + deltaChips(v.deltas, true) + '<p class="said">' + esc(oracleSays(s)) + '</p></div></div>' +
         '<div class="pitch-row">' +
         '<button class="btn gold" data-act="pitch"' + (canSell ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('pitchSell') + '<small>' + t(canSell ? 'pitchSellSub' : 'pitchNoStock') + '</small></button>' +
         '<button class="btn wood" data-act="endvisit">' + t('endQueue') + '<small>' + t('endQueueSub') + '</small></button>' +
@@ -762,6 +773,7 @@
       return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
+        '<button class="btn share" data-act="share">' + use('ico-lotus', 'ico') + '<span>' + t('shareBtn') + '</span></button>' +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
         '<button class="btn wood" data-act="restart">' + t('restart') + '</button>', 'ending ' + e.kind);
     }
@@ -824,6 +836,16 @@
       return new Promise((r) => setTimeout(r, 420));
     }
 
+    /** Brag text for the ending sheet (copied by the share button). */
+    function shareText(s) {
+      return t('shareText')
+        .replace('{ending}', L(data.endings[s.ending].title))
+        .replace('{day}', s.day).replace('{money}', fmt(s.money)).replace('{rep}', s.rep).replace('{drama}', s.drama)
+        .replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth)
+        .replace('{url}', data.config.shareUrl);
+    }
+
+    ui.shareText = shareText;
     ui.render = render;
     ui.leavePuppet = leavePuppet;
     ui.showToast = showToast;

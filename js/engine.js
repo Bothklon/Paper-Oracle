@@ -53,7 +53,10 @@
       intro: (st && st.intro) || customer.intro,
       lines: (st && st.lines) || {},
       clues: (st && st.clues) || customer.clues,
-      news: Object.assign({}, customer.news, (st && st.news) || {})
+      news: Object.assign({}, customer.news, (st && st.news) || {}),
+      // what the oracle says for each reading, and how this customer answers back
+      oracleLines: Object.assign({}, customer.oracleLines, (st && st.oracleLines) || {}),
+      reactLines: Object.assign({}, customer.reactLines, (st && st.reactLines) || {})
     };
   }
 

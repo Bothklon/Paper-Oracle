@@ -515,3 +515,10 @@ button { font: inherit; color: inherit; }
 .cards { min-height: 0; align-items: stretch; }
 .card { height: auto; max-height: 16cqh; align-self: center; }
 .cards .card { height: 100%; }
+
+/* Round 3.5: the oracle's words on the torn slip, brag button */
+.slip.oracle p.said { font-family: 'Itim', sans-serif; font-size: 1em; line-height: 1.3; color: var(--ink); }
+.pitch .slip-wrap { max-height: 100%; }
+.btn.share { display: flex; align-items: center; justify-content: center; gap: 2cqw; min-height: 44px; background: var(--paper-2); box-shadow: 0 5px 0 var(--paper-edge), 0 7px 4px rgba(0,0,0,.35); }
+.btn.share .ico { width: 1.3em; height: 1.3em; margin: 0; }
+.btn.share.done { background: #CFE0C9; box-shadow: 0 2px 0 #8DA886, 0 3px 2px rgba(0,0,0,.3); transform: translateY(3px); }

@@ -47,6 +47,22 @@
       return;
     }
 
+    /** Clipboard with a fallback for in-app browsers that block navigator.clipboard. */
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+      } catch (e) { /* fall through */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+
     const eng = window.KarmaEngine.createEngine(data);
     const ui = window.KarmaUI.createUI(app, eng, data);
 
@@ -157,7 +173,19 @@
       buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { eng.openNextDay(state); morningNotes(); },
-      endless() { eng.continueEndless(state); newSeal = null; }
+      endless() { eng.continueEndless(state); newSeal = null; },
+      async share(b) {
+        const ok = await copyText(ui.shareText(state));
+        audio.play(ok ? 'coin' : 'paperFlip');
+        // the sheet is re-drawn after every action, so flash the label once it settles
+        setTimeout(() => {
+          const btn = app.querySelector('[data-act=share] span');
+          if (!btn) return;
+          btn.textContent = ui.t(ok ? 'shareDone' : 'shareFail');
+          btn.parentNode.classList.toggle('done', ok);
+          setTimeout(() => { if (btn.isConnected) { btn.textContent = ui.t('shareBtn'); btn.parentNode.classList.remove('done'); } }, 2400);
+        }, 0);
+      }
     };
 
     app.addEventListener('click', async (e) => {
