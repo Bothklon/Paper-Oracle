@@ -46,7 +46,7 @@ html, body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
-body { overflow: hidden; touch-action: manipulation; }
+body { overflow: hidden; overflow-x: hidden; max-width: 100vw; touch-action: manipulation; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -62,6 +62,9 @@ button { font: inherit; color: inherit; }
   position: relative;
   height: 100dvh;
   width: min(100vw, calc(100dvh * 9 / 16));
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: 14% 46% 40%;
   overflow: hidden;
@@ -97,8 +100,9 @@ button { font: inherit; color: inherit; }
   background: var(--paper);
   clip-path: var(--torn);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: 1fr 1fr;
+  min-width: 0;
   align-items: center;
   column-gap: 2.5cqw;
   padding: 0.4cqh 3.5cqw 0.4cqh 6cqw;
@@ -112,10 +116,9 @@ button { font: inherit; color: inherit; }
 .hud-day { grid-row: 1 / 3; font-family: 'Mitr', sans-serif; text-align: center; line-height: 1; }
 .hud-day b { display: block; font-size: 2.1em; font-weight: 600; }
 .hud-day small { font-size: 0.8em; color: var(--ink-soft); white-space: nowrap; }
-.hud-stats { display: flex; gap: 3cqw; align-items: baseline; white-space: nowrap; }
+.hud-stats { display: flex; flex-wrap: wrap; column-gap: 3cqw; align-items: baseline; white-space: nowrap; min-width: 0; overflow: hidden; }
 .hud-stats .money { font-family: 'Mitr', sans-serif; font-weight: 600; font-size: 1.15em; }
 .hud-stats .rep { color: var(--jade); }
-.hud-stats .buff { background: var(--gold); color: var(--ink); padding: 0 1.4cqw; font-size: 0.8em; }
 .hud-btns { grid-row: 1; grid-column: 3; display: flex; gap: 1.4cqw; align-self: end; }
 .hud-title { font-size: 1.05em !important; color: var(--cloth); white-space: nowrap; }
 .hud-btn {
@@ -175,21 +178,33 @@ button { font: inherit; color: inherit; }
 @keyframes blink { 50% { opacity: .25; transform: scale(.85); } }
 .clue.found::before { display: none; }
 .tagchip {
-  position: absolute; z-index: 6; transform: translate(-50%, -115%) rotate(-3deg);
-  background: var(--paper); padding: 0.3cqh 2cqw 0.4cqh; white-space: nowrap;
+  position: relative; z-index: 6; transform: rotate(-1.5deg); max-width: 100%;
+  background: var(--paper); padding: 0.3cqh 2cqw 0.4cqh;
   filter: var(--shadow-mid); font-size: 0.85em; line-height: 1.2; pointer-events: none;
   border-left: 1.4cqw solid var(--cloth);
 }
 .tagchip b { font-family: 'Mitr', sans-serif; display: block; }
 .tagchip small { color: var(--ink-soft); }
 .tagchip.pop { animation: pop .35s cubic-bezier(.3,1.6,.5,1) both; }
-@keyframes pop { from { transform: translate(-50%, -80%) scale(.4) rotate(-12deg); opacity: 0; } }
+@keyframes pop { from { transform: scale(.4) rotate(-12deg); opacity: 0; } }
 .tagchip.mini small { display: none; }
 
 /* Torn-paper speech bubble */
-.bubble {
-  position: absolute; left: 3cqw; right: 51%; top: 4%;
-  z-index: 7; filter: var(--shadow-mid);
+/* Left column of the stage: speech bubble, then found-trait tags under it */
+.speech-col {
+  position: absolute; left: 3cqw; right: 51%; top: 4%; bottom: 3%;
+  z-index: 7; display: flex; flex-direction: column; gap: 1cqh;
+  pointer-events: none; min-width: 0;
+}
+.bubble { position: relative; flex: 0 1 auto; min-height: 0; filter: var(--shadow-mid); pointer-events: auto; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.8cqh 1.5cqw; align-content: flex-start; min-height: 0; overflow: hidden; }
+.tag-list .tagchip:nth-child(even) { transform: rotate(1.5deg); }
+/* "Merit x2" blessing: small tag pinned to the stage corner, never in the HUD row */
+.buff-tag {
+  position: absolute; right: 3cqw; bottom: 3%; z-index: 7;
+  background: var(--gold); color: var(--ink); font-family: 'Mitr', sans-serif;
+  font-size: 0.75em; padding: 0.2cqh 2cqw; transform: rotate(-2deg);
+  filter: var(--shadow-mid); white-space: nowrap; pointer-events: none;
 }
 .bubble .inner {
   background: var(--paper); clip-path: var(--torn);
@@ -281,7 +296,7 @@ button { font: inherit; color: inherit; }
 /* Upsell: drawer + tray */
 .upsell { display: grid; grid-template-rows: auto 1fr auto auto; gap: 1cqh; height: 100%; min-height: 0; }
 .drawer {
-  display: flex; gap: 2cqw; overflow-x: auto; padding: 1cqh 2cqw 1.4cqh;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2cqh 2cqw; padding: 1cqh 2.5cqw 1.2cqh;
   background: var(--sign-dark); scrollbar-width: none;
   box-shadow: inset 0 4px 0 rgba(0,0,0,.25);
   animation: drawerOpen .35s ease-out both;
@@ -289,19 +304,19 @@ button { font: inherit; color: inherit; }
 .drawer::-webkit-scrollbar { display: none; }
 @keyframes drawerOpen { from { transform: translateY(-30%); opacity: 0; } }
 .charm {
-  flex: 0 0 auto; width: 18cqw; border: 0; cursor: pointer; padding: 0.6cqh 1cqw 0.8cqh;
-  background: var(--paper); box-shadow: 0 3px 0 var(--paper-edge); font-size: 0.68em; line-height: 1.1; text-align: center;
+  min-width: 0; border: 0; cursor: pointer; padding: 0.4cqh 0.5cqw 0.5cqh;
+  background: var(--paper); box-shadow: 0 3px 0 var(--paper-edge); font-size: 0.64em; line-height: 1.1; text-align: center;
   position: relative;
 }
-.charm .nm { display: block; }
-.charm svg { width: 9cqw; height: 9cqw; display: block; margin: 0 auto 0.3cqh; }
+.charm .nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charm svg { width: 7cqw; height: 7cqw; display: block; margin: 0 auto 0.2cqh; }
 .charm.sel { background: var(--gold); box-shadow: 0 1px 0 var(--gold-dark); transform: translateY(2px); }
 .charm .qty { position: absolute; top: -0.6cqh; right: -1cqw; background: var(--cloth); color: var(--paper); font-family: 'Mitr', sans-serif; padding: 0 1.2cqw; font-size: 1.1em; }
 .charm:disabled { opacity: .4; }
-.tray-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; }
+.tray-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; overflow: hidden; }
 .tray { position: relative; width: 38cqw; height: 100%; max-height: 11cqh; display: grid; place-items: end center; }
 .tray > svg.phan { width: 100%; height: auto; max-height: 100%; }
-.tray .on-tray { position: absolute; bottom: 38%; width: 13cqw; height: 13cqw; animation: drop .35s cubic-bezier(.3,1.5,.5,1) both; }
+.tray .on-tray { position: absolute; bottom: 30%; height: 70%; width: auto; aspect-ratio: 1; max-width: 13cqw; animation: drop .35s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes drop { from { transform: translateY(-60%); opacity: 0; } }
 .mood { color: var(--paper); font-size: 0.9em; min-width: 22cqw; text-align: center; }
 .mood b { display: block; font-family: 'Mitr', sans-serif; color: var(--gold); }
@@ -400,7 +415,6 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Round 2: effects & polish ---------- */
 .sheet-wrap.static { animation: none; }
-.tagchip.below { transform: translate(-50%, 35%) rotate(-3deg); }
 .pinned { position: absolute; width: 6cqw; height: 6cqw; transform: translate(-50%, -80%); z-index: 4; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.4)); animation: pinIn .3s cubic-bezier(.3,1.6,.5,1) both; }
 .pinned svg { width: 100%; height: 100%; display: block; }
 @keyframes pinIn { from { transform: translate(-50%, -160%) scale(1.4); opacity: 0; } }
@@ -643,7 +657,11 @@ button { font: inherit; color: inherit; }
       <section id="scene">
         <div id="backdrop" class="layer-back"></div>
         <div id="puppet-wrap" class="layer-mid"></div>
-        <div id="bubble" class="bubble" hidden></div>
+        <div class="speech-col">
+          <div id="bubble" class="bubble" hidden></div>
+          <div id="tags" class="tag-list"></div>
+        </div>
+        <div id="buff-tag" class="buff-tag" hidden></div>
         <div id="toast" class="toast" hidden></div>
       </section>
       <section id="table" class="layer-front"></section>
@@ -1562,9 +1580,9 @@ button { font: inherit; color: inherit; }
       let flames = '';
       for (let i = 0; i < 6; i++) {
         const x = 18 + i * 56;
-        flames += '<path d="M' + x + ' 150 Q' + (x + 6) + ' 118 ' + (x + 20) + ' 100 Q' + (x + 16) + ' 120 ' + (x + 28) + ' 126 Q' + (x + 36) + ' 104 ' + (x + 34) + ' 84 Q' + (x + 50) + ' 116 ' + (x + 40) + ' 150 Z" fill="#C99A3B"/>';
-        flames += '<path d="M' + (x + 12) + ' 150 Q' + (x + 16) + ' 128 ' + (x + 24) + ' 118 Q' + (x + 26) + ' 132 ' + (x + 32) + ' 134 Q' + (x + 36) + ' 120 ' + (x + 34) + ' 110 Q' + (x + 42) + ' 134 ' + (x + 34) + ' 150 Z" fill="#E9DEC2"/>';
-        flames += '<path d="M' + (x + 18) + ' 150 Q' + (x + 22) + ' 138 ' + (x + 28) + ' 136 Q' + (x + 31) + ' 144 ' + (x + 28) + ' 150 Z" fill="#8B2626"/>';
+        flames += '<path d="M' + x + ' 150 Q' + (x + 6) + ' 118 ' + (x + 20) + ' 100 Q' + (x + 16) + ' 120 ' + (x + 28) + ' 126 Q' + (x + 36) + ' 104 ' + (x + 34) + ' 84 Q' + (x + 50) + ' 116 ' + (x + 40) + ' 150 Z" fill="#8E4A2C"/>';
+        flames += '<path d="M' + (x + 12) + ' 150 Q' + (x + 16) + ' 128 ' + (x + 24) + ' 118 Q' + (x + 26) + ' 132 ' + (x + 32) + ' 134 Q' + (x + 36) + ' 120 ' + (x + 34) + ' 110 Q' + (x + 42) + ' 134 ' + (x + 34) + ' 150 Z" fill="#A8663A"/>';
+        flames += '<path d="M' + (x + 18) + ' 150 Q' + (x + 22) + ' 138 ' + (x + 28) + ' 136 Q' + (x + 31) + ' 144 ' + (x + 28) + ' 150 Z" fill="#5E1A1A"/>';
       }
       let canopy = '';
       for (let i = 0; i < 12; i++) canopy += '<path d="M' + (i * 30) + ' 18 Q' + (i * 30 + 15) + ' 34 ' + (i * 30 + 30) + ' 18 Z" fill="#C99A3B"/>';
@@ -1572,9 +1590,9 @@ button { font: inherit; color: inherit; }
       return '<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">' +
         '<rect width="360" height="300" fill="#7A2424"/>' +
         '<rect x="8" y="30" width="344" height="190" fill="#561616"/>' +
-        '<g ' + CUT + '><g>' + flames + '</g>' +
-        '<g transform="translate(0 92) scale(1 -1) translate(0 -232)" opacity=".85">' + flames + '</g>' +
-        '<path d="M8 30 L352 30 L352 38 L8 38 Z M8 212 L352 212 L352 220 L8 220 Z" fill="#C99A3B"/>' +
+        '<g opacity=".5"><g>' + flames + '</g>' +
+        '<g transform="translate(0 92) scale(1 -1) translate(0 -232)" opacity=".7">' + flames + '</g></g>' +
+        '<g ' + CUT + '><path d="M8 30 L352 30 L352 38 L8 38 Z M8 212 L352 212 L352 220 L8 220 Z" fill="#C99A3B"/>' +
         '<path d="M120 30 V220 M240 30 V220" stroke="#C99A3B" stroke-width="6"/></g>' +
         '<rect x="0" y="0" width="360" height="20" fill="#561616"/><g ' + CUT + '>' + canopy + '</g>' +
         lantern(70, 0) + lantern(290, 0.8) +
@@ -1635,6 +1653,7 @@ button { font: inherit; color: inherit; }
   // ---------- public renderer ----------
   function createUI(app, eng, data) {
     const $ = (sel) => app.querySelector(sel);
+    const tagList = $('#tags'), buffTag = $('#buff-tag');
     const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
@@ -1647,9 +1666,12 @@ button { font: inherit; color: inherit; }
       const btns = '<div class="hud-btns"><button class="hud-btn" data-act="lang">' + (ui.lang === 'th' ? 'EN' : 'TH') + '</button>' +
         '<button class="hud-btn" data-act="sound" aria-label="' + t('sound') + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button>' +
         '<button class="hud-btn" data-act="help" aria-label="' + t('help') + '">' + use('ico-help') + '</button></div>';
+      const blessed = !!(s && s.buff.repDouble);
+      buffTag.hidden = !blessed;
+      buffTag.textContent = blessed ? t('blessed') : '';
       hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
-          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span>' + (s.buff.repDouble ? '<span class="buff">' + t('blessed') + '</span>' : '') + '</div>' +
+          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
           btns +
           '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
@@ -1672,15 +1694,16 @@ button { font: inherit; color: inherit; }
       return v.expression;
     }
 
+    // Found-trait tags live in a list under the speech bubble, never on the puppet's face.
     function clueChip(clue, withDesc, pop) {
       const tag = data.tags[clue.tag];
-      return '<div class="tagchip' + (pop ? ' pop' : '') + (withDesc ? '' : ' mini') + (clue.y < 30 ? ' below' : '') + '" style="left:' + clue.x + '%;top:' + clue.y + '%"><b>[' + esc(L(tag)) + ']</b><small>' + esc(L(clue.desc)) + '</small></div>';
+      return '<div class="tagchip' + (pop ? ' pop' : '') + (withDesc ? '' : ' mini') + '"><b>[' + esc(L(tag)) + ']</b><small>' + esc(L(clue.desc)) + '</small></div>';
     }
 
     /** Draw/refresh the customer puppet. Returns true if a new customer entered. */
     function renderPuppet(s) {
       const showing = s.visit && ['consult', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
-      if (!showing) { pwrap.innerHTML = ''; ui.visitKey = null; return false; }
+      if (!showing) { pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
       const key = s.day + ':' + s.queueIndex + ':' + cust.id;
       const expr = puppetExpression(s);
@@ -1715,18 +1738,18 @@ button { font: inherit; color: inherit; }
       const cust = eng.current(s);
       const p = pwrap.querySelector('.puppet');
       if (!p) return;
-      p.querySelectorAll('.clue, .tagchip, .pinned').forEach((n) => n.remove());
-      let html = '';
+      p.querySelectorAll('.clue, .pinned').forEach((n) => n.remove());
+      let html = '', tags = '';
       cust.clues.forEach((c) => {
         const found = s.visit.cluesFound.indexOf(c.id) !== -1;
         if (found) {
-          html += '<span class="pinned" style="left:' + c.x + '%;top:' + c.y + '%">' + use('pushpin') + '</span>';
-          html += clueChip(c, ui.local.fresh === c.id, ui.local.fresh === c.id);
+          tags += clueChip(c, ui.local.fresh === c.id, ui.local.fresh === c.id);
         } else {
           html += '<button class="clue" data-act="clue" data-id="' + c.id + '" style="left:' + c.x + '%;top:' + c.y + '%" aria-label="' + t('tapClues') + '"></button>';
         }
       });
       p.insertAdjacentHTML('beforeend', html);
+      tagList.innerHTML = tags;
     }
 
     function say(who, text) {
