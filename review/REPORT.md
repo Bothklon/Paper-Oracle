@@ -44,7 +44,7 @@ log เต็มอยู่ใน `review/test-rules.log`
 FLAG: reckless → exposed 100% (ตั้งใจหรือไม่? บอทที่เล่นมั่วโดนจับทุกรอบ)
 
 ### 4.3 Browser QA (`node tools/qa-browser.js`)
-ดู `review/qa-browser.log`
+**QA: no problems found** (exit 0) — เล่นบนมือถือ 390×844, in-app browser 390×660, desktop ทั้ง TH/EN; เช็คข้อความหลุด, overflow, ปุ่มเล็ก/ทับกัน, กดรัว, ลูกค้าทุกคนทุก stage, ทุกฉากจบ
 
 ## 5. คำถามที่อยากให้ Gemini ช่วยเช็ค
 1. สมดุล: reckless 100% exposed, gouger ไม่มีทางรอด, mixed ไม่ถึง trueGuru/richScammer เลย — เหมาะสมไหม
