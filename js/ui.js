@@ -477,7 +477,8 @@
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
-    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal');
+    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal');
+    ui.donate = false;
     ui.whatsNew = false;
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
     // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
@@ -963,9 +964,29 @@
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
         '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
-        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' + donateBtn() +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
         '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + promoLink(), 'ending ' + e.kind);
+    }
+
+    function donateBtn() {
+      if (!data.config.donateQr) return '';
+      return '<button class="btn donate-btn" data-act="donate"><b>' + esc(t('donateBtn')) + '</b><small>' + esc(t('donateSub')) + '</small></button>';
+    }
+
+    /** Tip jar: the QR shows only after a tap, so shared screenshots never carry it. */
+    function renderDonate() {
+      if (!ui.donate || !data.config.donateQr) {
+        if (!donateEl.hidden) { donateEl.hidden = true; donateEl.innerHTML = ''; }
+        return;
+      }
+      if (!donateEl.hidden && donateEl.dataset.lang === ui.lang) return;
+      donateEl.dataset.lang = ui.lang;
+      donateEl.hidden = false;
+      donateEl.innerHTML = '<div class="card-box donate-box"><h2>' + esc(t('donateTitle')) + '</h2>' +
+        '<img class="donate-qr" src="' + data.config.donateQr + '" alt="PromptPay QR" width="292" height="292">' +
+        '<p class="card-hint">' + esc(t('donateHint')) + '</p><p class="card-hint">' + esc(t('donateSub')) + '</p>' +
+        '<div class="card-btns"><button class="btn wood" data-act="closedonate">' + esc(t('close')) + '</button></div></div>';
     }
 
     function promoLink() {
@@ -1000,7 +1021,7 @@
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
-        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + promoLink(), 'title');
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + donateBtn() + promoLink(), 'title');
     }
 
     function overlayHelp(s) {
@@ -1136,6 +1157,7 @@
       renderTable(s);
       renderOverlay(s, opts);
       renderCardModal(s);
+      renderDonate();
       renderComic();
       if (!updateEl.hidden) showUpdateBar(true);
       renderCoach(opts && opts.coachStep);

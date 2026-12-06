@@ -402,6 +402,26 @@ async function forceState(page, mutate) {
       if (!copied.includes('https://bothklon.github.io/Paper-Oracle/') || /\{[a-z]+\}|undefined|NaN/.test(copied)) report(where, 'brag text wrong: ' + JSON.stringify(copied));
       await audit(page, where + ' ending-share');
       await page.screenshot({ path: path.join(OUT, where + '_share.png') });
+      // tip jar: tap opens the QR sheet inside the stage, close returns
+      await forceState(page, 's.phase = "ended"; s.ending = "normal"; s.day = 10;');
+      await page.click('[data-act=donate]');
+      await page.waitForTimeout(400);
+      {
+        const d = await page.evaluate(() => {
+          const st = document.getElementById('app').getBoundingClientRect(), box = document.querySelector('#donate-modal:not([hidden]) .card-box');
+          if (!box) return 'missing';
+          const r = box.getBoundingClientRect(), img = box.querySelector('img.donate-qr');
+          if (r.left < st.left - 1 || r.right > st.right + 1 || r.top < st.top - 1 || r.bottom > st.bottom + 1) return 'outside stage';
+          if (!img || !img.complete || !img.naturalWidth) return 'qr not loaded';
+          return '';
+        });
+        if (d) report(where, 'tip jar: ' + d);
+      }
+      await audit(page, where + ' donate');
+      await page.screenshot({ path: path.join(OUT, where + '_donate.png') });
+      await page.click('[data-act=closedonate]');
+      await page.waitForTimeout(300);
+      if (!(await page.$('#donate-modal[hidden]'))) report(where, 'tip jar did not close');
       // result card: epithet + promo on the ending, then a real 720x1080 PNG preview that closes cleanly
       for (const [ending, extra] of [['richScammer', ''], ['exposed', ' s.exposeCause = "sale"; s.bribeUsed = true;']]) {
         await forceState(page, 's.phase = "ended"; s.ending = "' + ending + '"; s.day = 10;' + extra);
