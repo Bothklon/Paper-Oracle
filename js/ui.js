@@ -85,6 +85,11 @@
       case 'long': return '<path d="M56 74 Q58 30 100 30 Q142 30 144 74 L150 158 L134 150 L118 160 L100 152 L82 160 L66 150 L50 158 Z" fill="' + c + '"/>';
       case 'waves': return '<path d="M54 72 Q56 28 100 28 Q144 28 146 72 Q156 96 146 116 Q158 136 144 162 L56 162 Q42 136 54 116 Q44 96 54 72 Z" fill="' + c + '"/><path d="M144 116 Q150 136 140 156" stroke="' + shade(c, 25) + '" stroke-width="3" fill="none"/>';
       case 'bob': return '<path d="M54 76 Q56 32 100 32 Q144 32 146 76 L148 118 L52 118 Z" fill="' + c + '"/>';
+      case 'sunhat':
+        return '<ellipse cx="100" cy="48" rx="76" ry="18" fill="' + c + '"/><ellipse cx="100" cy="50" rx="70" ry="14" fill="' + shade(c, -18) + '"/>' +
+          '<path d="M56 76 Q58 46 100 46 Q142 46 144 76 L146 130 Q100 144 54 130 Z" fill="#4A2E22"/>';
+      case 'bowwaves':
+        return '<path d="M54 72 Q56 28 100 28 Q144 28 146 72 Q156 96 146 116 Q158 136 144 162 L56 162 Q42 136 54 116 Q44 96 54 72 Z" fill="' + c + '"/>';
       case 'ponytail': return '<path d="M134 50 Q168 56 160 112 Q156 132 146 140 Q150 104 132 68 Z" fill="' + c + '"/>';
       case 'veil': return '<path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L36 170 Z" fill="' + c + '"/><path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L150 170 L140 82 Q136 40 100 38 Q64 40 60 82 L50 170 L36 170 Z" fill="' + shade(c, -18) + '"/>';
       default: return '';
@@ -112,6 +117,27 @@
         return '<path d="M60 92 Q58 76 64 70 L66 96 Z M140 92 Q142 76 136 70 L134 96 Z" fill="' + c + '"/><path d="M76 50 Q88 42 102 44" stroke="#FFF8E8" stroke-width="3.5" fill="none" opacity=".45"/>';
       case 'waves':
         return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/><path d="M84 46 Q104 38 126 48" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'bowwaves':
+        return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/>' +
+          '<g transform="rotate(-14 66 44)"><path d="M54 38 L66 44 L54 50 Z M78 38 L66 44 L78 50 Z" fill="#E67E9F"/><circle cx="66" cy="44" r="3.5" fill="#F4ECD8"/></g>';
+      case 'pompadour':
+        return '<path d="M58 82 Q52 36 86 24 Q122 14 146 38 Q152 58 142 82 Q132 56 104 52 Q72 52 58 82 Z" fill="' + c + '"/>' +
+          '<path d="M74 36 Q104 24 132 38" stroke="' + hi + '" stroke-width="3.2" fill="none"/>';
+      case 'sidepart':
+        return '<path d="M56 84 Q54 34 100 32 Q146 34 144 84 L138 66 Q116 54 88 58 L82 42 L74 60 Q62 68 56 84 Z" fill="' + c + '"/>' +
+          '<path d="M88 46 Q114 40 134 54" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'sunhat':
+        return '<path d="M64 46 Q68 18 100 16 Q132 18 136 46 Z" fill="' + c + '"/>' +
+          '<rect x="64" y="38" width="72" height="8" fill="#8B2626"/>' +
+          '<circle cx="128" cy="42" r="5" fill="#F4ECD8"/><circle cx="128" cy="42" r="2.2" fill="#C99A3B"/>' +
+          '<path d="M58 76 Q74 58 100 58 Q126 58 142 76 Q128 66 100 66 Q72 66 58 76 Z" fill="#4A2E22"/>';
+      case 'catheadphones':
+        return '<path d="M58 84 Q56 36 100 34 Q144 36 142 84 L134 62 L120 70 L106 58 L92 70 L78 58 L64 70 Z" fill="' + c + '"/>' +
+          '<path d="M54 84 Q54 22 100 22 Q146 22 146 84" stroke="#E05A8D" stroke-width="6" fill="none"/>' +
+          '<path d="M62 34 L70 12 L84 26 Z M138 34 L130 12 L116 26 Z" fill="#E05A8D"/>' +
+          '<path d="M66 30 L71 18 L79 26 Z M134 30 L129 18 L121 26 Z" fill="#F4ECD8"/>' +
+          '<rect x="46" y="72" width="14" height="28" rx="6" fill="#2E263D"/><rect x="140" y="72" width="14" height="28" rx="6" fill="#2E263D"/>' +
+          '<rect x="49" y="78" width="6" height="16" rx="3" fill="#E05A8D"/><rect x="145" y="78" width="6" height="16" rx="3" fill="#E05A8D"/>';
       case 'veil':
         return '<path d="M60 70 Q100 48 140 70 L140 78 Q100 58 60 78 Z" fill="' + shade(c, -30) + '"/>';
       case 'helmet':
@@ -153,6 +179,23 @@
         s += '<path d="M84 140 L100 196 L78 168 L86 160 Z M116 140 L100 196 L122 168 L114 160 Z" fill="' + dk + '"/>';
       } else if (a.outfit === 'hoodie') {
         s += '<path d="M70 140 Q100 166 130 140 L124 136 Q100 154 76 136 Z" fill="' + dk + '"/><path d="M92 150 L90 176 M108 150 L110 176" stroke="' + CREAM + '" stroke-width="2"/><path d="M72 196 L128 196 L124 222 L76 222 Z" fill="' + dk + '"/>';
+      } else if (a.outfit === 'cardigan') {
+        s += '<path d="M84 140 L116 140 L114 216 L86 216 Z" fill="#FBF7EE"/>';
+        s += '<path d="M62 140 L88 140 L86 216 L54 216 Z M112 140 L138 140 L146 216 L114 216 Z" fill="' + o + '"/>';
+        s += '<circle cx="84" cy="166" r="2.2" fill="' + CREAM + '"/><circle cx="84" cy="184" r="2.2" fill="' + CREAM + '"/><circle cx="84" cy="202" r="2.2" fill="' + CREAM + '"/>';
+        s += '<path d="M56 214 L144 214 L152 252 L48 252 Z" fill="' + (a.accent || '#4A3B4C') + '"/>';
+      } else if (a.outfit === 'morhom') {
+        s += '<path d="M84 140 L100 156 L116 140" stroke="' + dk + '" stroke-width="3" fill="none"/>';
+        s += '<path d="M100 156 L100 226" stroke="' + dk + '" stroke-width="2"/>';
+        s += '<rect x="66" y="188" width="22" height="22" fill="' + dk + '"/><rect x="112" y="188" width="22" height="22" fill="' + dk + '"/>';
+        // pha khao ma over the shoulder
+        s += '<path d="M118 138 L138 142 L144 226 L124 226 Z" fill="#B8443A"/>';
+        s += '<path d="M122 140 L128 226 M132 141 L138 226" stroke="#F4ECD8" stroke-width="2.5"/>';
+        s += '<path d="M119 156 H140 M120 174 H141 M121 192 H142 M122 210 H143" stroke="#2F4858" stroke-width="2.5"/>';
+      } else if (a.outfit === 'blazer') {
+        s += '<path d="M84 140 L100 198 L116 140 Z" fill="#231A14"/>';
+        s += '<path d="M80 140 L100 198 L72 172 L82 162 Z M120 140 L100 198 L128 172 L118 162 Z" fill="' + shade(o, 22) + '"/>';
+        s += '<rect x="112" y="166" width="16" height="5" fill="' + CREAM + '"/>';
       } else if (a.outfit === 'blouse') {
         s += '<path d="M86 140 Q100 158 114 140" fill="' + a.skin + '"/><circle cx="76" cy="180" r="4" fill="' + acc + '"/><circle cx="124" cy="196" r="4" fill="' + acc + '"/><circle cx="96" cy="210" r="4" fill="' + acc + '"/><circle cx="118" cy="164" r="3" fill="' + acc + '"/>';
       } else {
@@ -192,6 +235,10 @@
       if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
       if (k === 'radio') s += '<rect x="119" y="151" width="3" height="11" fill="#2B2B2B"/><rect x="116" y="160" width="14" height="24" fill="#2B2B2B"/><rect x="118" y="164" width="10" height="7" fill="#7C8FA6"/><circle cx="123" cy="177" r="2" fill="#C0504D"/>';
       if (k === 'nosetape') s += '<rect x="93" y="90" width="14" height="11" fill="#FBF7EE" stroke="#C9B88F" stroke-width="1.2"/><path d="M95 95.5 H105" stroke="#C9B88F" stroke-width="1"/>';
+      if (k === 'headset') s += '<path d="M138 88 Q144 106 116 110" stroke="#231A14" stroke-width="2.5" fill="none"/><ellipse cx="114" cy="110" rx="4.5" ry="3.2" fill="#231A14"/><circle cx="139" cy="88" r="4" fill="#5A4A3C"/>';
+      if (k === 'pearls') s += '<g fill="#FBF7EE" stroke="#C9B88F" stroke-width=".8"><circle cx="80" cy="144" r="3.5"/><circle cx="86" cy="150" r="3.5"/><circle cx="93" cy="154" r="3.5"/><circle cx="100" cy="155" r="3.5"/><circle cx="107" cy="154" r="3.5"/><circle cx="114" cy="150" r="3.5"/><circle cx="120" cy="144" r="3.5"/></g>';
+      if (k === 'squareglasses') s += '<rect x="72" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><rect x="106" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><path d="M94 85 H106" stroke="' + INK + '" stroke-width="2.6"/>';
+      if (k === 'taxbadge') s += '<path d="M86 140 L94 172 L106 140" stroke="#8B2626" stroke-width="2.6" fill="none"/><rect x="84" y="170" width="20" height="24" fill="#F4ECD8" stroke="#8B2626" stroke-width="1.4"/><rect x="88" y="174" width="12" height="7" fill="#C99A3B"/><path d="M88 186 H100" stroke="#231A14" stroke-width="2"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
     return s;
@@ -211,13 +258,34 @@
       case 'mirror': return '<path d="M50 204 L42 188" stroke="#8A6424" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="176" rx="13" ry="16" fill="#C99A3B"/>' +
         '<ellipse cx="38" cy="176" rx="9.5" ry="12.5" fill="#BFD6D9"/><path d="M32 172 L40 163" stroke="#FBF7EE" stroke-width="2"/>' +
         '<path d="' + blob(HAND_L[0], HAND_L[1] - 2, 9, 8, 8, 13, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'herbs': return '<g transform="rotate(-12 50 198)"><rect x="38" y="178" width="22" height="32" rx="4" fill="#9FC3C9"/><rect x="38" y="192" width="22" height="18" fill="#5A7A4C"/><rect x="44" y="172" width="10" height="6" fill="#231A14"/><path d="M56 184 Q70 172 64 196 Q58 192 56 184 Z" fill="#4A6B5D"/></g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 17, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'heartphone': return '<rect x="140" y="178" width="18" height="30" rx="2" fill="#E67E9F"/><rect x="142" y="181" width="14" height="22" fill="#FBF7EE"/><path d="M149 196 L144 191 A3 3 0 0 1 149 188 A3 3 0 0 1 154 191 Z" fill="#D94B6A"/>';
+      case 'carkey': return '<g transform="rotate(-14 48 214)"><circle cx="50" cy="204" r="5" fill="none" stroke="#C99A3B" stroke-width="2.5"/><rect x="44" y="209" width="12" height="20" rx="3" fill="#231A14"/><circle cx="50" cy="216" r="2.5" fill="#C99A3B"/><g transform="rotate(14 34 224)"><rect x="20" y="216" width="26" height="14" fill="#F2D16B"/><path d="M24 221 H42 M24 226 H38" stroke="#8B2626" stroke-width="1.8"/></g></g>';
+      case 'calculator': return '<g transform="rotate(8 152 198)"><rect x="136" y="174" width="32" height="44" rx="3" fill="#4A525A"/><rect x="140" y="179" width="24" height="10" fill="#BFD6C8"/><g fill="#F4ECD8"><rect x="140" y="193" width="6" height="5"/><rect x="149" y="193" width="6" height="5"/><rect x="158" y="193" width="6" height="5"/><rect x="140" y="201" width="6" height="5"/><rect x="149" y="201" width="6" height="5"/><rect x="158" y="201" width="6" height="5"/><rect x="140" y="209" width="15" height="5"/><rect x="158" y="209" width="6" height="5" fill="#E07B39"/></g></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 25, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'orangecat': return '<g transform="translate(0 6)">' +
+        '<path d="M58 212 Q56 176 98 176 Q140 176 138 212 Q136 244 98 244 Q60 244 58 212 Z" fill="#E08B3E"/>' +
+        '<path d="M74 180 L80 192 M98 177 L98 192 M122 180 L116 192" stroke="#B86220" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<path d="M74 176 L68 156 L86 168 Z M122 176 L128 156 L110 168 Z" fill="#E08B3E"/>' +
+        '<path d="M74 172 L72 162 L82 169 Z M122 172 L124 162 L114 169 Z" fill="#F2B8A2"/>' +
+        '<ellipse cx="98" cy="186" rx="26" ry="21" fill="#E89A4E"/>' +
+        '<ellipse cx="98" cy="218" rx="18" ry="14" fill="#F7E4C4"/>' +
+        '<path d="M84 182 L94 185 M112 182 L102 185" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="88" cy="187" r="2.6" fill="' + INK + '"/><circle cx="108" cy="187" r="2.6" fill="' + INK + '"/>' +
+        '<path d="M95 192 L101 192 L98 195 Z" fill="#C96B6B"/>' +
+        '<path d="M92 198 Q98 195 104 198" stroke="' + INK + '" stroke-width="2" fill="none"/>' +
+        '<path d="M68 190 L78 192 M67 196 L78 196 M128 190 L118 192 M129 196 L118 196" stroke="' + INK + '" stroke-width="1.4"/>' +
+        '<path d="M134 218 Q154 212 150 192" stroke="#E08B3E" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<path d="' + blob(62, 214, 11, 8, 8, 27, 0.18) + '" fill="' + a.skin + '"/>' +
+        '<path d="' + blob(134, 214, 11, 8, 8, 29, 0.18) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'gachaphone': return '<g transform="rotate(10 150 194)"><rect x="138" y="176" width="22" height="34" rx="3" fill="#231A14"/><rect x="141" y="180" width="16" height="26" fill="#7FB8D6"/><path d="M149 185 L151 191 L156 193 L151 195 L149 201 L147 195 L142 193 L147 191 Z" fill="#F2D16B"/></g>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
       default: return '';
     }
   }
 
-  function puppetSVG(customer, expr, viewBox) {
-    const a = Object.assign({ acc: [] }, customer.avatar);
+  function puppetSVG(customer, expr, viewBox, avatarOverride) {
+    const a = Object.assign({ acc: [] }, avatarOverride || customer.avatar);
     const seed = hash(customer.id);
     let s = '<svg viewBox="' + (viewBox || '0 0 200 320') + '" aria-hidden="true">';
     if (!a.ghost) s += '<rect x="95" y="292" width="10" height="40" fill="#8A6A48"/><rect x="95" y="292" width="4" height="40" fill="#A6865F"/>';
@@ -352,15 +420,15 @@
    */
   function incense(drama) {
     const left = Math.max(0, 100 - drama);
-    const hot = drama >= 70 ? ' hot' : '';
+    const hot = (drama >= 70 ? ' hot' : '') + (drama >= 80 ? ' danger' : '');
     const curl = (cls, d) => '<svg class="curl ' + cls + '" viewBox="0 0 20 30" aria-hidden="true"><path d="' + d + '"/></svg>';
     return '<div class="stick-gauge' + hot + '" role="img" aria-label="' + drama + '%">' +
       '<span class="holder"></span>' +
       '<span class="ash-tray" style="left:' + left + '%"></span>' +
-      '<span class="stick" style="width:' + left + '%">' + (left > 0 ? '<span class="tip"></span>' : '') + '</span>' +
-      (left > 0 ? '<span class="smoke" style="left:' + left + '%">' +
+      '<span class="stick" style="width:' + left + '%"><span class="tip"' + (left > 0 ? '' : ' hidden') + '></span></span>' +
+      '<span class="smoke" style="left:' + left + '%"' + (left > 0 ? '' : ' hidden') + '>' +
         curl('c1', 'M9 30 C3 24 15 20 9 14 C4 9 12 5 10 0 L13 1 C14 6 7 9 12 14 C18 20 6 24 12 30 Z') +
-        curl('c2', 'M10 30 C16 25 5 21 11 15 C15 11 8 7 11 2 L14 3 C11 8 18 11 14 16 C8 21 19 25 13 30 Z') + '</span>' : '') +
+        curl('c2', 'M10 30 C16 25 5 21 11 15 C15 11 8 7 11 2 L14 3 C11 8 18 11 14 16 C8 21 19 25 13 30 Z') + '</span>' +
       '</div>';
   }
 
@@ -404,13 +472,30 @@
   // ---------- public renderer ----------
   function createUI(app, eng, data) {
     const $ = (sel) => app.querySelector(sel);
-    const tagList = $('#tags'), buffTag = $('#buff-tag');
+    const tagList = $('#tags'), buffTag = $('#buff-tag'), eventTag = $('#event-tag');
     const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
-    const comicEl = layer('comic'), coachEl = layer('coach');
+    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal');
+    ui.whatsNew = false;
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
+    // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
+    try {
+      const grainEl = app.querySelector('.grain') || document.querySelector('.grain');
+      if (grainEl && document.createElement('canvas').getContext) {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 128;
+        const g = cv.getContext('2d');
+        const img = g.createImageData(128, 128);
+        for (let i = 0; i < img.data.length; i += 4) {
+          img.data[i] = 36 + Math.floor(Math.random() * 14); img.data[i + 1] = 26 + Math.floor(Math.random() * 10); img.data[i + 2] = 20;
+          img.data[i + 3] = Math.floor(Math.random() * 46);
+        }
+        g.putImageData(img, 0, 0);
+        grainEl.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')';
+      }
+    } catch (e) { /* no canvas: plain paper */ }
         const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
     const L = (o) => (o ? o[ui.lang] || o.th : '');
     ui.t = t; ui.L = L;
@@ -420,9 +505,19 @@
       const btns = '<div class="hud-btns"><button class="hud-btn" data-act="lang">' + (ui.lang === 'th' ? 'EN' : 'TH') + '</button>' +
         '<button class="hud-btn" data-act="sound" aria-label="' + t('sound') + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button>' +
         '<button class="hud-btn" data-act="help" aria-label="' + t('help') + '">' + use('ico-help') + '</button></div>';
-      const blessed = !!(s && s.buff.repDouble);
-      buffTag.hidden = !blessed;
-      buffTag.textContent = blessed ? t('blessed') : '';
+      const buffs = [];
+      if (s && s.buff.repDouble) buffs.push(t('blessed'));
+      if (s && s.buff.lookout) buffs.push(t('lookoutBadge'));
+      if (s && s.buff.extraCustomer) buffs.push(t('adsBadge'));
+      buffTag.hidden = !buffs.length;
+      buffTag.textContent = buffs.join(' · ');
+      const ev = s ? eng.eventData(s) : null;
+      eventTag.hidden = !ev;
+      eventTag.innerHTML = ev ? use(ev.icon, 'ev-ico') + '<span>' + esc(L(ev.name)) + '</span>' : '';
+      const mode = s ? 'game' : 'title';
+      if (hud.dataset.mode === mode && hud.dataset.lang === ui.lang && hud.firstChild) { updateHUD(s); return; }
+      hud.dataset.mode = mode;
+      hud.dataset.lang = ui.lang;
       hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
           '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
@@ -430,6 +525,34 @@
           '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct' + (s.drama >= 70 ? ' hot' : '') + '">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
         '</div></div>';
+    }
+
+    /** Patch the live HUD in place so the incense width/smoke transitions actually play. */
+    function updateHUD(s) {
+      const snd = hud.querySelector('[data-act=sound] use');
+      if (snd) snd.setAttribute('href', '#' + (ui.muted ? 'ico-sound-off' : 'ico-sound-on'));
+      if (!s) return;
+      const q = (sel) => hud.querySelector(sel);
+      const set = (sel, txt) => { const n = q(sel); if (n && n.textContent !== String(txt)) n.textContent = txt; };
+      set('.hud-day b', s.day);
+      set('.hud-day small:last-child', s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays);
+      set('.hud-stats .money', t('money') + ' ' + fmt(s.money));
+      set('.hud-stats .rep', t('rep') + ' ' + s.rep);
+      const inc = q('.incense');
+      if (inc) inc.title = L(eng.tiers[s.tier - 1].name);
+      const pct = q('.incense .pct');
+      if (pct) { pct.textContent = s.drama + '%'; pct.classList.toggle('hot', s.drama >= 70); }
+      const g = q('.stick-gauge');
+      if (!g) return;
+      const left = Math.max(0, 100 - s.drama);
+      g.classList.toggle('hot', s.drama >= 70);
+      g.classList.toggle('danger', s.drama >= 80);
+      g.setAttribute('aria-label', s.drama + '%');
+      const stick = g.querySelector('.stick'), tip = g.querySelector('.tip'), ash = g.querySelector('.ash-tray'), smoke = g.querySelector('.smoke');
+      if (stick) stick.style.width = left + '%';
+      if (tip) tip.hidden = left <= 0;
+      if (ash) ash.style.left = left + '%';
+      if (smoke) { smoke.style.left = left + '%'; smoke.hidden = left <= 0; }
     }
 
     function renderBackdrop(tier) {
@@ -459,20 +582,21 @@
       const showing = s.visit && ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
       if (!showing) { pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
-      const key = s.day + ':' + s.queueIndex + ':' + cust.id;
+      const av = eng.visitStage(s).avatar || cust.avatar;
+      const key = s.day + ':' + s.queueIndex + ':' + cust.id + ':' + (s.visit.stage || 1);
       const expr = puppetExpression(s);
       if (ui.visitKey !== key) {
         ui.visitKey = key;
         ui.local = {};
         ui.lastFlip = -1;
-        pwrap.innerHTML = '<div class="puppet enter' + (cust.avatar.ghost ? ' ghost' : '') + '" data-expr="' + expr + '">' + puppetSVG(cust, expr) + '</div>';
+        pwrap.innerHTML = '<div class="puppet enter' + (cust.avatar.ghost ? ' ghost' : '') + '" data-expr="' + expr + '">' + puppetSVG(cust, expr, null, av) + '</div>';
         renderClues(s);
         return true;
       }
       const p = pwrap.querySelector('.puppet');
       if (p && p.dataset.expr !== expr) {
         p.dataset.expr = expr;
-        p.querySelector('.face-wrap').innerHTML = face(expr, Object.assign({ acc: [] }, cust.avatar));
+        p.querySelector('.face-wrap').innerHTML = face(expr, Object.assign({ acc: [] }, av));
         react(expr === 'suspicious' && s.phase === 'outcome' ? 'nope' : 'react');
       }
       renderClues(s);
@@ -654,18 +778,23 @@
       if (loc.item && loc.mult) {
         const c = eng.chanceFor(s, loc.item, loc.mult);
         const price = eng.items[loc.item].basePrice * loc.mult;
-        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow');
+        const risk = eng.saleDramaRisk(s, loc.item, loc.mult);
+        const danger = s.drama + risk >= 100;
+        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow') +
+          '<span class="risk' + (danger ? ' danger' : '') + '">' + esc(t(danger ? 'riskDanger' : 'riskLine').replace('{risk}', risk)) + '</span>';
       } else {
         mood = t('pickItem');
       }
+      const spyClue = eng.visitClues(s).find((c) => c.tag === 'spy');
+      if (spyClue && s.visit.cluesFound.indexOf(spyClue.id) !== -1) mood += '<span class="risk danger spy">' + esc(t('spyWarn')) + '</span>';
       const priceBtn = (m, k) => {
         const p = loc.item ? fmt(eng.items[loc.item].basePrice * m) : '—';
         return '<button class="btn' + (loc.mult === m ? ' sel' : '') + '" data-act="price" data-m="' + m + '"' + (loc.item ? '' : ' disabled') + '>' + t(k) + '<small>' + m + 'x · ' + p + '</small></button>';
       };
       const scroll = !fresh && table.querySelector('.drawer') ? table.querySelector('.drawer').scrollLeft : 0;
       table.innerHTML = '<div class="upsell">' +
-        (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + '">' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
-        '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood">' + mood + '</div></div>' +
+        (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + (inStock.length > 6 ? ' scrollable' : '') + '"' + (inStock.length > 6 ? ' aria-label="' + esc(t('drawerSwipe')) + '"' : '') + '>' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
+        '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood' + (mood.indexOf('class="risk') !== -1 ? ' has-risk' : '') + '">' + mood + '</div></div>' +
         '<div class="prices">' + priceBtn(1, 'price1') + priceBtn(2, 'price2') + priceBtn(4, 'price4') + '</div>' +
         '<div class="deal-row"><button class="btn gold bell-btn" data-act="deal"' + (loc.item && loc.mult ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('ringBell') + '</button>' +
         '<button class="btn wood" data-act="letgo">' + t('letGo') + '</button></div>' +
@@ -754,12 +883,18 @@
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
       return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
-        '<div class="rentline"><span>' + t('rentPaid') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
+        '<div class="rentline"><span>' + t('rentPaid') + (s.lastRentDiscount > 0 ? ' (' + t('rentDiscountTag') + ')' : '') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
         '<button class="btn wood" data-act="dayok">' + t('closeShop') + '</button>', 'newspaper');
+    }
+
+    function eventCard(ev, head) {
+      return '<div class="event-card">' + use(ev.icon, 'ev-ico') +
+        '<div><small>' + esc(head) + '</small><b>' + esc(L(ev.name)) + '</b><p>' + esc(L(ev.desc)) + '</p></div></div>';
     }
 
     function overlayPrep(s) {
       const st = eng.upgradeStatus(s);
+      const nxt = eng.nextEventData(s);
       let up = '<div class="upgrade-box"><div class="tiername">' + t('tierLabel') + ' ' + s.tier + ' · ' + esc(L(eng.tiers[s.tier - 1].name)) + '</div>';
       if (st.reason === 'max') up += '<div>' + t('maxTier') + '</div>';
       else {
@@ -767,23 +902,34 @@
         if (st.reason === 'rep') up += '<div class="need">' + t('needRep') + ' ' + st.next.minRep + '</div>';
       }
       up += '</div>';
+      let boosts = '';
+      (data.boosts || []).forEach((b) => {
+        const used = !!(s.prepUsed && s.prepUsed[b.id]);
+        const ok = eng.canBuyBoost(s, b.id);
+        boosts += '<div class="prep-row boost-row">' + use(b.icon) +
+          '<div class="nm">' + esc(L(b.name)) + '<small>' + esc(L(b.desc)) + ' · ' + fmt(eng.boostCost(s, b.id)) + '</small></div>' +
+          '<button class="btn' + (ok ? ' gold' : '') + '" data-act="boost" data-id="' + b.id + '"' + (ok ? '' : ' disabled') + '>' + t(used ? 'boostDone' : 'boostBuy') + '</button></div>';
+      });
+      if (boosts) boosts = '<div class="section-title">' + t('boostsTitle') + '</div>' + boosts;
       let rows = '';
       data.items.forEach((it) => {
         const locked = it.minTier > s.tier;
         rows += '<div class="prep-row' + (locked ? ' locked' : '') + '">' + use('ico-' + it.id) +
-          '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
+          '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + esc(t('prepRisk').replace('{risk}', it.dramaRisk)) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
           (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + up +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + boosts +
         '<div class="section-title">' + t('restock') + '</div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }
 
     function overlayBribe(s) {
-      const cost = Math.floor(s.money * data.config.bribe.moneyShare);
+      const cost = eng.bribeCost(s);
+      const can = eng.canPayBribe(s);
       return sheet('<div class="stamp">' + use('seal-exposed') + '</div><h2>' + t('bribeTitle') + '</h2><p>' + t('bribeText') + '</p><div class="cost">' + t('bribeCost') + ' ' + t('money') + ' ' + fmt(cost) + '</div>' +
-        '<button class="btn gold" data-act="bribe-yes">' + t('bribeYes') + '</button><button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
+        '<button class="btn gold" data-act="bribe-yes"' + (can ? '' : ' disabled') + '>' + t('bribeYes') + '</button>' +
+        (can ? '' : '<div class="need">' + t('bribeNoCash') + '</div>') + '<button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
     }
 
     /** Row of wax seals: earned ones stamped, missing ones as dashed empty rings. */
@@ -810,12 +956,41 @@
       const e = data.endings[s.ending];
       const day10 = ['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1;
       const stats = t('statsLine').replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth);
-      return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
+      const epi = data.epithets && data.epithets[eng.playstyleEpithet(s)];
+      return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2>' +
+        (epi ? '<div class="epithet"><small>' + esc(t('cardEpithetLabel')) + '</small> ' + esc(L(epi)) + '</div>' : '') + '<p>' + esc(L(e.text)) + '</p>' +
+        (s.ending === 'exposed' && s.exposeCause && data.ui[ui.lang]['cause_' + s.exposeCause] ? '<p class="cause">' + esc(t('cause_' + s.exposeCause)) + '</p>' : '') +
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
-        '<button class="btn share" data-act="share">' + use('ico-lotus', 'ico') + '<span>' + t('shareBtn') + '</span></button>' +
+        '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
-        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>', 'ending ' + e.kind);
+        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + promoLink(), 'ending ' + e.kind);
+    }
+
+    function promoLink() {
+      if (!data.config.crossPromoUrl) return '';
+      return '<a class="promo-link" href="' + esc(data.config.crossPromoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<small>' + esc(t('crossPromoLabel')) + '</small><b>' + esc(t('crossPromoName')) + ' ↗</b></a>';
+    }
+
+    /** Result-card preview: a real <img> so long-press "save image" works in in-app browsers. */
+    function renderCardModal(s) {
+      if (!ui.cardUrl || !s || s.phase !== 'ended') {
+        if (!cardEl.hidden || cardEl.innerHTML) { cardEl.hidden = true; cardEl.innerHTML = ''; cardEl.dataset.url = ''; }
+        return;
+      }
+      const key = ui.cardUrl.length + ':' + ui.lang + ':' + (navigator.canShare ? 1 : 0);
+      if (cardEl.dataset.url === key && !cardEl.hidden) return;
+      cardEl.dataset.url = key;
+      cardEl.hidden = false;
+      cardEl.innerHTML = '<div class="card-box"><h2>' + esc(t('cardModalTitle')) + '</h2>' +
+        '<img class="card-preview" src="' + ui.cardUrl + '" alt="' + esc(t('cardModalTitle')) + '">' +
+        '<p class="card-hint">' + esc(t('cardLongPressHint')) + '</p>' +
+        '<div class="card-btns">' +
+        (navigator.canShare ? '<button class="btn" data-act="sharecard">' + esc(t('cardShareNative')) + '</button>' : '') +
+        '<a class="btn gold" href="' + ui.cardUrl + '" download="karma-clinic-day' + s.day + '.png">' + esc(t('cardDownload')) + '</a>' +
+        '<button class="btn wood" data-act="closecard">' + esc(t('close')) + '</button></div></div>';
     }
 
     function overlayTitle(hasSave, meta) {
@@ -824,20 +999,41 @@
         sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
-        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
+        '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + promoLink(), 'title');
     }
 
-    function overlayHelp() {
+    function overlayHelp(s) {
+      const ev = s && s.phase !== 'ended' ? eng.eventData(s) : null;
       let li = '';
       for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
-      return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol>' +
+      return sheet('<h2>' + t('helpTitle') + '</h2>' + (ev ? eventCard(ev, t('eventToday')) : '') + '<ol class="rules">' + li + '</ol>' +
         '<button class="btn" data-act="replayintro">' + t('replayIntro') + '</button>' +
         '<button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
 
+    function overlayWhatsNew() {
+      const w = data.whatsNew;
+      let li = '';
+      w.items.forEach((it, i) => { li += '<li><span class="num">' + (i + 1) + '</span>' + esc(L(it)) + '</li>'; });
+      return sheet('<h2>' + esc(t('whatsNewTitle').replace('{version}', w.version)) + '</h2><ol class="rules">' + li + '</ol>' +
+        '<button class="btn gold" data-act="whatsnewok">' + t('whatsNewOk') + '</button>', 'help whatsnew');
+    }
+
+    /** Thin paper strip: a newer build is live, tap to load it. */
+    function showUpdateBar(on) {
+      if (!on) { updateEl.hidden = true; updateEl.innerHTML = ''; return; }
+      if (!updateEl.hidden && updateEl.dataset.lang === ui.lang) return;
+      updateEl.dataset.lang = ui.lang;
+      updateEl.innerHTML = '<button class="btn gold update-btn" data-act="reload">' + esc(t('updateBar')) + '</button>';
+      updateEl.hidden = false;
+    }
+    ui.showUpdateBar = showUpdateBar;
+
     function renderOverlay(s, opts) {
       let html = '', key = '';
-      if (ui.help) { html = overlayHelp(); key = 'help'; }
+      if (ui.help) { html = overlayHelp(s); key = 'help'; }
+      else if (ui.whatsNew && data.whatsNew) { html = overlayWhatsNew(); key = 'whatsnew'; }
       else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
       else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
@@ -926,13 +1122,22 @@
     function render(s, opts) {
       renderHUD(s);
       renderBackdrop(s ? s.tier : 1);
-      const entered = s ? renderPuppet(s) : (pwrap.innerHTML = '', ui.visitKey = null, false);
-      if (s) renderBubble(s); else say(null, null);
+      let entered = false;
+      if (!s || ui.comic > 0) {
+        // Nothing walks in behind the intro comic: the first customer enters when it closes.
+        pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null;
+        say(null, null);
+      } else {
+        entered = renderPuppet(s);
+        renderBubble(s);
+      }
       if (entered || ui.renderedLang !== ui.lang) delete table.dataset.key;
       ui.renderedLang = ui.lang;
       renderTable(s);
       renderOverlay(s, opts);
+      renderCardModal(s);
       renderComic();
+      if (!updateEl.hidden) showUpdateBar(true);
       renderCoach(opts && opts.coachStep);
       return { entered };
     }
@@ -945,6 +1150,210 @@
       say(null, null);
       return new Promise((r) => setTimeout(r, 420));
     }
+
+    // ---------- shareable result card (Canvas 2D, pure vector: no images, no tainting) ----------
+    const SEAL_COLOR = { trueGuru: '#4A6B5D', richScammer: '#B0832F', normal: '#7A5235', exposed: '#8B2626', bankrupt: '#8B2626' };
+    const KIND_COLOR = { good: '#4A6B5D', rich: '#8A6424', bad: '#8B2626', normal: '#231A14' };
+
+    /** Break text into lines that fit maxWidth; Thai has no spaces, so fall back to per-character breaks. */
+    function cardLines(ctx, text, maxWidth) {
+      const out = [];
+      String(text).split('\n').forEach((para) => {
+        const words = para.indexOf(' ') !== -1 ? para.split(/(\s+)/) : Array.from(para);
+        let line = '';
+        words.forEach((w) => {
+          const tryLine = line + w;
+          if (line && ctx.measureText(tryLine).width > maxWidth) {
+            out.push(line.trim());
+            line = w.trim() ? w : '';
+            // a single word wider than the line: split it by character
+            while (ctx.measureText(line).width > maxWidth) {
+              let k = line.length;
+              while (k > 1 && ctx.measureText(line.slice(0, k)).width > maxWidth) k--;
+              out.push(line.slice(0, k)); line = line.slice(k);
+            }
+          } else line = tryLine;
+        });
+        if (line.trim()) out.push(line.trim());
+      });
+      return out;
+    }
+    function wrapText(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
+      let lines = cardLines(ctx, text, maxWidth);
+      if (maxLines && lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+        lines[maxLines - 1] = last + '…';
+      }
+      lines.forEach((l, i) => ctx.fillText(l, cx, y + i * lineHeight));
+      return lines.length;
+    }
+    /** Fit one line of text by shrinking the font. */
+    function fitFont(ctx, text, weight, size, family, maxWidth) {
+      let px = size;
+      do { ctx.font = weight + ' ' + px + 'px ' + family; px -= 1; } while (px > 12 && ctx.measureText(text).width > maxWidth);
+    }
+    function tornRect(ctx, x, y, w, h, seed) {
+      let r = seed || 7;
+      const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+      const j = () => (rnd() - 0.5) * 7;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let px = x + 18; px < x + w; px += 18) ctx.lineTo(px, y + j());
+      ctx.lineTo(x + w, y);
+      for (let py = y + 18; py < y + h; py += 18) ctx.lineTo(x + w + j(), py);
+      ctx.lineTo(x + w, y + h);
+      for (let px = x + w - 18; px > x; px -= 18) ctx.lineTo(px, y + h + j());
+      ctx.lineTo(x, y + h);
+      for (let py = y + h - 18; py > y; py -= 18) ctx.lineTo(x + j(), py);
+      ctx.closePath();
+    }
+    function sealShape(ctx, cx, cy, r) {
+      ctx.beginPath();
+      const n = 22;
+      for (let i = 0; i <= n * 2; i++) {
+        const a = (i / (n * 2)) * Math.PI * 2;
+        const rr = i % 2 ? r : r * 0.92;
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    }
+    function sealSymbol(ctx, ending, cx, cy, s) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      ctx.fillStyle = '#F4ECD8'; ctx.strokeStyle = '#F4ECD8'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      if (ending === 'trueGuru') { // lotus
+        for (const [rot, h] of [[0, 34], [-0.6, 28], [0.6, 28], [-1.15, 20], [1.15, 20]]) {
+          ctx.save(); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0, 14); ctx.quadraticCurveTo(-12, 14 - h / 2, 0, 14 - h); ctx.quadraticCurveTo(12, 14 - h / 2, 0, 14); ctx.fill(); ctx.restore();
+        }
+        ctx.fillRect(-22, 16, 44, 5);
+      } else if (ending === 'richScammer') { // coin stack + baht
+        [[-14, 20], [-14, 10], [-14, 0], [14, 20], [14, 10]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, 14, 5, 0, 0, Math.PI * 2); ctx.fill(); });
+        ctx.font = '600 30px Mitr, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('฿', 0, -6);
+      } else if (ending === 'normal') { // incense pot
+        ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.quadraticCurveTo(22, 26, 0, 26); ctx.quadraticCurveTo(-22, 26, -24, 0); ctx.fill();
+        [-10, 0, 10].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, -26); ctx.stroke(); });
+      } else if (ending === 'exposed') { // megaphone
+        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-12, -8); ctx.lineTo(18, -24); ctx.lineTo(18, 24); ctx.lineTo(-12, 8); ctx.lineTo(-26, 8); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(26, -12); ctx.lineTo(32, -16); ctx.moveTo(27, 0); ctx.lineTo(34, 0); ctx.moveTo(26, 12); ctx.lineTo(32, 16); ctx.stroke();
+      } else { // bankrupt: broken table
+        ctx.save(); ctx.rotate(-0.18); ctx.fillRect(-28, -10, 26, 7); ctx.restore();
+        ctx.save(); ctx.rotate(0.22); ctx.fillRect(2, -6, 26, 7); ctx.restore();
+        ctx.fillRect(-20, -2, 5, 26); ctx.save(); ctx.translate(16, 4); ctx.rotate(0.5); ctx.fillRect(0, 0, 5, 22); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    async function generateResultCard(s, meta) {
+      try {
+        if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]);
+      } catch (e) { /* fonts not ready: draw with fallbacks */ }
+      const W = 720, H = 1080;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const MITR = "Mitr, 'Noto Sans Thai', sans-serif", ITIM = "Itim, 'Noto Sans Thai', sans-serif";
+      const e = data.endings[s.ending] || data.endings.normal;
+      const sealCol = SEAL_COLOR[s.ending] || '#7A5235';
+
+      // table wood + red cloth band with gold dashes
+      ctx.fillStyle = '#2A1D15'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#8B2626'; ctx.fillRect(0, 0, W, 34);
+      ctx.strokeStyle = '#C99A3B'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(W, 26); ctx.stroke(); ctx.setLineDash([]);
+
+      // torn cream paper with a hard paper-cut shadow
+      const px = 36, py = 42, pw = 648, ph = 1008;
+      ctx.fillStyle = 'rgba(20,12,8,0.45)'; tornRect(ctx, px, py + 10, pw, ph, 11); ctx.fill();
+      ctx.fillStyle = '#F4ECD8'; tornRect(ctx, px, py, pw, ph, 11); ctx.fill();
+      // light grain
+      ctx.save(); tornRect(ctx, px, py, pw, ph, 11); ctx.clip();
+      let gr = 99;
+      for (let i = 0; i < 2600; i++) {
+        gr = (gr * 16807) % 2147483647; const gx = px + (gr % pw);
+        gr = (gr * 16807) % 2147483647; const gy = py + (gr % ph);
+        ctx.fillStyle = 'rgba(90,74,60,0.12)'; ctx.fillRect(gx, gy, 2, 2);
+      }
+      ctx.restore();
+      // red pins
+      [[px + 28, py + 26], [px + pw - 28, py + 26]].forEach(([x, y]) => {
+        ctx.fillStyle = '#6E1D1D'; ctx.beginPath(); ctx.arc(x, y + 2, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#B23A3A'; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      // header
+      ctx.fillStyle = '#8B2626'; fitFont(ctx, ui.lang === 'th' ? 'ตำหนักแก้กรรม' : 'KARMA CLINIC', 600, 44, MITR, 560);
+      ctx.fillText(ui.lang === 'th' ? 'ตำหนักแก้กรรม' : 'KARMA CLINIC', W / 2, 112);
+      const tierLine = t('tierLabel') + ' ' + s.tier + ' · ' + L(eng.tiers[s.tier - 1].name) + (s.endless ? ' · ' + t('endlessBadge') : '');
+      ctx.fillStyle = '#8A6424'; fitFont(ctx, tierLine, 400, 24, MITR, 560); ctx.fillText(tierLine, W / 2, 150);
+      ctx.fillStyle = '#231A14'; ctx.fillRect(px + 40, 168, pw - 80, 3); ctx.fillRect(px + 40, 175, pw - 80, 1.5);
+
+      // wax seal
+      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 360, 291, 84); ctx.fill();
+      ctx.fillStyle = sealCol; sealShape(ctx, 360, 285, 84); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(360, 285, 60, 0, Math.PI * 2); ctx.stroke();
+      sealSymbol(ctx, s.ending, 360, 285, 1.5);
+
+      // ending title, epithet ribbon, text, cause
+      ctx.textAlign = 'center';
+      ctx.fillStyle = KIND_COLOR[e.kind] || '#231A14'; fitFont(ctx, L(e.title), 600, 50, MITR, 580);
+      ctx.fillText(L(e.title), W / 2, 432);
+      const epi = data.epithets && data.epithets[eng.playstyleEpithet(s)];
+      if (epi) {
+        const label = t('cardEpithetLabel') + ' · ' + L(epi);
+        fitFont(ctx, label, 400, 26, MITR, 540);
+        const rw = Math.min(580, ctx.measureText(label).width + 56);
+        ctx.fillStyle = 'rgba(20,12,8,0.25)'; ctx.fillRect(W / 2 - rw / 2, 458 + 4, rw, 46);
+        ctx.fillStyle = '#F2E6B8'; ctx.fillRect(W / 2 - rw / 2, 458, rw, 46);
+        ctx.fillStyle = '#8B2626'; ctx.fillRect(W / 2 - rw / 2, 458, 8, 46);
+        ctx.fillStyle = '#231A14'; ctx.fillText(label, W / 2 + 4, 490);
+      }
+      ctx.fillStyle = '#5A4A3C'; ctx.font = '400 24px ' + ITIM;
+      const n = wrapText(ctx, L(e.text), W / 2, 545, 560, 32, 2);
+      let y = 545 + n * 32;
+      if (s.ending === 'exposed' && s.exposeCause && data.ui[ui.lang]['cause_' + s.exposeCause]) {
+        ctx.fillStyle = '#8B2626'; fitFont(ctx, t('cause_' + s.exposeCause), 400, 22, MITR, 580);
+        ctx.fillText(t('cause_' + s.exposeCause), W / 2, y + 2); y += 30;
+      }
+
+      // stats grid 2 x 3
+      const cells = [
+        [t('cardStatDay'), String(s.day), null], [t('cardStatMoney'), '฿ ' + fmt(s.money), null], [t('cardStatRep'), String(s.rep), s.rep >= 80 ? '#4A6B5D' : null],
+        [t('cardStatDrama'), s.drama + '%', s.drama >= 70 ? '#8B2626' : null], [t('cardStatSold'), String(s.stats.sold), null], [t('cardStatTruth'), String(s.stats.truth), null]
+      ];
+      const gx0 = px + 36, gy0 = Math.max(615, y + 12), cw = (pw - 72 - 2 * 16) / 3, chh = 80;
+      cells.forEach(([label, val, col], i) => {
+        const cx = gx0 + (i % 3) * (cw + 16), cy = gy0 + Math.floor(i / 3) * (chh + 14);
+        ctx.fillStyle = '#C9B88F'; ctx.fillRect(cx, cy + 4, cw, chh);
+        ctx.fillStyle = '#E9DEC2'; ctx.fillRect(cx, cy, cw, chh);
+        ctx.fillStyle = '#5A4A3C'; fitFont(ctx, label, 400, 20, ITIM, cw - 16); ctx.fillText(label, cx + cw / 2, cy + 28);
+        ctx.fillStyle = col || '#231A14'; fitFont(ctx, val, 600, 32, MITR, cw - 16); ctx.fillText(val, cx + cw / 2, cy + 66);
+      });
+
+      // seals collected
+      const seals = (meta && meta.seals) || {};
+      const order = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
+      const got = order.filter((k) => seals[k]).length;
+      const sy = Math.min(892, Math.max(880, gy0 + 2 * chh + 14 + 58));
+      ctx.fillStyle = '#231A14'; ctx.font = '400 24px ' + MITR; ctx.textAlign = 'center';
+      ctx.fillText(t('cardSealsLabel') + ' ' + got + '/5', W / 2, sy - 22);
+      order.forEach((k, i) => {
+        const cx = W / 2 + (i - 2) * 66, cy = sy + 18;
+        if (seals[k]) { ctx.fillStyle = SEAL_COLOR[k]; sealShape(ctx, cx, cy, 24); ctx.fill(); sealSymbol(ctx, k, cx, cy, 0.42); }
+        else { ctx.strokeStyle = '#A89A7C'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+      });
+
+      // footer band
+      ctx.fillStyle = '#6E1D1D'; ctx.fillRect(px + 40, 958, pw - 80, 58);
+      ctx.fillStyle = '#8B2626'; ctx.fillRect(px + 40, 954, pw - 80, 58);
+      const foot = t('cardPlayAt') + ': bothklon.github.io/Paper-Oracle';
+      ctx.fillStyle = '#F4ECD8'; fitFont(ctx, foot, 400, 22, MITR, pw - 110); ctx.fillText(foot, W / 2, 991);
+      return cv.toDataURL('image/png');
+    }
+    ui.generateResultCard = generateResultCard;
+    ui.cardUrl = null;
 
     /** Brag text for the ending sheet (copied by the share button). */
     function shareText(s) {

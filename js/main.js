@@ -40,7 +40,7 @@
       if (window.__GAME_DATA__) {
         data = window.__GAME_DATA__;
       } else {
-        const res = await fetch('data/game_data.json');
+        const res = await fetch('data/game_data.json', { cache: 'no-cache' });
         data = await res.json();
       }
     } catch (e) {
@@ -83,14 +83,16 @@
     ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
     document.documentElement.lang = ui.lang;
-    store.del(LEGACY_PREFS);
 
     let state = null;
     let onTitle = true;
     let busy = false;
     let newSeal = null;
+    let freshTimer = null;
 
     const saveMeta = () => { meta.lang = ui.lang; meta.muted = ui.muted; store.set(META_KEY, meta); };
+    // Migrate old prefs into meta before dropping them, so lang/sound survive a close on the title.
+    if (safe(() => localStorage.getItem(LEGACY_PREFS), null) !== null) { saveMeta(); store.del(LEGACY_PREFS); }
 
     /**
      * Tutorial step (1-5) for the first visit of day 1, or 0. Derived from the
@@ -117,7 +119,7 @@
     function newRun() {
       store.del(SAVE_KEY);
       state = eng.newGame();
-      onTitle = false; newSeal = null;
+      onTitle = false; newSeal = null; ui.cardUrl = null;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
     }
@@ -143,12 +145,41 @@
       if (tutorialStep()) coachTimer = setTimeout(() => ui.renderCoach(tutorialStep()), 800);
     }
     let coachTimer = null;
+    // ---------- update notices ----------
+    const VERSION = data.config.gameVersion || '';
+    // brand-new players have nothing to compare against: start them on this version silently
+    if (!meta.seenVersion && !meta.hasSeenIntro && !Object.keys(meta.seals).length) { meta.seenVersion = VERSION; saveMeta(); }
+    if (data.whatsNew && meta.seenVersion !== VERSION) ui.whatsNew = true;
+    /** Ask the server which build is live; show the reload strip if it is not this one. */
+    let updateShown = false;
+    async function checkForUpdate() {
+      if (updateShown || !VERSION || location.protocol === 'file:') return;
+      try {
+        const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const v = (await res.json()).version;
+        if (v && v !== VERSION) { updateShown = true; ui.showUpdateBar(true); }
+      } catch (e) { /* offline or blocked: try again next time */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+    setInterval(checkForUpdate, 10 * 60 * 1000);
+    setTimeout(checkForUpdate, 3000);
+
     window.addEventListener('resize', () => { if (!onTitle) ui.renderCoach(tutorialStep()); });
 
     function morningNotes() {
       if (!state.morning.length) return;
-      const parts = state.morning.map((m) => (m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast')));
-      ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview'));
+      const parts = state.morning.map((m) => {
+        if (m.type === 'event') {
+          const ev = eng.events[m.eventId];
+          return ev ? ui.t('eventToast').replace('{name}', ui.L(ev.name)).replace('{desc}', ui.L(ev.desc)) : '';
+        }
+        if (m.type === 'extraCustomer') return ui.t('adsToast');
+        if (m.type === 'lookout') return m.spies > 0 ? ui.t('lookoutSpyToast').replace('{n}', m.spies) : ui.t('lookoutClearToast');
+        return m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast');
+      }).filter(Boolean);
+      if (!parts.length) return;
+      ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview' || (m.type === 'lookout' && m.spies > 0)));
     }
 
     const snap = () => ({ money: state.money, drama: state.drama, rep: state.rep });
@@ -159,19 +190,29 @@
       if (state.phase === 'bribe' || (state.ending === 'exposed' && state.phase === 'ended')) { audio.play('dramaAlert'); ui.fx.bumpHud('alarm'); }
       else if (state.drama - before.drama >= 10) ui.fx.bumpHud('alarm');
       else if (state.money !== before.money || state.rep !== before.rep) ui.fx.bumpHud('bump');
+      if (before.drama < 75 && state.drama >= 75 && state.phase !== 'ended' && state.phase !== 'bribe') ui.showToast(ui.t('dramaWarnToast'), true);
     }
 
     const actions = {
       lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
+      boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
       new() { newRun(); },
-      continue() { state = loadSave(); onTitle = !state; newSeal = null; },
+      continue() {
+        state = loadSave(); onTitle = !state; newSeal = null;
+        // refreshed mid-intro: show the comic again instead of skipping it
+        if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
+          state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;
+      },
       restart() { newRun(); },
       comicnext() { if (ui.comic && ui.comic < 4) { ui.comic += 1; audio.play('paperFlip'); } },
-      comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); audio.play('chime'); },
+      // draw() mounts the first customer with .enter and plays the chime itself
+      comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); },
       replayintro() { ui.help = false; ui.comic = 1; audio.play('paperFlip'); },
+      whatsnewok() { ui.whatsNew = false; meta.seenVersion = VERSION; saveMeta(); audio.play('paperFlip'); },
+      reload() { save(); location.reload(); },
       skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
       flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
@@ -180,8 +221,15 @@
         if (!eng.findClue(state, id)) return;
         audio.play('clueFound');
         ui.fx.confettiAt(b);
+        clearTimeout(freshTimer);
+        const vk = ui.visitKey;
         ui.local.fresh = id;
-        setTimeout(() => { if (ui.local.fresh === id) { ui.local.fresh = null; if (!onTitle) draw(); } }, 2600);
+        freshTimer = setTimeout(() => {
+          if (ui.visitKey === vk && ui.local.fresh === id) {
+            ui.local.fresh = null;
+            if (!onTitle) draw();
+          }
+        }, 2600);
       },
       read(b) {
         eng.chooseReading(state, b.dataset.type);
@@ -214,7 +262,23 @@
       buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { eng.openNextDay(state); morningNotes(); },
-      endless() { eng.continueEndless(state); newSeal = null; },
+      endless() { eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
+      async savecard() {
+        if (!state || state.phase !== 'ended') return;
+        ui.cardUrl = await ui.generateResultCard(state, meta);
+        audio.play('paperFlip');
+      },
+      async sharecard() {
+        if (!ui.cardUrl) return;
+        try {
+          const blob = await (await fetch(ui.cardUrl)).blob();
+          const file = new File([blob], 'karma-clinic-result.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: ui.t('title'), text: ui.shareText(state) });
+          }
+        } catch (err) { if (!err || err.name !== 'AbortError') console.warn(err); }
+      },
+      closecard() { ui.cardUrl = null; audio.play('paperFlip'); },
       async share(b) {
         const ok = await copyText(ui.shareText(state));
         audio.play(ok ? 'coin' : 'paperFlip');
@@ -224,7 +288,7 @@
           if (!btn) return;
           btn.textContent = ui.t(ok ? 'shareDone' : 'shareFail');
           btn.parentNode.classList.toggle('done', ok);
-          setTimeout(() => { if (btn.isConnected) { btn.textContent = ui.t('shareBtn'); btn.parentNode.classList.remove('done'); } }, 2400);
+          setTimeout(() => { if (btn.isConnected) { btn.textContent = ui.t('copyTextBtn'); btn.parentNode.classList.remove('done'); } }, 2400);
         }, 0);
       }
     };

@@ -1,0 +1,13 @@
+
+200 runs per strategy
+
+strategy    bankrupt    exposed     trueGuru    richScammer normal      
+honest      0%          0%          68%         0%          32%         
+reckless    0%          100%        0%          0%          0%          
+mixed       1%          33%         0%          0%          67%         
+tycoon      0%          0%          0%          64%         36%         
+gouger      35%         66%         0%          0%          0%          
+
+FLAGS:
+  - reckless → exposed 100%
+
