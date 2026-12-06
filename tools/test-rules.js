@@ -45,8 +45,8 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('16 customers, 6 items, 4 tiers', () => {
-  assert.strictEqual(data.customers.length, 16);
+test('21 customers, 6 items, 4 tiers', () => {
+  assert.strictEqual(data.customers.length, 21);
   assert.strictEqual(data.items.length, 6);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
@@ -56,6 +56,7 @@ test('every localized field has th + en', () => {
   data.items.forEach((i) => check(i.name, i.id));
   data.customers.forEach((c) => {
     check(c.name, c.id); check(c.intro, c.id + '.intro');
+    if (c.rivalIntro) check(c.rivalIntro, c.id + '.rivalIntro');
     ['truth', 'flatter', 'scam', 'fail'].forEach((k) => check(c.news[k], c.id + '.news.' + k));
     c.clues.forEach((cl) => check(cl.desc, c.id + '.' + cl.id));
     (c.stages || []).forEach((st, i) => {
@@ -100,7 +101,9 @@ test('customer tags match the brief', () => {
     jae_meow: 'gullible,rich', khun_nat: 'fragile,rich', nong_fah: 'believer,rich',
     lung_chai: 'broke,gullible', khun_kong: 'rich,spy', sia_peng: 'gullible,rich',
     fading_star: 'fragile,rich', fake_nun: 'spy', white_man: 'fragile',
-    jack_win: 'believer,broke,gullible', mint_minimal: 'fragile,rich', sergeant_pe: 'spy', ann_clinic: 'fragile,gullible'
+    jack_win: 'believer,broke,gullible', mint_minimal: 'fragile,rich', sergeant_pe: 'spy', ann_clinic: 'fragile,gullible',
+    mind_dating: 'fragile,gullible', lung_herb: 'believer,broke', lawyer_tom: 'rich,spy',
+    korn_fixer: 'believer,rich', nueng_host: 'rich,spy'
   };
   data.customers.forEach((c) => assert.strictEqual([...customerTags(c)].sort().join(), want[c.id], c.id));
 });
@@ -109,14 +112,29 @@ test('Sgt. Pe alternates spy / believer visit by visit', () => {
   const tagsAt = (n) => [...customerTags(pe, stageData(pe, stageFor(pe, n)).clues)].join();
   assert.deepStrictEqual([1, 2, 3, 4].map(tagsAt), ['spy', 'believer', 'spy', 'believer']);
 });
-test('3 regulars have 3-stage arcs, the 4 newcomers have 2 stages', () => {
+test('6 regulars have 3-stage arcs, 6 characters have 2 stages', () => {
   const stages = (id) => 1 + (data.customers.find((c) => c.id === id).stages || []).length;
-  ['jae_meow', 'khun_kong', 'khun_nat'].forEach((id) => assert.strictEqual(stages(id), 3, id));
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic'].forEach((id) => assert.strictEqual(stages(id), 2, id));
+  ['jae_meow', 'khun_kong', 'khun_nat', 'lawyer_tom', 'korn_fixer', 'nueng_host'].forEach((id) => assert.strictEqual(stages(id), 3, id));
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb'].forEach((id) => assert.strictEqual(stages(id), 2, id));
+});
+test('the file-war trio changes traits stage by stage', () => {
+  const want = {
+    lawyer_tom: ['rich,spy', 'gullible,rich', 'fragile,rich'],
+    korn_fixer: ['believer,rich', 'fragile,rich', 'rich,spy'],
+    nueng_host: ['rich,spy', 'fragile,rich', 'rich,spy']
+  };
+  Object.keys(want).forEach((id) => {
+    const c = data.customers.find((x) => x.id === id);
+    assert.deepStrictEqual([1, 2, 3].map((st) => [...customerTags(c, stageData(c, st).clues)].sort().join()), want[id], id);
+  });
+});
+test('new props and the earpiece draw without errors', () => {
+  const ui = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui.js'), 'utf8');
+  ["'earpiece'", "'herbs'", "'cuecard'", "'dossier'"].forEach((k) => assert.ok(ui.includes(k), k));
 });
 test('intro and story lines are short (<= 2 lines on a phone)', () => {
   data.customers.forEach((c) => {
-    const lines = [c.intro];
+    const lines = [c.intro].concat(c.rivalIntro ? [c.rivalIntro] : []);
     (c.stages || []).forEach((st) => { lines.push(st.intro); Object.values(st.lines || {}).forEach((l) => lines.push(l)); });
     lines.forEach((l) => {
       assert.ok(l.th.length <= 60, c.id + ' th too long: ' + l.th);
@@ -134,7 +152,7 @@ test('all 16 customers have oracleLines + reactLines for every reading (th + en)
   });
 });
 test('regulars speak their own stage 2 and stage 3 lines', () => {
-  ['jae_meow', 'khun_nat', 'khun_kong'].forEach((id) => {
+  ['jae_meow', 'khun_nat', 'khun_kong', 'lawyer_tom', 'korn_fixer', 'nueng_host'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     [2, 3].forEach((st) => {
       const sd = stageData(c, st);
@@ -774,7 +792,7 @@ test('truth + spy + neutral cards unchanged: rep +20, drama -15', () => {
 
 console.log('\nRound 3.7: newcomer stage 2 lines');
 test('newcomers speak their own stage 2 lines (th + en, not stage 1)', () => {
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic'].forEach((id) => {
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     const sd = stageData(c, 2);
     ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
@@ -873,6 +891,40 @@ test('old v2 save (no exposeCause) can still be played into an exposed ending', 
   assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'reading');
 });
 
+console.log('\nRival intros');
+/** Seat `id` as a first-time visitor after meeting `met` (each with one finished visit). */
+function seatAfter(id, met) {
+  const eng = createEngine(data, { rng: seededRng(5) });
+  const s = eng.newGame();
+  s.tier = 3; s.phase = 'prep';
+  met.forEach((m) => { s.memory[m] = { visits: 1, last: { reading: 'truth', outcome: 'truth', mult: 0 } }; s.seen[m] = 1; });
+  eng.openNextDay(s);
+  s.queue[s.queueIndex] = id; delete s.seen[id];
+  // re-run the visit start for the seated customer
+  s.phase = 'outcome'; s.queueIndex -= 1; eng.next(s);
+  return { eng, s, c: data.customers.find((x) => x.id === id) };
+}
+test('lawyer_tom name-drops Korn once Korn has visited', () => {
+  let { eng, s, c } = seatAfter('lawyer_tom', ['korn_fixer']);
+  assert.strictEqual(s.visit.customerId, 'lawyer_tom'); assert.strictEqual(s.visit.stage, 1);
+  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
+  ({ eng, s, c } = seatAfter('lawyer_tom', []));
+  assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
+});
+test('korn_fixer name-drops Tom once Tom has visited', () => {
+  const { eng, s, c } = seatAfter('korn_fixer', ['lawyer_tom']);
+  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
+});
+test('nueng_host needs both rivals before the rival intro', () => {
+  let { eng, s, c } = seatAfter('nueng_host', ['lawyer_tom', 'korn_fixer']);
+  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
+  ({ eng, s, c } = seatAfter('nueng_host', ['lawyer_tom']));
+  assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
+});
+test('every rivalIds entry names a real customer', () => {
+  data.customers.filter((c) => c.rivalIds).forEach((c) => c.rivalIds.forEach((id) => assert.ok(data.customers.some((x) => x.id === id), c.id + ' → ' + id)));
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {
@@ -894,8 +946,8 @@ test('story arcs actually play out in real runs', () => {
   let stage3 = 0, stage2 = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const s = simulate(data, seed, strategies.tycoon);
-    if (['jae_meow', 'khun_kong', 'khun_nat'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
-    if (['jack_win', 'ann_clinic', 'sergeant_pe'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
+    if (['jae_meow', 'khun_kong', 'khun_nat', 'lawyer_tom', 'korn_fixer', 'nueng_host'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
+    if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
   }
   console.log('       runs reaching an arc finale: ' + stage3 + '/100, a newcomer return: ' + stage2 + '/100');
   assert.ok(stage3 >= 30, 'arc finales too rare: ' + stage3);

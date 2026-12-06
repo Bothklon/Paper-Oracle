@@ -581,3 +581,8 @@ button { font: inherit; color: inherit; }
 #update[hidden] { display: none; }
 #update .update-btn { pointer-events: auto; min-height: 44px; width: 100%; max-width: 92cqw; transform: rotate(-.6deg); }
 .sheet .version { text-align: center; font-size: 0.8em; opacity: .6; }
+@container (max-height: 820px) {
+  .mood.has-risk { font-size: 0.68em; line-height: 1.05; white-space: normal; }
+  .mood.has-risk b { display: block; margin-right: 0; }
+  .mood.has-risk .risk { display: block; width: fit-content; margin: 0.1cqh auto 0; padding: 0 1cqw; line-height: 1.15; }
+}

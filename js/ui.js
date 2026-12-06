@@ -192,6 +192,7 @@
       if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
       if (k === 'radio') s += '<rect x="119" y="151" width="3" height="11" fill="#2B2B2B"/><rect x="116" y="160" width="14" height="24" fill="#2B2B2B"/><rect x="118" y="164" width="10" height="7" fill="#7C8FA6"/><circle cx="123" cy="177" r="2" fill="#C0504D"/>';
       if (k === 'nosetape') s += '<rect x="93" y="90" width="14" height="11" fill="#FBF7EE" stroke="#C9B88F" stroke-width="1.2"/><path d="M95 95.5 H105" stroke="#C9B88F" stroke-width="1"/>';
+      if (k === 'earpiece') s += '<ellipse cx="141" cy="91" rx="4.5" ry="5.5" fill="#231A14"/><circle cx="141" cy="91" r="2" fill="#C99A3B"/><path d="M141 96 Q146 108 138 118 Q134 128 136 142" stroke="#E5DEC9" stroke-width="2" stroke-dasharray="3 2" fill="none"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
     return s;
@@ -211,6 +212,9 @@
       case 'mirror': return '<path d="M50 204 L42 188" stroke="#8A6424" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="176" rx="13" ry="16" fill="#C99A3B"/>' +
         '<ellipse cx="38" cy="176" rx="9.5" ry="12.5" fill="#BFD6D9"/><path d="M32 172 L40 163" stroke="#FBF7EE" stroke-width="2"/>' +
         '<path d="' + blob(HAND_L[0], HAND_L[1] - 2, 9, 8, 8, 13, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'herbs': return '<g transform="rotate(-12 50 198)"><rect x="38" y="178" width="22" height="32" rx="4" fill="#9FC3C9"/><rect x="38" y="192" width="22" height="18" fill="#5A7A4C"/><rect x="44" y="172" width="10" height="6" fill="#231A14"/><path d="M56 184 Q70 172 64 196 Q58 192 56 184 Z" fill="#4A6B5D"/></g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 17, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'cuecard': return '<g transform="rotate(10 152 196)"><rect x="138" y="176" width="28" height="36" fill="#F4ECD8"/><rect x="138" y="176" width="28" height="9" fill="#8B2626"/><path d="M142 192 H162 M142 198 H158 M142 204 H160" stroke="#231A14" stroke-width="1.8"/></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 19, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'dossier': return '<g transform="rotate(-8 152 198)"><rect x="132" y="174" width="38" height="44" fill="#C9B082"/><rect x="136" y="170" width="32" height="6" fill="#F4ECD8"/><rect x="136" y="178" width="30" height="36" fill="#D9C298"/><rect x="140" y="186" width="22" height="8" fill="#8B2626"/><path d="M140 200 H162 M140 206 H158" stroke="#5A4A3C" stroke-width="1.6"/></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 23, 0.2) + '" fill="' + a.skin + '"/>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
       default: return '';
     }
@@ -719,7 +723,7 @@
       const scroll = !fresh && table.querySelector('.drawer') ? table.querySelector('.drawer').scrollLeft : 0;
       table.innerHTML = '<div class="upsell">' +
         (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + '">' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
-        '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood">' + mood + '</div></div>' +
+        '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood' + (mood.indexOf('class="risk') !== -1 ? ' has-risk' : '') + '">' + mood + '</div></div>' +
         '<div class="prices">' + priceBtn(1, 'price1') + priceBtn(2, 'price2') + priceBtn(4, 'price4') + '</div>' +
         '<div class="deal-row"><button class="btn gold bell-btn" data-act="deal"' + (loc.item && loc.mult ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('ringBell') + '</button>' +
         '<button class="btn wood" data-act="letgo">' + t('letGo') + '</button></div>' +

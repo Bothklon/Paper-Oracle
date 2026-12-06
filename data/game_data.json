@@ -2604,6 +2604,1254 @@
           "en": "You dare threaten even me... mind your words, mortal."
         }
       }
+    },
+    {
+      "id": "mind_dating",
+      "minTier": 1,
+      "category": "love",
+      "realFortune": "bad",
+      "name": {
+        "th": "น้องมายด์ ปัดขวาหาคู่",
+        "en": "Mind the Dating-App Regular"
+      },
+      "intro": {
+        "th": "คนคุยหายไปสามวันแล้วค่ะ เขาไม่ว่างหรือเทคะ?",
+        "en": "My situationship vanished 3 days ago. Busy or ghosting?"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F0C9AC",
+        "hair": "waves",
+        "hairColor": "#4A2E22",
+        "outfit": "dress",
+        "outfitColor": "#B57BA6",
+        "accent": "#F4ECD8",
+        "acc": [
+          "bracelet"
+        ],
+        "prop": "phone"
+      },
+      "clues": [
+        {
+          "id": "phone",
+          "x": 75,
+          "y": 61,
+          "tag": "gullible",
+          "desc": {
+            "th": "วอลเปเปอร์ไพ่ทาโรต์เต็มจอ",
+            "en": "Tarot wallpaper covers her lock screen"
+          }
+        },
+        {
+          "id": "eyes",
+          "x": 42,
+          "y": 27,
+          "tag": "fragile",
+          "desc": {
+            "th": "ตาบวม เพิ่งร้องไห้จากคนคุยเก่า",
+            "en": "Puffy eyes from being ghosted"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "น้องมายด์กดอัลฟอลคนคุยเก่าแล้ว เพื่อนคอมเมนต์ยินดีทั้งไอจี",
+          "en": "Mind unfollowed her situationship. Her friends cheered."
+        },
+        "flatter": {
+          "th": "น้องมายด์ทักซ้ำรอบที่ห้า 'อาจารย์บอกเขางานยุ่ง' ...โดนอ่านไม่ตอบ",
+          "en": "Mind texted a fifth time: 'Oracle said he's busy.' Left on read."
+        },
+        "scam": {
+          "th": "น้องมายด์พกตะกรุดแล้วปัดขวาเจอคนหล่อ รีวิวให้ห้าดาวรัวๆ",
+          "en": "Mind wore the charm and matched a hottie. Five-star review!"
+        },
+        "fail": {
+          "th": "น้องมายด์บ่นในกลุ่ม 'ของขลังแพงกว่าค่าสมาชิกแอปทั้งปี'",
+          "en": "Mind: 'That charm costs more than a year of dating premium.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ที่เขาไม่ตอบแชตไม่ใช่เพราะดวงชงครับ เขาตอบอีกสามคนอยู่",
+          "en": "He's not ghosting because of bad stars. He's texting three other people."
+        },
+        "flatter": {
+          "th": "เขากำลังแพ้ทางความน่ารักของคุณครับ เดี๋ยวรวบรวมความกล้าก็ทักมาเอง",
+          "en": "He's intimidated by your charm. He'll text once he finds his nerve."
+        },
+        "scare": {
+          "th": "มีเกณฑ์โดนเทซ้ำซ้อนสามงวดติด! ไม่ติดของกันนกคืนนี้ได้กินแห้วทั้งปีแน่!",
+          "en": "Three heartbreaks in a row incoming! Get protection or stay single all year!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "โอ๊ยอาจารย์! แรงกว่าโดนเทอีก แต่ก็จริงแหละ หนูเห็นเขาออนอยู่...",
+          "en": "Ouch, master! Worse than getting ghosted... though I did see him online."
+        },
+        "flatter": {
+          "th": "จริงนะคะอาจารย์! งั้นหนูลงสตอรี่รูปแมวอ่อยอีกสักรอบดีกว่า",
+          "en": "Really?! Then I'll post one more thirst-trap story with my cat!"
+        },
+        "scare": {
+          "th": "กรี๊ด อย่านะคะ! ปีนี้หนูโดนเทมาสี่คนแล้ว เอาของกันนกด่วนเลยอาจารย์!",
+          "en": "Nooo! Four guys already ghosted me this year! Give me the charm now!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "เจอคนใหม่ในแอปแล้วค่ะ แต่เพื่อนบอกธงแดงเต็มเลย",
+            "en": "Matched someone new, but my friends scream red flags."
+          },
+          "lines": {
+            "scam": {
+              "th": "ของขลังทำแฟนเก่าทักมาเฉย แต่หนูเจอคนใหม่แล้วค่ะ",
+              "en": "Your charm made my ex text back! But I met someone new."
+            },
+            "fail": {
+              "th": "คราวก่อนแพงไป หนูเอาเงินไปเติมแอปปัดขวาแทนค่ะ",
+              "en": "Too pricey last time. Bought premium swipes instead."
+            },
+            "truth": {
+              "th": "ตัดใจจากคนเก่าแล้วค่ะ รอบนี้ช่วยสแกนคนใหม่ที",
+              "en": "Moved on like you said. Please scan this new guy."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกเขาคิดถึง สรุปเขาเปิดตัวแฟนใหม่ค่ะ",
+              "en": "You said he missed me. He hard-launched a new girl."
+            },
+            "released": {
+              "th": "คราวก่อนขู่จนลบแอปไปสองวัน แล้วก็โหลดกลับมาค่ะ",
+              "en": "You scared me off the app for two days. Reinstalled."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "น้องมายด์เชื่อเพื่อนกับหมอดู ปัดซ้ายหนีธงแดงทันเวลา",
+              "en": "Mind listened to her friends and swiped left on the red flags."
+            },
+            "flatter": {
+              "th": "น้องมายด์ไปเดตกับธงแดง กลับมาตั้งกระทู้เตือนภัยยาวสามหน้า",
+              "en": "Mind went on the date anyway. Wrote a three-page warning thread."
+            },
+            "scam": {
+              "th": "น้องมายด์ห้อยตะกรุดไปเดต หนุ่มธงแดงสารภาพความจริงหมดเปลือก",
+              "en": "Mind wore the charm on her date. The guy confessed everything."
+            },
+            "fail": {
+              "th": "น้องมายด์โพสต์ 'หาแฟนยากแล้ว เจอหมอดูขายแพงยากกว่า'",
+              "en": "Mind: 'Dating is hard, but this oracle's prices are harder.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ธงแดงโบกขนาดนั้นไม่ต้องเปิดไพ่ครับ เชื่อเพื่อนเถอะก่อนเสียเวลาอีกปี",
+              "en": "With red flags that loud, skip the cards. Listen to your friends."
+            },
+            "flatter": {
+              "th": "คนมีเสน่ห์ก็มักเจอคนแอบเจ้าชู้ครับ แต่คุณเอาอยู่ เดี๋ยวเขาก็เชื่องเอง",
+              "en": "Charming people attract players. You can tame him easily."
+            },
+            "scare": {
+              "th": "เจ้ากรรมนายเวรแปลงร่างมาในแอปหาคู่แล้ว! ไม่รีบแก้เคล็ดได้เลี้ยงข้าวเขาฟรีแน่!",
+              "en": "Your karmic debt logged onto the dating app! Fix it or you're paying his bills!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮือออ พูดเหมือนเพื่อนหนูเป๊ะเลย งั้นหนูอันแมตช์ตอนนี้เลยก็ได้ค่ะ",
+              "en": "Ugh, you sound just like my friends. Fine, unmatching him now."
+            },
+            "flatter": {
+              "th": "ใช่เลยค่ะอาจารย์! หนูว่าเขาก็แค่แบดบอยนิดหน่อย เดี๋ยวหนูเปลี่ยนเขาเอง!",
+              "en": "Exactly! He's just a little bad-boy. I can fix him!"
+            },
+            "scare": {
+              "th": "ว้าย เมื่อกี้เขาก็เพิ่งชวนหารค่าบุฟเฟต์ทั้งที่ชวนหนูเอง! เอาของแก้ด่วน!",
+              "en": "Eek, he just asked to split the buffet he invited me to! Give me the fix!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lung_herb",
+      "minTier": 1,
+      "category": "health",
+      "realFortune": "neutral",
+      "name": {
+        "th": "ลุงศักดิ์ ต้มสมุนไพร",
+        "en": "Uncle Sak the Herb Brewer"
+      },
+      "intro": {
+        "th": "ในไลน์กลุ่มส่งสูตรต้มใบไม้มา กินแล้วหายปวดเข่าไหม?",
+        "en": "Group chat sent a wild leaf brew. Will it cure my knees?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#B78058",
+        "hair": "bald",
+        "hairColor": "#8A8580",
+        "outfit": "shirt",
+        "outfitColor": "#A89B7C",
+        "accent": "#4A6B5D",
+        "acc": [
+          "glasses",
+          "amulets"
+        ],
+        "prop": "herbs",
+        "pants": "#4A4540"
+      },
+      "clues": [
+        {
+          "id": "amulets",
+          "x": 50,
+          "y": 50,
+          "tag": "believer",
+          "desc": {
+            "th": "ห้อยพระเต็มคอ แถมเชื่อทุกสูตรในไลน์กลุ่ม",
+            "en": "Neck full of amulets, trusts every group-chat tip"
+          }
+        },
+        {
+          "id": "herbs",
+          "x": 24,
+          "y": 65,
+          "tag": "broke",
+          "desc": {
+            "th": "พกน้ำต้มใบไม้กรอกขวดพลาสติกเก่า",
+            "en": "Homemade leaf brew in a reused plastic bottle"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "ลุงศักดิ์เทน้ำต้มทิ้งแล้วไปหาหมอโรงพยาบาล เข่าดีขึ้นจริง",
+          "en": "Sak dumped the brew and saw a real doctor. Knees feel better."
+        },
+        "flatter": {
+          "th": "ลุงศักดิ์แจกน้ำต้มให้ทั้งซอย ชาวบ้านท้องเสียพร้อมกันสี่หลัง",
+          "en": "Sak shared his brew with the alley. Four houses got stomachaches."
+        },
+        "scam": {
+          "th": "ลุงศักดิ์ผสมน้ำมนต์กับยาหม่อง ยืนยันว่าเดินคล่องกว่าเดิมสิบปี",
+          "en": "Sak mixed holy water with balm. Swears he walks ten years younger."
+        },
+        "fail": {
+          "th": "ลุงศักดิ์บ่นในไลน์กลุ่ม 'น้ำมนต์แพงกว่าสมุนไพรหลังบ้านอีก'",
+          "en": "Sak in the group chat: 'Holy water costs more than backyard leaves.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ใบนั่นมันวัชพืชข้างรั้วครับลุง หยุดต้มแล้วไปคลินิกเถอะก่อนไตพัง",
+          "en": "That's a roadside weed, uncle. Stop boiling it and visit a clinic."
+        },
+        "flatter": {
+          "th": "ลุงเป็นสายธรรมชาติบำบัดตัวจริงครับ ร่างกายแข็งแรงกว่าวัยรุ่นอีก",
+          "en": "A true natural-healing pioneer, uncle. Stronger than half the kids."
+        },
+        "scare": {
+          "th": "เจ้าป่าเจ้าเขาหวงใบนั่นมาก! ขืนดื่มต่อคืนนี้ธาตุไฟเข้าแทรกปวดเข่าหนักแน่!",
+          "en": "The forest spirit guards that leaf! Drink more and your knees give out tonight!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อ้าวเหรออาจารย์! แต่ในไลน์กลุ่มเขาแนบรูปดอกไม้สวัสดีวันจันทร์มาด้วยนะ",
+          "en": "Really?! But the group chat attached a Good Monday flower picture!"
+        },
+        "flatter": {
+          "th": "ฮ่าๆ ใช่เลยอาจารย์! เดี๋ยวลุงกรอกใส่ขวดมาฝากตำหนักด้วยนะ",
+          "en": "Haha, right?! I'll bottle a batch for the shrine too!"
+        },
+        "scare": {
+          "th": "ตายแล้ว! ลุงซดไปสองแก้วแล้วด้วย อาจารย์มีน้ำมนต์ล้างพิษมั้ยครับ!",
+          "en": "Oh no! I already drank two cups! Got any detox holy water?!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "เพื่อนส่งคลิปน้ำด่างผสมเกลือมาอีกแล้ว ลองดีไหม?",
+            "en": "Friends sent another miracle salt-water clip. Worth it?"
+          },
+          "lines": {
+            "scam": {
+              "th": "น้ำมนต์ดีมาก ลุงเอาไปต้มรวมกับสมุนไพรเลย!",
+              "en": "Loved your holy water! I boiled my herbs right in it!"
+            },
+            "fail": {
+              "th": "คราวก่อนแพงไป ลุงเลยต้มใบไม้หลังบ้านแทน",
+              "en": "Too pricey last time. Boiled backyard leaves instead."
+            },
+            "truth": {
+              "th": "ไปหาหมอแล้ว แต่ไลน์กลุ่มมันส่งสูตรใหม่มาอีก",
+              "en": "Saw a doctor like you said. Then the group sent more."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกกินได้ ลุงวิ่งเข้าห้องน้ำทั้งคืนเลย!",
+              "en": "You said it's fine! I lived in the bathroom all night!"
+            },
+            "released": {
+              "th": "คราวก่อนทักแรงจนลุงเททิ้งหมดหม้อเลยครับ",
+              "en": "You spooked me into dumping the whole pot out."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ลุงศักดิ์กดปิดแจ้งเตือนไลน์กลุ่ม หันมาออกกำลังกายหน้าบ้านแทน",
+              "en": "Sak muted the group chat and started morning stretches instead."
+            },
+            "flatter": {
+              "th": "ลุงศักดิ์ดื่มน้ำเกลือตามคลิป ความดันพุ่งจนลูกหลานต้องหามส่งหมอ",
+              "en": "Sak drank the salty brew. Blood pressure spiked straight to the ER."
+            },
+            "scam": {
+              "th": "ลุงศักดิ์แชร์รูปของขลังเข้าไลน์กลุ่มสวัสดีวันอังคาร คนถามหากันตรึม",
+              "en": "Sak shared the charm in the Tuesday-greeting chat. Inquiries flooded in."
+            },
+            "fail": {
+              "th": "ลุงศักดิ์ส่งสติกเกอร์ไหว้ 'ของดีแต่เบี้ยคนชราไม่พอครับ'",
+              "en": "Sak sent a polite sticker: 'Nice charm, but my pension won't cover it.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "น้ำเปล่าสะอาดๆ ดีที่สุดครับลุง กดออกจากไลน์กลุ่มนั้นได้แล้ว",
+              "en": "Plain clean water beats all of it, uncle. Leave that group chat."
+            },
+            "flatter": {
+              "th": "ลุงขยันดูแลสุขภาพขนาดนี้ อายุยืนร้อยปีแน่นอนครับ สุดยอดจริงๆ",
+              "en": "With this much health hustle, you'll easily live to a hundred."
+            },
+            "scare": {
+              "th": "ธาตุน้ำในตัวลุงกำลังแปรปรวนหนัก! ไม่รีบปรับสมดุลเดี๋ยวหน้ามืดกลางตลาดนะ!",
+              "en": "Your body's water element is crashing! Balance it now or faint at the market!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เออจริงของอาจารย์ กลุ่มนั้นวันๆ ส่งแต่รูปดอกไม้กับข่าวปลอม",
+              "en": "Fair point. That chat is nothing but flower graphics and hoaxes."
+            },
+            "flatter": {
+              "th": "สาธุ! เดี๋ยวลุงแชร์พิกัดตำหนักเข้ากลุ่มสวัสดีวันพุธให้เลยนะ",
+              "en": "Blessed! I'll post your shrine in the Happy Wednesday chat!"
+            },
+            "scare": {
+              "th": "เห้ย เมื่อเช้าลุงก็เพิ่งวิงเวียนตอนลุกจากเตียง! ขอของปรับธาตุด่วนเลย!",
+              "en": "Hey, I DID feel dizzy getting up today! Give me the balance charm fast!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lawyer_tom",
+      "minTier": 2,
+      "category": "money",
+      "realFortune": "bad",
+      "regular": true,
+      "rivalIds": [
+        "korn_fixer"
+      ],
+      "name": {
+        "th": "ทนายต้อม สายเปิดแฟ้ม",
+        "en": "Lawyer Tom, File Opener"
+      },
+      "intro": {
+        "th": "ผมหอบแฟ้มมาสืบเส้นทางเงินครับ... ร้านนี้มีนอมินีไหม?",
+        "en": "Checking money trails today... any nominee companies here?"
+      },
+      "rivalIntro": {
+        "th": "เห็นรถตู้พี่กรแวะมาร้านนี้! ผมขอสืบเส้นทางเงินหน่อย",
+        "en": "Saw Korn's van stop here! Let me check your money trail."
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#DFB28E",
+        "hair": "slick",
+        "hairColor": "#1C1815",
+        "outfit": "suit",
+        "outfitColor": "#273A54",
+        "accent": "#C99A3B",
+        "acc": [
+          "watch",
+          "mic"
+        ],
+        "prop": "dossier"
+      },
+      "clues": [
+        {
+          "id": "mic",
+          "x": 40,
+          "y": 50,
+          "tag": "spy",
+          "desc": {
+            "th": "พกแฟ้มหลักฐานพร้อมไมค์อัดเสียงเตรียมยื่นสอบ!",
+            "en": "Evidence dossier and hidden mic ready for investigators!"
+          }
+        },
+        {
+          "id": "watch",
+          "x": 24,
+          "y": 60,
+          "tag": "rich",
+          "desc": {
+            "th": "นาฬิกาหรูกับสูทสั่งตัดเนี้ยบกริบ",
+            "en": "Luxury watch and razor-sharp tailored suit"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "ทนายต้อมโพสต์ 'เช็กแล้ว ตำหนักนี้ไม่มีนอมินี แค่หมอดูปากดีเฉยๆ'",
+          "en": "Tom posted: 'Checked them. No nominees, just a blunt oracle.'"
+        },
+        "flatter": {
+          "th": "ทนายต้อมโพสต์ 'หมอดูปากหวานดี แต่ผมจดชื่อบริษัทจัดซื้อไว้แล้วนะ'",
+          "en": "Tom posted: 'Sweet talker, but I'm still checking your suppliers.'"
+        },
+        "scam": {
+          "th": "ทนายต้อมหอบใบเสร็จของขลังยื่นดีเอสไอ! 'เข้าข่ายต้มตุ๋นเต็มๆ!'",
+          "en": "Tom handed your charm receipt to investigators! 'Clear scam!'"
+        },
+        "fail": {
+          "th": "ทนายต้อมโพสต์ขู่ 'ตั้งราคาแบบนี้ ระวังผมหอบแฟ้มไปยื่นสอบนะ'",
+          "en": "Tom warned: 'Keep pricing like that and I'll file a dossier.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ตำหนักผมมีแค่โต๊ะพับกับน้ำกรองครับ ไม่มีนอมินีให้ยื่นสอบหรอก",
+          "en": "Just a folding table and filtered water here. No nominees to report."
+        },
+        "flatter": {
+          "th": "ทนายสายตรวจสอบตัวจริงครับ คดีใหญ่แค่ไหนพี่ก็ขุดเจอหมดทุกเส้นทางเงิน!",
+          "en": "A true watchdog lawyer! No financial trail can hide from you."
+        },
+        "scare": {
+          "th": "ดวงพี่กำลังมีเจ้ากรรมนายเวรในแฟ้มเก่าตามทวง! ต้องบูชาของกันคดีตีกลับ!",
+          "en": "Old case files are coming back to bite you! Buy protection before they hit!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "หึ... สะอาดจริงก็ดีไป งั้นผมเอาเวลาไปขุดมูลนิธิฝั่งโน้นต่อละกัน!",
+          "en": "Heh... clean is good. I'll go dig into that rival foundation instead!"
+        },
+        "flatter": {
+          "th": "แน่นอนครับ! หลักฐานสิบบริษัทอยู่ในแฟ้มผมหมดแล้ว เดี๋ยวรอดูข่าวค่ำเลย",
+          "en": "Of course! Ten shell companies right in my folder. Watch the evening news."
+        },
+        "scare": {
+          "th": "อ๋อ... ขู่ขายของผมเหรออาจารย์? เดี๋ยวผมเพิ่มชื่อตำหนักนี้ลงแฟ้มด้วยเลย!",
+          "en": "Oh... scare-selling ME? I'm adding this shrine straight into my dossier!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "เปิดหน้าแฉสายบวกไปแล้ว แต่โดนฟ้องสวน รอดไหมครับ?",
+            "en": "Exposed the fixer, now I'm getting counter-sued. Safe?"
+          },
+          "clues": [
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูยังอยู่ แต่ใบหน้าเริ่มตึงเครียด",
+                "en": "Still wears the luxury watch, face looking tense"
+              }
+            },
+            {
+              "id": "dossier",
+              "x": 76,
+              "y": 64,
+              "tag": "gullible",
+              "desc": {
+                "th": "กำแฟ้มคำร้องยกฟ้องแน่นจนมือสั่น",
+                "en": "Grips his court-dismissal petition with shaky hands"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "เก็บของขลังเป็นหลักฐานแล้ว... แต่ตอนนี้โดนฟ้องสวน!",
+              "en": "Kept your charm as evidence... now I'm counter-sued!"
+            },
+            "fail": {
+              "th": "คราวก่อนแพงไป แต่ตอนนี้ขอฤกษ์ยื่นศาลด่วนครับ",
+              "en": "Too pricey before. Need a lucky court date now."
+            },
+            "truth": {
+              "th": "คราวก่อนอาจารย์ตรงดี รอบนี้ผมเปิดศึกใหญ่ ช่วยดูที",
+              "en": "You were straight before. Big battle now — read me."
+            },
+            "flatter": {
+              "th": "อาจารย์อวยว่าขุดเก่ง ตอนนี้โดนฟ้องหมิ่นกลับมาแล้ว!",
+              "en": "You praised my digging — now they sued me back!"
+            },
+            "released": {
+              "th": "คราวก่อนไม่กล้าขายผม วันนี้ผมมาถามเรื่องคดีสวนครับ",
+              "en": "Didn't dare sell to me. Today it's about countersuits."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ทนายต้อมเดินหน้ายื่นศาลตามขั้นตอน พักโพสต์แซะไปสองวัน",
+              "en": "Tom filed quietly at court and paused social media jabs for two days."
+            },
+            "flatter": {
+              "th": "ทนายต้อมเปิดชื่อเพิ่มอีกสิบบริษัท ฝั่งสายบวกสวนกลับทันที!",
+              "en": "Tom named ten more companies. The fixer fired back immediately!"
+            },
+            "scam": {
+              "th": "ทนายต้อมแอบพกของขลังขึ้นบันไดศาล นักข่าวซูมถามกันให้ควั่ก",
+              "en": "Tom's lucky charm peeked out on the courthouse steps. Press went wild."
+            },
+            "fail": {
+              "th": "ทนายต้อมบ่น 'ค่าของขลังแพงกว่าค่าธรรมเนียมศาลอีกอาจารย์!'",
+              "en": "Tom complained: 'Your charms cost more than court filing fees!'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ยื่นหลักฐานตามกระบวนการไปครับ แต่อย่าลืมเคลียร์คดีเก่าหลังบ้านตัวเองด้วย",
+              "en": "File your evidence cleanly, just don't forget the old cases behind you."
+            },
+            "flatter": {
+              "th": "ดวงนักสู้เพื่อประชาชนจับมากครับ หมายฟ้องพวกนั้นทำอะไรพี่ไม่ได้หรอก",
+              "en": "People's champion aura! Those defamation suits won't scratch you."
+            },
+            "scare": {
+              "th": "มีเกณฑ์คดีเก่านับโทษซ้อนคดีใหม่! ไม่แก้เคล็ดคืนนี้หมายเรียกมาเคาะประตูแน่!",
+              "en": "Old cases and new suits are stacking up! Fix it tonight or a summons knocks!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "อุ๊ย... อย่าเพิ่งทักเรื่องหลังบ้านสิอาจารย์ เอาคดีนี้ให้จบก่อน!",
+              "en": "Oof... don't bring up my backlog, master! Let's finish this fight first!"
+            },
+            "flatter": {
+              "th": "ใช่ครับ! ฟ้องปิดปากทำอะไรผมไม่ได้ เดี๋ยวพรุ่งนี้ผมหอบแฟ้มไปยื่นเพิ่ม!",
+              "en": "Exactly! SLAPP suits can't stop me. Filing another stack tomorrow!"
+            },
+            "scare": {
+              "th": "เฮ้ย อย่าแช่งนับโทษต่อดิอาจารย์! จัดของแก้ดวงคดีมาด่วนเลย!",
+              "en": "Hey, don't jinx consecutive sentences! Give me the court-luck charm now!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "ทนายฝั่งโน้นดันมาถ่ายรูปคู่ผมเฉย ศึกนี้จะจบยังไง?",
+            "en": "His lawyer just took a friendly selfie with me. Who wins?"
+          },
+          "clues": [
+            {
+              "id": "eyes",
+              "x": 50,
+              "y": 27,
+              "tag": "fragile",
+              "desc": {
+                "th": "ขอบตาคล้ำ สับสนกับดราม่าหลายหน้า",
+                "en": "Dark circles, worn out by fighting on every front"
+              }
+            },
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูเรือนเดิม แต่ถอดเนกไทคลายเครียด",
+                "en": "Same luxury watch, tie loosened from stress"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังคราวก่อนช่วยเรียกกระแสดี แต่ศึกนี้ยังยาวครับ",
+              "en": "Your charm kept me trending, but this fight drags on."
+            },
+            "fail": {
+              "th": "ผมไม่ซื้อของขลังหรอก แค่แวะมาถามตอนจบศึกนี้",
+              "en": "Skip the charms. Just tell me how this feud ends."
+            },
+            "truth": {
+              "th": "อาจารย์ทักแม่นมาสองรอบ รอบนี้ขอคำสรุปตรงๆ เลย",
+              "en": "Spot-on twice. Give me the final verdict straight."
+            },
+            "flatter": {
+              "th": "คราวก่อนอวยผมซะมั่น ตอนนี้ชาวเน็ตงงไปหมดแล้วครับ",
+              "en": "You hyped me up, now even netizens are confused."
+            },
+            "released": {
+              "th": "คราวก่อนขู่จนผมเช็กสำนวนทั้งคืน วันนี้มาถามอีกรอบ",
+              "en": "Your scare had me reading briefs all night. Back again."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ทนายต้อมพักดราม่าโซเชียล ปล่อยให้ศาลกับดีเอสไอว่ากันตามพยานหลักฐาน",
+              "en": "Tom paused social drama to let courts and investigators decide."
+            },
+            "flatter": {
+              "th": "ทนายต้อมโพสต์แซวทนายฝั่งตรงข้ามกลางดึก ชาวเน็ตปูเสื่อรอดูภาคต่อ",
+              "en": "Tom teased the rival lawyer at midnight. Netizens grabbed popcorn."
+            },
+            "scam": {
+              "th": "ทนายต้อมอวดของขลังลงเฟซบุ๊ก 'สายมูก็ต้องมี หลักฐานก็ต้องแน่น!'",
+              "en": "Tom posted the charm: 'Strong evidence AND strong blessings!'"
+            },
+            "fail": {
+              "th": "ทนายต้อมรีวิว 'ไปสู้ในศาลยังง่ายกว่าต่อรองราคาตำหนักนี้'",
+              "en": "Tom: 'Arguing in court is easier than haggling at this shrine.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "วงการทนายเขาก็เพื่อนกันหมดแหละครับ สุดท้ายวัดกันที่หลักฐานในศาล ไม่ใช่หน้าฟีด",
+              "en": "Lawyers are all buddies off-camera. Evidence wins in court, not Facebook posts."
+            },
+            "flatter": {
+              "th": "ไม่ว่าผลจะออกมายังไง ชื่อทนายต้อมก็ครองหน้าฟีดทั้งประเทศไปแล้วครับ!",
+              "en": "No matter the verdict, your name owns every news feed in the country!"
+            },
+            "scare": {
+              "th": "ระวังโดนพลิกลิ้นกลางศาล! ไม่บูชาของล็อกคำให้การไว้เดี๋ยวคดีพลิกนาทีสุดท้าย!",
+              "en": "Watch out for a courtroom twist! Lock your luck now or lose at the buzzer!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ เออจริง เจอหน้ากันก็ยังทักทายกันดีอยู่เลย ขอบคุณครับอาจารย์",
+              "en": "Haha, true. We still say hi in person. Fair enough, master."
+            },
+            "flatter": {
+              "th": "มันต้องอย่างนั้นครับอาจารย์! เดี๋ยวผมไปโพสต์แซวทนายฝั่งโน้นต่อแป๊บ",
+              "en": "That's the spirit! Excuse me while I post another cheeky reply."
+            },
+            "scare": {
+              "th": "เห้ย ไม่ยอมพลิกนาทีสุดท้ายนะอาจารย์! จัดชิ้นแรงสุดมาล็อกดวงเลย!",
+              "en": "No buzzer-beater upsets! Give me your strongest charm to lock this in!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "korn_fixer",
+      "minTier": 2,
+      "category": "luck",
+      "realFortune": "neutral",
+      "regular": true,
+      "rivalIds": [
+        "lawyer_tom"
+      ],
+      "name": {
+        "th": "พี่กร สายบวกหอบใบเสร็จ",
+        "en": "Korn, Receipt-Hauling Fixer"
+      },
+      "intro": {
+        "th": "อยู่ดีๆ โดนทนายสูทหรูเปิดเรื่องใบเสร็จ ผมจะรอดไหม?",
+        "en": "Suit lawyer just exposed my receipts. Will I survive this?"
+      },
+      "rivalIntro": {
+        "th": "ได้ข่าวทนายต้อมเพิ่งมาร้านนี้! ผมโดนเขาเปิดจะรอดไหม?",
+        "en": "Heard Tom was just here! He exposed me — am I safe?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#C69169",
+        "hair": "short",
+        "hairColor": "#1A1512",
+        "outfit": "polo",
+        "outfitColor": "#252424",
+        "accent": "#C99A3B",
+        "acc": [
+          "amulets",
+          "watch"
+        ],
+        "prop": "dossier",
+        "pants": "#2A2B2E"
+      },
+      "clues": [
+        {
+          "id": "amulets",
+          "x": 50,
+          "y": 50,
+          "tag": "believer",
+          "desc": {
+            "th": "ห้อยพระเครื่องเต็มใต้เสื้อโปโลสีดำ",
+            "en": "Sacred amulets tucked under his black polo"
+          }
+        },
+        {
+          "id": "watch",
+          "x": 24,
+          "y": 60,
+          "tag": "rich",
+          "desc": {
+            "th": "นาฬิกาสปอร์ตหรูกับแฟ้มใบเสร็จหนาปึ้ก",
+            "en": "Luxury sports watch and a thick binder of receipts"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "พี่กรตั้งโต๊ะกางใบเสร็จทีละใบตามคำแนะนำ แฟนคลับส่งกำลังใจเพียบ",
+          "en": "Korn laid out every receipt as advised. Supporters cheered him on."
+        },
+        "flatter": {
+          "th": "พี่กรไลฟ์เดือดโต้กลับสองชั่วโมง ชาวเน็ตจับผิดเอกสารเพิ่มอีกชุด",
+          "en": "Korn vented live for two hours. Netizens spotted more paper quirks."
+        },
+        "scam": {
+          "th": "พี่กรพกของขลังหอบเอกสารเข้าชี้แจง นักข่าวถามยี่ห้อยันต์กันทั้งแถว",
+          "en": "Korn brought your charm to the briefing. Reporters asked where he got it."
+        },
+        "fail": {
+          "th": "พี่กรแซวขำๆ 'จัดซื้ออุปกรณ์ยังไม่แพงเท่าของขลังตำหนักนี้เลยครับ'",
+          "en": "Korn joked: 'Even our equipment bills cost less than this shrine.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ถ้าบิลทุกใบโปร่งใสก็กางให้ดูตรงๆ เลยครับ ไม่ต้องใส่อารมณ์เดี๋ยวเข้าทางเขา",
+          "en": "If the receipts are clean, lay them out calmly. Losing your cool plays into his hands."
+        },
+        "flatter": {
+          "th": "พี่ช่วยชาวบ้านมาตั้งเยอะครับ บารมีคนดีคุ้มหัว ใครก็มาล้มพี่ไม่ได้หรอก",
+          "en": "You've helped so many people, bro. Good karma shields you from any attack."
+        },
+        "scare": {
+          "th": "มีเกณฑ์เอกสารหลุดซ้ำสอง! ไม่รีบแก้เคล็ดคืนนี้ทัวร์ลงหน้ามูลนิธิแน่!",
+          "en": "Another document leak is coming! Fix it tonight or backlash hits your door!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "จริงครับอาจารย์ เดี๋ยวผมใจเย็นๆ แล้วกางใบเสร็จให้ดูทีละแผ่นเลย!",
+          "en": "True, master. I'll stay cool and show every single receipt one by one!"
+        },
+        "flatter": {
+          "th": "ฟังแล้วมีแรงสู้เลยครับ! ผมบริสุทธิ์ใจ เดี๋ยวหอบหลักฐานไปชนถึงที่!",
+          "en": "That fired me up! My conscience is clear — bringing my files straight in!"
+        },
+        "scare": {
+          "th": "เฮ้ย เมื่อเช้าก็มีคนปล่อยเอกสารหลุดจริงๆ ด้วย! จัดของกันข่าวหลุดด่วนครับ!",
+          "en": "Hey, a document DID leak this morning! Give me an anti-leak charm now!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "หอบลังเอกสารไปชี้แจงทั้งวัน เหนื่อยมาก ดวงผมชงไหม?",
+            "en": "Hauled document boxes all day. Is my luck cursed lately?"
+          },
+          "clues": [
+            {
+              "id": "eyes",
+              "x": 50,
+              "y": 27,
+              "tag": "fragile",
+              "desc": {
+                "th": "ตาแดง อดนอนคัดใบเสร็จกับทีมงานทั้งคืน",
+                "en": "Red eyes from sorting receipts with his crew all night"
+              }
+            },
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูเปื้อนฝุ่นกล่องเอกสาร",
+                "en": "Luxury watch dusted from hauling archive boxes"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังคราวก่อนอุ่นใจดี แต่เอกสารยังต้องชี้แจงอีก!",
+              "en": "Your charm calmed me, but more audits just arrived!"
+            },
+            "fail": {
+              "th": "คราวก่อนราคาแรงไป วันนี้ผมเหนื่อยมาก ขอดูดวงพอ",
+              "en": "Too pricey before. Just exhausted — read my luck."
+            },
+            "truth": {
+              "th": "ใจเย็นตามที่บอกแล้วครับ แต่งานเอกสารล้นมือเลย",
+              "en": "Stayed calm like you said, now buried in paperwork."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกไม่มีใครล้มได้ ตอนนี้ผมโดนเรียกสอบเพิ่ม!",
+              "en": "You said untouchable — now they asked for more files!"
+            },
+            "released": {
+              "th": "คราวก่อนทักเรื่องเอกสารหลุด ผมเช็กไฟล์ทั้งคืนเลย",
+              "en": "Your leak warning had me checking files all night."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่กรปล่อยให้ทนายส่วนตัวจัดการเอกสาร ส่วนตัวเองพักเบรกหนึ่งวัน",
+              "en": "Korn let his lawyer handle the paperwork and finally took a rest."
+            },
+            "flatter": {
+              "th": "พี่กรบุกยื่นเอกสารเพิ่มแบบไม่ได้นัดหมาย เจ้าหน้าที่รับแฟ้มแทบไม่ทัน",
+              "en": "Korn showed up unannounced with extra binders. Staff barely kept up."
+            },
+            "scam": {
+              "th": "พี่กรวางของขลังทับลังเอกสาร แฟนคลับแห่คอมเมนต์ 'สู้ๆ นะพี่!'",
+              "en": "Korn placed the charm atop his file boxes. Fans spammed hearts!"
+            },
+            "fail": {
+              "th": "พี่กรบ่นขำๆ 'เคลียร์บิลจัดซื้อเสร็จ เจอบิลหมอดูเข้าไปมึนกว่าเดิม'",
+              "en": "Korn joked: 'Cleared my audit, then got dizzy from this oracle's prices.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ไม่ได้ดวงชงครับพี่ แค่ช่วงนี้เจ้าภาพใหญ่จับตาอยู่ ให้ทนายพี่ช่วยคุยจะเซฟกว่า",
+              "en": "Not cursed, bro. Big eyes are watching — let your lawyer do the talking."
+            },
+            "flatter": {
+              "th": "ทองแท้ไม่กลัวไฟครับพี่ ยิ่งเขาขุด ชาวบ้านยิ่งเห็นความทุ่มเทของพี่ชัดขึ้น!",
+              "en": "Real gold fears no fire! The more they dig, the brighter you shine!"
+            },
+            "scare": {
+              "th": "ระวังคนใกล้ตัวหลุดปากทำเสียรูปคดี! ต้องพกของปิดปากดราม่าไว้ด่วน!",
+              "en": "An insider's about to slip up! Get a drama-stopper charm before it blows!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เออจริงครับ เดี๋ยวให้ทนายผมช่วยดู... เอ๊ะ แต่เมื่อวานเขาดันไปถ่ายรูปคู่ฝั่งโน้น!",
+              "en": "Good call, I'll let my lawyer handle it... wait, he just took a selfie with Tom!"
+            },
+            "flatter": {
+              "th": "ใช่เลยครับอาจารย์! เดี๋ยวผมหอบลังเอกสารไปยื่นเพิ่มให้ดูความบริสุทธิ์ใจ!",
+              "en": "Exactly! Hauling two more boxes over to prove my innocence right now!"
+            },
+            "scare": {
+              "th": "เห้ย อย่าให้ใครหลุดปากเพิ่มนะอาจารย์! จัดของกันดราม่ามาด่วนเลย!",
+              "en": "Don't let anyone slip up now! Give me that drama-stopper fast!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "เรื่องผมซาแล้ว... ขอลองเช็กตำหนักนี้หน่อยได้ไหมครับ",
+            "en": "My drama cooled down... mind if I inspect this shrine?"
+          },
+          "clues": [
+            {
+              "id": "mic",
+              "x": 40,
+              "y": 50,
+              "tag": "spy",
+              "desc": {
+                "th": "กลับมาสวมบทสายบวก! หนีบไมค์ต่อตรงทีมงาน!",
+                "en": "Back in fixer mode! Mic wired straight to his crew!"
+              }
+            },
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูพร้อมรถตู้ทีมงานจอดรอหน้าซอย",
+                "en": "Luxury watch, with his crew van idling outside"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "เคลียร์เรื่องตัวเองเสร็จแล้ว วันนี้ขอเช็กบิลตำหนักนี้บ้าง",
+              "en": "Cleared my own mess. Time to inspect this shrine."
+            },
+            "fail": {
+              "th": "คราวก่อนขายแพงจนผมจำได้ วันนี้ทีมงานมาด้วยนะครับ",
+              "en": "Still remember those prices. Brought my crew today."
+            },
+            "truth": {
+              "th": "สองรอบอาจารย์ให้สติดีมาก วันนี้แวะมาเช็กรอบสุดท้าย",
+              "en": "Great advice twice. Stopping by for one final check."
+            },
+            "flatter": {
+              "th": "อาจารย์อวยผมมาสองรอบ วันนี้ผมพาทีมงานมาฟังด้วยนะ",
+              "en": "Two rounds of hype. Brought my crew to listen today."
+            },
+            "released": {
+              "th": "คราวก่อนขู่ผมซะตกใจ วันนี้ผมมาพร้อมทีมงานนะครับ",
+              "en": "Spooked me last time. Came with my whole crew today."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่กรไลฟ์หน้าซอย 'เช็กแล้ว ตำหนักนี้พูดตรง ไม่ต้มชาวบ้าน ผ่านครับ!'",
+              "en": "Korn went live: 'Checked them out. Honest readings, no scams. Approved!'"
+            },
+            "flatter": {
+              "th": "พี่กรโพสต์ 'หมอดูปากหวานไม่เปลี่ยน แต่ทีมงานผมยังจับตาอยู่นะ'",
+              "en": "Korn posted: 'Still a smooth talker. My crew's watching.'"
+            },
+            "scam": {
+              "th": "พี่กรพาทีมงานบุกปิดไลฟ์! 'ขายของขลังใส่ผมเองเลยเหรอ ส่งตำรวจครับ!'",
+              "en": "Korn busted the stall live! 'Tried scamming ME? Police notified!'"
+            },
+            "fail": {
+              "th": "พี่กรโพสต์เตือน 'ราคาของขลังแรงเกินเบอร์ ฝากตรวจสอบด้วยครับ'",
+              "en": "Korn warned: 'Charm prices are wild. Someone audit this place.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เชิญตรวจได้เต็มที่ครับพี่ ตำหนักผมทักตรง มีใบเสร็จชัดเจน ไม่มีนอมินีครับ",
+              "en": "Inspect away, bro. Straight readings, clean receipts, zero nominees."
+            },
+            "flatter": {
+              "th": "พี่กรกลับมาฟิตเต็มร้อยแล้วครับ ซอยนี้ปลอดภัยแน่นอนเพราะมีพี่ดูแล!",
+              "en": "Back at 100%, Korn! This alley is safe with you on patrol!"
+            },
+            "scare": {
+              "th": "จบศึกเก่าแต่ศัตรูใหม่กำลังจ้องรถตู้พี่อยู่! ต้องบูชาของกันคุณไสยชุดใหญ่!",
+              "en": "Old feud's over, new enemies eye your van! Buy my full anti-hex kit!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ แซวเรื่องใบเสร็จด้วยนะอาจารย์! โอเค ของจริงแบบนี้ผมช่วยโปรโมตให้!",
+              "en": "Haha, teasing my receipts too! Alright, legit shops get my shoutout!"
+            },
+            "flatter": {
+              "th": "ขอบคุณครับอาจารย์ แต่คำชมใช้แทนใบเสร็จไม่ได้นะ ผมขอเช็กตามกติกา",
+              "en": "Thanks, master, but compliments don't beat receipts. Checking by the book."
+            },
+            "scare": {
+              "th": "อ๋อ... ขู่ขายของผมต่อหน้าทีมงานเลยเหรอครับ? เดี๋ยวเชิญตำรวจมารับฟังด้วยนะ!",
+              "en": "Scare-selling me in front of my crew?! Inviting the police inside right now!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nueng_host",
+      "minTier": 3,
+      "category": "fame",
+      "realFortune": "neutral",
+      "regular": true,
+      "rivalIds": [
+        "lawyer_tom",
+        "korn_fixer"
+      ],
+      "name": {
+        "th": "พี่หนึ่ง โหนทุกเรื่อง",
+        "en": "Nueng, Noon-Show Host"
+      },
+      "intro": {
+        "th": "อุ๊ย! ตำหนักนี้กำลังเป็นข่าว เดี๋ยวคุยกันหน่อยสิ",
+        "en": "Ooh! Heard this shrine's in the news. Let's talk."
+      },
+      "rivalIntro": {
+        "th": "อุ๊ย! ทั้งสายสูททั้งสายบวกแวะมาร้านนี้หมดเลยเหรอ?",
+        "en": "Ooh! Both the suit lawyer AND the fixer visited here?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#E6BE9A",
+        "hair": "slick",
+        "hairColor": "#2B231E",
+        "outfit": "suit",
+        "outfitColor": "#2E3545",
+        "accent": "#8B2626",
+        "acc": [
+          "earpiece",
+          "watch"
+        ],
+        "prop": "cuecard"
+      },
+      "clues": [
+        {
+          "id": "earpiece",
+          "x": 70,
+          "y": 28,
+          "tag": "spy",
+          "desc": {
+            "th": "หูฟังอินเอียร์ทีมงานยังเสียบหูอยู่!",
+            "en": "Studio producer earpiece is still in!"
+          }
+        },
+        {
+          "id": "watch",
+          "x": 24,
+          "y": 60,
+          "tag": "rich",
+          "desc": {
+            "th": "นาฬิกาสปอนเซอร์เรือนละหลายแสน",
+            "en": "A high-end sponsor watch on his wrist"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "พี่หนึ่งพูดกลางรายการเที่ยง 'ตำหนักนี้พูดตรงดี พักก่อนพวกเพจแฉ'",
+          "en": "Nueng on live TV: 'This shrine is straight up. Chill out, exposers.'"
+        },
+        "flatter": {
+          "th": "พี่หนึ่งหัวเราะแห้งกลางไลฟ์ 'หมอดูปากหวานเก่งนะเรา เดี๋ยวตามดูต่อ'",
+          "en": "Nueng chuckled on air: 'Sweet talker. We'll keep watching.'"
+        },
+        "scam": {
+          "th": "เบรกกิ้งนิวส์เที่ยงครึ่ง! พี่หนึ่งโชว์ของขลังกลางจอ 'ซื้อมาเองกับมือ!'",
+          "en": "NOON SPECIAL: Nueng holds up your charm live — 'Bought it myself!'"
+        },
+        "fail": {
+          "th": "พี่หนึ่งแซวกลางรายการ 'อุ๊ย! ราคาของขลังแพงกว่าค่าตัวแขกรับเชิญอีก'",
+          "en": "Nueng joked on air: 'Ooh! Pricier than my guests' appearance fees.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "จะชวนไปออกรายการเที่ยงเหรอครับพี่ ผมยังไม่อยากนั่งเก้าอี้กลางนะ",
+          "en": "Inviting me to the noon show, bro? I'm not ready for the hot seat."
+        },
+        "flatter": {
+          "th": "เรตติ้งรายการพี่พุ่งทะลุเพดานครับ ทั้งประเทศรอฟังคำว่าอุ๊ยจากพี่ทุกเที่ยง",
+          "en": "Your ratings are off the charts. The whole nation waits for your 'Ooh!'"
+        },
+        "scare": {
+          "th": "มีวิญญาณแขกรับเชิญตามติดพี่อยู่! ไม่สะเดาะเคราะห์เดี๋ยวเสียงแหบกลางรายการ!",
+          "en": "Angry guest spirits haunt you! Skip the ritual and lose your voice live!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อุ๊ย... รู้ทันอีก! แหม พูดตรงแบบนี้ค่อยน่ารักหน่อย พักก่อนเนอะ",
+          "en": "Ooh... caught me! Talking straight like that is refreshing. Take a breather."
+        },
+        "flatter": {
+          "th": "แหม ปากหวานนะเรา เดี๋ยวพี่เก็บชื่อตำหนักไว้ในลิสต์แขกรับเชิญก่อนละกัน",
+          "en": "My, what a smooth tongue. I'll keep your shrine on my guest list."
+        },
+        "scare": {
+          "th": "อ๋อ... ขู่ขนาดนี้เลยเหรอครับ? เดี๋ยวพรุ่งนี้เที่ยงครึ่งเจอกันในรายการนะ!",
+          "en": "Oh... threatening me like that? See you live at 12:30 tomorrow!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ฝั่งสูทแฉ ฝั่งบวกโต้ ปวดหัวจนเสียงแหบ ขอดูดวงหน่อย",
+            "en": "Lawyers clash, receipts fly. My head hurts — read me."
+          },
+          "clues": [
+            {
+              "id": "forehead",
+              "x": 50,
+              "y": 24,
+              "tag": "fragile",
+              "desc": {
+                "th": "นวดขมับตลอด ปวดหัวเรื่องแขกรับเชิญ",
+                "en": "Rubbing his temples after chaotic guests"
+              }
+            },
+            {
+              "id": "watch",
+              "x": 24,
+              "y": 60,
+              "tag": "rich",
+              "desc": {
+                "th": "นาฬิกาหรูเรือนเดิม เปลี่ยนสายหนังใหม่",
+                "en": "Same luxury watch, brand-new leather strap"
+              }
+            }
+          ],
+          "lines": {
+            "highDrama": {
+              "th": "กล่องข้อความรายการพี่แตกแล้ว อาจารย์มีอะไรจะพูดไหม",
+              "en": "My show's inbox is exploding. Anything to say?"
+            },
+            "scam": {
+              "th": "ของขลังทีมงานเอาไปตรวจแล้ว... แต่วันนี้ปวดหัวมาก",
+              "en": "My crew tested your charm... anyway, I've got a headache."
+            },
+            "fail": {
+              "th": "คราวก่อนเกือบขายพี่ได้นะ วันนี้มาพักสมองเฉยๆ",
+              "en": "Almost sold me last time. Just resting my brain today."
+            },
+            "truth": {
+              "th": "คราวก่อนพูดตรงถูกใจพี่ วันนี้แวะมาแบบไม่ตั้งกล้อง",
+              "en": "Loved your honesty. Dropped by off-camera today."
+            },
+            "flatter": {
+              "th": "คราวก่อนอวยพี่ซะเขิน วันนี้เอาความจริงบ้างนะ",
+              "en": "Flattered me last time. Give me the real talk today."
+            },
+            "released": {
+              "th": "คราวก่อนขู่แล้วปล่อยกลับ ทีมงานงงกันทั้งสตูเลย",
+              "en": "Scared me then let me go. Confused my whole studio."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่หนึ่งลาพักร้อนสองวัน ชาวเน็ตถามหา 'ไม่มีคนพูดอุ๊ยแล้วเหงา'",
+              "en": "Nueng took two days off. Viewers miss his signature 'Ooh!'"
+            },
+            "flatter": {
+              "th": "พี่หนึ่งจัดเต็มสองชั่วโมงรวด คุมศึกแฟ้มชนแฟ้มอยู่หมัด เรตติ้งนิวไฮ",
+              "en": "Nueng went two hours straight, tamed the dossier clash. Record ratings."
+            },
+            "scam": {
+              "th": "พี่หนึ่งแอบวางของขลังใต้โต๊ะพิธีกร แขกรับเชิญสงบปากสงบคำเฉย!",
+              "en": "Nueng hid the charm under his desk. Guests stayed strangely polite!"
+            },
+            "fail": {
+              "th": "พี่หนึ่งบ่นขำๆ 'จะซื้อของแก้ปวดหัว เจอราคาแล้วปวดหนักกว่าเดิม'",
+              "en": "Nueng joked: 'Wanted headache relief. The price made it worse.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "พี่พักเบรกจิบน้ำอุ่นเถอะครับ ศึกแฟ้มชนแฟ้มมันไม่มีวันจบง่ายๆ หรอก",
+              "en": "Take a breather and sip warm water. This dossier war won't end anytime soon."
+            },
+            "flatter": {
+              "th": "ทั้งวงการมีแค่พี่คนเดียวที่คุมดราม่าอยู่ครับ นับถือพลังปอดจริงๆ",
+              "en": "Nobody else in TV can tame that chaos. Respect those lungs."
+            },
+            "scare": {
+              "th": "พลังงานดราม่าจากสตูกำลังสะสมในตัวพี่! ไม่ล้างออกเดี๋ยวไมเกรนขึ้นกลางไลฟ์!",
+              "en": "Studio drama energy is building inside you! Purge it or get a migraine live!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เฮ้อ... จริงของอาจารย์ ฝั่งนึงเปิดแฟ้ม อีกฝั่งกางบิล แถมทนายยังถ่ายรูปคู่กันอีก!",
+              "en": "Sigh... true. Files flying, receipts flying, then the lawyers take selfies!"
+            },
+            "flatter": {
+              "th": "ฮ่าๆ ขอบคุณครับอาจารย์ ฟังแล้วหายเหนื่อยเลย เดี๋ยวพรุ่งนี้ลุยต่อ!",
+              "en": "Haha, thanks! Feel recharged already — back in the ring tomorrow!"
+            },
+            "scare": {
+              "th": "อุ๊ย จริงดิ! ช่วงนี้พี่ก็ปวดขมับตุบๆ ทุกเที่ยงเลย มีของช่วยคลายมั้ยครับ!",
+              "en": "Ooh, really?! My temples DO throb every noon! Got anything for that?!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "เที่ยงนี้เทปพิเศษเปิดแฟ้มชนแฟ้ม พร้อมออกจอไหม?",
+            "en": "Noon special: dossier vs. dossier. Ready for live TV?"
+          },
+          "clues": [
+            {
+              "id": "earpiece",
+              "x": 70,
+              "y": 28,
+              "tag": "spy",
+              "desc": {
+                "th": "หูฟังทีมงานเปิดสายสดรอคิวเที่ยง!",
+                "en": "Producer earpiece live on standby for noon!"
+              }
+            },
+            {
+              "id": "cuecard",
+              "x": 76,
+              "y": 64,
+              "tag": "rich",
+              "desc": {
+                "th": "สคริปต์รายการปึกใหญ่ติดโลโก้ช่องดัง",
+                "en": "Thick cue cards with the hit show's logo"
+              }
+            }
+          ],
+          "lines": {
+            "highDrama": {
+              "th": "ผู้เสียหายมารอหน้าสตูเต็มแล้วครับ คุยกันให้จบเลย",
+              "en": "Victims are waiting outside my studio. Let's settle this."
+            },
+            "scam": {
+              "th": "พี่มีของขลังอาจารย์ครบชุดแล้ว เทปนี้ขอเคลียร์ให้จบ",
+              "en": "I have your full charm set. Time to close this episode."
+            },
+            "fail": {
+              "th": "สองรอบแล้วยังขายพี่ไม่ได้ รอบนี้ปิดเทปกันเถอะครับ",
+              "en": "Two failed pitches. Let's wrap this episode up."
+            },
+            "truth": {
+              "th": "สองรอบอาจารย์ตรงเป๊ะ รอบนี้ชวนไปออกรายการดีๆ เลย",
+              "en": "Honest twice. Now I want you on the show for real."
+            },
+            "flatter": {
+              "th": "อวยพี่มาสองรอบแล้ว เทปสุดท้ายขอฟังคำตรงๆ สักที",
+              "en": "Two rounds of flattery. Give me the truth for the finale."
+            },
+            "released": {
+              "th": "ไม่เคยขายของให้พี่เลย วันนี้เฉลยเถอะว่าของจริงใช่ไหม",
+              "en": "Never pitched me once. Admit it, you're the real deal?"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่หนึ่งประกาศกลางเทปพิเศษ 'ตำหนักนี้ของจริง ผมเช็กแล้ว พักก่อนพวกเพจแฉ!'",
+              "en": "Nueng on the special: 'This shrine is the real deal. Back off, exposers!'"
+            },
+            "flatter": {
+              "th": "เทปพิเศษจบแบบงงๆ พี่หนึ่งสรุป 'ไม่โกง แต่อวยเก่งเกิ๊น'",
+              "en": "Special ended awkwardly: 'Not a scam, just way too much flattery.'"
+            },
+            "scam": {
+              "th": "เทปพิเศษเรตติ้งถล่ม! 'ปิดฉากตำหนักแก้กรรม' ยอดดูสดทะลุแสน!",
+              "en": "RECORD RATINGS: 'Karma Clinic Exposed!' 100k live viewers!"
+            },
+            "fail": {
+              "th": "พี่หนึ่งปิดเทป 'ขายแพงจนแม้แต่พิธีกรยังไม่กล้าซื้อ จบข่าว!'",
+              "en": "Nueng closed the show: 'So overpriced even the host walked out!'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ออกจอได้ครับพี่ แต่ผมขอพูดตรงๆ ว่าผมก็แค่คนตกงานที่มาเปิดโต๊ะดูดวง",
+              "en": "I'll go on air, bro. I'll say it straight — I'm just a laid-off guy reading cards."
+            },
+            "flatter": {
+              "th": "เรารู้ใจกันขนาดนี้ เดี๋ยวผมไปช่วยปั่นเรตติ้งให้รายการพี่ทะลุสองแสนเลย!",
+              "en": "We click so well — put me on air and we'll hit 200k live viewers!"
+            },
+            "scare": {
+              "th": "เรตติ้งเทปนี้มีเกณฑ์สะดุดกลางอากาศ! ต้องบูชาของปิดจ็อบก่อนเข้ารายการ!",
+              "en": "This special's ratings are about to crash! Buy a lucky closer before airtime!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "อุ๊ย... จริงใจแบบนี้พี่ชอบ! เดี๋ยวเชิญไปออกช่วงแรงบันดาลใจเลยครับ!",
+              "en": "Ooh... I love that honesty! I'm booking you for the feel-good segment!"
+            },
+            "flatter": {
+              "th": "หึ... ฝีปากไม่เบาเลยนะเรา เอาไว้พี่พิจารณาอีกทีละกัน",
+              "en": "Heh... sharp tongue on you. I'll think about it."
+            },
+            "scare": {
+              "th": "ขายของใส่พี่กลางเทปพิเศษเลยเหรอ?! โอเค ทีมงานตัดเข้าเบรก เดี๋ยวเจอกัน!",
+              "en": "Pitching charms to ME during the special?! Crew, cut to break — we're done!"
+            }
+          }
+        }
+      ]
     }
   ],
   "genericNews": {

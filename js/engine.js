@@ -295,13 +295,21 @@
     }
 
     /** Which reactive line a returning customer opens with (see stageData().lines). */
+    /** Has the player already met every rival this customer can name-drop? */
+    function sawAllRivals(s, cust) {
+      return Array.isArray(cust.rivalIds) && cust.rivalIds.length > 0 &&
+        cust.rivalIds.every((id) => !!s.memory[id]);
+    }
+
     function pickLine(s, cust, stage) {
-      if (stage < 2) return null;
+      if (stage < 2) return (cust.rivalIntro && sawAllRivals(s, cust)) ? 'rival' : null;
       const lines = stageData(cust, stage).lines;
       if (lines.highDrama && s.drama >= C.highDrama) return 'highDrama';
       const mem = s.memory[cust.id];
       const last = mem && mem.last && mem.last.outcome;
-      return last && lines[last] ? last : null;
+      if (last && lines[last]) return last;
+      if (lines.rival && sawAllRivals(s, cust)) return 'rival';
+      return null;
     }
 
     function current(s) { return s.visit ? CUST[s.visit.customerId] : null; }
@@ -310,6 +318,7 @@
     /** The opening line for this visit, as a {th,en} object. */
     function visitIntro(s) {
       const st = visitStage(s);
+      if (s.visit.line === 'rival' && (s.visit.stage || 1) === 1 && current(s).rivalIntro) return current(s).rivalIntro;
       return (s.visit.line && st.lines[s.visit.line]) || st.intro;
     }
 
