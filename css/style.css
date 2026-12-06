@@ -313,6 +313,19 @@ button { font: inherit; color: inherit; }
   animation: drawerOpen .35s ease-out both;
 }
 .drawer::-webkit-scrollbar { display: none; }
+.drawer.scrollable {
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, minmax(44px, auto));
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 4cqw - 5cqw) / 3);
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  /* a flat dark paper edge on the right hints there is more to swipe */
+  box-shadow: inset 0 4px 0 rgba(0,0,0,.25), inset -2.2cqw 0 0 rgba(0,0,0,.28);
+}
+.drawer.scrollable .charm { scroll-snap-align: start; }
 @keyframes drawerOpen { from { transform: translateY(-30%); opacity: 0; } }
 .charm {
   min-height: 44px; border: 0; cursor: pointer; padding: 0.4cqh 1.2cqw;

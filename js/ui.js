@@ -505,9 +505,12 @@
       const btns = '<div class="hud-btns"><button class="hud-btn" data-act="lang">' + (ui.lang === 'th' ? 'EN' : 'TH') + '</button>' +
         '<button class="hud-btn" data-act="sound" aria-label="' + t('sound') + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button>' +
         '<button class="hud-btn" data-act="help" aria-label="' + t('help') + '">' + use('ico-help') + '</button></div>';
-      const blessed = !!(s && s.buff.repDouble);
-      buffTag.hidden = !blessed;
-      buffTag.textContent = blessed ? t('blessed') : '';
+      const buffs = [];
+      if (s && s.buff.repDouble) buffs.push(t('blessed'));
+      if (s && s.buff.lookout) buffs.push(t('lookoutBadge'));
+      if (s && s.buff.extraCustomer) buffs.push(t('adsBadge'));
+      buffTag.hidden = !buffs.length;
+      buffTag.textContent = buffs.join(' · ');
       const ev = s ? eng.eventData(s) : null;
       eventTag.hidden = !ev;
       eventTag.innerHTML = ev ? use(ev.icon, 'ev-ico') + '<span>' + esc(L(ev.name)) + '</span>' : '';
@@ -790,7 +793,7 @@
       };
       const scroll = !fresh && table.querySelector('.drawer') ? table.querySelector('.drawer').scrollLeft : 0;
       table.innerHTML = '<div class="upsell">' +
-        (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + '">' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
+        (inStock.length ? '<div class="drawer' + (fresh ? ' opening' : '') + (inStock.length > 6 ? ' scrollable' : '') + '"' + (inStock.length > 6 ? ' aria-label="' + esc(t('drawerSwipe')) + '"' : '') + '>' + drawer + '</div>' : '<div class="empty-drawer">' + t('noStock') + '</div>') +
         '<div class="tray-row"><div class="tray">' + (loc.item ? '<span class="on-tray' + (loc.dropped === loc.item ? ' still' : '') + '">' + use('ico-' + loc.item) + '</span>' : '') + use('phan', 'phan') + '</div><div class="mood' + (mood.indexOf('class="risk') !== -1 ? ' has-risk' : '') + '">' + mood + '</div></div>' +
         '<div class="prices">' + priceBtn(1, 'price1') + priceBtn(2, 'price2') + priceBtn(4, 'price4') + '</div>' +
         '<div class="deal-row"><button class="btn gold bell-btn" data-act="deal"' + (loc.item && loc.mult ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('ringBell') + '</button>' +
@@ -899,6 +902,15 @@
         if (st.reason === 'rep') up += '<div class="need">' + t('needRep') + ' ' + st.next.minRep + '</div>';
       }
       up += '</div>';
+      let boosts = '';
+      (data.boosts || []).forEach((b) => {
+        const used = !!(s.prepUsed && s.prepUsed[b.id]);
+        const ok = eng.canBuyBoost(s, b.id);
+        boosts += '<div class="prep-row boost-row">' + use(b.icon) +
+          '<div class="nm">' + esc(L(b.name)) + '<small>' + esc(L(b.desc)) + ' · ' + fmt(eng.boostCost(s, b.id)) + '</small></div>' +
+          '<button class="btn' + (ok ? ' gold' : '') + '" data-act="boost" data-id="' + b.id + '"' + (ok ? '' : ' disabled') + '>' + t(used ? 'boostDone' : 'boostBuy') + '</button></div>';
+      });
+      if (boosts) boosts = '<div class="section-title">' + t('boostsTitle') + '</div>' + boosts;
       let rows = '';
       data.items.forEach((it) => {
         const locked = it.minTier > s.tier;
@@ -907,7 +919,7 @@
           (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + boosts +
         '<div class="section-title">' + t('restock') + '</div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }

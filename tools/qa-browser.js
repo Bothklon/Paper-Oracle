@@ -16,6 +16,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const data = require('../data/game_data.json');
 const os = require('os');
 
 let chromium;
@@ -333,7 +334,7 @@ async function forceState(page, mutate) {
 
       await playThrough(page, where, { phone: 7, short: 23, desktop: 11 }[vname]);
 
-      // every customer at every story stage: clue tags vs. bubble, full 6-charm drawer
+      // every customer at every story stage: clue tags vs. bubble, full charm drawer
       const ids = await page.evaluate(() => fetch('data/game_data.json').then((r) => r.json()).then((d) => d.customers.map((c) => [c.id, 1 + (c.stages || []).length])));
       for (const [id, stages] of ids) {
         for (let st = 1; st <= stages; st++) {
@@ -351,12 +352,40 @@ async function forceState(page, mutate) {
           }
         }
       }
-      await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 50;');
-      await page.click('[data-act=pick][data-id=vip_rename]');
-      await page.click('[data-act=price][data-m="4"]');
-      await page.waitForTimeout(500);
-      await audit(page, where + ' drawer-6');
-      await page.screenshot({ path: path.join(OUT, where + '_drawer6.png') });
+      // full 9-charm drawer: two rows that scroll sideways, never pushing the tray off the table
+      const full = data.items.map((i) => i.id + ':3').join(',');
+      for (const lg of ['th', 'en']) {
+        await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.visit.sale = null; s.stock = {' + full + '}; s.drama = 50;');
+        if ((await page.evaluate(() => document.documentElement.lang)) !== lg) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+        const rows = await page.evaluate(() => {
+          const d = document.querySelector('#table .drawer.scrollable');
+          if (!d) return -1;
+          return new Set([...d.querySelectorAll('.charm')].map((c) => Math.round(c.offsetTop))).size;
+        });
+        if (rows === -1) report(where, 'drawer-9 is not scrollable (' + lg + ')');
+        else if (rows > 2) report(where, 'drawer-9 has ' + rows + ' rows (' + lg + ')');
+        await page.$eval('[data-act=pick][data-id=mansion_fengshui]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+        await page.click('[data-act=pick][data-id=mansion_fengshui]');
+        await page.click('[data-act=price][data-m="4"]');
+        await page.waitForTimeout(500);
+        await audit(page, where + ' drawer-9-' + lg);
+        await page.screenshot({ path: path.join(OUT, where + '_drawer9_' + lg + '.png') });
+      }
+      if ((await page.evaluate(() => document.documentElement.lang)) !== 'th') { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+      // prep boosts: buy charity + lookout, both turn into a disabled "done" button
+      for (const lg of ['th', 'en']) {
+        await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.prepUsed = {};');
+        if ((await page.evaluate(() => document.documentElement.lang)) !== lg) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+        for (const id of ['charity', 'lookout']) {
+          await page.$eval('[data-act=boost][data-id=' + id + ']', (x) => x.scrollIntoView({ block: 'center' }));
+          await page.click('[data-act=boost][data-id=' + id + ']');
+          await page.waitForTimeout(300);
+          if (!(await page.$('[data-act=boost][data-id=' + id + '][disabled]'))) report(where, 'boost ' + id + ' not disabled after buying (' + lg + ')');
+        }
+        await audit(page, where + ' prep-boosts-' + lg);
+        await page.screenshot({ path: path.join(OUT, where + '_boosts_' + lg + '.png') });
+      }
+      if ((await page.evaluate(() => document.documentElement.lang)) !== 'th') { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
 
       // force each ending
       for (const ending of ['bankrupt', 'exposed', 'trueGuru', 'richScammer', 'normal']) {

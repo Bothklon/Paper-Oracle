@@ -246,6 +246,103 @@
         "fame",
         "money"
       ]
+    },
+    {
+      "id": "ai_wallpaper",
+      "name": {
+        "th": "วอลเปเปอร์มงคล AI",
+        "en": "AI Lucky Wallpaper"
+      },
+      "cost": 250,
+      "basePrice": 1899,
+      "dramaRisk": 6,
+      "minTier": 2,
+      "bestCategories": [
+        "love",
+        "work"
+      ]
+    },
+    {
+      "id": "lucky_sim",
+      "name": {
+        "th": "เบอร์มงคลตองเก้า",
+        "en": "Triple-9 Lucky SIM"
+      },
+      "cost": 700,
+      "basePrice": 5900,
+      "dramaRisk": 14,
+      "minTier": 3,
+      "bestCategories": [
+        "work",
+        "money"
+      ]
+    },
+    {
+      "id": "mansion_fengshui",
+      "name": {
+        "th": "ฮวงจุ้ยคฤหาสน์ VIP",
+        "en": "VIP Mansion Feng Shui"
+      },
+      "cost": 2500,
+      "basePrice": 19900,
+      "dramaRisk": 22,
+      "minTier": 4,
+      "bestCategories": [
+        "fame",
+        "money",
+        "luck"
+      ]
+    }
+  ],
+  "boosts": [
+    {
+      "id": "charity",
+      "icon": "ico-charity",
+      "costPerTier": 400,
+      "name": {
+        "th": "บริจาคโรงทานสร้างภาพ",
+        "en": "PR Charity Kitchen"
+      },
+      "desc": {
+        "th": "ลดโดนแฉ -12% · บารมี +3 ทันที",
+        "en": "Exposure -12% · Merit +3 right away"
+      },
+      "effects": {
+        "drama": -12,
+        "rep": 3
+      }
+    },
+    {
+      "id": "boost_ads",
+      "icon": "ico-boost_ads",
+      "costPerTier": 300,
+      "name": {
+        "th": "ยิงแอดเพจตำหนัก",
+        "en": "Boost Page Ads"
+      },
+      "desc": {
+        "th": "พรุ่งนี้ลูกค้าเพิ่มเป็น 4 คิว",
+        "en": "+1 extra customer tomorrow (4 total)"
+      },
+      "effects": {
+        "extraCustomer": 1
+      }
+    },
+    {
+      "id": "lookout",
+      "icon": "ico-lookout",
+      "flatCost": 250,
+      "name": {
+        "th": "จ้างเด็กซอยดูต้นทาง",
+        "en": "Hire Alley Lookout"
+      },
+      "desc": {
+        "th": "พรุ่งนี้เตือนสายสืบตั้งแต่เช้า + เปิดป้ายสายสืบให้อัตโนมัติ",
+        "en": "Warns of spies tomorrow + auto-spots spy tells"
+      },
+      "effects": {
+        "lookout": true
+      }
     }
   ],
   "tags": {
@@ -4423,7 +4520,16 @@
       "forecastTitle": "พยากรณ์วันพรุ่งนี้",
       "eventToday": "อีเวนต์วันนี้",
       "eventToast": "วันนี้: {name} — {desc}",
-      "rentDiscountTag": "ลด 30%"
+      "rentDiscountTag": "ลด 30%",
+      "boostsTitle": "ตัวช่วยหน้าร้าน (วันละครั้ง)",
+      "boostBuy": "จัดเลย",
+      "boostDone": "จัดแล้ว",
+      "adsToast": "ยิงแอดได้ผล! วันนี้คิวเพิ่มเป็น 4 คน",
+      "lookoutSpyToast": "เด็กซอยรายงาน: วันนี้มีสายสืบแฝงตัวมา {n} คน!",
+      "lookoutClearToast": "เด็กซอยรายงาน: วันนี้ปลอดสายสืบ",
+      "adsBadge": "คิว +1",
+      "lookoutBadge": "มีต้นทาง",
+      "drawerSwipe": "เลื่อนดูของขลังเพิ่ม →"
     },
     "en": {
       "title": "Karma Clinic",
@@ -4558,7 +4664,16 @@
       "forecastTitle": "Tomorrow's Forecast",
       "eventToday": "Today's Event",
       "eventToast": "Today: {name} — {desc}",
-      "rentDiscountTag": "30% off"
+      "rentDiscountTag": "30% off",
+      "boostsTitle": "Shop Boosts (1/day)",
+      "boostBuy": "Buy",
+      "boostDone": "Done",
+      "adsToast": "Ads worked! 4 customers today",
+      "lookoutSpyToast": "Lookout tip: {n} undercover spy today!",
+      "lookoutClearToast": "Lookout tip: All clear, no spies today",
+      "adsBadge": "+1 Queue",
+      "lookoutBadge": "Lookout",
+      "drawerSwipe": "Swipe for more charms →"
     }
   },
   "whatsNew": {

@@ -174,10 +174,12 @@
           const ev = eng.events[m.eventId];
           return ev ? ui.t('eventToast').replace('{name}', ui.L(ev.name)).replace('{desc}', ui.L(ev.desc)) : '';
         }
+        if (m.type === 'extraCustomer') return ui.t('adsToast');
+        if (m.type === 'lookout') return m.spies > 0 ? ui.t('lookoutSpyToast').replace('{n}', m.spies) : ui.t('lookoutClearToast');
         return m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast');
       }).filter(Boolean);
       if (!parts.length) return;
-      ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview'));
+      ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview' || (m.type === 'lookout' && m.spies > 0)));
     }
 
     const snap = () => ({ money: state.money, drama: state.drama, rep: state.rep });
@@ -195,6 +197,7 @@
       lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
+      boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
       new() { newRun(); },
       continue() {

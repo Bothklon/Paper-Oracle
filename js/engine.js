@@ -152,6 +152,7 @@
     const ITEMS = byId(data.items);
     const CUST = byId(data.customers);
     const EVENTS = byId(data.events || []);
+    const BOOSTS = byId(data.boosts || []);
     const eventData = (s) => (s && s.event && EVENTS[s.event]) || null;
     const nextEventData = (s) => (s && s.nextEvent && EVENTS[s.nextEvent]) || null;
     const fxOf = (s) => { const ev = eventData(s); return (ev && ev.effects) || {}; };
@@ -213,7 +214,8 @@
         news: [],
         morning: [],
         pending: [],
-        buff: { repDouble: false },
+        buff: { repDouble: false, extraCustomer: 0, lookout: false },
+        prepUsed: {},
         seen: {},
         memory: {},
         lastQueue: [],
@@ -233,7 +235,7 @@
     }
 
     function buildQueue(s) {
-      const n = C.customersPerDay;
+      const n = C.customersPerDay + (s.buff && s.buff.extraCustomer ? s.buff.extraCustomer : 0);
       const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue && (c.minDay || 1) <= s.day);
       // Nobody from yesterday's line comes back today (unless the pool is too small).
       const recent = {};
@@ -276,7 +278,8 @@
     function startDay(s) {
       s.day += 1;
       s.morning = [];
-      s.buff.repDouble = false;
+      s.prepUsed = {};
+      s.buff = { repDouble: false, extraCustomer: 0, lookout: false };
       const pending = s.pending;
       s.pending = [];
       pending.forEach((p) => {
@@ -288,6 +291,11 @@
         } else if (p.type === 'blessing') {
           s.buff.repDouble = true;
           s.morning.push({ type: 'blessing' });
+        } else if (p.type === 'extraCustomer') {
+          s.buff.extraCustomer += (p.count || 1);
+          s.morning.push({ type: 'extraCustomer' });
+        } else if (p.type === 'lookout') {
+          s.buff.lookout = true;
         }
       });
       s.event = s.day >= 2 && s.nextEvent && EVENTS[s.nextEvent] ? s.nextEvent : null;
@@ -296,6 +304,15 @@
       s.dayLog = [];
       s.news = [];
       s.queue = buildQueue(s);
+      if (s.buff.lookout) {
+        let spies = 0;
+        s.queue.forEach((id) => {
+          const cust = CUST[id];
+          const nextStage = stageFor(cust, (s.seen[id] || 0) + 1);
+          if (customerTags(cust, stageData(cust, nextStage).clues).has('spy')) spies += 1;
+        });
+        s.morning.push({ type: 'lookout', spies });
+      }
       s.queueIndex = 0;
       beginVisit(s);
     }
@@ -332,6 +349,8 @@
         outcome: null,
         spySold: false
       };
+      // A hired lookout points out the spy's tell the moment they walk in.
+      if (s.buff && s.buff.lookout) visitClues(s).forEach((c) => { if (c.tag === 'spy') s.visit.cluesFound.push(c.id); });
       s.phase = 'consult';
     }
 
@@ -669,6 +688,32 @@
     }
 
     // ---------- prep ----------
+    function boostCost(s, boostId) {
+      const b = BOOSTS[boostId];
+      if (!b) return Infinity;
+      return b.flatCost !== undefined ? b.flatCost : (b.costPerTier || 0) * s.tier;
+    }
+
+    function canBuyBoost(s, boostId) {
+      if (s.phase !== 'prep' || !BOOSTS[boostId]) return false;
+      if (s.prepUsed && s.prepUsed[boostId]) return false;
+      return s.money >= boostCost(s, boostId);
+    }
+
+    function buyBoost(s, boostId) {
+      if (!canBuyBoost(s, boostId)) return false;
+      const fx = BOOSTS[boostId].effects || {};
+      s.money -= boostCost(s, boostId);
+      s.prepUsed = s.prepUsed || {};
+      s.prepUsed[boostId] = true;
+      // Applied directly: yesterday's blessing must not double it.
+      if (fx.rep) s.rep = clamp(s.rep + fx.rep, 0, 100);
+      if (fx.drama) s.drama = clamp(s.drama + fx.drama, 0, 100);
+      if (fx.extraCustomer) s.pending.push({ type: 'extraCustomer', count: fx.extraCustomer });
+      if (fx.lookout) s.pending.push({ type: 'lookout' });
+      return true;
+    }
+
     function buyStock(s, itemId, qty) {
       qty = qty || 1;
       if (s.phase !== 'prep') return false;
@@ -737,6 +782,7 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
+      boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
       events: EVENTS, eventData, nextEventData, rollNextEvent,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,

@@ -45,9 +45,9 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('22 customers, 6 items, 4 tiers', () => {
+test('22 customers, 9 items, 4 tiers', () => {
   assert.strictEqual(data.customers.length, 22);
-  assert.strictEqual(data.items.length, 6);
+  assert.strictEqual(data.items.length, 9);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
 test('every localized field has th + en', () => {
@@ -1007,6 +1007,90 @@ test('saves: old v2 without event fields loads; unknown event id is rejected', (
   assert.ok(eng.isCompatible(JSON.parse(JSON.stringify(s))));
   s.nextEvent = 'meteor_day';
   assert.ok(!eng.isCompatible(s));
+});
+
+console.log('\nNew items & Tier 4');
+test('new charms: tiers, matches, risks; mansion locked below tier 4', () => {
+  const it = (id) => data.items.find((i) => i.id === id);
+  const want = { ai_wallpaper: [2, 'love,work', 6], lucky_sim: [3, 'money,work', 14], mansion_fengshui: [4, 'fame,luck,money', 22] };
+  Object.keys(want).forEach((id) => {
+    const i = it(id); assert.strictEqual(i.minTier, want[id][0], id);
+    assert.strictEqual(i.bestCategories.slice().sort().join(), want[id][1], id); assert.strictEqual(i.dramaRisk, want[id][2], id);
+    assert.ok(i.name.th && i.name.en, id);
+    i.bestCategories.forEach((c) => assert.strictEqual(acceptChance(data.rules, new Set(), c, i, 1) - acceptChance(data.rules, new Set(), 'zzz', i, 1), data.rules.accept.categoryMatch, id + ' ' + c));
+  });
+  let { eng, s } = setup({ tier: 3, money: 99999 }); s.phase = 'prep';
+  assert.strictEqual(eng.buyStock(s, 'mansion_fengshui'), false);
+  s.tier = 4; assert.strictEqual(eng.buyStock(s, 'mansion_fengshui'), true);
+  ({ eng, s } = setup({ customer: 'pa_somsri', tier: 4, rng: () => 0 }));
+  s.stock.mansion_fengshui = 1; eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  assert.ok(eng.sellable(s).some((i) => i.id === 'mansion_fengshui'));
+  const d0 = s.drama; eng.closeDeal(s, 'mansion_fengshui', 1);
+  assert.strictEqual(s.drama, d0 + 22); assert.strictEqual(s.stock.mansion_fengshui, 0);
+});
+
+console.log('\nShop boosts');
+const prepState = (o) => { const r = setup(Object.assign({ money: 5000 }, o)); r.s.phase = 'prep'; return r; };
+test('boosts have th + en and icons', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.strictEqual(data.boosts.length, 3);
+  data.boosts.forEach((b) => { assert.ok(b.name.th && b.name.en && b.desc.th && b.desc.en, b.id); assert.ok(html.includes('<symbol id="' + b.icon + '"'), b.icon); });
+  data.items.forEach((i) => assert.ok(html.includes('<symbol id="ico-' + i.id + '"'), i.id));
+});
+test('charity: 400×tier, -12 drama (floor 0), +3 rep not doubled, once a day, resets', () => {
+  const { eng, s } = prepState({ tier: 2, drama: 20, rep: 40 }); s.buff.repDouble = true;
+  assert.strictEqual(eng.boostCost(s, 'charity'), 800);
+  assert.ok(eng.buyBoost(s, 'charity'));
+  assert.strictEqual(s.money, 4200); assert.strictEqual(s.drama, 8); assert.strictEqual(s.rep, 43);
+  assert.strictEqual(eng.buyBoost(s, 'charity'), false); assert.strictEqual(s.money, 4200);
+  s.drama = 5; s.prepUsed = {}; eng.buyBoost(s, 'charity'); assert.strictEqual(s.drama, 0);
+  eng.openNextDay(s); s.phase = 'prep';
+  assert.deepStrictEqual(s.prepUsed, {}); assert.ok(eng.canBuyBoost(s, 'charity'));
+});
+test('boost_ads: 300×tier, 4 in line tomorrow, no repeats, man in white stays last', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const { eng, s } = prepState({ tier: 2, seed });
+    s.day = 6; s.whiteManSeen = false;
+    const yesterday = s.queue.slice();
+    assert.strictEqual(eng.boostCost(s, 'boost_ads'), 600);
+    assert.ok(eng.buyBoost(s, 'boost_ads'));
+    eng.openNextDay(s);
+    assert.strictEqual(s.queue.length, 4);
+    assert.strictEqual(new Set(s.queue).size, 4);
+    s.queue.forEach((id) => assert.ok(yesterday.indexOf(id) === -1, 'came back next day: ' + id));
+    const wm = s.queue.indexOf('white_man'); assert.ok(wm === -1 || wm === 3, 'white man at ' + wm);
+    assert.ok(s.morning.some((m) => m.type === 'extraCustomer'));
+    s.phase = 'prep'; eng.openNextDay(s); assert.strictEqual(s.queue.length, data.config.customersPerDay);
+  }
+});
+test('lookout: 250, morning spy count, spy tells auto-found (stage 1 and stage 3), others untouched', () => {
+  const { eng, s } = prepState({ tier: 3 });
+  assert.strictEqual(eng.boostCost(s, 'lookout'), 250);
+  assert.ok(eng.buyBoost(s, 'lookout'));
+  eng.openNextDay(s);
+  const m = s.morning.find((x) => x.type === 'lookout');
+  assert.ok(m && Number.isInteger(m.spies));
+  const expect = s.queue.filter((id) => { const c = eng.customers[id]; return customerTags(c, stageData(c, stageFor(c, (s.seen[id] || 0) + (id === s.queue[0] ? 0 : 1))).clues).has('spy'); }).length;
+  assert.strictEqual(m.spies, expect);
+  const seat = (id, seen) => { s.queue[s.queueIndex] = id; s.seen[id] = seen; s.phase = 'outcome'; s.queueIndex -= 1; eng.next(s); return s.visit; };
+  s.queueIndex = 1;
+  let v = seat('fake_nun', 0);
+  const spyClue = eng.visitClues(s).filter((c) => c.tag === 'spy').map((c) => c.id);
+  assert.ok(spyClue.length); assert.deepStrictEqual(v.cluesFound, spyClue);
+  const kong = eng.customers.khun_kong;
+  if (customerTags(kong, stageData(kong, 3).clues).has('spy')) {
+    v = seat('khun_kong', 2); assert.strictEqual(v.stage, 3);
+    assert.ok(v.cluesFound.length > 0 && v.cluesFound.every((id) => eng.visitClues(s).find((c) => c.id === id).tag === 'spy'));
+  }
+  v = seat('pa_somsri', 0); assert.deepStrictEqual(v.cluesFound, []);
+});
+test('old v2 saves without prepUsed / new buff fields still load and play', () => {
+  const { eng, s } = prepState({ tier: 2 });
+  delete s.prepUsed; s.buff = { repDouble: false };
+  const old = JSON.parse(JSON.stringify(s));
+  assert.ok(eng.isCompatible(old));
+  assert.ok(eng.buyBoost(old, 'lookout'));
+  eng.openNextDay(old); assert.strictEqual(old.buff.lookout, true);
 });
 
 console.log('\nSimulated runs');
