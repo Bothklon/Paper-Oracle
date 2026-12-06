@@ -84,6 +84,20 @@
   const VISIT_PHASES = ['consult', 'pitch', 'upsell', 'outcome'];
 
   /** Is a parsed save something this build can resume? */
+  /** Run title from how the run was actually played (shown on the ending + result card). */
+  function playstyleEpithet(s) {
+    const st = (s && s.stats) || {};
+    const sold = st.sold || 0, truth = st.truth || 0, flatter = st.flatter || 0, scare = st.scare || 0;
+    if (s.endless && s.day >= 15) return 'endlessLegend';
+    if (sold === 0 && truth >= 10) return 'pureSaint';
+    if (s.ending === 'trueGuru') return 'honestSage';
+    if (s.ending === 'richScammer' || s.money >= 50000) return 'megaTycoon';
+    if (s.bribeUsed) return 'hushMaster';
+    if (scare >= truth && scare >= flatter && scare >= 6) return 'scareHustler';
+    if (flatter > truth && flatter > scare && flatter >= 6) return 'sweetTalker';
+    return 'streetSurvivor';
+  }
+
   function eventChanceBonus(ev, category, item, mult) {
     if (!ev || !ev.effects) return 0;
     const fx = ev.effects;
@@ -782,6 +796,7 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
+      playstyleEpithet,
       boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
       events: EVENTS, eventData, nextEventData, rollNextEvent,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,
@@ -805,7 +820,7 @@
   }
 
   return {
-    createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave,
+    createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, playstyleEpithet,
     seededRng, FORTUNES, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
   };
 });

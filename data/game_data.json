@@ -42,7 +42,8 @@
       "lung_chai"
     ],
     "gameVersion": "3.7",
-    "eventChance": 0.65
+    "eventChance": 0.65,
+    "crossPromoUrl": "https://bothklon.github.io/gatecorp-playtest/"
   },
   "rules": {
     "reading": {
@@ -4529,7 +4530,24 @@
       "lookoutClearToast": "เด็กซอยรายงาน: วันนี้ปลอดสายสืบ",
       "adsBadge": "คิว +1",
       "lookoutBadge": "มีต้นทาง",
-      "drawerSwipe": "เลื่อนดูของขลังเพิ่ม →"
+      "drawerSwipe": "เลื่อนดูของขลังเพิ่ม →",
+      "saveCardBtn": "บันทึกรูปการ์ด",
+      "copyTextBtn": "คัดลอกข้อความ",
+      "cardModalTitle": "ใบประกาศตำหนัก",
+      "cardDownload": "ดาวน์โหลดรูป (.png)",
+      "cardShareNative": "แชร์รูปทันที",
+      "cardLongPressHint": "เปิดผ่าน Facebook? แตะค้างที่รูปด้านบนแล้วเลือก 'บันทึกรูปภาพ'",
+      "cardEpithetLabel": "ฉายาประจำรอบ",
+      "cardSealsLabel": "ตราครั่งสะสม",
+      "cardPlayAt": "เล่นฟรีได้ที่",
+      "cardStatDay": "วัน",
+      "cardStatMoney": "เงินสด",
+      "cardStatRep": "บารมี",
+      "cardStatDrama": "โดนแฉ",
+      "cardStatSold": "ขายของขลัง",
+      "cardStatTruth": "ทักตรง",
+      "crossPromoLabel": "ลองอีกเกมของผู้สร้าง (แนะนำบน PC)",
+      "crossPromoName": "GATE CORP. · บริหารกิลด์ฮันเตอร์"
     },
     "en": {
       "title": "Karma Clinic",
@@ -4673,7 +4691,24 @@
       "lookoutClearToast": "Lookout tip: All clear, no spies today",
       "adsBadge": "+1 Queue",
       "lookoutBadge": "Lookout",
-      "drawerSwipe": "Swipe for more charms →"
+      "drawerSwipe": "Swipe for more charms →",
+      "saveCardBtn": "Save Result Card",
+      "copyTextBtn": "Copy Text",
+      "cardModalTitle": "Shrine Certificate",
+      "cardDownload": "Download PNG",
+      "cardShareNative": "Share Image",
+      "cardLongPressHint": "In Facebook/LINE? Long-press the image above to save it.",
+      "cardEpithetLabel": "Run Title",
+      "cardSealsLabel": "Seals Collected",
+      "cardPlayAt": "Play free at",
+      "cardStatDay": "Day",
+      "cardStatMoney": "Cash",
+      "cardStatRep": "Merit",
+      "cardStatDrama": "Exposure",
+      "cardStatSold": "Charms Sold",
+      "cardStatTruth": "Honest Reads",
+      "crossPromoLabel": "Try my other game (Best on PC)",
+      "crossPromoName": "GATE CORP. · Hunter Guild Sim"
     }
   },
   "whatsNew": {
@@ -4696,5 +4731,39 @@
         "en": "Newcomers have their own lines on a return visit"
       }
     ]
+  },
+  "epithets": {
+    "endlessLegend": {
+      "th": "ตำนานเปิดตำหนักไม่หลับไม่นอน",
+      "en": "Sleepless Endless Legend"
+    },
+    "pureSaint": {
+      "th": "พ่อพระไม่แตะลิ้นชัก",
+      "en": "Saint Who Never Opened the Drawer"
+    },
+    "honestSage": {
+      "th": "อาจารย์สายขาวปากตรงใจดี",
+      "en": "Straight-Talking White-Hat Sage"
+    },
+    "megaTycoon": {
+      "th": "เจ้าพ่อปิดดีลทะลุครึ่งแสน",
+      "en": "Fifty-Grand Deal Tycoon"
+    },
+    "hushMaster": {
+      "th": "เจ้าพ่อปิดข่าวเปย์ครึ่งพอร์ต",
+      "en": "Hush-Money Cover-Up Boss"
+    },
+    "scareHustler": {
+      "th": "สายปั่นขู่เก่งประจำซอย",
+      "en": "Alleyway Scare-Sell Hustler"
+    },
+    "sweetTalker": {
+      "th": "หมอดูปากหวานสายรับทิป",
+      "en": "Sweet-Talking Tip Collector"
+    },
+    "streetSurvivor": {
+      "th": "หมอดูสายประคองตัวรอดครบสิบวัน",
+      "en": "Ten-Day Street Survivor"
+    }
   }
 }

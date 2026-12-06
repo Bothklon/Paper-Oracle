@@ -402,6 +402,29 @@ async function forceState(page, mutate) {
       if (!copied.includes('https://bothklon.github.io/Paper-Oracle/') || /\{[a-z]+\}|undefined|NaN/.test(copied)) report(where, 'brag text wrong: ' + JSON.stringify(copied));
       await audit(page, where + ' ending-share');
       await page.screenshot({ path: path.join(OUT, where + '_share.png') });
+      // result card: epithet + promo on the ending, then a real 720x1080 PNG preview that closes cleanly
+      for (const [ending, extra] of [['richScammer', ''], ['exposed', ' s.exposeCause = "sale"; s.bribeUsed = true;']]) {
+        await forceState(page, 's.phase = "ended"; s.ending = "' + ending + '"; s.day = 10;' + extra);
+        if (!(await page.$('#overlay .epithet'))) report(where, ending + ': no epithet on the ending');
+        if (!(await page.$('#overlay a.promo-link'))) report(where, ending + ': no cross-promo link');
+        await page.click('[data-act=savecard]');
+        await page.waitForSelector('#card-modal:not([hidden]) img.card-preview', { timeout: 5000 }).catch(() => report(where, ending + ': card modal did not open'));
+        await page.waitForTimeout(400);
+        const img = await page.$eval('img.card-preview', (i) => [i.complete, i.naturalWidth, i.naturalHeight, i.src.slice(0, 22)]).catch(() => null);
+        if (!img || !img[0] || img[1] !== 720 || img[2] !== 1080 || img[3] !== 'data:image/png;base64,') report(where, ending + ': card image wrong ' + JSON.stringify(img));
+        const fit = await page.evaluate(() => {
+          const st = document.getElementById('app').getBoundingClientRect(), box = document.querySelector('#card-modal .card-box').getBoundingClientRect();
+          const small = [...document.querySelectorAll('#card-modal .btn')].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map((b) => b.dataset.act || 'download');
+          return { out: box.left < st.left - 1 || box.right > st.right + 1 || box.top < st.top - 1 || box.bottom > st.bottom + 1, small };
+        });
+        if (fit.out) report(where, ending + ': card modal outside the stage');
+        fit.small.forEach((x) => report(where, 'small card button ' + x));
+        await audit(page, where + ' card-' + ending);
+        await page.screenshot({ path: path.join(OUT, where + '_card_' + ending + '.png') });
+        await page.click('[data-act=closecard]');
+        await page.waitForTimeout(300);
+        if (!(await page.$('#card-modal[hidden]'))) report(where, ending + ': card modal did not close');
+      }
       // bribe + prep at tier 4 + endless badge
       await forceState(page, 's.phase = "bribe"; s.bribeReturn = "dayEnd"; s.ending = null; s.drama = 100; s.money = 12345;');
       await audit(page, where + ' bribe');

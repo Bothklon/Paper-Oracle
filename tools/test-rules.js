@@ -1093,6 +1093,27 @@ test('old v2 saves without prepUsed / new buff fields still load and play', () =
   eng.openNextDay(old); assert.strictEqual(old.buff.lookout, true);
 });
 
+console.log('\nPlaystyle epithets');
+test('epithets have th + en; cross-promo url', () => {
+  assert.strictEqual(Object.keys(data.epithets).length, 8);
+  Object.keys(data.epithets).forEach((k) => assert.ok(data.epithets[k].th && data.epithets[k].en, k));
+  assert.strictEqual(data.config.crossPromoUrl, 'https://bothklon.github.io/gatecorp-playtest/');
+});
+test('playstyleEpithet picks the right title', () => {
+  const { playstyleEpithet } = require('../js/engine.js');
+  const S = (o) => Object.assign({ day: 10, money: 1000, endless: false, ending: 'normal', bribeUsed: false, stats: Object.assign({ truth: 3, flatter: 3, scare: 3, sold: 2 }, o.stats || {}) }, o, { stats: Object.assign({ truth: 3, flatter: 3, scare: 3, sold: 2 }, o.stats || {}) });
+  assert.strictEqual(playstyleEpithet(S({ endless: true, day: 15 })), 'endlessLegend');
+  assert.strictEqual(playstyleEpithet(S({ stats: { sold: 0, truth: 10 } })), 'pureSaint');
+  assert.strictEqual(playstyleEpithet(S({ ending: 'trueGuru', stats: { sold: 3 } })), 'honestSage');
+  assert.strictEqual(playstyleEpithet(S({ ending: 'richScammer' })), 'megaTycoon');
+  assert.strictEqual(playstyleEpithet(S({ ending: 'normal', bribeUsed: true })), 'hushMaster');
+  assert.strictEqual(playstyleEpithet(S({ ending: 'exposed', bribeUsed: true })), 'hushMaster');
+  assert.strictEqual(playstyleEpithet(S({ stats: { scare: 6, truth: 2, flatter: 1 } })), 'scareHustler');
+  assert.strictEqual(playstyleEpithet(S({ stats: { flatter: 6, truth: 2, scare: 1 } })), 'sweetTalker');
+  assert.strictEqual(playstyleEpithet(S({})), 'streetSurvivor');
+  const { eng, s } = setup(); assert.strictEqual(typeof eng.playstyleEpithet(s), 'string');
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {

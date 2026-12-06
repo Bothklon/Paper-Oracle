@@ -119,7 +119,7 @@
     function newRun() {
       store.del(SAVE_KEY);
       state = eng.newGame();
-      onTitle = false; newSeal = null;
+      onTitle = false; newSeal = null; ui.cardUrl = null;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
     }
@@ -262,7 +262,23 @@
       buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { eng.openNextDay(state); morningNotes(); },
-      endless() { eng.continueEndless(state); newSeal = null; },
+      endless() { eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
+      async savecard() {
+        if (!state || state.phase !== 'ended') return;
+        ui.cardUrl = await ui.generateResultCard(state, meta);
+        audio.play('paperFlip');
+      },
+      async sharecard() {
+        if (!ui.cardUrl) return;
+        try {
+          const blob = await (await fetch(ui.cardUrl)).blob();
+          const file = new File([blob], 'karma-clinic-result.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: ui.t('title'), text: ui.shareText(state) });
+          }
+        } catch (err) { if (!err || err.name !== 'AbortError') console.warn(err); }
+      },
+      closecard() { ui.cardUrl = null; audio.play('paperFlip'); },
       async share(b) {
         const ok = await copyText(ui.shareText(state));
         audio.play(ok ? 'coin' : 'paperFlip');
@@ -272,7 +288,7 @@
           if (!btn) return;
           btn.textContent = ui.t(ok ? 'shareDone' : 'shareFail');
           btn.parentNode.classList.toggle('done', ok);
-          setTimeout(() => { if (btn.isConnected) { btn.textContent = ui.t('shareBtn'); btn.parentNode.classList.remove('done'); } }, 2400);
+          setTimeout(() => { if (btn.isConnected) { btn.textContent = ui.t('copyTextBtn'); btn.parentNode.classList.remove('done'); } }, 2400);
         }, 0);
       }
     };

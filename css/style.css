@@ -623,3 +623,39 @@ button { font: inherit; color: inherit; }
   .mood.has-risk b { display: block; margin-right: 0; }
   .mood.has-risk .risk { display: block; width: fit-content; margin: 0.1cqh auto 0; padding: 0 1cqw; line-height: 1.15; }
 }
+
+/* ---- Round 4.3: result card, epithet, cross-promo ---- */
+.epithet {
+  background: #F2E6B8; border-left: 1.4cqw solid var(--cloth);
+  padding: 0.5cqh 2.5cqw; text-align: center; font-family: 'Mitr', sans-serif; font-size: 0.86em; color: var(--ink);
+  line-height: 1.25;
+}
+.epithet small { color: var(--cloth); font-size: 0.82em; }
+.share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
+.share-row .btn { min-height: 44px; margin: 0; }
+.promo-link {
+  display: block; text-decoration: none; text-align: center; background: var(--paper-2);
+  border: 1.5px dashed var(--paper-edge); padding: 0.8cqh 2.5cqw; min-height: 44px; color: var(--ink);
+  line-height: 1.25;
+}
+.promo-link small { display: block; font-size: 0.72em; color: var(--ink-soft); }
+.promo-link b { font-family: 'Mitr', sans-serif; font-size: 0.85em; color: var(--cloth); font-weight: 500; }
+#card-modal {
+  position: absolute; inset: 0; z-index: 45; background: rgba(42, 29, 21, .75);
+  display: flex; align-items: center; justify-content: center;
+  padding: max(2.5cqh, env(safe-area-inset-top)) 4cqw max(2.5cqh, env(safe-area-inset-bottom));
+}
+#card-modal[hidden] { display: none; }
+#card-modal .card-box {
+  background: var(--paper); padding: 1.6cqh 4cqw; max-width: 92cqw; max-height: 100%;
+  display: flex; flex-direction: column; gap: 1.2cqh; clip-path: var(--torn);
+  font-size: min(4.2cqw, 2.4cqh);
+}
+#card-modal h2 { margin: 0; text-align: center; font-family: 'Mitr', sans-serif; color: var(--cloth); font-size: 1.15em; }
+.card-preview {
+  display: block; max-height: 54cqh; max-width: 100%; width: auto; height: auto; margin: 0 auto; min-height: 0;
+  box-shadow: 0 6px 14px rgba(0,0,0,.45); user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default;
+}
+.card-hint { font-size: 0.78em; color: var(--ink-soft); text-align: center; margin: 0; }
+.card-btns { display: flex; flex-wrap: wrap; gap: 2cqw; justify-content: center; }
+.card-btns .btn { flex: 1 1 30%; min-height: 44px; margin: 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

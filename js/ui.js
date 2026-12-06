@@ -477,7 +477,7 @@
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
-    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update');
+    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal');
     ui.whatsNew = false;
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
     // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
@@ -956,13 +956,41 @@
       const e = data.endings[s.ending];
       const day10 = ['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1;
       const stats = t('statsLine').replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth);
-      return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
+      const epi = data.epithets && data.epithets[eng.playstyleEpithet(s)];
+      return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2>' +
+        (epi ? '<div class="epithet"><small>' + esc(t('cardEpithetLabel')) + '</small> ' + esc(L(epi)) + '</div>' : '') + '<p>' + esc(L(e.text)) + '</p>' +
         (s.ending === 'exposed' && s.exposeCause && data.ui[ui.lang]['cause_' + s.exposeCause] ? '<p class="cause">' + esc(t('cause_' + s.exposeCause)) + '</p>' : '') +
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
-        '<button class="btn share" data-act="share">' + use('ico-lotus', 'ico') + '<span>' + t('shareBtn') + '</span></button>' +
+        '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
-        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>', 'ending ' + e.kind);
+        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + promoLink(), 'ending ' + e.kind);
+    }
+
+    function promoLink() {
+      if (!data.config.crossPromoUrl) return '';
+      return '<a class="promo-link" href="' + esc(data.config.crossPromoUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<small>' + esc(t('crossPromoLabel')) + '</small><b>' + esc(t('crossPromoName')) + ' ↗</b></a>';
+    }
+
+    /** Result-card preview: a real <img> so long-press "save image" works in in-app browsers. */
+    function renderCardModal(s) {
+      if (!ui.cardUrl || !s || s.phase !== 'ended') {
+        if (!cardEl.hidden || cardEl.innerHTML) { cardEl.hidden = true; cardEl.innerHTML = ''; cardEl.dataset.url = ''; }
+        return;
+      }
+      const key = ui.cardUrl.length + ':' + ui.lang + ':' + (navigator.canShare ? 1 : 0);
+      if (cardEl.dataset.url === key && !cardEl.hidden) return;
+      cardEl.dataset.url = key;
+      cardEl.hidden = false;
+      cardEl.innerHTML = '<div class="card-box"><h2>' + esc(t('cardModalTitle')) + '</h2>' +
+        '<img class="card-preview" src="' + ui.cardUrl + '" alt="' + esc(t('cardModalTitle')) + '">' +
+        '<p class="card-hint">' + esc(t('cardLongPressHint')) + '</p>' +
+        '<div class="card-btns">' +
+        (navigator.canShare ? '<button class="btn" data-act="sharecard">' + esc(t('cardShareNative')) + '</button>' : '') +
+        '<a class="btn gold" href="' + ui.cardUrl + '" download="karma-clinic-day' + s.day + '.png">' + esc(t('cardDownload')) + '</a>' +
+        '<button class="btn wood" data-act="closecard">' + esc(t('close')) + '</button></div></div>';
     }
 
     function overlayTitle(hasSave, meta) {
@@ -972,7 +1000,7 @@
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
-        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + promoLink(), 'title');
     }
 
     function overlayHelp(s) {
@@ -1107,6 +1135,7 @@
       ui.renderedLang = ui.lang;
       renderTable(s);
       renderOverlay(s, opts);
+      renderCardModal(s);
       renderComic();
       if (!updateEl.hidden) showUpdateBar(true);
       renderCoach(opts && opts.coachStep);
@@ -1121,6 +1150,210 @@
       say(null, null);
       return new Promise((r) => setTimeout(r, 420));
     }
+
+    // ---------- shareable result card (Canvas 2D, pure vector: no images, no tainting) ----------
+    const SEAL_COLOR = { trueGuru: '#4A6B5D', richScammer: '#B0832F', normal: '#7A5235', exposed: '#8B2626', bankrupt: '#8B2626' };
+    const KIND_COLOR = { good: '#4A6B5D', rich: '#8A6424', bad: '#8B2626', normal: '#231A14' };
+
+    /** Break text into lines that fit maxWidth; Thai has no spaces, so fall back to per-character breaks. */
+    function cardLines(ctx, text, maxWidth) {
+      const out = [];
+      String(text).split('\n').forEach((para) => {
+        const words = para.indexOf(' ') !== -1 ? para.split(/(\s+)/) : Array.from(para);
+        let line = '';
+        words.forEach((w) => {
+          const tryLine = line + w;
+          if (line && ctx.measureText(tryLine).width > maxWidth) {
+            out.push(line.trim());
+            line = w.trim() ? w : '';
+            // a single word wider than the line: split it by character
+            while (ctx.measureText(line).width > maxWidth) {
+              let k = line.length;
+              while (k > 1 && ctx.measureText(line.slice(0, k)).width > maxWidth) k--;
+              out.push(line.slice(0, k)); line = line.slice(k);
+            }
+          } else line = tryLine;
+        });
+        if (line.trim()) out.push(line.trim());
+      });
+      return out;
+    }
+    function wrapText(ctx, text, cx, y, maxWidth, lineHeight, maxLines) {
+      let lines = cardLines(ctx, text, maxWidth);
+      if (maxLines && lines.length > maxLines) {
+        lines = lines.slice(0, maxLines);
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+        lines[maxLines - 1] = last + '…';
+      }
+      lines.forEach((l, i) => ctx.fillText(l, cx, y + i * lineHeight));
+      return lines.length;
+    }
+    /** Fit one line of text by shrinking the font. */
+    function fitFont(ctx, text, weight, size, family, maxWidth) {
+      let px = size;
+      do { ctx.font = weight + ' ' + px + 'px ' + family; px -= 1; } while (px > 12 && ctx.measureText(text).width > maxWidth);
+    }
+    function tornRect(ctx, x, y, w, h, seed) {
+      let r = seed || 7;
+      const rnd = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+      const j = () => (rnd() - 0.5) * 7;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let px = x + 18; px < x + w; px += 18) ctx.lineTo(px, y + j());
+      ctx.lineTo(x + w, y);
+      for (let py = y + 18; py < y + h; py += 18) ctx.lineTo(x + w + j(), py);
+      ctx.lineTo(x + w, y + h);
+      for (let px = x + w - 18; px > x; px -= 18) ctx.lineTo(px, y + h + j());
+      ctx.lineTo(x, y + h);
+      for (let py = y + h - 18; py > y; py -= 18) ctx.lineTo(x + j(), py);
+      ctx.closePath();
+    }
+    function sealShape(ctx, cx, cy, r) {
+      ctx.beginPath();
+      const n = 22;
+      for (let i = 0; i <= n * 2; i++) {
+        const a = (i / (n * 2)) * Math.PI * 2;
+        const rr = i % 2 ? r : r * 0.92;
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+    }
+    function sealSymbol(ctx, ending, cx, cy, s) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      ctx.fillStyle = '#F4ECD8'; ctx.strokeStyle = '#F4ECD8'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      if (ending === 'trueGuru') { // lotus
+        for (const [rot, h] of [[0, 34], [-0.6, 28], [0.6, 28], [-1.15, 20], [1.15, 20]]) {
+          ctx.save(); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0, 14); ctx.quadraticCurveTo(-12, 14 - h / 2, 0, 14 - h); ctx.quadraticCurveTo(12, 14 - h / 2, 0, 14); ctx.fill(); ctx.restore();
+        }
+        ctx.fillRect(-22, 16, 44, 5);
+      } else if (ending === 'richScammer') { // coin stack + baht
+        [[-14, 20], [-14, 10], [-14, 0], [14, 20], [14, 10]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, 14, 5, 0, 0, Math.PI * 2); ctx.fill(); });
+        ctx.font = '600 30px Mitr, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('฿', 0, -6);
+      } else if (ending === 'normal') { // incense pot
+        ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.quadraticCurveTo(22, 26, 0, 26); ctx.quadraticCurveTo(-22, 26, -24, 0); ctx.fill();
+        [-10, 0, 10].forEach((x) => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, -26); ctx.stroke(); });
+      } else if (ending === 'exposed') { // megaphone
+        ctx.beginPath(); ctx.moveTo(-26, -8); ctx.lineTo(-12, -8); ctx.lineTo(18, -24); ctx.lineTo(18, 24); ctx.lineTo(-12, 8); ctx.lineTo(-26, 8); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(26, -12); ctx.lineTo(32, -16); ctx.moveTo(27, 0); ctx.lineTo(34, 0); ctx.moveTo(26, 12); ctx.lineTo(32, 16); ctx.stroke();
+      } else { // bankrupt: broken table
+        ctx.save(); ctx.rotate(-0.18); ctx.fillRect(-28, -10, 26, 7); ctx.restore();
+        ctx.save(); ctx.rotate(0.22); ctx.fillRect(2, -6, 26, 7); ctx.restore();
+        ctx.fillRect(-20, -2, 5, 26); ctx.save(); ctx.translate(16, 4); ctx.rotate(0.5); ctx.fillRect(0, 0, 5, 22); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    async function generateResultCard(s, meta) {
+      try {
+        if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]);
+      } catch (e) { /* fonts not ready: draw with fallbacks */ }
+      const W = 720, H = 1080;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d');
+      const MITR = "Mitr, 'Noto Sans Thai', sans-serif", ITIM = "Itim, 'Noto Sans Thai', sans-serif";
+      const e = data.endings[s.ending] || data.endings.normal;
+      const sealCol = SEAL_COLOR[s.ending] || '#7A5235';
+
+      // table wood + red cloth band with gold dashes
+      ctx.fillStyle = '#2A1D15'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#8B2626'; ctx.fillRect(0, 0, W, 34);
+      ctx.strokeStyle = '#C99A3B'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(W, 26); ctx.stroke(); ctx.setLineDash([]);
+
+      // torn cream paper with a hard paper-cut shadow
+      const px = 36, py = 42, pw = 648, ph = 1008;
+      ctx.fillStyle = 'rgba(20,12,8,0.45)'; tornRect(ctx, px, py + 10, pw, ph, 11); ctx.fill();
+      ctx.fillStyle = '#F4ECD8'; tornRect(ctx, px, py, pw, ph, 11); ctx.fill();
+      // light grain
+      ctx.save(); tornRect(ctx, px, py, pw, ph, 11); ctx.clip();
+      let gr = 99;
+      for (let i = 0; i < 2600; i++) {
+        gr = (gr * 16807) % 2147483647; const gx = px + (gr % pw);
+        gr = (gr * 16807) % 2147483647; const gy = py + (gr % ph);
+        ctx.fillStyle = 'rgba(90,74,60,0.12)'; ctx.fillRect(gx, gy, 2, 2);
+      }
+      ctx.restore();
+      // red pins
+      [[px + 28, py + 26], [px + pw - 28, py + 26]].forEach(([x, y]) => {
+        ctx.fillStyle = '#6E1D1D'; ctx.beginPath(); ctx.arc(x, y + 2, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#B23A3A'; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      // header
+      ctx.fillStyle = '#8B2626'; fitFont(ctx, ui.lang === 'th' ? 'ตำหนักแก้กรรม' : 'KARMA CLINIC', 600, 44, MITR, 560);
+      ctx.fillText(ui.lang === 'th' ? 'ตำหนักแก้กรรม' : 'KARMA CLINIC', W / 2, 112);
+      const tierLine = t('tierLabel') + ' ' + s.tier + ' · ' + L(eng.tiers[s.tier - 1].name) + (s.endless ? ' · ' + t('endlessBadge') : '');
+      ctx.fillStyle = '#8A6424'; fitFont(ctx, tierLine, 400, 24, MITR, 560); ctx.fillText(tierLine, W / 2, 150);
+      ctx.fillStyle = '#231A14'; ctx.fillRect(px + 40, 168, pw - 80, 3); ctx.fillRect(px + 40, 175, pw - 80, 1.5);
+
+      // wax seal
+      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 360, 291, 84); ctx.fill();
+      ctx.fillStyle = sealCol; sealShape(ctx, 360, 285, 84); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(360, 285, 60, 0, Math.PI * 2); ctx.stroke();
+      sealSymbol(ctx, s.ending, 360, 285, 1.5);
+
+      // ending title, epithet ribbon, text, cause
+      ctx.textAlign = 'center';
+      ctx.fillStyle = KIND_COLOR[e.kind] || '#231A14'; fitFont(ctx, L(e.title), 600, 50, MITR, 580);
+      ctx.fillText(L(e.title), W / 2, 432);
+      const epi = data.epithets && data.epithets[eng.playstyleEpithet(s)];
+      if (epi) {
+        const label = t('cardEpithetLabel') + ' · ' + L(epi);
+        fitFont(ctx, label, 400, 26, MITR, 540);
+        const rw = Math.min(580, ctx.measureText(label).width + 56);
+        ctx.fillStyle = 'rgba(20,12,8,0.25)'; ctx.fillRect(W / 2 - rw / 2, 458 + 4, rw, 46);
+        ctx.fillStyle = '#F2E6B8'; ctx.fillRect(W / 2 - rw / 2, 458, rw, 46);
+        ctx.fillStyle = '#8B2626'; ctx.fillRect(W / 2 - rw / 2, 458, 8, 46);
+        ctx.fillStyle = '#231A14'; ctx.fillText(label, W / 2 + 4, 490);
+      }
+      ctx.fillStyle = '#5A4A3C'; ctx.font = '400 24px ' + ITIM;
+      const n = wrapText(ctx, L(e.text), W / 2, 545, 560, 32, 2);
+      let y = 545 + n * 32;
+      if (s.ending === 'exposed' && s.exposeCause && data.ui[ui.lang]['cause_' + s.exposeCause]) {
+        ctx.fillStyle = '#8B2626'; fitFont(ctx, t('cause_' + s.exposeCause), 400, 22, MITR, 580);
+        ctx.fillText(t('cause_' + s.exposeCause), W / 2, y + 2); y += 30;
+      }
+
+      // stats grid 2 x 3
+      const cells = [
+        [t('cardStatDay'), String(s.day), null], [t('cardStatMoney'), '฿ ' + fmt(s.money), null], [t('cardStatRep'), String(s.rep), s.rep >= 80 ? '#4A6B5D' : null],
+        [t('cardStatDrama'), s.drama + '%', s.drama >= 70 ? '#8B2626' : null], [t('cardStatSold'), String(s.stats.sold), null], [t('cardStatTruth'), String(s.stats.truth), null]
+      ];
+      const gx0 = px + 36, gy0 = Math.max(615, y + 12), cw = (pw - 72 - 2 * 16) / 3, chh = 80;
+      cells.forEach(([label, val, col], i) => {
+        const cx = gx0 + (i % 3) * (cw + 16), cy = gy0 + Math.floor(i / 3) * (chh + 14);
+        ctx.fillStyle = '#C9B88F'; ctx.fillRect(cx, cy + 4, cw, chh);
+        ctx.fillStyle = '#E9DEC2'; ctx.fillRect(cx, cy, cw, chh);
+        ctx.fillStyle = '#5A4A3C'; fitFont(ctx, label, 400, 20, ITIM, cw - 16); ctx.fillText(label, cx + cw / 2, cy + 28);
+        ctx.fillStyle = col || '#231A14'; fitFont(ctx, val, 600, 32, MITR, cw - 16); ctx.fillText(val, cx + cw / 2, cy + 66);
+      });
+
+      // seals collected
+      const seals = (meta && meta.seals) || {};
+      const order = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
+      const got = order.filter((k) => seals[k]).length;
+      const sy = Math.min(892, Math.max(880, gy0 + 2 * chh + 14 + 58));
+      ctx.fillStyle = '#231A14'; ctx.font = '400 24px ' + MITR; ctx.textAlign = 'center';
+      ctx.fillText(t('cardSealsLabel') + ' ' + got + '/5', W / 2, sy - 22);
+      order.forEach((k, i) => {
+        const cx = W / 2 + (i - 2) * 66, cy = sy + 18;
+        if (seals[k]) { ctx.fillStyle = SEAL_COLOR[k]; sealShape(ctx, cx, cy, 24); ctx.fill(); sealSymbol(ctx, k, cx, cy, 0.42); }
+        else { ctx.strokeStyle = '#A89A7C'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+      });
+
+      // footer band
+      ctx.fillStyle = '#6E1D1D'; ctx.fillRect(px + 40, 958, pw - 80, 58);
+      ctx.fillStyle = '#8B2626'; ctx.fillRect(px + 40, 954, pw - 80, 58);
+      const foot = t('cardPlayAt') + ': bothklon.github.io/Paper-Oracle';
+      ctx.fillStyle = '#F4ECD8'; fitFont(ctx, foot, 400, 22, MITR, pw - 110); ctx.fillText(foot, W / 2, 991);
+      return cv.toDataURL('image/png');
+    }
+    ui.generateResultCard = generateResultCard;
+    ui.cardUrl = null;
 
     /** Brag text for the ending sheet (copied by the share button). */
     function shareText(s) {
