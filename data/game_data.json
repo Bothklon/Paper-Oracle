@@ -41,7 +41,7 @@
       "nong_beam",
       "lung_chai"
     ],
-    "gameVersion": "3.7",
+    "gameVersion": "4.3",
     "eventChance": 0.65,
     "crossPromoUrl": "https://bothklon.github.io/gatecorp-playtest/"
   },
@@ -4712,23 +4712,23 @@
     }
   },
   "whatsNew": {
-    "version": "3.7",
+    "version": "4.3",
     "items": [
       {
-        "th": "ดูตัวเลข 'โดนแฉ +X%' ข้างพานก่อนเคาะระฆัง",
-        "en": "See 'Exposure +X%' by the tray before you ring the bell"
+        "th": "ลูกค้าใหม่ 4 คน รวม 22 คน · หน้าตาเปลี่ยนตามเรื่อง",
+        "en": "4 new customers (22 total) · looks change as their story goes"
       },
       {
-        "th": "ธูปใกล้หมดจะมีเตือน · โดนแฉแล้วบอกสาเหตุ",
-        "en": "Warning when the incense runs low, and the cause when you're exposed"
+        "th": "พยากรณ์วันพรุ่งนี้: วันหวยออก วันพระ ฝนตก และอีกเพียบ",
+        "en": "Tomorrow's forecast: lottery day, holy day, floods and more"
       },
       {
-        "th": "ขู่ให้กลัวช่วยปิดดีล +15% · ค่าปิดข่าวขั้นต่ำ ฿100",
-        "en": "Scaring now helps close (+15%) · hush money starts at ฿100"
+        "th": "ของขลังใหม่ 3 ชิ้น + ตัวช่วยหน้าร้าน (บริจาค ยิงแอด เด็กดูต้นทาง)",
+        "en": "3 new charms + shop boosts (charity, ads, alley lookout)"
       },
       {
-        "th": "ลูกค้าหน้าใหม่มีบทพูดรอบสองครบแล้ว",
-        "en": "Newcomers have their own lines on a return visit"
+        "th": "จบเกมแล้วบันทึกการ์ดอวดผลพร้อมฉายาประจำรอบได้",
+        "en": "Save a result card with your run title at the end"
       }
     ]
   },
