@@ -646,12 +646,12 @@ button { font: inherit; color: inherit; }
   padding: max(2.5cqh, env(safe-area-inset-top)) 4cqw max(2.5cqh, env(safe-area-inset-bottom));
 }
 #card-modal[hidden] { display: none; }
-#card-modal .card-box {
+#card-modal .card-box, #donate-modal .card-box {
   background: var(--paper); padding: 1.6cqh 4cqw; max-width: 92cqw; max-height: 100%;
   display: flex; flex-direction: column; gap: 1.2cqh; clip-path: var(--torn);
   font-size: min(4.2cqw, 2.4cqh);
 }
-#card-modal h2 { margin: 0; text-align: center; font-family: 'Mitr', sans-serif; color: var(--cloth); font-size: 1.15em; }
+#card-modal h2, #donate-modal h2 { margin: 0; text-align: center; font-family: 'Mitr', sans-serif; color: var(--cloth); font-size: 1.15em; }
 .card-preview {
   display: block; max-height: 54cqh; max-width: 100%; width: auto; height: auto; margin: 0 auto; min-height: 0;
   box-shadow: 0 6px 14px rgba(0,0,0,.45); user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default;
@@ -659,3 +659,15 @@ button { font: inherit; color: inherit; }
 .card-hint { font-size: 0.78em; color: var(--ink-soft); text-align: center; margin: 0; }
 .card-btns { display: flex; flex-wrap: wrap; gap: 2cqw; justify-content: center; }
 .card-btns .btn { flex: 1 1 30%; min-height: 44px; margin: 0; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* tip jar */
+.donate-btn { display: flex; flex-direction: column; align-items: center; gap: 0.1cqh; min-height: 44px; background: #F2E6B8; border-left: 1.4cqw solid var(--gold); }
+.donate-btn b { font-family: 'Mitr', sans-serif; font-weight: 500; font-size: 0.9em; color: var(--ink); }
+.donate-btn small { font-size: 0.7em; color: var(--ink-soft); }
+#donate-modal {
+  position: absolute; inset: 0; z-index: 46; background: rgba(42, 29, 21, .75);
+  display: flex; align-items: center; justify-content: center;
+  padding: max(2.5cqh, env(safe-area-inset-top)) 4cqw max(2.5cqh, env(safe-area-inset-bottom));
+}
+#donate-modal[hidden] { display: none; }
+.donate-qr { display: block; width: min(62cqw, 40cqh); height: auto; aspect-ratio: 1; margin: 0 auto; background: #fff; padding: 2cqw; image-rendering: pixelated; }

@@ -278,6 +278,8 @@
           }
         } catch (err) { if (!err || err.name !== 'AbortError') console.warn(err); }
       },
+      donate() { ui.donate = true; audio.play('bell'); },
+      closedonate() { ui.donate = false; audio.play('paperFlip'); },
       closecard() { ui.cardUrl = null; audio.play('paperFlip'); },
       async share(b) {
         const ok = await copyText(ui.shareText(state));

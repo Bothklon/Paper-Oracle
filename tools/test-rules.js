@@ -1097,7 +1097,7 @@ console.log('\nPlaystyle epithets');
 test('epithets have th + en; cross-promo url', () => {
   assert.strictEqual(Object.keys(data.epithets).length, 8);
   Object.keys(data.epithets).forEach((k) => assert.ok(data.epithets[k].th && data.epithets[k].en, k));
-  assert.strictEqual(data.config.crossPromoUrl, 'https://bothklon.github.io/gatecorp-playtest/');
+  assert.strictEqual(data.config.crossPromoUrl, 'https://both-12.itch.io/gate-corp');
 });
 test('playstyleEpithet picks the right title', () => {
   const { playstyleEpithet } = require('../js/engine.js');
@@ -1112,6 +1112,11 @@ test('playstyleEpithet picks the right title', () => {
   assert.strictEqual(playstyleEpithet(S({ stats: { flatter: 6, truth: 2, scare: 1 } })), 'sweetTalker');
   assert.strictEqual(playstyleEpithet(S({})), 'streetSurvivor');
   const { eng, s } = setup(); assert.strictEqual(typeof eng.playstyleEpithet(s), 'string');
+});
+
+test('tip jar: QR is an inline PNG, texts in th + en', () => {
+  assert.ok(/^data:image\/png;base64,/.test(data.config.donateQr));
+  ['donateBtn', 'donateSub', 'donateTitle', 'donateHint'].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
 });
 
 console.log('\nSimulated runs');
