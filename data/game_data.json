@@ -31,7 +31,7 @@
       }
     },
     "regularWeight": 2,
-    "storyTieEdge": 0.4,
+    "storyTieEdge": 0.7,
     "highDrama": 50,
     "feedSize": 3,
     "bigDayRent": 6,
@@ -41,7 +41,8 @@
       "nong_beam",
       "lung_chai"
     ],
-    "gameVersion": "3.7"
+    "gameVersion": "3.7",
+    "eventChance": 0.65
   },
   "rules": {
     "reading": {
@@ -4049,6 +4050,114 @@
       ]
     }
   ],
+  "events": [
+    {
+      "id": "lottery_day",
+      "icon": "ico-coin",
+      "minDay": 2,
+      "name": {
+        "th": "วันหวยออก",
+        "en": "Lottery Draw Day"
+      },
+      "desc": {
+        "th": "สายลุ้นโชคแห่มา · ปิดดีลง่าย +10% · พลาดโดนแฉเพิ่ม +3%",
+        "en": "Luck seekers swarm · Deals +10% · Walkouts +3% exposure"
+      },
+      "effects": {
+        "preferCategories": [
+          "money",
+          "luck"
+        ],
+        "chanceBonus": 10,
+        "refuseExtraDrama": 3
+      }
+    },
+    {
+      "id": "holy_day",
+      "icon": "ico-lotus",
+      "minDay": 2,
+      "name": {
+        "th": "วันพระใหญ่",
+        "en": "Holy Day"
+      },
+      "desc": {
+        "th": "ทักตามไพ่ได้บารมีเพิ่ม +2 · ขายของขลังเสี่ยงโดนแฉเพิ่ม +5%",
+        "en": "Truth gives +2 merit · Charm sales +5% exposure"
+      },
+      "effects": {
+        "truthExtraRep": 2,
+        "saleExtraDrama": 5
+      }
+    },
+    {
+      "id": "patrol_day",
+      "icon": "pushpin",
+      "minDay": 2,
+      "name": {
+        "th": "สายตรวจลงซอย",
+        "en": "Alley Patrol Day"
+      },
+      "desc": {
+        "th": "สายสืบชุกชุม · รอดทั้งวันไม่โดนแฉ ลดเกจโดนแฉ -5%",
+        "en": "More spies around · Dodge them all for -5% exposure"
+      },
+      "effects": {
+        "preferSpy": true,
+        "safeDayDrama": -5
+      }
+    },
+    {
+      "id": "scandal_trend",
+      "icon": "card-bad",
+      "minDay": 2,
+      "name": {
+        "th": "หมอดูดังโดนแฉขึ้นเทรนด์",
+        "en": "Viral Psychic Scandal"
+      },
+      "desc": {
+        "th": "ขายของขลังเสี่ยงเพิ่ม +4% · ทักเอาใจได้ทิปเพิ่มเป็น 75%",
+        "en": "Sales +4% exposure · Flattery tips jump to 75%"
+      },
+      "effects": {
+        "saleExtraDrama": 4,
+        "flatterTipShare": 0.75
+      }
+    },
+    {
+      "id": "rainy_flood",
+      "icon": "ico-ro_water",
+      "minDay": 2,
+      "name": {
+        "th": "ฝนตกน้ำรอระบาย",
+        "en": "Bangkok Flash Flood"
+      },
+      "desc": {
+        "th": "เจ้าของที่ใจดีลดค่าเช่า 30% · ราคาฟันหัวแบะ 4x ขายยาก -15%",
+        "en": "Rent 30% off today · 4x rip-off prices -15% chance"
+      },
+      "effects": {
+        "rentDiscount": 0.3,
+        "price4xPenalty": -15
+      }
+    },
+    {
+      "id": "viral_boom",
+      "icon": "card-good",
+      "minDay": 2,
+      "name": {
+        "th": "คลิปสายมูเป็นไวรัล",
+        "en": "Mystic Clip Goes Viral"
+      },
+      "desc": {
+        "th": "ค่าครูพุ่ง +30% · ของขลังตรงหมวดปิดดีลง่ายขึ้น +10%",
+        "en": "Reading fees +30% · Matching charms +10% to close"
+      },
+      "effects": {
+        "feeMultiplier": 1.3,
+        "matchChanceBonus": 10
+      }
+    }
+  ],
   "genericNews": {
     "released": {
       "th": "{name} เดินออกไปพร้อมหน้าซีด ไม่ได้ซื้ออะไร",
@@ -4105,6 +4214,14 @@
     "dayFlatter": {
       "th": "ทักเอาใจทั้งวัน ลูกค้ายิ้มออกไป แต่ไม่มีใครจำคำทักได้",
       "en": "Flattery all day. Everyone left smiling. Nobody remembers a word."
+    },
+    "eventPatrolSafe": {
+      "th": "สายตรวจเดินวนหน้าซอยทั้งวัน หาเรื่องจับตำหนักไม่ได้ ลดโดนแฉ -5%",
+      "en": "Patrols circled all day and found nothing. Exposure -5%."
+    },
+    "eventRainRent": {
+      "th": "ฝนตกน้ำท่วมซอย เจ้าของที่สงสารเลยลดค่าเช่าวันนี้ให้ 30%",
+      "en": "Flash flood hit the alley. Landlord cut today's rent by 30%."
     }
   },
   "newsHandles": [
@@ -4302,7 +4419,11 @@
       "whatsNewTitle": "มีอะไรใหม่ · v{version}",
       "whatsNewOk": "รับทราบ เปิดตำหนัก!",
       "updateBar": "มีเวอร์ชันใหม่! แตะเพื่อโหลด",
-      "versionLabel": "เวอร์ชัน"
+      "versionLabel": "เวอร์ชัน",
+      "forecastTitle": "พยากรณ์วันพรุ่งนี้",
+      "eventToday": "อีเวนต์วันนี้",
+      "eventToast": "วันนี้: {name} — {desc}",
+      "rentDiscountTag": "ลด 30%"
     },
     "en": {
       "title": "Karma Clinic",
@@ -4433,7 +4554,11 @@
       "whatsNewTitle": "What's New · v{version}",
       "whatsNewOk": "Got it!",
       "updateBar": "New version! Tap to update",
-      "versionLabel": "Version"
+      "versionLabel": "Version",
+      "forecastTitle": "Tomorrow's Forecast",
+      "eventToday": "Today's Event",
+      "eventToast": "Today: {name} — {desc}",
+      "rentDiscountTag": "30% off"
     }
   },
   "whatsNew": {

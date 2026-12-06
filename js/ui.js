@@ -472,7 +472,7 @@
   // ---------- public renderer ----------
   function createUI(app, eng, data) {
     const $ = (sel) => app.querySelector(sel);
-    const tagList = $('#tags'), buffTag = $('#buff-tag');
+    const tagList = $('#tags'), buffTag = $('#buff-tag'), eventTag = $('#event-tag');
     const hud = $('#hud'), backdrop = $('#backdrop'), pwrap = $('#puppet-wrap'), bubble = $('#bubble'), toast = $('#toast'), table = $('#table'), overlay = $('#overlay');
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
@@ -508,6 +508,9 @@
       const blessed = !!(s && s.buff.repDouble);
       buffTag.hidden = !blessed;
       buffTag.textContent = blessed ? t('blessed') : '';
+      const ev = s ? eng.eventData(s) : null;
+      eventTag.hidden = !ev;
+      eventTag.innerHTML = ev ? use(ev.icon, 'ev-ico') + '<span>' + esc(L(ev.name)) + '</span>' : '';
       const mode = s ? 'game' : 'title';
       if (hud.dataset.mode === mode && hud.dataset.lang === ui.lang && hud.firstChild) { updateHUD(s); return; }
       hud.dataset.mode = mode;
@@ -877,12 +880,18 @@
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
       return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
-        '<div class="rentline"><span>' + t('rentPaid') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
+        '<div class="rentline"><span>' + t('rentPaid') + (s.lastRentDiscount > 0 ? ' (' + t('rentDiscountTag') + ')' : '') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
         '<button class="btn wood" data-act="dayok">' + t('closeShop') + '</button>', 'newspaper');
+    }
+
+    function eventCard(ev, head) {
+      return '<div class="event-card">' + use(ev.icon, 'ev-ico') +
+        '<div><small>' + esc(head) + '</small><b>' + esc(L(ev.name)) + '</b><p>' + esc(L(ev.desc)) + '</p></div></div>';
     }
 
     function overlayPrep(s) {
       const st = eng.upgradeStatus(s);
+      const nxt = eng.nextEventData(s);
       let up = '<div class="upgrade-box"><div class="tiername">' + t('tierLabel') + ' ' + s.tier + ' · ' + esc(L(eng.tiers[s.tier - 1].name)) + '</div>';
       if (st.reason === 'max') up += '<div>' + t('maxTier') + '</div>';
       else {
@@ -898,7 +907,7 @@
           (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + up +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up +
         '<div class="section-title">' + t('restock') + '</div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }
@@ -954,10 +963,11 @@
         '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
     }
 
-    function overlayHelp() {
+    function overlayHelp(s) {
+      const ev = s && s.phase !== 'ended' ? eng.eventData(s) : null;
       let li = '';
       for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
-      return sheet('<h2>' + t('helpTitle') + '</h2><ol class="rules">' + li + '</ol>' +
+      return sheet('<h2>' + t('helpTitle') + '</h2>' + (ev ? eventCard(ev, t('eventToday')) : '') + '<ol class="rules">' + li + '</ol>' +
         '<button class="btn" data-act="replayintro">' + t('replayIntro') + '</button>' +
         '<button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
@@ -982,7 +992,7 @@
 
     function renderOverlay(s, opts) {
       let html = '', key = '';
-      if (ui.help) { html = overlayHelp(); key = 'help'; }
+      if (ui.help) { html = overlayHelp(s); key = 'help'; }
       else if (ui.whatsNew && data.whatsNew) { html = overlayWhatsNew(); key = 'whatsnew'; }
       else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }

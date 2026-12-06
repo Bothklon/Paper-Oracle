@@ -896,6 +896,119 @@ test('old v2 save (no exposeCause) can still be played into an exposed ending', 
   assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'reading');
 });
 
+console.log('\nDaily events');
+const evSetup = (id, o) => { const r = setup(o); r.s.event = id; return r; };
+const endOfDay = (eng, s) => { s.phase = 'outcome'; s.queueIndex = s.queue.length - 1; eng.next(s); };
+test('6 events, th + en, icons exist in index.html', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.strictEqual(data.events.length, 6);
+  data.events.forEach((e) => {
+    assert.ok(e.name.th && e.name.en && e.desc.th && e.desc.en, e.id);
+    assert.ok(html.includes('<symbol id="' + e.icon + '"'), e.id + ' icon ' + e.icon);
+  });
+  ['eventPatrolSafe', 'eventRainRent'].forEach((k) => assert.ok(data.genericNews[k].th && data.genericNews[k].en, k));
+});
+test('day 1 has no event; day end rolls tomorrow, never the same one twice running', () => {
+  const eng = createEngine(data, { rng: seededRng(11) });
+  const s = eng.newGame();
+  assert.strictEqual(s.event, null); assert.strictEqual(s.nextEvent, null);
+  let rolled = 0, prev = null;
+  for (let d = 0; d < 60; d++) {
+    s.phase = 'dayEnd'; s.ending = null; s.money = 99999; s.drama = 0;
+    eng.acknowledgeDayEnd(s);
+    if (s.nextEvent) { rolled++; assert.notStrictEqual(s.nextEvent, s.lastEvent); }
+    eng.openNextDay(s);
+    if (s.event) {
+      assert.notStrictEqual(s.event, prev, 'repeat ' + s.event);
+      assert.ok(s.morning.some((m) => m.type === 'event' && m.eventId === s.event));
+    }
+    prev = s.event;
+  }
+  assert.ok(rolled > 25 && rolled < 55, 'rolled ' + rolled);
+});
+test('lottery_day: +10% chance, refusal +3 drama, money/luck preferred', () => {
+  let { eng, s } = setup({ customer: 'pa_somsri' }); s.visit.reading = 'truth';
+  const base = eng.chanceFor(s, 'ot_yantra', 1);
+  s.event = 'lottery_day';
+  assert.strictEqual(eng.chanceFor(s, 'ot_yantra', 1), Math.min(base + 10, data.rules.accept.max));
+  ({ eng, s } = evSetup('lottery_day', { customer: 'pa_somsri', rng: () => 0.999 }));
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s); s.drama = 0;
+  const sale = eng.closeDeal(s, 'ro_water', 4);
+  assert.strictEqual(sale.accepted, false);
+  assert.strictEqual(s.drama, data.rules.refuse.drama + 3);
+  const e2 = createEngine(data, { rng: seededRng(3) }); const g = e2.newGame();
+  let hit = 0, total = 0;
+  for (let d = 0; d < 30; d++) {
+    g.phase = 'prep'; g.nextEvent = d % 2 ? 'lottery_day' : null; e2.openNextDay(g);
+    assert.strictEqual(new Set(g.queue).size, g.queue.length, 'dup in queue');
+    if (g.event === 'lottery_day') g.queue.forEach((id) => { total++; if (['money', 'luck'].includes(e2.customers[id].category)) hit++; });
+  }
+  assert.ok(hit / total > 0.4, 'money/luck share ' + hit + '/' + total);
+});
+test('holy_day: truth +2 rep (doubled by blessing; fragile+bad gets nothing), sale +5 drama', () => {
+  let { eng, s } = evSetup('holy_day', { customer: 'pa_somsri', rep: 50 });
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.rep, 50 + data.rules.reading.truth.rep + 2);
+  ({ eng, s } = evSetup('holy_day', { customer: 'pa_somsri', rep: 50 })); s.buff.repDouble = true;
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.rep, 50 + (data.rules.reading.truth.rep + 2) * 2);
+  ({ eng, s } = evSetup('holy_day', { customer: 'nong_beam', rep: 50, fortune: 'bad' }));
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.rep, 50 + data.rules.reading.truthFragileBad.rep);
+  ({ eng, s } = evSetup('holy_day', { customer: 'pa_somsri', rng: () => 0 }));
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  const risk = eng.saleDramaRisk(s, 'ro_water', 1);
+  assert.strictEqual(risk, 3 + 5);
+  const d0 = s.drama; eng.closeDeal(s, 'ro_water', 1);
+  assert.strictEqual(s.drama, d0 + risk);
+});
+test('patrol_day: no spy sold → -5 drama + roast; spy sold → no bonus', () => {
+  let { eng, s } = evSetup('patrol_day', { drama: 30 });
+  s.dayLog = [{ customerId: 'pa_somsri', reading: 'truth', outcome: 'truth', deltas: { money: 0 }, stage: 1 }];
+  endOfDay(eng, s);
+  assert.strictEqual(s.drama, 25);
+  assert.ok(s.news.some((n) => n.key === 'eventPatrolSafe'));
+  ({ eng, s } = evSetup('patrol_day', { drama: 30 }));
+  s.dayLog = [{ customerId: 'fake_nun', reading: 'scare', outcome: 'scam', spy: true, spySold: true, sold: true, deltas: { money: 100 }, stage: 1 }];
+  endOfDay(eng, s);
+  assert.strictEqual(s.drama, 30 + data.rules.spyExpose.drama);
+});
+test('scandal_trend: flatter tip 75%, sale +4 drama', () => {
+  let { eng, s } = evSetup('scandal_trend', { customer: 'pa_somsri', money: 0 });
+  eng.chooseReading(s, 'flatter');
+  assert.strictEqual(s.visit.tip, Math.round(s.visit.fee * 0.75));
+  ({ eng, s } = evSetup('scandal_trend', { customer: 'pa_somsri' })); s.visit.reading = 'truth';
+  assert.strictEqual(eng.saleDramaRisk(s, 'ro_water', 1), 3 + 4);
+});
+test('rainy_flood: rent 30% off (250 → 175), 4x chance -15%', () => {
+  let { eng, s } = evSetup('rainy_flood', { tier: 2, money: 5000 });
+  s.dayLog = []; endOfDay(eng, s);
+  assert.strictEqual(s.lastRent, 175); assert.strictEqual(s.lastRentDiscount, 30);
+  ({ eng, s } = setup({ customer: 'pa_somsri' })); s.visit.reading = 'truth';
+  const base = eng.chanceFor(s, 'ro_water', 4); s.event = 'rainy_flood';
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 4), Math.max(base - 15, data.rules.accept.min));
+});
+test('viral_boom: fee +30% (99 → 129), matching charm +10%', () => {
+  let { eng, s } = evSetup('viral_boom', { customer: 'pa_somsri' });
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.visit.fee, 129);
+  ({ eng, s } = setup({ customer: 'pa_somsri' })); s.visit.reading = 'truth';
+  const cat = eng.customers.pa_somsri.category;
+  const match = data.items.find((i) => i.minTier === 1 && i.bestCategories.includes(cat));
+  const miss = data.items.find((i) => i.minTier === 1 && !i.bestCategories.includes(cat));
+  const bm = eng.chanceFor(s, match.id, 2), bx = eng.chanceFor(s, miss.id, 2);
+  s.event = 'viral_boom';
+  assert.strictEqual(eng.chanceFor(s, match.id, 2), Math.min(bm + 10, data.rules.accept.max));
+  assert.strictEqual(eng.chanceFor(s, miss.id, 2), bx);
+});
+test('saves: old v2 without event fields loads; unknown event id is rejected', () => {
+  const { eng, s } = setup();
+  delete s.event; delete s.nextEvent; delete s.lastEvent;
+  assert.ok(eng.isCompatible(JSON.parse(JSON.stringify(s))));
+  s.nextEvent = 'meteor_day';
+  assert.ok(!eng.isCompatible(s));
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {

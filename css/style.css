@@ -187,12 +187,36 @@ button { font: inherit; color: inherit; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 0.8cqh 1.5cqw; align-content: flex-start; min-height: 0; overflow: hidden; }
 .tag-list .tagchip:nth-child(even) { transform: rotate(1.5deg); }
 /* "Merit x2" blessing: small tag pinned to the stage corner, never in the HUD row */
-.buff-tag {
+.stage-badges {
   position: absolute; right: 3cqw; bottom: 3%; z-index: 7;
-  background: var(--gold); color: var(--ink); font-family: 'Mitr', sans-serif;
-  font-size: 0.75em; padding: 0.2cqh 2cqw; transform: rotate(-2deg);
-  filter: var(--shadow-mid); white-space: nowrap; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.6cqh;
+  pointer-events: none; max-width: 46%;
 }
+.buff-tag, .event-tag {
+  position: static;
+  font-family: 'Mitr', sans-serif; font-size: 0.72em;
+  padding: 0.25cqh 2cqw; filter: var(--shadow-mid);
+  white-space: nowrap; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 1cqw;
+}
+.buff-tag[hidden], .event-tag[hidden] { display: none; }
+.buff-tag { background: var(--gold); color: var(--ink); transform: rotate(-2deg); }
+.event-tag {
+  background: var(--paper); color: var(--cloth);
+  border-left: 1.2cqw solid var(--cloth); transform: rotate(1.5deg);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.event-tag span { overflow: hidden; text-overflow: ellipsis; }
+.event-tag .ev-ico { width: 1.15em; height: 1.15em; flex-shrink: 0; }
+.event-card {
+  background: #F2E6B8; border-left: 1.4cqw solid var(--cloth);
+  padding: 1cqh 2.5cqw; display: grid; grid-template-columns: 9cqw 1fr;
+  gap: 2.2cqw; align-items: center; text-align: left;
+}
+.event-card .ev-ico { width: 9cqw; height: 9cqw; display: block; }
+.event-card small { display: block; font-family: 'Mitr', sans-serif; font-size: 0.72em; color: var(--cloth); }
+.event-card b { display: block; font-family: 'Mitr', sans-serif; font-size: 0.96em; color: var(--ink); line-height: 1.2; }
+.event-card p { margin: 0.2cqh 0 0; text-align: left; font-size: 0.8em; color: var(--ink-soft); line-height: 1.25; }
 .bubble .inner {
   background: var(--paper); clip-path: var(--torn);
   padding: 1.2cqh 3cqw 1.4cqh; line-height: 1.3;

@@ -169,7 +169,14 @@
 
     function morningNotes() {
       if (!state.morning.length) return;
-      const parts = state.morning.map((m) => (m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast')));
+      const parts = state.morning.map((m) => {
+        if (m.type === 'event') {
+          const ev = eng.events[m.eventId];
+          return ev ? ui.t('eventToast').replace('{name}', ui.L(ev.name)).replace('{desc}', ui.L(ev.desc)) : '';
+        }
+        return m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast');
+      }).filter(Boolean);
+      if (!parts.length) return;
       ui.showToast(parts.join(' · '), state.morning.some((m) => m.type === 'badReview'));
     }
 
