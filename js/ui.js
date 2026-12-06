@@ -352,15 +352,15 @@
    */
   function incense(drama) {
     const left = Math.max(0, 100 - drama);
-    const hot = drama >= 70 ? ' hot' : '';
+    const hot = (drama >= 70 ? ' hot' : '') + (drama >= 80 ? ' danger' : '');
     const curl = (cls, d) => '<svg class="curl ' + cls + '" viewBox="0 0 20 30" aria-hidden="true"><path d="' + d + '"/></svg>';
     return '<div class="stick-gauge' + hot + '" role="img" aria-label="' + drama + '%">' +
       '<span class="holder"></span>' +
       '<span class="ash-tray" style="left:' + left + '%"></span>' +
-      '<span class="stick" style="width:' + left + '%">' + (left > 0 ? '<span class="tip"></span>' : '') + '</span>' +
-      (left > 0 ? '<span class="smoke" style="left:' + left + '%">' +
+      '<span class="stick" style="width:' + left + '%"><span class="tip"' + (left > 0 ? '' : ' hidden') + '></span></span>' +
+      '<span class="smoke" style="left:' + left + '%"' + (left > 0 ? '' : ' hidden') + '>' +
         curl('c1', 'M9 30 C3 24 15 20 9 14 C4 9 12 5 10 0 L13 1 C14 6 7 9 12 14 C18 20 6 24 12 30 Z') +
-        curl('c2', 'M10 30 C16 25 5 21 11 15 C15 11 8 7 11 2 L14 3 C11 8 18 11 14 16 C8 21 19 25 13 30 Z') + '</span>' : '') +
+        curl('c2', 'M10 30 C16 25 5 21 11 15 C15 11 8 7 11 2 L14 3 C11 8 18 11 14 16 C8 21 19 25 13 30 Z') + '</span>' +
       '</div>';
   }
 
@@ -411,6 +411,22 @@
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
     const comicEl = layer('comic'), coachEl = layer('coach');
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
+    // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
+    try {
+      const grainEl = app.querySelector('.grain') || document.querySelector('.grain');
+      if (grainEl && document.createElement('canvas').getContext) {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 128;
+        const g = cv.getContext('2d');
+        const img = g.createImageData(128, 128);
+        for (let i = 0; i < img.data.length; i += 4) {
+          img.data[i] = 36 + Math.floor(Math.random() * 14); img.data[i + 1] = 26 + Math.floor(Math.random() * 10); img.data[i + 2] = 20;
+          img.data[i + 3] = Math.floor(Math.random() * 46);
+        }
+        g.putImageData(img, 0, 0);
+        grainEl.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')';
+      }
+    } catch (e) { /* no canvas: plain paper */ }
         const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
     const L = (o) => (o ? o[ui.lang] || o.th : '');
     ui.t = t; ui.L = L;
@@ -423,6 +439,10 @@
       const blessed = !!(s && s.buff.repDouble);
       buffTag.hidden = !blessed;
       buffTag.textContent = blessed ? t('blessed') : '';
+      const mode = s ? 'game' : 'title';
+      if (hud.dataset.mode === mode && hud.dataset.lang === ui.lang && hud.firstChild) { updateHUD(s); return; }
+      hud.dataset.mode = mode;
+      hud.dataset.lang = ui.lang;
       hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
           '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
@@ -430,6 +450,34 @@
           '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct' + (s.drama >= 70 ? ' hot' : '') + '">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
         '</div></div>';
+    }
+
+    /** Patch the live HUD in place so the incense width/smoke transitions actually play. */
+    function updateHUD(s) {
+      const snd = hud.querySelector('[data-act=sound] use');
+      if (snd) snd.setAttribute('href', '#' + (ui.muted ? 'ico-sound-off' : 'ico-sound-on'));
+      if (!s) return;
+      const q = (sel) => hud.querySelector(sel);
+      const set = (sel, txt) => { const n = q(sel); if (n && n.textContent !== String(txt)) n.textContent = txt; };
+      set('.hud-day b', s.day);
+      set('.hud-day small:last-child', s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays);
+      set('.hud-stats .money', t('money') + ' ' + fmt(s.money));
+      set('.hud-stats .rep', t('rep') + ' ' + s.rep);
+      const inc = q('.incense');
+      if (inc) inc.title = L(eng.tiers[s.tier - 1].name);
+      const pct = q('.incense .pct');
+      if (pct) { pct.textContent = s.drama + '%'; pct.classList.toggle('hot', s.drama >= 70); }
+      const g = q('.stick-gauge');
+      if (!g) return;
+      const left = Math.max(0, 100 - s.drama);
+      g.classList.toggle('hot', s.drama >= 70);
+      g.classList.toggle('danger', s.drama >= 80);
+      g.setAttribute('aria-label', s.drama + '%');
+      const stick = g.querySelector('.stick'), tip = g.querySelector('.tip'), ash = g.querySelector('.ash-tray'), smoke = g.querySelector('.smoke');
+      if (stick) stick.style.width = left + '%';
+      if (tip) tip.hidden = left <= 0;
+      if (ash) ash.style.left = left + '%';
+      if (smoke) { smoke.style.left = left + '%'; smoke.hidden = left <= 0; }
     }
 
     function renderBackdrop(tier) {
@@ -654,10 +702,15 @@
       if (loc.item && loc.mult) {
         const c = eng.chanceFor(s, loc.item, loc.mult);
         const price = eng.items[loc.item].basePrice * loc.mult;
-        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow');
+        const risk = eng.saleDramaRisk(s, loc.item, loc.mult);
+        const danger = s.drama + risk >= 100;
+        mood = '<b>' + t('money') + ' ' + fmt(price) + '</b>' + t(c >= 70 ? 'moodHigh' : c >= 40 ? 'moodMid' : 'moodLow') +
+          '<span class="risk' + (danger ? ' danger' : '') + '">' + esc(t(danger ? 'riskDanger' : 'riskLine').replace('{risk}', risk)) + '</span>';
       } else {
         mood = t('pickItem');
       }
+      const spyClue = eng.visitClues(s).find((c) => c.tag === 'spy');
+      if (spyClue && s.visit.cluesFound.indexOf(spyClue.id) !== -1) mood += '<span class="risk danger spy">' + esc(t('spyWarn')) + '</span>';
       const priceBtn = (m, k) => {
         const p = loc.item ? fmt(eng.items[loc.item].basePrice * m) : '—';
         return '<button class="btn' + (loc.mult === m ? ' sel' : '') + '" data-act="price" data-m="' + m + '"' + (loc.item ? '' : ' disabled') + '>' + t(k) + '<small>' + m + 'x · ' + p + '</small></button>';
@@ -771,7 +824,7 @@
       data.items.forEach((it) => {
         const locked = it.minTier > s.tier;
         rows += '<div class="prep-row' + (locked ? ' locked' : '') + '">' + use('ico-' + it.id) +
-          '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
+          '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + esc(t('prepRisk').replace('{risk}', it.dramaRisk)) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
           (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
           '</div>';
       });
@@ -781,9 +834,11 @@
     }
 
     function overlayBribe(s) {
-      const cost = Math.floor(s.money * data.config.bribe.moneyShare);
+      const cost = eng.bribeCost(s);
+      const can = eng.canPayBribe(s);
       return sheet('<div class="stamp">' + use('seal-exposed') + '</div><h2>' + t('bribeTitle') + '</h2><p>' + t('bribeText') + '</p><div class="cost">' + t('bribeCost') + ' ' + t('money') + ' ' + fmt(cost) + '</div>' +
-        '<button class="btn gold" data-act="bribe-yes">' + t('bribeYes') + '</button><button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
+        '<button class="btn gold" data-act="bribe-yes"' + (can ? '' : ' disabled') + '>' + t('bribeYes') + '</button>' +
+        (can ? '' : '<div class="need">' + t('bribeNoCash') + '</div>') + '<button class="btn wood" data-act="bribe-no">' + t('bribeNo') + '</button>', 'bribe');
     }
 
     /** Row of wax seals: earned ones stamped, missing ones as dashed empty rings. */
@@ -811,6 +866,7 @@
       const day10 = ['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1;
       const stats = t('statsLine').replace('{sold}', s.stats.sold).replace('{truth}', s.stats.truth);
       return sheet('<div class="stamp">' + use('seal-' + s.ending) + '</div><h2>' + esc(L(e.title)) + '</h2><p>' + esc(L(e.text)) + '</p>' +
+        (s.ending === 'exposed' && s.exposeCause && data.ui[ui.lang]['cause_' + s.exposeCause] ? '<p class="cause">' + esc(t('cause_' + s.exposeCause)) + '</p>' : '') +
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
         '<button class="btn share" data-act="share">' + use('ico-lotus', 'ico') + '<span>' + t('shareBtn') + '</span></button>' +
@@ -926,8 +982,15 @@
     function render(s, opts) {
       renderHUD(s);
       renderBackdrop(s ? s.tier : 1);
-      const entered = s ? renderPuppet(s) : (pwrap.innerHTML = '', ui.visitKey = null, false);
-      if (s) renderBubble(s); else say(null, null);
+      let entered = false;
+      if (!s || ui.comic > 0) {
+        // Nothing walks in behind the intro comic: the first customer enters when it closes.
+        pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null;
+        say(null, null);
+      } else {
+        entered = renderPuppet(s);
+        renderBubble(s);
+      }
       if (entered || ui.renderedLang !== ui.lang) delete table.dataset.key;
       ui.renderedLang = ui.lang;
       renderTable(s);

@@ -328,10 +328,10 @@ test('good cards: charm matching the problem +10% to close', () => {
   assert.strictEqual(eng.chanceFor(s, 'ot_yantra', 1), 55 + 20 + 10);
   assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55);
 });
-test('bad cards + scare: +15% to close, +5 drama on a sale', () => {
+test('bad cards + scare: +25% to close (15 + 10), +5 drama on a sale', () => {
   const { eng, s } = setup({ customer: 'nong_beam', fortune: 'bad' });
   eng.chooseReading(s, 'scare'); eng.openDrawer(s);
-  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55 + 15);
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55 + 15 + 10);
   createEngine(data, { rng: scriptedRng([0.0]) }).closeDeal(s, 'ro_water', 1);
   assert.strictEqual(s.drama, 6 + 3 + 5);
 });
@@ -623,6 +623,254 @@ test('old / broken saves are rejected (cleared by the game, never crash)', () =>
   const nan = JSON.parse(JSON.stringify(s)); nan.money = null;
   assert.strictEqual(isCompatibleSave(nan, data), false);
   [null, 'x', 42, {}, []].forEach((junk) => assert.strictEqual(isCompatibleSave(junk, data), false));
+});
+
+console.log('\nRound 3.7: scare & risk preview');
+test('scare on neutral and good cards gives +15% to close', () => {
+  let { eng, s } = setup({ customer: 'nong_beam', fortune: 'neutral' });
+  eng.chooseReading(s, 'scare'); eng.openDrawer(s);
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55 + 15);
+  ({ eng, s } = setup({ customer: 'nong_beam', fortune: 'good' }));
+  eng.chooseReading(s, 'scare'); eng.openDrawer(s);
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55 + 15);
+  ({ eng, s } = setup({ customer: 'nong_beam', fortune: 'good' }));
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), 55);
+});
+test('scare on bad cards: +25% total, still clamps at 95', () => {
+  const { eng, s } = setup({ customer: 'pee_tor', fortune: 'bad' });
+  eng.chooseReading(s, 'scare'); eng.openDrawer(s);
+  assert.strictEqual(eng.chanceFor(s, 'anti_ex', 1), 95);
+});
+test('readingChanceBonus is exported and only rewards scare', () => {
+  const { readingChanceBonus } = require('../js/engine.js');
+  assert.strictEqual(readingChanceBonus(data.rules, 'scare'), 15);
+  assert.strictEqual(readingChanceBonus(data.rules, 'truth'), 0);
+  assert.strictEqual(readingChanceBonus(data.rules, null), 0);
+});
+test('saleDramaRisk matches the drama closeDeal really adds (1x, 2x, 4x, bad+scare)', () => {
+  [['neutral', 'truth'], ['bad', 'scare'], ['good', 'flatter'], ['bad', 'truth']].forEach(([fortune, reading]) => {
+    [1, 2, 4].forEach((mult) => {
+      ['ro_water', 'sampeng_gem'].forEach((id) => {
+        const { s } = setup({ customer: 'pa_somsri', fortune });
+        const eng = createEngine(data, { rng: scriptedRng([0.0]) });
+        s.stock.sampeng_gem = 1;
+        eng.chooseReading(s, reading); eng.openDrawer(s);
+        const risk = eng.saleDramaRisk(s, id, mult);
+        const before = s.drama;
+        const sale = eng.closeDeal(s, id, mult);
+        assert.ok(sale.accepted);
+        assert.strictEqual(s.drama - before, risk, fortune + '/' + reading + ' ' + id + ' x' + mult);
+      });
+    });
+  });
+  const { eng, s } = setup({ customer: 'pa_somsri', fortune: 'bad' });
+  eng.chooseReading(s, 'scare');
+  assert.strictEqual(eng.saleDramaRisk(s, 'vip_rename', 4), 18 + 8 + 5);
+  assert.strictEqual(eng.saleDramaRisk(s, 'nope', 1), 0);
+});
+
+console.log('\nRound 3.7: bribe & exposed cause');
+test('bribe costs at least 100; short on cash → cannot pay, payBribe throws', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', drama: 96 });
+  eng.chooseReading(s, 'scare');
+  assert.strictEqual(s.phase, 'bribe');
+  s.money = 0; assert.strictEqual(eng.bribeCost(s), 100); assert.strictEqual(eng.canPayBribe(s), false);
+  assert.throws(() => eng.payBribe(s), /Not enough money/);
+  s.money = 99; assert.strictEqual(eng.canPayBribe(s), false);
+  s.money = 150; assert.strictEqual(eng.bribeCost(s), 100); assert.strictEqual(eng.canPayBribe(s), true);
+  s.money = 1001; assert.strictEqual(eng.bribeCost(s), 500);
+  assert.strictEqual(eng.payBribe(s), 500); assert.strictEqual(s.money, 501);
+});
+test('canPayBribe is false outside the bribe phase', () => {
+  const { eng, s } = setup({ money: 5000 });
+  assert.strictEqual(eng.canPayBribe(s), false);
+});
+/** Sell to the spy as the last customer of the day so the night's exposé fires. */
+function spyNight(o) {
+  const { eng, s } = setup(Object.assign({ tier: 2, customer: 'khun_kong' }, o));
+  s.queue = [s.queue[0]]; s.queueIndex = 0;
+  eng.chooseReading(s, 'flatter'); eng.openDrawer(s);
+  eng.closeDeal(s, 'ro_water', 1);
+  return { eng, s };
+}
+test('day-10 bribe at night: ending still computed, feed stays at 3 posts', () => {
+  const { eng, s } = spyNight({ drama: 70, money: 5000 });
+  s.day = 10;
+  eng.next(s);
+  assert.strictEqual(s.phase, 'bribe'); assert.strictEqual(s.bribeReturn, 'dayEnd');
+  eng.payBribe(s);
+  assert.strictEqual(s.phase, 'dayEnd');
+  assert.ok(['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1, 'ending: ' + s.ending);
+  assert.ok(s.news.length <= data.config.feedSize, 'news: ' + s.news.length);
+  assert.ok(s.news.some((n) => n.key === 'bribe'));
+  assert.ok(s.news.some((n) => n.key === 'spyExpose'));
+});
+test('exposeCause: reading', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', drama: 98 });
+  s.bribeUsed = true;
+  eng.chooseReading(s, 'scare');
+  assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'reading');
+});
+test('exposeCause: sale', () => {
+  const { s } = setup({ customer: 'pa_somsri' });
+  const eng = createEngine(data, { rng: scriptedRng([0.0]) });
+  s.bribeUsed = true;
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  s.drama = 98;
+  eng.closeDeal(s, 'ro_water', 1);
+  assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'sale');
+});
+test('exposeCause: refuse (via declined bribe)', () => {
+  const { s } = setup({ customer: 'pa_somsri' });
+  const eng = createEngine(data, { rng: scriptedRng([0.99]) });
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  s.drama = 97;
+  eng.closeDeal(s, 'ro_water', 4);
+  assert.strictEqual(s.phase, 'bribe');
+  eng.declineBribe(s);
+  assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'refuse');
+});
+test('exposeCause: spy', () => {
+  const { eng, s } = spyNight({ drama: 70 });
+  s.bribeUsed = true;
+  eng.next(s);
+  assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'spy');
+});
+test('paying the bribe clears the pending cause', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', drama: 96, money: 1000 });
+  eng.chooseReading(s, 'scare');
+  eng.payBribe(s);
+  assert.strictEqual(s.lastDramaCause, null); assert.strictEqual(s.exposeCause, null);
+});
+test('same night: bankrupt beats exposed; on day 10 trueGuru beats richScammer', () => {
+  const { eng, s } = spyNight({ drama: 90, money: 0 });
+  s.money = -1000;
+  eng.next(s);
+  assert.strictEqual(s.ending, 'bankrupt');
+  assert.strictEqual(eng.day10Ending({ tier: 3, rep: 90, drama: 0, money: 90000 }), 'trueGuru');
+});
+
+console.log('\nRound 3.7: feed & truth/spy');
+test('spy sold tonight: no duplicate post about the same spy', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const { eng, s } = spyNight({ drama: 0, seed });
+    eng.next(s);
+    const about = s.news.filter((n) => n.customerId === 'khun_kong');
+    assert.strictEqual(about.length, 1, 'seed ' + seed + ': ' + JSON.stringify(s.news));
+    assert.strictEqual(about[0].key, 'spyExpose');
+  }
+});
+test('truth + spy + good cards: rep +21, drama -17', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'khun_kong', fortune: 'good', rep: 40, drama: 50 });
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.rep, 61); assert.strictEqual(s.drama, 33);
+});
+test('truth + spy + neutral cards unchanged: rep +20, drama -15', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'khun_kong', fortune: 'neutral', rep: 40, drama: 50 });
+  eng.chooseReading(s, 'truth');
+  assert.strictEqual(s.rep, 60); assert.strictEqual(s.drama, 35);
+});
+
+console.log('\nRound 3.7: newcomer stage 2 lines');
+test('newcomers speak their own stage 2 lines (th + en, not stage 1)', () => {
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic'].forEach((id) => {
+    const c = data.customers.find((x) => x.id === id);
+    const sd = stageData(c, 2);
+    ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
+      assert.ok(c.stages[0][k] && c.stages[0][k][r], id + ' stage 2 missing ' + k + '.' + r);
+      assert.ok(sd[k][r].th && sd[k][r].en, id + '@2.' + k + '.' + r);
+      assert.notStrictEqual(sd[k][r].th, c[k][r].th, id + '@2 reuses stage 1 ' + k + '.' + r);
+      assert.notStrictEqual(sd[k][r].en, c[k][r].en, id + '@2 reuses stage 1 ' + k + '.' + r + ' (en)');
+    }));
+  });
+});
+test('UI strings: th and en have the same keys', () => {
+  assert.deepStrictEqual(Object.keys(data.ui.th).sort(), Object.keys(data.ui.en).sort());
+  ['riskLine', 'riskDanger', 'spyWarn', 'prepRisk', 'dramaWarnToast', 'bribeNoCash', 'cause_sale', 'cause_refuse', 'cause_reading', 'cause_spy']
+    .forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
+});
+
+console.log('\nRound 3.7: endless & man in white');
+test('endless day 11+: no repeat day-10 ending, but bankrupt / exposed still happen', () => {
+  let { eng, s } = setup({ customer: 'pa_somsri' });
+  s.endless = true; s.day = 11; s.queue = [s.queue[0]];
+  eng.chooseReading(s, 'truth'); eng.skipSale(s); eng.next(s);
+  assert.strictEqual(s.phase, 'dayEnd'); assert.strictEqual(s.ending, null);
+  ({ eng, s } = setup({ customer: 'pa_somsri' }));
+  s.endless = true; s.day = 14; s.queue = [s.queue[0]];
+  eng.chooseReading(s, 'truth'); eng.skipSale(s); s.money = 0; eng.next(s);
+  assert.strictEqual(s.ending, 'bankrupt');
+  ({ eng, s } = setup({ customer: 'pa_somsri', drama: 99 }));
+  s.endless = true; s.day = 12; s.bribeUsed = true;
+  eng.chooseReading(s, 'scare');
+  assert.strictEqual(s.ending, 'exposed');
+});
+test('man in white: truth then a refused pitch → no blessing', () => {
+  const { s } = setup({ customer: 'white_man' });
+  const eng = createEngine(data, { rng: scriptedRng([0.99]) });
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  eng.closeDeal(s, 'ro_water', 4);
+  assert.strictEqual(s.visit.outcome, 'fail');
+  assert.ok(!s.pending.some((p) => p.type === 'blessing'));
+});
+test('blessing lasts one day and never doubles merit losses', () => {
+  const { s } = setup();
+  const eng = createEngine(data, { rng: scriptedRng([0.0]) });
+  s.rep = 50;
+  s.pending = [{ type: 'blessing' }, { type: 'badReview', customerId: 'pa_somsri' }];
+  eng.startDay(s);
+  assert.strictEqual(s.buff.repDouble, true);
+  assert.strictEqual(s.rep, 45, 'bad review -5, not doubled');
+  s.phase = 'prep'; eng.openNextDay(s);
+  assert.strictEqual(s.buff.repDouble, false, 'gone on day N+2');
+});
+test('blessing does not double a spy exposé or a refusal', () => {
+  const { eng, s } = spyNight({ drama: 0 });
+  s.rep = 50; s.buff.repDouble = true;
+  eng.next(s);
+  assert.strictEqual(s.rep, 50 - 15);
+  const r = setup({ customer: 'pa_somsri', rep: 50 });
+  r.s.buff.repDouble = true;
+  r.eng.chooseReading(r.s, 'scare'); r.eng.openDrawer(r.s);
+  createEngine(data, { rng: scriptedRng([0.99]) }).closeDeal(r.s, 'ro_water', 4);
+  assert.strictEqual(r.s.rep, 48);
+});
+
+console.log('\nRound 3.7: save hardening');
+test('isCompatibleSave rejects broken-but-plausible v2 saves', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri' });
+  const base = () => JSON.parse(JSON.stringify(s));
+  const bad = (fn, why) => { const x = base(); fn(x); assert.strictEqual(isCompatibleSave(x, data), false, why); };
+  bad((x) => { x.visit = null; }, 'consult without visit');
+  bad((x) => { x.phase = 'bribe'; x.bribeReturn = null; }, 'bribe without return');
+  bad((x) => { x.buff = null; }, 'buff null');
+  bad((x) => { x.stock = []; }, 'stock array');
+  bad((x) => { x.dayLog = null; }, 'dayLog');
+  bad((x) => { x.rep = 140; }, 'rep range');
+  bad((x) => { x.drama = -1; }, 'drama range');
+  bad((x) => { x.queueIndex = 1.5; }, 'queueIndex');
+  bad((x) => { x.visit.flipped = [false]; }, 'flipped length');
+  bad((x) => { x.news = [{ key: 'scam', customerId: 'ghost' }]; }, 'news ghost');
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  createEngine(data, { rng: scriptedRng([0.0]) }).closeDeal(s, 'ro_water', 1);
+  assert.ok(isCompatibleSave(base(), data));
+  bad((x) => { x.visit.sale.itemId = 'unicorn'; }, 'unknown sale item');
+});
+test('isCompatibleSave accepts an older v2 save without exposeCause, and a night bribe with no visit', () => {
+  const { s } = setup();
+  const old = JSON.parse(JSON.stringify(s));
+  delete old.exposeCause; delete old.lastDramaCause;
+  assert.ok(isCompatibleSave(old, data));
+  const night = JSON.parse(JSON.stringify(s));
+  night.phase = 'bribe'; night.bribeReturn = 'dayEnd'; night.visit = null;
+  assert.ok(isCompatibleSave(night, data));
+});
+test('old v2 save (no exposeCause) can still be played into an exposed ending', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', drama: 99 });
+  delete s.exposeCause; delete s.lastDramaCause;
+  eng.chooseReading(s, 'scare'); eng.declineBribe(s);
+  assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'reading');
 });
 
 console.log('\nSimulated runs');

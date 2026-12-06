@@ -17,7 +17,8 @@
     "fortuneBias": 0.5,
     "bribe": {
       "moneyShare": 0.5,
-      "dramaAfter": 70
+      "dramaAfter": 70,
+      "minCost": 100
     },
     "endings": {
       "trueGuru": {
@@ -73,7 +74,8 @@
       "flatterBadReview": {
         "chance": 0.4,
         "rep": -5
-      }
+      },
+      "scareSaleBonus": 15
     },
     "accept": {
       "base": 55,
@@ -104,7 +106,7 @@
         "drama": -2
       },
       "goodCategoryChance": 10,
-      "badScareChance": 15,
+      "badScareChance": 10,
       "badScareSaleDrama": 5
     }
   },
@@ -1904,6 +1906,34 @@
               "th": "พี่แจ็คไลฟ์จากวิน 'หมอดูไม่รับเหรียญสิบ'",
               "en": "Jack ranted from the stand: 'Oracle won't take coins.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เจอด่านทุกวันเพราะพี่ไม่ใส่กระจกข้างครับ ย้ายวินไปก็โดนจับเหมือนเดิม",
+              "en": "You get pulled over because you removed your mirrors. Moving stands won't fix that."
+            },
+            "flatter": {
+              "th": "ดวงพี่มันเด่นเกินหน้าเกินตาครับ เจ้าถิ่นเลยอิจฉา เดี๋ยวฟ้าก็เปิดทางให้",
+              "en": "Your aura outshines the whole stand. They're just jealous — luck will clear the road."
+            },
+            "scare": {
+              "th": "เจ้าที่วินใหม่ไม่รับพี่แถมมีเกณฑ์เสียค่าปรับหนัก! ต้องติดของกันด่านด่วน!",
+              "en": "The stand's spirit rejects you and heavy fines are coming! Get checkpoint protection now!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "โหจารย์... ใส่กระจกแล้วมันมุดรถติดไม่คล่องนี่หว่า แต่เออ ยอมก็ได้",
+              "en": "Aw, master... mirrors make lane-splitting hard! Fine, fair enough."
+            },
+            "flatter": {
+              "th": "จริงด้วยจารย์! หล่อเกินไปสินะเรา เดี๋ยวพรุ่งนี้ผมไปยึดวินคืน!",
+              "en": "Knew it! Too handsome for this stand. I'm taking my spot back tomorrow!"
+            },
+            "scare": {
+              "th": "ฉิบหาย! ใบสั่งเก่าก็ยังไม่ได้จ่ายเลยจารย์ มีของกันด่านมั้ยครับ!",
+              "en": "Crap! I haven't even paid my old tickets! Got anything to dodge checkpoints?!"
+            }
           }
         }
       ],
@@ -2048,6 +2078,34 @@
             "fail": {
               "th": "คุณมินท์ปักหมุด 'อย่าไปตำหนักนี้ ถ้าไม่อยากจ่ายแพง'",
               "en": "Mint pinned: 'Skip this shrine unless you love overpaying.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "คลิปเก่ามันลบไม่หมดหรอกครับ ออกมาขำกลบเกลื่อนก่อนชาวเน็ตจะขุดลึกกว่านี้",
+              "en": "Old clips never truly vanish. Laugh it off before netizens dig deeper."
+            },
+            "flatter": {
+              "th": "ดราม่ายิ่งแรง ยอดเอ็นเกจยิ่งพุ่งครับ เดี๋ยวสปอนเซอร์ก็กลับมาง้อเอง",
+              "en": "Bigger drama means bigger engagement. Your sponsors will crawl right back."
+            },
+            "scare": {
+              "th": "มีแฮชแท็กชื่อคุณกำลังจะติดเทรนด์คืนนี้! ไม่แก้เคล็ดด่วนได้คืนเงินสปอนเซอร์แน่!",
+              "en": "Your name's about to trend tonight! Fix it now or you're refunding every sponsor!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "แง้ พูดง่ายนะคะอาจารย์... แต่ก็ได้ค่ะ เดี๋ยวลองทำคลิปแซวตัวเองดู",
+              "en": "Easy for you to say... okay, maybe I'll film a self-roast clip."
+            },
+            "flatter": {
+              "th": "จริงด้วยค่ะ! ยอดวิวสตอรี่พุ่งตั้งสามเท่า มินท์รอแบรนด์ทักมาง้อเลยค่ะ",
+              "en": "True! My story views tripled. I'll wait for the brands to beg."
+            },
+            "scare": {
+              "th": "ว้าย อย่าติดเทรนด์นะ! คลิปสมัยมหาลัยยังไม่ได้ซ่อนเลย อาจารย์ช่วยมินท์ที!",
+              "en": "Nooo, don't trend! My college clips are still public! Save me, master!"
             }
           }
         }
@@ -2218,6 +2276,34 @@
               "th": "จ่าเป้บ่นในกลุ่มไลน์ 'มูได้ แต่แพงไม่ไหว'",
               "en": "Sgt. Pe in the group chat: 'Faith yes, prices no.'"
             }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เรื่องเลื่อนขั้นขึ้นอยู่กับผลงานครับจ่า แต่ลดเสียงบ่นเรื่องระฆังผมลงหน่อยจะดีมาก",
+              "en": "Promotions come from merit, Sarge. Complaining less about my bell wouldn't hurt either."
+            },
+            "flatter": {
+              "th": "ราศีนายร้อยจับแล้วครับจ่า ปีนี้ผู้บังคับบัญชาเห็นแววแน่นอน!",
+              "en": "Lieutenant energy all over you, Sarge. Your boss will notice this year for sure!"
+            },
+            "scare": {
+              "th": "มีคู่แข่งจ้องปาดหน้าเก้าอี้จ่าอยู่! ไม่เสริมบารมีด่วนปีนี้ได้ย้ายไปเฝ้าป้อมเดิมแน่!",
+              "en": "A rival is eyeing your promotion slot! Boost your aura or you're stuck at that booth!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ เออจริงของอาจารย์ งั้นเรื่องระฆังพี่ทำเป็นไม่ได้ยินให้ก็ได้",
+              "en": "Haha, fair point. Alright, I'll pretend I never heard that bell."
+            },
+            "flatter": {
+              "th": "สาธุ! ถ้าได้ติดดาวเมื่อไหร่ เดี๋ยวพี่ช่วยเคลียร์ทางหน้าตำหนักให้เลย!",
+              "en": "Blessed! The day I get my stars, I'll clear the whole lane outside for you!"
+            },
+            "scare": {
+              "th": "เฮ้ย ไอ้จ่าอีกป้อมแน่เลย! อาจารย์มีของเสริมบารมีแบบไม่ผิดวินัยมั้ยครับ!",
+              "en": "Hey, must be that guy from the next booth! Got any regulation-safe charms?!"
+            }
           }
         }
       ],
@@ -2360,6 +2446,34 @@
             "fail": {
               "th": "คุณแอนโพสต์ 'ตำหนักนี้ไม่มีผ่อน 0%'",
               "en": "Ann posted: 'No 0% installment plan here.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "คางใหม่มันแหลมเกินทรงหน้าไปนิดครับ คนทักแน่นอน แต่เดี๋ยวเขาก็ชิน",
+              "en": "That new chin is a bit sharp for your face. People will notice, then get used to it."
+            },
+            "flatter": {
+              "th": "ทรงนี้รับกับจมูกเป๊ะเลยครับคุณแอน ใครเห็นก็ต้องนึกว่าเกิดมาสวยแบบนี้เลย",
+              "en": "Matches your nose perfectly, Ann. Everyone will swear you were born this stunning."
+            },
+            "scare": {
+              "th": "ปลายคางใหม่รับลมไม่ถูกทิศ! ไม่บูชาของปรับฮวงจุ้ยหน้าเดี๋ยวฟิลเลอร์ไหลนะ!",
+              "en": "Your new chin breaks facial feng shui! No charm and that filler's going to migrate!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "อุ๊ย! แหลมไปเหรอคะอาจารย์ แอนบอกหมอแล้วนะว่าขอธรรมชาติ!",
+              "en": "Oops! Too pointy? I literally told the doctor to keep it natural!"
+            },
+            "flatter": {
+              "th": "กรี๊ด! อาจารย์ตาถึงมาก เดี๋ยวแอนส่งพิกัดคลินิกให้ตำหนักเลยค่ะ!",
+              "en": "Eek! You've got such a good eye! I'll send you my clinic's contact!"
+            },
+            "scare": {
+              "th": "กรี๊ด อย่านะคะ! คางนี้เพิ่งรูดบัตรไปเมื่อวาน เอาของล็อกทรงด่วนเลยอาจารย์!",
+              "en": "Nooo! I just put this chin on my credit card yesterday! Lock it in place, now!"
             }
           }
         }
@@ -2688,9 +2802,9 @@
       "helpTitle": "กติกาตำหนัก",
       "help1": "พลิกไพ่ดูดวงจริง แล้วแตะจุดกระพริบหาป้ายนิสัย",
       "help2": "ทักตรง = บารมีขึ้น · ทักเอาใจ = ได้ทิป · ขู่ = ไม่ได้ค่าครู",
-      "help3": "หลังทัก เลือกชวนขายของขลัง หรือจบคิวเพื่อเลี่ยงดราม่า",
+      "help3": "หลังทัก เลือกชวนขายของขลังหรือจบคิว · ขายของขลังทุกชิ้นเพิ่ม % โดนแฉ",
       "help4": "ยิ่งแพงยิ่งขายยาก [งบน้อย] จะเดินหนี",
-      "help5": "ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย",
+      "help5": "ทักตามไพ่ช่วยลด % โดนแฉ · ธูปไหม้หมด = โดนแฉ · เงินติดลบหลังค่าเช่า = ล้มละลาย",
       "help6": "รอดครบ 10 วัน แล้วดูว่าได้ฉากจบแบบไหน",
       "close": "กลับไปเล่น",
       "fortuneSays": "ไพ่บอกว่า{f} จะทักแบบไหนดี?",
@@ -2728,9 +2842,19 @@
       "tut1": "1/5 แตะพลิกไพ่ให้ครบ 3 ใบ เพื่อดูว่าลูกค้าดวงดี กลาง หรือตก",
       "tut2": "2/5 แตะจุดวงประบนตัวลูกค้า เพื่อแอบส่อง 'นิสัยซ่อนเร้น' (เช่น ใจบาง / ขี้กลัว)",
       "tut3": "3/5 เลือกวิธีทัก — สายตรงได้บารมี, สายปลอบได้ทิป, สายปั่นไว้ขู่ขายของ",
-      "tut4": "4/5 ลองกด 'ชวนขายของขลัง' ดู แต่อย่ารีบฟันราคาโหดจนธูป 'โดนแฉ' เต็ม 100%!",
-      "tut5": "5/5 แตะเลือกของขึ้นพาน ตั้งราคาที่เหมาะกับนิสัยลูกค้า แล้วเคาะระฆังปิดดีล!",
-      "tutSkip": "ข้ามบทสอน"
+      "tut4": "4/5 ลองกด 'ชวนขายของขลัง' ดู ของทุกชิ้นเพิ่ม % โดนแฉ อย่าให้ธูปเต็ม 100%!",
+      "tut5": "5/5 แตะเลือกของขึ้นพาน ดูตัวเลข 'โดนแฉ +X%' ข้างพาน แล้วเคาะระฆังปิดดีล!",
+      "tutSkip": "ข้ามบทสอน",
+      "riskLine": "โดนแฉ +{risk}%",
+      "riskDanger": "โดนแฉ +{risk}% (เต็ม 100%!)",
+      "spyWarn": "ระวังสายสืบ!",
+      "prepRisk": "เสี่ยง +{risk}%",
+      "dramaWarnToast": "ธูปโดนแฉใกล้เต็ม 100%! ทักตามไพ่ช่วยลดเกจได้",
+      "bribeNoCash": "เงินไม่พอปิดข่าว",
+      "cause_sale": "สาเหตุ: ธูปโดนแฉเต็ม 100% จากการขายของขลังต่อเนื่อง",
+      "cause_refuse": "สาเหตุ: ลูกค้าเดินหนีจนดราม่าเต็ม 100%",
+      "cause_reading": "สาเหตุ: คำทักปั่นดราม่าจนธูปโดนแฉเต็ม 100%",
+      "cause_spy": "สาเหตุ: ขายของให้สายสืบจนคลิปหลุดกลางฟีด"
     },
     "en": {
       "title": "Karma Clinic",
@@ -2805,9 +2929,9 @@
       "helpTitle": "How the Shrine Works",
       "help1": "Flip the cards, then tap the blinking spots for tells.",
       "help2": "Truth earns merit. Flattery earns tips. Scares earn no fee.",
-      "help3": "After a reading, pitch a charm or end the visit to stay safe.",
+      "help3": "After a reading, pitch a charm or end the visit. Every charm sold adds Exposure %.",
       "help4": "Higher prices sell less. Tight budgets walk out.",
-      "help5": "Incense burns out = exposed. Negative cash = bankrupt.",
+      "help5": "Honest readings lower Exposure. Incense burns out = exposed. Negative cash = bankrupt.",
       "help6": "Survive 10 days and see which ending you earn.",
       "close": "Back to the Table",
       "fortuneSays": "The cards say {f}. Your read?",
@@ -2845,9 +2969,19 @@
       "tut1": "1/5 Flip all 3 cards to see if their luck is good, so-so, or bad.",
       "tut2": "2/5 Tap a dashed circle on the customer to spot a hidden trait (Fragile, Spooked...).",
       "tut3": "3/5 Pick a reading: Truth earns merit, Flatter earns tips, Scare sets up a sale.",
-      "tut4": "4/5 Try 'Pitch a Charm'. But don't gouge so hard the 'Exposure' incense hits 100%!",
-      "tut5": "5/5 Put a charm on the tray, price it for their traits, then ring the bell!",
-      "tutSkip": "Skip Tutorial"
+      "tut4": "4/5 Try 'Pitch a Charm'. Every charm adds Exposure; don't let the incense hit 100%!",
+      "tut5": "5/5 Put a charm on the tray, check 'Exposure +X%' by the tray, then ring the bell!",
+      "tutSkip": "Skip Tutorial",
+      "riskLine": "Exposure +{risk}%",
+      "riskDanger": "+{risk}% (100%!)",
+      "spyWarn": "Undercover spy!",
+      "prepRisk": "Risk +{risk}%",
+      "dramaWarnToast": "Exposure near 100%! Honest readings cool it down.",
+      "bribeNoCash": "Not enough cash",
+      "cause_sale": "Cause: Exposure hit 100% from selling risky charms.",
+      "cause_refuse": "Cause: Walkouts pushed exposure to 100%.",
+      "cause_reading": "Cause: Risky readings pushed exposure to 100%.",
+      "cause_spy": "Cause: Sold a charm to an undercover spy."
     }
   }
 }

@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; }
 .grain {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 50;
+  background-repeat: repeat; background-size: 128px 128px;
   mix-blend-mode: multiply; opacity: 0.35;
 }
 
@@ -81,7 +82,7 @@ button { font: inherit; color: inherit; }
 #hud {
   position: relative; z-index: 5;
   background: var(--wood-2);
-  padding: 2.2cqh 3cqw 1cqh;
+  padding: max(2.2cqh, env(safe-area-inset-top)) 3cqw 1cqh;
 }
 .hud-sign {
   position: relative;
@@ -136,8 +137,8 @@ button { font: inherit; color: inherit; }
 .puppet.nope { animation: nope .5s ease-in-out; }
 @keyframes hop { 40% { transform: translateY(-5%); } }
 @keyframes nope { 20% { transform: translateX(-4%) rotate(-2deg); } 50% { transform: translateX(4%) rotate(2deg); } 80% { transform: translateX(-2%); } }
-.eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
-@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.eyes { transform-box: fill-box; transform-origin: center; animation: eyeBlink 4.2s infinite; }
+@keyframes eyeBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 .sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.4s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
@@ -212,7 +213,7 @@ button { font: inherit; color: inherit; }
 #table {
   position: relative; z-index: 4;
   background: var(--cloth);
-  padding: 3.2cqh 3.5cqw 2.4cqh;
+  padding: 3.2cqh 3.5cqw max(2.4cqh, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 1.2cqh;
 }
 #table::before {
@@ -327,7 +328,7 @@ button { font: inherit; color: inherit; }
 #overlay {
   position: absolute; inset: 0; z-index: 20;
   background: rgba(42, 29, 21, .55);
-  display: flex; align-items: center; justify-content: center; padding: 3cqh 5cqw;
+  display: flex; align-items: center; justify-content: center; padding: max(3cqh, env(safe-area-inset-top)) 5cqw max(3cqh, env(safe-area-inset-bottom));
 }
 #overlay > * { font-size: min(4.3cqw, 2.45cqh); }
 .sheet-wrap { width: 100%; max-height: 100%; min-height: 0; filter: var(--shadow-front); animation: sheetIn .4s cubic-bezier(.2,.9,.3,1.1) both; display: flex; }
@@ -456,7 +457,10 @@ button { font: inherit; color: inherit; }
   background: #B3261E; clip-path: polygon(0 20%, 55% 0, 100% 35%, 90% 75%, 50% 100%, 0 80%); }
 .stick-gauge .tip::after { content: ''; position: absolute; inset: 28% 22% 28% 30%; background: #E8862E; clip-path: polygon(0 30%, 60% 0, 100% 50%, 55% 100%, 0 70%); animation: emberPulse 1.2s ease-in-out infinite; }
 @keyframes emberPulse { 50% { background: #F2B04B; } }
-.stick-gauge .smoke { position: absolute; bottom: 45%; width: 6cqw; height: 5.4cqh; transform: translateX(-30%); pointer-events: none; z-index: 1; }
+.stick-gauge .smoke { position: absolute; bottom: 45%; width: 6cqw; height: 5.4cqh; transform: translateX(-30%); pointer-events: none; z-index: 1; transition: left .6s cubic-bezier(.3,.7,.3,1); }
+.stick-gauge .ash-tray { transition: left .6s cubic-bezier(.3,.7,.3,1); }
+.stick-gauge .smoke[hidden], .stick-gauge .tip[hidden] { display: none; }
+.stick-gauge.danger .stick { background: #6E3A22; }
 .stick-gauge .curl { position: absolute; bottom: 0; width: 3.4cqw; height: 5cqh; overflow: visible; filter: drop-shadow(0 1px 0 rgba(35,26,20,.25)); }
 .stick-gauge .curl path { fill: #E5DEC9; stroke: #7E7666; stroke-width: 1.1; }
 .stick-gauge .curl.c1 { left: 0; animation: curlUp 3.2s ease-in-out infinite; }
@@ -498,7 +502,8 @@ button { font: inherit; color: inherit; }
 
 /* short screens (in-app browsers, ~390x660): squeeze the table, keep 44px targets */
 @container (max-height: 720px) {
-  #table { padding: 2.2cqh 3.5cqw 1.6cqh; gap: 0.9cqh; }
+  #table { padding: 2.2cqh 3.5cqw max(1.6cqh, env(safe-area-inset-bottom)); gap: 0.9cqh; }
+  .mood .risk { margin-top: 0.2cqh; }
   .upsell { gap: 0.8cqh; }
   .drawer { padding: 0.6cqh 2cqw 0.8cqh; gap: 0.8cqh 2cqw; }
   .tray-row { overflow: hidden; gap: 2cqw; }
@@ -526,7 +531,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Round 3.6: intro comic (2x2 paper-cut page) ---------- */
 #comic { position: absolute; inset: 0; z-index: 40; background: var(--wood-2); }
 #comic > * { font-size: min(4.3cqw, 2.45cqh); }
-.comic-page { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.4cqh; padding: 1.6cqh 3.5cqw 2cqh; cursor: pointer; }
+.comic-page { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.4cqh; padding: max(1.6cqh, env(safe-area-inset-top)) 3.5cqw max(2cqh, env(safe-area-inset-bottom)); cursor: pointer; }
 .comic-head { display: flex; align-items: center; justify-content: space-between; gap: 3cqw; }
 .comic-head b { font-family: 'Mitr', sans-serif; color: var(--paper); font-size: 1.15em; }
 .btn.comic-skip { min-width: 64px; min-height: 44px; padding: 0.6cqh 4cqw; font-size: 0.95em; }
@@ -564,3 +569,9 @@ button { font: inherit; color: inherit; }
 .panel p { font-size: 0.86em; }
 .comic-grid { grid-template-rows: auto auto; align-content: center; gap: 3cqw 2.5cqw; }
 .panel p { font-size: 0.92em; margin-bottom: 0.6cqh; }
+
+/* ---------- Round 3.7 ---------- */
+.mood .risk { display: block; font-size: 0.85em; color: var(--paper); opacity: .95; }
+.mood .risk.danger { opacity: 1; font-weight: 700; color: var(--cloth); background: var(--paper); padding: 0 1.2cqw; border-radius: 2px; margin-top: 0.3cqh; display: inline-block; }
+.sheet .cause { font-size: 0.9em; font-weight: 600; color: var(--cloth); margin-top: -0.4cqh; }
+.sheet .btn[disabled] + .need { margin-top: -0.6cqh; }

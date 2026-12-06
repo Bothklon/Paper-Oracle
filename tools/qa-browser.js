@@ -106,7 +106,7 @@ async function audit(page, where) {
   r.small.forEach((s) => report(where.split(' ')[0], 'small touch target ' + s));
 }
 
-const PICK = ['[data-act=bribe-yes]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'PITCH', 'DEAL'];
+const PICK = ['[data-act=bribe-yes]:not([disabled])', '[data-act=bribe-no]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'PITCH', 'DEAL'];
 
 async function playThrough(page, where, seed) {
   let n = 0, shots = new Set();
@@ -380,8 +380,108 @@ async function forceState(page, mutate) {
       await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 4; s.endless = true; s.day = 14; s.money = 123456; s.drama = 40;');
       await audit(page, where + ' prep-tier4');
       await page.screenshot({ path: path.join(OUT, where + '_prep_tier4.png') });
+      // ---- Round 3.7 checks ----
+      // 1) upsell risk preview, normal and danger, without crowding the drawer/prices
+      await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.bribeUsed = false; s.visit.reading = "truth"; s.visit.fortune = "neutral"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 20;');
+      await page.click('[data-act=pick][data-id=ro_water]');
+      await page.click('[data-act=price][data-m="1"]');
+      await page.waitForTimeout(300);
+      {
+        const risk = await page.$eval('#table .mood', (m) => { const r = m.querySelector('.risk'); return r ? { text: r.textContent, danger: r.classList.contains('danger') } : null; });
+        if (!risk || !/\+3%/.test(risk.text) || risk.danger) report(where, 'upsell risk line wrong (ro_water 1x): ' + JSON.stringify(risk));
+      }
+      await audit(page, where + ' upsell-risk');
+      await forceState(page, 's.drama = 90;');
+      await page.click('[data-act=pick][data-id=vip_rename]');
+      await page.click('[data-act=price][data-m="4"]');
+      await page.waitForTimeout(300);
+      {
+        const risk = await page.$eval('#table .mood', (m) => { const r = m.querySelector('.risk'); return r ? { text: r.textContent, danger: r.classList.contains('danger') } : null; });
+        if (!risk || !/\+26%/.test(risk.text) || !risk.danger) report(where, 'upsell danger line wrong (vip 4x at 90%): ' + JSON.stringify(risk));
+      }
+      await audit(page, where + ' upsell-danger');
+      await page.screenshot({ path: path.join(OUT, where + '_upsell_danger.png') });
+      // 3) HUD is patched in place, not rebuilt
+      await forceState(page, 's.phase = "consult"; s.drama = 30; s.visit.flipped = [false,false,false]; s.visit.reading = null; s.visit.sale = null; s.visit.cluesFound = [];');
+      await page.evaluate(() => { window.__stick = document.querySelector('#hud .stick-gauge .stick'); });
+      await page.click('[data-act=flip][data-i="0"]');
+      await page.click('[data-act=read][data-type=scare]');
+      await page.waitForTimeout(300);
+      if (!(await page.evaluate(() => window.__stick && window.__stick === document.querySelector('#hud .stick-gauge .stick') && window.__stick.isConnected)))
+        report(where, 'HUD incense stick was re-created instead of updated');
+      // 4) language switch mid-upsell (charm on the tray)
+      await page.click('[data-act=pitch]').catch(() => {});
+      await page.click('[data-act=pick]').catch(() => {});
+      await page.click('[data-act=lang]'); await page.waitForTimeout(300);
+      await audit(page, where + ' lang-upsell');
+      await page.click('[data-act=lang]'); await page.waitForTimeout(300);
+      await audit(page, where + ' lang-upsell-back');
+      // 5) empty drawer
+      await forceState(page, 's.phase = "pitch"; s.stock = {}; s.visit.reading = "truth"; s.visit.sale = null;');
+      if (!(await page.$('[data-act=pitch][disabled]'))) report(where, 'pitch not disabled with an empty drawer');
+      await audit(page, where + ' pitch-empty');
+      await forceState(page, 's.phase = "upsell";');
+      if (!(await page.$('#table .empty-drawer'))) report(where, 'empty drawer message missing');
+      await audit(page, where + ' upsell-empty');
+      // 2) bribe with too little cash
+      await forceState(page, 's.phase = "bribe"; s.bribeReturn = "pitch"; s.bribeUsed = false; s.ending = null; s.drama = 100; s.money = 50; s.lastDramaCause = "sale";');
+      if (!(await page.$('[data-act=bribe-yes][disabled]'))) report(where, 'bribe-yes not disabled at ฿50');
+      await audit(page, where + ' bribe-lowcash');
+      await page.screenshot({ path: path.join(OUT, where + '_bribe_lowcash.png') });
+      await page.click('[data-act=bribe-no]'); await page.waitForTimeout(500);
+      {
+        const st = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('karmaClinic.save')); return [s.phase, s.ending, s.exposeCause]; });
+        if (st[0] !== 'ended' || st[1] !== 'exposed' || st[2] !== 'sale') report(where, 'bribe-no did not end in exposed/sale: ' + st);
+        if (!(await page.$('#overlay .cause'))) report(where, 'exposed ending has no cause line');
+      }
+      await audit(page, where + ' exposed-cause');
+      await page.screenshot({ path: path.join(OUT, where + '_exposed_cause.png') });
+      // 4) language switch mid-comic and mid-tutorial
+      await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasSeenIntro = false; m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+      await page.reload(); await page.waitForTimeout(400);
+      await page.click('[data-act=new]'); await page.waitForTimeout(600);
+      await page.click('#comic .comic-grid'); await page.waitForTimeout(250);
+      await page.click('#hud [data-act=lang]'); await page.waitForTimeout(400);
+      if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'comic closed by a language switch');
+      if (await page.$('#puppet-wrap .puppet')) report(where, 'customer drawn behind the intro comic');
+      await auditComic(page, where + ' lang-comic');
+      // refresh mid-comic → continue shows the comic again
+      await page.reload(); await page.waitForTimeout(400);
+      await page.click('[data-act=continue]'); await page.waitForTimeout(600);
+      if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'refresh mid-comic skipped the intro');
+      await page.click('.comic-skip'); await page.waitForTimeout(900);
+      if (!(await page.$('#puppet-wrap .puppet'))) report(where, 'first customer did not enter after the comic');
+      await page.click('[data-act=lang]'); await page.waitForTimeout(900);
+      await audit(page, where + ' lang-tutorial');
+      if (await page.$eval('#coach', (c) => c.hidden)) report(where, 'tutorial coach gone after a language switch');
+      await page.click('[data-act=lang]'); await page.waitForTimeout(300);
+      await page.click('[data-act=skiptut]').catch(() => {});
       await ctx.close();
     }
+  }
+  // 6) narrow phone spot check: endless day 14, big money, full incense
+  for (const lang of ['th', 'en']) {
+    const where = 'narrow-' + lang;
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
+    await page.goto(base);
+    await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true })), lang);
+    await page.reload(); await page.waitForTimeout(400);
+    await page.click('[data-act=new]'); await page.waitForTimeout(600);
+    for (const ph of ['prep', 'consult']) {
+      await forceState(page, 's.phase = "' + ph + '"; s.ending = null; s.tier = 4; s.endless = true; s.day = 14; s.money = 123456; s.drama = 100; s.bribeUsed = true;');
+      const out = await page.evaluate(() => {
+        const h = document.getElementById('hud').getBoundingClientRect();
+        const bad = [];
+        document.querySelectorAll('#hud .hud-sign *').forEach((n) => { const r = n.getBoundingClientRect(); if (r.width && (r.right > h.right + 1 || r.left < h.left - 1)) bad.push(n.getAttribute('class') || n.tagName); });
+        return bad;
+      });
+      out.slice(0, 3).forEach((n) => report(where + ' ' + ph, 'HUD element off the edge: ' + n));
+      await audit(page, where + ' ' + ph);
+      await page.screenshot({ path: path.join(OUT, where + '_' + ph + '.png') });
+    }
+    await ctx.close();
   }
   await browser.close();
   srv.close();

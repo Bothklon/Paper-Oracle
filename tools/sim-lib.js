@@ -28,7 +28,7 @@ function simulate(data, seed, strategy) {
         break;
       }
       case 'outcome': eng.next(s); break;
-      case 'bribe': eng.payBribe(s); break;
+      case 'bribe': if (eng.canPayBribe(s)) eng.payBribe(s); else eng.declineBribe(s); break;
       case 'dayEnd': eng.acknowledgeDayEnd(s); break;
       case 'prep': (strategy.prep || defaultPrep)(s, eng, data); eng.openNextDay(s); break;
       default: throw new Error('stuck in ' + s.phase);

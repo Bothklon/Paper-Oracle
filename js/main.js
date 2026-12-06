@@ -83,14 +83,16 @@
     ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
     document.documentElement.lang = ui.lang;
-    store.del(LEGACY_PREFS);
 
     let state = null;
     let onTitle = true;
     let busy = false;
     let newSeal = null;
+    let freshTimer = null;
 
     const saveMeta = () => { meta.lang = ui.lang; meta.muted = ui.muted; store.set(META_KEY, meta); };
+    // Migrate old prefs into meta before dropping them, so lang/sound survive a close on the title.
+    if (safe(() => localStorage.getItem(LEGACY_PREFS), null) !== null) { saveMeta(); store.del(LEGACY_PREFS); }
 
     /**
      * Tutorial step (1-5) for the first visit of day 1, or 0. Derived from the
@@ -159,6 +161,7 @@
       if (state.phase === 'bribe' || (state.ending === 'exposed' && state.phase === 'ended')) { audio.play('dramaAlert'); ui.fx.bumpHud('alarm'); }
       else if (state.drama - before.drama >= 10) ui.fx.bumpHud('alarm');
       else if (state.money !== before.money || state.rep !== before.rep) ui.fx.bumpHud('bump');
+      if (before.drama < 75 && state.drama >= 75 && state.phase !== 'ended' && state.phase !== 'bribe') ui.showToast(ui.t('dramaWarnToast'), true);
     }
 
     const actions = {
@@ -167,10 +170,16 @@
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
       new() { newRun(); },
-      continue() { state = loadSave(); onTitle = !state; newSeal = null; },
+      continue() {
+        state = loadSave(); onTitle = !state; newSeal = null;
+        // refreshed mid-intro: show the comic again instead of skipping it
+        if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
+          state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;
+      },
       restart() { newRun(); },
       comicnext() { if (ui.comic && ui.comic < 4) { ui.comic += 1; audio.play('paperFlip'); } },
-      comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); audio.play('chime'); },
+      // draw() mounts the first customer with .enter and plays the chime itself
+      comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); },
       replayintro() { ui.help = false; ui.comic = 1; audio.play('paperFlip'); },
       skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
@@ -180,8 +189,15 @@
         if (!eng.findClue(state, id)) return;
         audio.play('clueFound');
         ui.fx.confettiAt(b);
+        clearTimeout(freshTimer);
+        const vk = ui.visitKey;
         ui.local.fresh = id;
-        setTimeout(() => { if (ui.local.fresh === id) { ui.local.fresh = null; if (!onTitle) draw(); } }, 2600);
+        freshTimer = setTimeout(() => {
+          if (ui.visitKey === vk && ui.local.fresh === id) {
+            ui.local.fresh = null;
+            if (!onTitle) draw();
+          }
+        }, 2600);
       },
       read(b) {
         eng.chooseReading(state, b.dataset.type);
