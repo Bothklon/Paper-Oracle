@@ -1097,7 +1097,7 @@ console.log('\nPlaystyle epithets');
 test('epithets have th + en; cross-promo url', () => {
   assert.strictEqual(Object.keys(data.epithets).length, 8);
   Object.keys(data.epithets).forEach((k) => assert.ok(data.epithets[k].th && data.epithets[k].en, k));
-  assert.strictEqual(data.config.crossPromoUrl, 'https://bothklon.github.io/gatecorp-playtest/');
+  assert.strictEqual(data.config.crossPromoUrl, 'https://both-12.itch.io/gate-corp');
 });
 test('playstyleEpithet picks the right title', () => {
   const { playstyleEpithet } = require('../js/engine.js');
