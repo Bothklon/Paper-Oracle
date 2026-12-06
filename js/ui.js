@@ -85,6 +85,11 @@
       case 'long': return '<path d="M56 74 Q58 30 100 30 Q142 30 144 74 L150 158 L134 150 L118 160 L100 152 L82 160 L66 150 L50 158 Z" fill="' + c + '"/>';
       case 'waves': return '<path d="M54 72 Q56 28 100 28 Q144 28 146 72 Q156 96 146 116 Q158 136 144 162 L56 162 Q42 136 54 116 Q44 96 54 72 Z" fill="' + c + '"/><path d="M144 116 Q150 136 140 156" stroke="' + shade(c, 25) + '" stroke-width="3" fill="none"/>';
       case 'bob': return '<path d="M54 76 Q56 32 100 32 Q144 32 146 76 L148 118 L52 118 Z" fill="' + c + '"/>';
+      case 'sunhat':
+        return '<ellipse cx="100" cy="48" rx="76" ry="18" fill="' + c + '"/><ellipse cx="100" cy="50" rx="70" ry="14" fill="' + shade(c, -18) + '"/>' +
+          '<path d="M56 76 Q58 46 100 46 Q142 46 144 76 L146 130 Q100 144 54 130 Z" fill="#4A2E22"/>';
+      case 'bowwaves':
+        return '<path d="M54 72 Q56 28 100 28 Q144 28 146 72 Q156 96 146 116 Q158 136 144 162 L56 162 Q42 136 54 116 Q44 96 54 72 Z" fill="' + c + '"/>';
       case 'ponytail': return '<path d="M134 50 Q168 56 160 112 Q156 132 146 140 Q150 104 132 68 Z" fill="' + c + '"/>';
       case 'veil': return '<path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L36 170 Z" fill="' + c + '"/><path d="M48 80 Q50 26 100 24 Q150 26 152 80 L164 170 L150 170 L140 82 Q136 40 100 38 Q64 40 60 82 L50 170 L36 170 Z" fill="' + shade(c, -18) + '"/>';
       default: return '';
@@ -112,6 +117,27 @@
         return '<path d="M60 92 Q58 76 64 70 L66 96 Z M140 92 Q142 76 136 70 L134 96 Z" fill="' + c + '"/><path d="M76 50 Q88 42 102 44" stroke="#FFF8E8" stroke-width="3.5" fill="none" opacity=".45"/>';
       case 'waves':
         return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/><path d="M84 46 Q104 38 126 48" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'bowwaves':
+        return '<path d="M56 86 Q52 32 100 32 Q148 32 144 86 Q138 56 118 54 Q90 50 72 66 Q62 74 56 86 Z" fill="' + c + '"/>' +
+          '<g transform="rotate(-14 66 44)"><path d="M54 38 L66 44 L54 50 Z M78 38 L66 44 L78 50 Z" fill="#E67E9F"/><circle cx="66" cy="44" r="3.5" fill="#F4ECD8"/></g>';
+      case 'pompadour':
+        return '<path d="M58 82 Q52 36 86 24 Q122 14 146 38 Q152 58 142 82 Q132 56 104 52 Q72 52 58 82 Z" fill="' + c + '"/>' +
+          '<path d="M74 36 Q104 24 132 38" stroke="' + hi + '" stroke-width="3.2" fill="none"/>';
+      case 'sidepart':
+        return '<path d="M56 84 Q54 34 100 32 Q146 34 144 84 L138 66 Q116 54 88 58 L82 42 L74 60 Q62 68 56 84 Z" fill="' + c + '"/>' +
+          '<path d="M88 46 Q114 40 134 54" stroke="' + hi + '" stroke-width="2.5" fill="none"/>';
+      case 'sunhat':
+        return '<path d="M64 46 Q68 18 100 16 Q132 18 136 46 Z" fill="' + c + '"/>' +
+          '<rect x="64" y="38" width="72" height="8" fill="#8B2626"/>' +
+          '<circle cx="128" cy="42" r="5" fill="#F4ECD8"/><circle cx="128" cy="42" r="2.2" fill="#C99A3B"/>' +
+          '<path d="M58 76 Q74 58 100 58 Q126 58 142 76 Q128 66 100 66 Q72 66 58 76 Z" fill="#4A2E22"/>';
+      case 'catheadphones':
+        return '<path d="M58 84 Q56 36 100 34 Q144 36 142 84 L134 62 L120 70 L106 58 L92 70 L78 58 L64 70 Z" fill="' + c + '"/>' +
+          '<path d="M54 84 Q54 22 100 22 Q146 22 146 84" stroke="#E05A8D" stroke-width="6" fill="none"/>' +
+          '<path d="M62 34 L70 12 L84 26 Z M138 34 L130 12 L116 26 Z" fill="#E05A8D"/>' +
+          '<path d="M66 30 L71 18 L79 26 Z M134 30 L129 18 L121 26 Z" fill="#F4ECD8"/>' +
+          '<rect x="46" y="72" width="14" height="28" rx="6" fill="#2E263D"/><rect x="140" y="72" width="14" height="28" rx="6" fill="#2E263D"/>' +
+          '<rect x="49" y="78" width="6" height="16" rx="3" fill="#E05A8D"/><rect x="145" y="78" width="6" height="16" rx="3" fill="#E05A8D"/>';
       case 'veil':
         return '<path d="M60 70 Q100 48 140 70 L140 78 Q100 58 60 78 Z" fill="' + shade(c, -30) + '"/>';
       case 'helmet':
@@ -153,6 +179,23 @@
         s += '<path d="M84 140 L100 196 L78 168 L86 160 Z M116 140 L100 196 L122 168 L114 160 Z" fill="' + dk + '"/>';
       } else if (a.outfit === 'hoodie') {
         s += '<path d="M70 140 Q100 166 130 140 L124 136 Q100 154 76 136 Z" fill="' + dk + '"/><path d="M92 150 L90 176 M108 150 L110 176" stroke="' + CREAM + '" stroke-width="2"/><path d="M72 196 L128 196 L124 222 L76 222 Z" fill="' + dk + '"/>';
+      } else if (a.outfit === 'cardigan') {
+        s += '<path d="M84 140 L116 140 L114 216 L86 216 Z" fill="#FBF7EE"/>';
+        s += '<path d="M62 140 L88 140 L86 216 L54 216 Z M112 140 L138 140 L146 216 L114 216 Z" fill="' + o + '"/>';
+        s += '<circle cx="84" cy="166" r="2.2" fill="' + CREAM + '"/><circle cx="84" cy="184" r="2.2" fill="' + CREAM + '"/><circle cx="84" cy="202" r="2.2" fill="' + CREAM + '"/>';
+        s += '<path d="M56 214 L144 214 L152 252 L48 252 Z" fill="' + (a.accent || '#4A3B4C') + '"/>';
+      } else if (a.outfit === 'morhom') {
+        s += '<path d="M84 140 L100 156 L116 140" stroke="' + dk + '" stroke-width="3" fill="none"/>';
+        s += '<path d="M100 156 L100 226" stroke="' + dk + '" stroke-width="2"/>';
+        s += '<rect x="66" y="188" width="22" height="22" fill="' + dk + '"/><rect x="112" y="188" width="22" height="22" fill="' + dk + '"/>';
+        // pha khao ma over the shoulder
+        s += '<path d="M118 138 L138 142 L144 226 L124 226 Z" fill="#B8443A"/>';
+        s += '<path d="M122 140 L128 226 M132 141 L138 226" stroke="#F4ECD8" stroke-width="2.5"/>';
+        s += '<path d="M119 156 H140 M120 174 H141 M121 192 H142 M122 210 H143" stroke="#2F4858" stroke-width="2.5"/>';
+      } else if (a.outfit === 'blazer') {
+        s += '<path d="M84 140 L100 198 L116 140 Z" fill="#231A14"/>';
+        s += '<path d="M80 140 L100 198 L72 172 L82 162 Z M120 140 L100 198 L128 172 L118 162 Z" fill="' + shade(o, 22) + '"/>';
+        s += '<rect x="112" y="166" width="16" height="5" fill="' + CREAM + '"/>';
       } else if (a.outfit === 'blouse') {
         s += '<path d="M86 140 Q100 158 114 140" fill="' + a.skin + '"/><circle cx="76" cy="180" r="4" fill="' + acc + '"/><circle cx="124" cy="196" r="4" fill="' + acc + '"/><circle cx="96" cy="210" r="4" fill="' + acc + '"/><circle cx="118" cy="164" r="3" fill="' + acc + '"/>';
       } else {
@@ -192,7 +235,10 @@
       if (k === 'lanyard') s += '<path d="M84 140 L100 178 L116 140" stroke="#2F5D8A" stroke-width="3" fill="none"/><rect x="90" y="176" width="20" height="26" fill="' + CREAM + '"/><rect x="94" y="180" width="12" height="10" fill="#9DB8B5"/>';
       if (k === 'radio') s += '<rect x="119" y="151" width="3" height="11" fill="#2B2B2B"/><rect x="116" y="160" width="14" height="24" fill="#2B2B2B"/><rect x="118" y="164" width="10" height="7" fill="#7C8FA6"/><circle cx="123" cy="177" r="2" fill="#C0504D"/>';
       if (k === 'nosetape') s += '<rect x="93" y="90" width="14" height="11" fill="#FBF7EE" stroke="#C9B88F" stroke-width="1.2"/><path d="M95 95.5 H105" stroke="#C9B88F" stroke-width="1"/>';
-      if (k === 'earpiece') s += '<ellipse cx="141" cy="91" rx="4.5" ry="5.5" fill="#231A14"/><circle cx="141" cy="91" r="2" fill="#C99A3B"/><path d="M141 96 Q146 108 138 118 Q134 128 136 142" stroke="#E5DEC9" stroke-width="2" stroke-dasharray="3 2" fill="none"/>';
+      if (k === 'headset') s += '<path d="M138 88 Q144 106 116 110" stroke="#231A14" stroke-width="2.5" fill="none"/><ellipse cx="114" cy="110" rx="4.5" ry="3.2" fill="#231A14"/><circle cx="139" cy="88" r="4" fill="#5A4A3C"/>';
+      if (k === 'pearls') s += '<g fill="#FBF7EE" stroke="#C9B88F" stroke-width=".8"><circle cx="80" cy="144" r="3.5"/><circle cx="86" cy="150" r="3.5"/><circle cx="93" cy="154" r="3.5"/><circle cx="100" cy="155" r="3.5"/><circle cx="107" cy="154" r="3.5"/><circle cx="114" cy="150" r="3.5"/><circle cx="120" cy="144" r="3.5"/></g>';
+      if (k === 'squareglasses') s += '<rect x="72" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><rect x="106" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><path d="M94 85 H106" stroke="' + INK + '" stroke-width="2.6"/>';
+      if (k === 'taxbadge') s += '<path d="M86 140 L94 172 L106 140" stroke="#8B2626" stroke-width="2.6" fill="none"/><rect x="84" y="170" width="20" height="24" fill="#F4ECD8" stroke="#8B2626" stroke-width="1.4"/><rect x="88" y="174" width="12" height="7" fill="#C99A3B"/><path d="M88 186 H100" stroke="#231A14" stroke-width="2"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
     });
     return s;
@@ -213,15 +259,33 @@
         '<ellipse cx="38" cy="176" rx="9.5" ry="12.5" fill="#BFD6D9"/><path d="M32 172 L40 163" stroke="#FBF7EE" stroke-width="2"/>' +
         '<path d="' + blob(HAND_L[0], HAND_L[1] - 2, 9, 8, 8, 13, 0.2) + '" fill="' + a.skin + '"/>';
       case 'herbs': return '<g transform="rotate(-12 50 198)"><rect x="38" y="178" width="22" height="32" rx="4" fill="#9FC3C9"/><rect x="38" y="192" width="22" height="18" fill="#5A7A4C"/><rect x="44" y="172" width="10" height="6" fill="#231A14"/><path d="M56 184 Q70 172 64 196 Q58 192 56 184 Z" fill="#4A6B5D"/></g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 17, 0.2) + '" fill="' + a.skin + '"/>';
-      case 'cuecard': return '<g transform="rotate(10 152 196)"><rect x="138" y="176" width="28" height="36" fill="#F4ECD8"/><rect x="138" y="176" width="28" height="9" fill="#8B2626"/><path d="M142 192 H162 M142 198 H158 M142 204 H160" stroke="#231A14" stroke-width="1.8"/></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 19, 0.2) + '" fill="' + a.skin + '"/>';
-      case 'dossier': return '<g transform="rotate(-8 152 198)"><rect x="132" y="174" width="38" height="44" fill="#C9B082"/><rect x="136" y="170" width="32" height="6" fill="#F4ECD8"/><rect x="136" y="178" width="30" height="36" fill="#D9C298"/><rect x="140" y="186" width="22" height="8" fill="#8B2626"/><path d="M140 200 H162 M140 206 H158" stroke="#5A4A3C" stroke-width="1.6"/></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 23, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'heartphone': return '<rect x="140" y="178" width="18" height="30" rx="2" fill="#E67E9F"/><rect x="142" y="181" width="14" height="22" fill="#FBF7EE"/><path d="M149 196 L144 191 A3 3 0 0 1 149 188 A3 3 0 0 1 154 191 Z" fill="#D94B6A"/>';
+      case 'carkey': return '<g transform="rotate(-14 48 214)"><circle cx="50" cy="204" r="5" fill="none" stroke="#C99A3B" stroke-width="2.5"/><rect x="44" y="209" width="12" height="20" rx="3" fill="#231A14"/><circle cx="50" cy="216" r="2.5" fill="#C99A3B"/><g transform="rotate(14 34 224)"><rect x="20" y="216" width="26" height="14" fill="#F2D16B"/><path d="M24 221 H42 M24 226 H38" stroke="#8B2626" stroke-width="1.8"/></g></g>';
+      case 'calculator': return '<g transform="rotate(8 152 198)"><rect x="136" y="174" width="32" height="44" rx="3" fill="#4A525A"/><rect x="140" y="179" width="24" height="10" fill="#BFD6C8"/><g fill="#F4ECD8"><rect x="140" y="193" width="6" height="5"/><rect x="149" y="193" width="6" height="5"/><rect x="158" y="193" width="6" height="5"/><rect x="140" y="201" width="6" height="5"/><rect x="149" y="201" width="6" height="5"/><rect x="158" y="201" width="6" height="5"/><rect x="140" y="209" width="15" height="5"/><rect x="158" y="209" width="6" height="5" fill="#E07B39"/></g></g>' + '<path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 25, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'orangecat': return '<g transform="translate(0 6)">' +
+        '<path d="M58 212 Q56 176 98 176 Q140 176 138 212 Q136 244 98 244 Q60 244 58 212 Z" fill="#E08B3E"/>' +
+        '<path d="M74 180 L80 192 M98 177 L98 192 M122 180 L116 192" stroke="#B86220" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<path d="M74 176 L68 156 L86 168 Z M122 176 L128 156 L110 168 Z" fill="#E08B3E"/>' +
+        '<path d="M74 172 L72 162 L82 169 Z M122 172 L124 162 L114 169 Z" fill="#F2B8A2"/>' +
+        '<ellipse cx="98" cy="186" rx="26" ry="21" fill="#E89A4E"/>' +
+        '<ellipse cx="98" cy="218" rx="18" ry="14" fill="#F7E4C4"/>' +
+        '<path d="M84 182 L94 185 M112 182 L102 185" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="88" cy="187" r="2.6" fill="' + INK + '"/><circle cx="108" cy="187" r="2.6" fill="' + INK + '"/>' +
+        '<path d="M95 192 L101 192 L98 195 Z" fill="#C96B6B"/>' +
+        '<path d="M92 198 Q98 195 104 198" stroke="' + INK + '" stroke-width="2" fill="none"/>' +
+        '<path d="M68 190 L78 192 M67 196 L78 196 M128 190 L118 192 M129 196 L118 196" stroke="' + INK + '" stroke-width="1.4"/>' +
+        '<path d="M134 218 Q154 212 150 192" stroke="#E08B3E" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+        '<path d="' + blob(62, 214, 11, 8, 8, 27, 0.18) + '" fill="' + a.skin + '"/>' +
+        '<path d="' + blob(134, 214, 11, 8, 8, 29, 0.18) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'gachaphone': return '<g transform="rotate(10 150 194)"><rect x="138" y="176" width="22" height="34" rx="3" fill="#231A14"/><rect x="141" y="180" width="16" height="26" fill="#7FB8D6"/><path d="M149 185 L151 191 L156 193 L151 195 L149 201 L147 195 L142 193 L147 191 Z" fill="#F2D16B"/></g>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
       default: return '';
     }
   }
 
-  function puppetSVG(customer, expr, viewBox) {
-    const a = Object.assign({ acc: [] }, customer.avatar);
+  function puppetSVG(customer, expr, viewBox, avatarOverride) {
+    const a = Object.assign({ acc: [] }, avatarOverride || customer.avatar);
     const seed = hash(customer.id);
     let s = '<svg viewBox="' + (viewBox || '0 0 200 320') + '" aria-hidden="true">';
     if (!a.ghost) s += '<rect x="95" y="292" width="10" height="40" fill="#8A6A48"/><rect x="95" y="292" width="4" height="40" fill="#A6865F"/>';
@@ -512,20 +576,21 @@
       const showing = s.visit && ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) !== -1;
       if (!showing) { pwrap.innerHTML = ''; tagList.innerHTML = ''; ui.visitKey = null; return false; }
       const cust = eng.current(s);
-      const key = s.day + ':' + s.queueIndex + ':' + cust.id;
+      const av = eng.visitStage(s).avatar || cust.avatar;
+      const key = s.day + ':' + s.queueIndex + ':' + cust.id + ':' + (s.visit.stage || 1);
       const expr = puppetExpression(s);
       if (ui.visitKey !== key) {
         ui.visitKey = key;
         ui.local = {};
         ui.lastFlip = -1;
-        pwrap.innerHTML = '<div class="puppet enter' + (cust.avatar.ghost ? ' ghost' : '') + '" data-expr="' + expr + '">' + puppetSVG(cust, expr) + '</div>';
+        pwrap.innerHTML = '<div class="puppet enter' + (cust.avatar.ghost ? ' ghost' : '') + '" data-expr="' + expr + '">' + puppetSVG(cust, expr, null, av) + '</div>';
         renderClues(s);
         return true;
       }
       const p = pwrap.querySelector('.puppet');
       if (p && p.dataset.expr !== expr) {
         p.dataset.expr = expr;
-        p.querySelector('.face-wrap').innerHTML = face(expr, Object.assign({ acc: [] }, cust.avatar));
+        p.querySelector('.face-wrap').innerHTML = face(expr, Object.assign({ acc: [] }, av));
         react(expr === 'suspicious' && s.phase === 'outcome' ? 'nope' : 'react');
       }
       renderClues(s);

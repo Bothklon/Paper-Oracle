@@ -56,7 +56,9 @@
       news: Object.assign({}, customer.news, (st && st.news) || {}),
       // what the oracle says for each reading, and how this customer answers back
       oracleLines: Object.assign({}, customer.oracleLines, (st && st.oracleLines) || {}),
-      reactLines: Object.assign({}, customer.reactLines, (st && st.reactLines) || {})
+      reactLines: Object.assign({}, customer.reactLines, (st && st.reactLines) || {}),
+      // the look can change by stage too (props, badges, outfit colour)
+      avatar: Object.assign({}, customer.avatar, (st && st.avatar) || {})
     };
   }
 
@@ -216,7 +218,13 @@
       const recent = {};
       (s.lastQueue || []).forEach((id) => { recent[id] = true; });
       // Least-seen first (regulars with a story count as half-seen), random tie-break.
-      const score = (c) => (s.seen[c.id] || 0) / (c.regular ? C.regularWeight : 1);
+      // On a tie, someone mid-story usually goes first, so arcs still finish in a bigger cast.
+      const nudge = {};
+      pool.forEach((c) => {
+        const seen = s.seen[c.id] || 0;
+        nudge[c.id] = seen > 0 && seen <= (c.stages || []).length && rng() < (C.storyTieEdge || 0) ? 0.01 : 0;
+      });
+      const score = (c) => (s.seen[c.id] || 0) / (c.regular ? C.regularWeight : 1) - nudge[c.id];
       let ranked = shuffle(pool.filter((c) => !recent[c.id])).sort((a, b) => score(a) - score(b));
       if (ranked.length < n) ranked = ranked.concat(shuffle(pool.filter((c) => recent[c.id])).sort((a, b) => score(a) - score(b)));
       const q = ranked.slice(0, n).map((c) => c.id);
@@ -295,21 +303,13 @@
     }
 
     /** Which reactive line a returning customer opens with (see stageData().lines). */
-    /** Has the player already met every rival this customer can name-drop? */
-    function sawAllRivals(s, cust) {
-      return Array.isArray(cust.rivalIds) && cust.rivalIds.length > 0 &&
-        cust.rivalIds.every((id) => !!s.memory[id]);
-    }
-
     function pickLine(s, cust, stage) {
-      if (stage < 2) return (cust.rivalIntro && sawAllRivals(s, cust)) ? 'rival' : null;
+      if (stage < 2) return null;
       const lines = stageData(cust, stage).lines;
       if (lines.highDrama && s.drama >= C.highDrama) return 'highDrama';
       const mem = s.memory[cust.id];
       const last = mem && mem.last && mem.last.outcome;
-      if (last && lines[last]) return last;
-      if (lines.rival && sawAllRivals(s, cust)) return 'rival';
-      return null;
+      return last && lines[last] ? last : null;
     }
 
     function current(s) { return s.visit ? CUST[s.visit.customerId] : null; }
@@ -318,7 +318,6 @@
     /** The opening line for this visit, as a {th,en} object. */
     function visitIntro(s) {
       const st = visitStage(s);
-      if (s.visit.line === 'rival' && (s.visit.stage || 1) === 1 && current(s).rivalIntro) return current(s).rivalIntro;
       return (s.visit.line && st.lines[s.visit.line]) || st.intro;
     }
 

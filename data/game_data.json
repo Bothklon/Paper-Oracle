@@ -24,13 +24,14 @@
       "trueGuru": {
         "minTier": 3,
         "minRep": 80,
-        "maxDrama": 12
+        "maxDrama": 15
       },
       "richScammer": {
         "minMoney": 50000
       }
     },
     "regularWeight": 2,
+    "storyTieEdge": 0.4,
     "highDrama": 50,
     "feedSize": 3,
     "bigDayRent": 6,
@@ -2621,15 +2622,16 @@
       "avatar": {
         "build": "woman",
         "skin": "#F0C9AC",
-        "hair": "waves",
-        "hairColor": "#4A2E22",
-        "outfit": "dress",
-        "outfitColor": "#B57BA6",
-        "accent": "#F4ECD8",
+        "hair": "bowwaves",
+        "hairColor": "#5A3828",
+        "outfit": "cardigan",
+        "outfitColor": "#E69DB8",
+        "accent": "#3E3247",
         "acc": [
           "bracelet"
         ],
-        "prop": "phone"
+        "prop": "heartphone",
+        "pants": "#F0C9AC"
       },
       "clues": [
         {
@@ -2794,15 +2796,15 @@
         "skin": "#B78058",
         "hair": "bald",
         "hairColor": "#8A8580",
-        "outfit": "shirt",
-        "outfitColor": "#A89B7C",
-        "accent": "#4A6B5D",
+        "outfit": "morhom",
+        "outfitColor": "#3C5A72",
+        "accent": "#B8443A",
         "acc": [
           "glasses",
           "amulets"
         ],
         "prop": "herbs",
-        "pants": "#4A4540"
+        "pants": "#3A3632"
       },
       "clues": [
         {
@@ -2944,6 +2946,1103 @@
             "scare": {
               "th": "เห้ย เมื่อเช้าลุงก็เพิ่งวิงเวียนตอนลุกจากเตียง! ขอของปรับธาตุด่วนเลย!",
               "en": "Hey, I DID feel dizzy getting up today! Give me the balance charm fast!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "coach_ken",
+      "minTier": 2,
+      "category": "money",
+      "realFortune": "bad",
+      "regular": true,
+      "name": {
+        "th": "โค้ชเคน ปลดหนี้ร้อยล้าน",
+        "en": "Coach Ken, Mindset Guru"
+      },
+      "intro": {
+        "th": "ช่วยปลุกพลังจักรวาลให้คอร์สปลดหนี้ผมขายหมดทีครับ!",
+        "en": "Boost my cosmic vibe so my wealth course sells out!"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#DFB28E",
+        "hair": "pompadour",
+        "hairColor": "#2A1F1A",
+        "outfit": "blazer",
+        "outfitColor": "#C47D2E",
+        "accent": "#F4ECD8",
+        "acc": [
+          "headset",
+          "watch"
+        ],
+        "prop": "carkey",
+        "pants": "#2B2826"
+      },
+      "clues": [
+        {
+          "id": "carkey",
+          "x": 24,
+          "y": 65,
+          "tag": "broke",
+          "desc": {
+            "th": "กุญแจรถหรูห้อยป้าย 'เช่ารายวัน'",
+            "en": "Supercar key with a 'Daily Rental' tag"
+          }
+        },
+        {
+          "id": "headset",
+          "x": 68,
+          "y": 31,
+          "tag": "gullible",
+          "desc": {
+            "th": "ใส่ไมค์เฮดเซ็ตทั้งวันแต่แอบขาสั่น",
+            "en": "Wears a stage headset nonstop, knees shaking"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "โค้ชเคนเอารถเช่าไปคืนทันเวลา ประหยัดค่าปรับไปสองหมื่น",
+          "en": "Coach Ken returned the rental car on time. Saved 20k."
+        },
+        "flatter": {
+          "th": "โค้ชเคนเหมาโรงแรมเปิดสัมมนา มีคนมานั่งฟังสามคน (รวมแม่โค้ช)",
+          "en": "Ken booked a hotel ballroom. Three attended (including his mom)."
+        },
+        "scam": {
+          "th": "โค้ชเคนเอาหินสำเพ็งไปแจกนักเรียนคอร์ส VIP อัปราคาคอร์สอีกสามเท่า!",
+          "en": "Ken bundled your charm into his VIP course and tripled the price!"
+        },
+        "fail": {
+          "th": "โค้ชเคนโพสต์ 'ราคาของขลังยังไม่ผ่านเกณฑ์ไมนด์เซ็ตเศรษฐี'",
+          "en": "Ken posted: 'Those charm prices lack millionaire mindset.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "จักรวาลไม่ช่วยครับโค้ช คืนรถเช่าก่อนโดนปรับรายชั่วโมงเถอะ",
+          "en": "The universe can't help, coach. Return that rental car before late fees hit."
+        },
+        "flatter": {
+          "th": "พลังบวกพี่ล้นห้องครับ เดี๋ยวคนแห่โอนค่าคอร์สจนเครื่องคิดเงินค้างแน่",
+          "en": "Your positive aura fills the room! Sign-ups are going to crash your app."
+        },
+        "scare": {
+          "th": "ออร่าหนี้บัตรเครดิตพุ่งทะลุเพดาน! ไม่แก้เคล็ดคืนนี้โดนยึดไมค์เฮดเซ็ตแน่!",
+          "en": "Credit-card debt aura is spiking! Fix it tonight or they repo your headset!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "ชู่ว์! พูดเบาๆ สิอาจารย์ เดี๋ยวนักเรียนคอร์สแอดวานซ์ได้ยิน!",
+          "en": "Shhh! Keep it down, master! My advanced-tier students might hear!"
+        },
+        "flatter": {
+          "th": "เยส! นี่แหละพลังงานจักรวาลที่ผมตามหา เดี๋ยวผมส่งสคริปต์ขายฝันให้!",
+          "en": "YES! That's the cosmic frequency I needed! Signing ten new leads tonight!"
+        },
+        "scare": {
+          "th": "เห้ย รู้ได้ไงว่าค้างสามงวด! จัดของเสริมบารมีราคาเบาๆ มาด่วนเลยครับ!",
+          "en": "How did you know I missed three bills?! Give me a cheap luck boost now!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ไฟแนนซ์โทรมาทุกชั่วโมงเลยครับ ดวงผมจะรอดสิ้นเดือนไหม",
+            "en": "Debt collectors call hourly. Will I survive this month?"
+          },
+          "avatar": {
+            "acc": [
+              "headset"
+            ],
+            "prop": "phone"
+          },
+          "clues": [
+            {
+              "id": "phone",
+              "x": 75,
+              "y": 62,
+              "tag": "broke",
+              "desc": {
+                "th": "มือถือขึ้นสายเรียกเข้า 'ฝ่ายเร่งรัดหนี้สิน'",
+                "en": "Phone screen flashes 'Collections Dept'"
+              }
+            },
+            {
+              "id": "eyes",
+              "x": 42,
+              "y": 27,
+              "tag": "fragile",
+              "desc": {
+                "th": "ยิ้มสู้กล้องแต่หางตากระตุกรัวๆ",
+                "en": "Forced seminar smile, eyelid twitching fast"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังช่วยเรียกนักเรียนได้สองคน แต่ค่าเช่ารถยังค้าง!",
+              "en": "Your charm got two sign-ups, still owe car rent!"
+            },
+            "fail": {
+              "th": "คราวก่อนแพงไป เงินผมติดอยู่ในคอร์สหมดแล้วครับ",
+              "en": "Too pricey before. My cash is tied up in slides."
+            },
+            "truth": {
+              "th": "คืนรถเช่าตามที่บอกแล้ว แต่บัตรเครดิตยังตามทวง!",
+              "en": "Returned the rental like you said. Cards still call!"
+            },
+            "flatter": {
+              "th": "อาจารย์บอกคนจะแห่โอน สรุปมีแต่ไฟแนนซ์โทรมาครับ!",
+              "en": "You said cash would pour in — only collectors called!"
+            },
+            "released": {
+              "th": "คราวก่อนทักเรื่องหนี้จนผมปิดมือถือหนีทั้งคืนเลย",
+              "en": "Your debt talk made me turn off my phone all night."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "โค้ชเคนหยุดเปิดคอร์สหรู หันไปรับจ้างตัดต่อคลิปปลดหนี้จริงจัง",
+              "en": "Ken paused luxury seminars and took a real editing gig to pay debts."
+            },
+            "flatter": {
+              "th": "โค้ชเคนไลฟ์สอน 'วิธีหนีไฟแนนซ์ด้วยพลังบวก' โดนทัวร์ลงยับ",
+              "en": "Ken streamed 'Dodge Collectors with Vibes.' Netizens roasted him."
+            },
+            "scam": {
+              "th": "โค้ชเคนเปิดคอร์สใหม่ 'ปลดหนี้สายมู' แจกยันต์แถมสมุดโน้ต",
+              "en": "Ken launched 'Mystic Debt Freedom' — free charm with every seat."
+            },
+            "fail": {
+              "th": "โค้ชเคนบ่น 'อยากซื้อของขลังแต่รูดบัตรไม่ผ่านสักใบ'",
+              "en": "Ken sighed: 'Tried buying a charm, every card declined.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ถอดไมค์เฮดเซ็ตแล้วไปเจรจาประนอมหนี้เถอะครับ ปลุกใจเจ้าหนี้ไม่ได้ผลหรอก",
+              "en": "Drop the headset and negotiate your debt. Pep talks don't work on banks."
+            },
+            "flatter": {
+              "th": "เศรษฐีทุกคนเคยติดลบมาก่อนครับโค้ช นี่แค่บททดสอบก่อนพอร์ตโต!",
+              "en": "Every billionaire starts in the red, coach! Just a warm-up test!"
+            },
+            "scare": {
+              "th": "เจ้าหนี้กำลังรวมตัวหน้าสตู! ไม่บูชาของเปลี่ยนดวงคืนนี้ได้ย้ายไปนอนวัดแน่!",
+              "en": "Creditors are gathering outside! Fix your luck tonight or sleep at the temple!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เฮ้อ... จริงของอาจารย์ เดี๋ยวผมลองรับสายไฟแนนซ์ดูสักทีก็ได้",
+              "en": "Sigh... fair enough. Guess I'll finally answer that collector's call."
+            },
+            "flatter": {
+              "th": "ใช่เลย! ล้มเพื่อลุก! เดี๋ยวผมไปยืมสูทเพื่อนถ่ายโปรโมตคอร์สใหม่!",
+              "en": "Yes! Fall to rise! Borrowing a friend's suit for a new promo shoot!"
+            },
+            "scare": {
+              "th": "อย่านะอาจารย์! ที่วัดไม่มีปลั๊กชาร์จไมค์ เอาของแก้ดวงราคาโปรมาด่วน!",
+              "en": "Nooo! The temple has no outlets for my mic! Give me a budget charm!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "ผมคิดคอร์สใหม่แล้ว 'สอนวิธีเปิดคอร์สปลดหนี้' รุ่งไหม?",
+            "en": "New idea: 'How to Sell a Debt-Free Course.' Big hit?"
+          },
+          "avatar": {
+            "outfitColor": "#8F3B3B",
+            "acc": [
+              "headset"
+            ],
+            "prop": "carkey"
+          },
+          "clues": [
+            {
+              "id": "carkey",
+              "x": 24,
+              "y": 65,
+              "tag": "broke",
+              "desc": {
+                "th": "รอบนี้เปลี่ยนเป็นกุญแจมอเตอร์ไซค์เช่า",
+                "en": "Downgraded to a rented scooter key"
+              }
+            },
+            {
+              "id": "headset",
+              "x": 68,
+              "y": 31,
+              "tag": "gullible",
+              "desc": {
+                "th": "ไมค์เฮดเซ็ตพันเทปดำแต่ใจยังสู้",
+                "en": "Headset held together with duct tape, still hyped"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังสองชิ้นวางหน้ากล้องแล้ว คอร์สนี้ต้องปังแน่!",
+              "en": "Two charms on my desk! This course has to boom!"
+            },
+            "fail": {
+              "th": "ผมไม่มีงบซื้อของขลังแล้ว แค่แวะมาขอพลังบวกครับ",
+              "en": "No budget for charms left. Just need a pep talk."
+            },
+            "truth": {
+              "th": "ประนอมหนี้แล้วครับ แต่หัวมันยังคันอยากเปิดคอร์สอยู่ดี",
+              "en": "Settled my payment plan, still itching to teach."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกผมจะรวย รอบนี้ขอปลุกพลังครั้งสุดท้าย!",
+              "en": "You said I'd be rich — one last cosmic boost!"
+            },
+            "released": {
+              "th": "คราวก่อนขู่จนผมเลิกไลฟ์ไปอาทิตย์นึง วันนี้กลับมาแล้ว",
+              "en": "Your scare stopped me streaming a week. I'm back."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "โค้ชเคนปิดตำนานขายคอร์ส เปิดร้านชานมไข่มุกแทน ขายดีจนหมดหนี้!",
+              "en": "Ken quit coaching and opened a boba stall. Paid off all his debt!"
+            },
+            "flatter": {
+              "th": "คอร์สสอนเปิดคอร์สของโค้ชเคนมีนักเรียนลงหนึ่งคน คือโค้ชอีกคนที่มาส่อง",
+              "en": "Ken's meta-course got one student: another rival life coach."
+            },
+            "scam": {
+              "th": "โค้ชเคนเปลี่ยนชื่อเพจเป็น 'โค้ชเคนสายมู' เปิดคอร์สสอนขายของขลัง!",
+              "en": "Ken rebranded to 'Mystic Coach Ken' — now teaches charm selling!"
+            },
+            "fail": {
+              "th": "โค้ชเคนประกาศพักวงการ 'เจอราคาตำหนักนี้แล้วรู้เลยว่าใครโค้ชตัวจริง'",
+              "en": "Ken retired: 'After those shrine prices, I see who the real coach is.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "พอเถอะครับโค้ช ไปขายหมูปิ้งหน้าปากซอยยังกำไรชัวร์กว่าคอร์สซ้อนคอร์ส",
+              "en": "Stop, coach. Selling grilled pork at the corner beats course-ception."
+            },
+            "flatter": {
+              "th": "ไอเดียล้ำยุคมากครับโค้ช ซ้อนคอร์สสามชั้นแบบนี้วงการต้องจารึก!",
+              "en": "Visionary! Three-layer meta-courses — history will remember you!"
+            },
+            "scare": {
+              "th": "ชาวเน็ตกำลังรวมกลุ่มรีพอร์ตเพจโค้ช! ไม่บูชาของกันดราม่าคืนนี้ปลิวแน่!",
+              "en": "Netizens are mass-reporting your page! Get protection before it's banned!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ เออจริงครับ ปิ้งหมูไม่ต้องเช่ารถหรูด้วย ขอบคุณที่ตบสติครับอาจารย์",
+              "en": "Haha, true — no rental supercar needed to grill pork. Thanks for the wake-up."
+            },
+            "flatter": {
+              "th": "พูดถูกใจมาก! เดี๋ยวผมตั้งชื่อรุ่นนี้ว่า 'อินเซปชั่นปลดหนี้' เลย!",
+              "en": "Love it! Calling this batch 'Debt-Free Inception'!"
+            },
+            "scare": {
+              "th": "เห้ย เพจผมเพิ่งยิงแอดไปเมื่อกี้เอง! เอาของกันเพจปลิวมาด่วนเลยอาจารย์!",
+              "en": "Hey, I just boosted an ad! Give me the anti-ban charm fast!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rin_tax",
+      "minTier": 2,
+      "category": "work",
+      "realFortune": "neutral",
+      "regular": true,
+      "name": {
+        "th": "คุณริน สรรพากรนอกเวร",
+        "en": "Rin, Off-Duty Tax Auditor"
+      },
+      "intro": {
+        "th": "วันนึงรับลูกค้ากี่คิว... เอ๊ย ขอดูดวงการงานหน่อยครับ",
+        "en": "How many clients a day... er, read my career luck?"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#E4BC98",
+        "hair": "sidepart",
+        "hairColor": "#1E1916",
+        "outfit": "suit",
+        "outfitColor": "#3A4E68",
+        "accent": "#C99A3B",
+        "acc": [
+          "squareglasses",
+          "taxbadge"
+        ],
+        "prop": "calculator",
+        "pants": "#2B3646"
+      },
+      "clues": [
+        {
+          "id": "badge",
+          "x": 46,
+          "y": 55,
+          "tag": "spy",
+          "desc": {
+            "th": "บัตรเจ้าหน้าที่โผล่จากอกเสื้อ แอบสืบรายได้!",
+            "en": "Tax-auditor ID peeking out — checking your income!"
+          }
+        },
+        {
+          "id": "calc",
+          "x": 76,
+          "y": 63,
+          "tag": "odd",
+          "desc": {
+            "th": "กดเครื่องคิดเลขคูณค่าครูกับจำนวนคิวเงียบๆ",
+            "en": "Quietly multiplying your fees on a giant calculator"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "คุณรินติ๊กผ่านในแฟ้ม 'รายได้ไม่ถึงเกณฑ์จริง แถมให้คำปรึกษาดีด้วย'",
+          "en": "Rin checked 'Passed': 'Below tax bracket, surprisingly honest.'"
+        },
+        "flatter": {
+          "th": "คุณรินจดหมายเหตุ 'หมอดูปากหวานผิดปกติ เดี๋ยวมาสุ่มตรวจใหม่งวดหน้า'",
+          "en": "Rin's memo: 'Suspiciously flattering. Re-audit next quarter.'"
+        },
+        "scam": {
+          "th": "จดหมายประเมินภาษีย้อนหลังส่งถึงตำหนัก! พ่วงคลิปแฉขายของไม่เปิดบิล!",
+          "en": "Back-tax notice hits the shrine — plus a viral clip of unbilled sales!"
+        },
+        "fail": {
+          "th": "คุณรินจดราคาเครื่องรางใส่สมุด 'บวกราคาโหดขนาดนี้ น่าจะเกินล้านแปดนะ'",
+          "en": "Rin noted the price: 'Margins this wild? Definitely over the VAT cap.'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "รายได้ผมไม่ถึงเกณฑ์ครับพี่! วันนี้รับแต่ค่าครูจริงๆ ไม่มีแอบขายของครับ!",
+          "en": "I'm below the tax bracket, officer! Just tiny reading fees today, honest!"
+        },
+        "flatter": {
+          "th": "พี่คือเสาหลักงบประมาณชาติครับ เดี๋ยวสิ้นปีได้โบนัสกับเลื่อนขั้นแน่นอน",
+          "en": "You're the pillar of the national budget! Promotion incoming this year."
+        },
+        "scare": {
+          "th": "ดวงพี่งานล้นโต๊ะจนปวดหลัง! ต้องบูชายันต์ลดกองเอกสารด่วนเลยครับ!",
+          "en": "Paperwork mountains will wreck your back! Buy a workflow charm right now!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "หึ... ตัวเลขตรงกับที่ผมกดเครื่องคิดเลขไว้เป๊ะ งั้นผ่านครับ!",
+          "en": "Heh... matches my calculator to the baht. Alright, you pass!"
+        },
+        "flatter": {
+          "th": "ขอบคุณครับ แต่คำชมเอาไปหักลดหย่อนภาษีไม่ได้นะครับ",
+          "en": "Thanks, though compliments aren't tax-deductible."
+        },
+        "scare": {
+          "th": "อ๋อ... ขายชิ้นละหลายร้อยเลยเหรอครับ? ขอใบกำกับภาษีเต็มรูปแบบด้วยนะ!",
+          "en": "Oh... selling charms at that price? Full VAT invoice, please!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ช่วงยื่นภาษีงานล้นจนมือหงิก วันนี้มาดูดวงส่วนตัวครับ",
+            "en": "Tax season buried me in files. Personal reading today."
+          },
+          "avatar": {
+            "outfit": "shirt",
+            "outfitColor": "#9DB8B5",
+            "acc": [
+              "squareglasses",
+              "amulets"
+            ],
+            "prop": "coffee"
+          },
+          "clues": [
+            {
+              "id": "eyes",
+              "x": 50,
+              "y": 27,
+              "tag": "fragile",
+              "desc": {
+                "th": "ตาโหล อดนอนคีย์แบบฟอร์มภาษีทั้งอาทิตย์",
+                "en": "Hollow eyes from filing tax forms all week"
+              }
+            },
+            {
+              "id": "amulets",
+              "x": 50,
+              "y": 52,
+              "tag": "believer",
+              "desc": {
+                "th": "แอบห้อยพระกันเว็บล่มใต้ปกเสื้อเชิ้ต",
+                "en": "Hidden amulet to ward off server crashes"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ใบเสร็จคราวก่อนส่งแผนกแล้ว แต่วันนี้ผมเครียดงานจริง",
+              "en": "Filed your receipt already. Today I'm genuinely stressed."
+            },
+            "fail": {
+              "th": "คราวก่อนราคาแรงนะ แต่วันนี้ผมนอกเวร ขอดูดวงจริงจัง",
+              "en": "Steep prices before. Off duty today — real reading."
+            },
+            "truth": {
+              "th": "คราวก่อนตำหนักนี้สะอาดดี วันนี้เลยแวะมาดูดวงส่วนตัว",
+              "en": "Your books were clean. Came back for myself today."
+            },
+            "flatter": {
+              "th": "คราวก่อนอวยผมซะเขิน วันนี้เอาคำแนะนำแก้งานล้นที",
+              "en": "Flattered me last time. Help me survive tax crunch."
+            },
+            "released": {
+              "th": "คราวก่อนตกใจนึกว่าจะขายผม วันนี้ผมมาแบบส่วนตัวนะ",
+              "en": "Thought you'd upsell me before. Personal visit today."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "คุณรินจัดตารางพักสายตาตามคำแนะนำ เคลียร์แบบฟอร์มทันเดดไลน์!",
+              "en": "Rin paced his breaks as advised and beat the tax deadline!"
+            },
+            "flatter": {
+              "th": "คุณรินอาสาทำโอทีเหมาทั้งแผนก สุดท้ายหลับคาคีย์บอร์ด",
+              "en": "Rin volunteered for the whole team's overtime. Passed out on his keyboard."
+            },
+            "scam": {
+              "th": "คุณรินวางของขลังข้างคอม ระบบยื่นภาษีไม่ล่มวันสุดท้ายเป็นประวัติการณ์!",
+              "en": "Rin set the charm by his PC. The tax portal didn't crash on deadline day!"
+            },
+            "fail": {
+              "th": "คุณรินบ่น 'เงินเดือนข้าราชการซื้อของขลังราคานี้ไม่ไหวหรอกครับ'",
+              "en": "Rin sighed: 'A civil servant's salary can't buy charms at that price.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เว็บมันจะล่มวันสุดท้ายอยู่แล้วครับพี่ พักกินกาแฟก่อนค่อยคีย์ต่อเถอะ",
+              "en": "The portal always crashes on deadline day. Sip your coffee before typing."
+            },
+            "flatter": {
+              "th": "มือคีย์ไวระดับเทพครับพี่ เดี๋ยวเคลียร์งานจบก่อนเพื่อนทั้งสำนักงานแน่",
+              "en": "Fastest hands in the office! You'll clear the whole stack first."
+            },
+            "scare": {
+              "th": "ดวงคอมพิวเตอร์มีเกณฑ์จอฟ้าก่อนกดเซฟ! ต้องติดของกันไฟล์หายด่วนเลยพี่!",
+              "en": "A blue screen looms right before you hit save! Get an anti-crash charm!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เฮ้อ... จริงครับ ล่มทุกปีจนผมชินแล้ว ขอบคุณที่เข้าใจหัวอกคนทำงานนะ",
+              "en": "Sigh... crashes every year. Thanks for understanding the struggle."
+            },
+            "flatter": {
+              "th": "ฮ่าๆ ขอบคุณครับอาจารย์! งั้นเดี๋ยวผมกลับไปปั่นต่ออีกสามร้อยเคส!",
+              "en": "Haha, thanks! Heading back to clear three hundred more returns!"
+            },
+            "scare": {
+              "th": "เห้ย อย่าทักจอฟ้าสิอาจารย์! งานผมยังไม่ได้กดเซฟเลย จัดของกันล่มมาด่วน!",
+              "en": "Don't jinx a blue screen! I never hit save! Give me the charm now!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "เห็นตำหนักขยายร้านใหญ่โต ขอมาตรวจรอบปลายปีหน่อยครับ",
+            "en": "Nice shrine upgrade! Time for a year-end audit."
+          },
+          "avatar": {
+            "outfit": "suit",
+            "outfitColor": "#3A4E68",
+            "acc": [
+              "squareglasses",
+              "taxbadge"
+            ],
+            "prop": "calculator"
+          },
+          "clues": [
+            {
+              "id": "badge",
+              "x": 46,
+              "y": 55,
+              "tag": "spy",
+              "desc": {
+                "th": "กลับมาในเวลาราชการ! บัตรเจ้าหน้าที่ติดอกพร้อมตรวจ!",
+                "en": "Back on the clock! Auditor badge pinned and ready!"
+              }
+            },
+            {
+              "id": "calc",
+              "x": 76,
+              "y": 63,
+              "tag": "odd",
+              "desc": {
+                "th": "กดเครื่องคิดเลขคำนวณค่าตกแต่งตำหนักยิบเลย",
+                "en": "Calculating the cost of your fancy new shrine decor"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "คราวก่อนซื้อของขลังไปใช้ดี แต่รอบนี้มาตรวจภาษีจริงนะ",
+              "en": "Loved your charm, but today is an official audit."
+            },
+            "fail": {
+              "th": "จำราคาโหดๆ คราวก่อนได้ วันนี้ขอตรวจบัญชีหน่อยครับ",
+              "en": "Remember those steep prices. Let's inspect the books."
+            },
+            "truth": {
+              "th": "สองรอบอาจารย์ตรงเป๊ะ รอบนี้แวะมาปิดแฟ้มตรวจครับ",
+              "en": "Honest twice. Just here to close your audit file."
+            },
+            "flatter": {
+              "th": "อวยผมมาสองรอบแล้ว ปลายปีนี้ขอเช็กตัวเลขจริงหน่อย",
+              "en": "Two rounds of praise. Let's check the real numbers."
+            },
+            "released": {
+              "th": "ไม่เคยขายของให้ผมเลย วันนี้ขอเช็กบัญชีปิดปีครับ",
+              "en": "Never sold to me once. Year-end checkup today."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "คุณรินมอบสติกเกอร์ 'ตำหนักเสียภาษีถูกต้อง' ลูกค้าเชื่อมั่นแห่ต่อคิว!",
+              "en": "Rin awarded a 'Tax-Compliant Shrine' sticker. Trust skyrockets!"
+            },
+            "flatter": {
+              "th": "คุณรินปิดแฟ้มแบบลังเล 'บัญชีพอไหว แต่หมอดูคุยเก่งเกินเบอร์'",
+              "en": "Rin closed the file: 'Books look okay, oracle talks way too smooth.'"
+            },
+            "scam": {
+              "th": "ข่าวด่วน! สรรพากรล่อซื้อของขลังกลางตำหนัก โดนประเมินภาษีย้อนหลังยับ!",
+              "en": "BREAKING: Tax auditor busts unbilled charm sale! Heavy penalties!"
+            },
+            "fail": {
+              "th": "คุณรินเขียนรายงาน 'ตั้งราคาขนาดนี้ ถ้าขายออกเมื่อไหร่โดนแวตแน่'",
+              "en": "Rin's report: 'If anyone pays that price, VAT kicks in immediately.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ผมจดบัญชีรายรับรายจ่ายครบทุกบาทครับพี่ พร้อมยื่นแบบตามกฎหมายเลย!",
+              "en": "Every baht is logged in my ledger, officer! Ready to file by the book!"
+            },
+            "flatter": {
+              "th": "เราคนคุ้นเคยกันแล้วครับพี่ เดี๋ยวผมดูดวงโบนัสสิ้นปีให้ฟรีเลยเอ้า",
+              "en": "We're old friends now! Let me read your year-end bonus for free."
+            },
+            "scare": {
+              "th": "ปลายปีนี้ดวงพี่มีเกณฑ์เจอเอกสารหายกลางแผนก! ต้องบูชาของกันแฟ้มปลิว!",
+              "en": "Missing tax folders threaten your year-end! Buy an anti-chaos charm!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เยี่ยมครับอาจารย์! ตำหนักตัวอย่างแบบนี้เดี๋ยวผมแปะตรารับรองให้เลย!",
+              "en": "Exemplary, master! Model shrines like this get my gold stamp!"
+            },
+            "flatter": {
+              "th": "ของฟรีก็ต้องตีเป็นรายได้ตามมูลค่าตลาดนะครับอาจารย์ แหม...",
+              "en": "Freebies still count as taxable benefits at market value, master..."
+            },
+            "scare": {
+              "th": "ขายของให้เจ้าหน้าที่ตอนตรวจบัญชีเลยเหรอ?! ออกใบเสร็จมาเดี๋ยวนี้ครับ!",
+              "en": "Pitching charms DURING an audit?! Hand me a receipt right now!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "madam_cat",
+      "minTier": 3,
+      "category": "health",
+      "realFortune": "good",
+      "regular": true,
+      "name": {
+        "th": "มาดามชบา ทาสแมวร้อยล้าน",
+        "en": "Madam Chaba, Cat Billionaire"
+      },
+      "intro": {
+        "th": "น้องส้มไม่ยอมกินอาหารเม็ดถุงละสามพัน มันงอนอะไรแม่คะ?",
+        "en": "Lord Orange refused his ฿3,000 kibble. Is he mad at me?"
+      },
+      "avatar": {
+        "build": "woman",
+        "skin": "#F2D4BE",
+        "hair": "sunhat",
+        "hairColor": "#E9DEC2",
+        "outfit": "dress",
+        "outfitColor": "#4A6B5D",
+        "accent": "#C99A3B",
+        "acc": [
+          "pearls"
+        ],
+        "prop": "orangecat"
+      },
+      "clues": [
+        {
+          "id": "pearls",
+          "x": 50,
+          "y": 45,
+          "tag": "rich",
+          "desc": {
+            "th": "สร้อยไข่มุกแท้กับหมวกไฮโซสั่งตัด",
+            "en": "Real pearl necklace and bespoke society hat"
+          }
+        },
+        {
+          "id": "cat",
+          "x": 48,
+          "y": 68,
+          "tag": "gullible",
+          "desc": {
+            "th": "อุ้มแมวส้มอ้วนปุ๊ก เชื่อทุกอย่างเพื่อลูกชาย",
+            "en": "Cradles a chubby orange cat, believes anything for him"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "มาดามชบาจับได้ว่าน้องส้มแอบกินปลาทูแม่บ้าน สั่งเหมาปลาทูยกลังแทน!",
+          "en": "Chaba caught Lord Orange eating the maid's mackerel. Bought a whole crate!"
+        },
+        "flatter": {
+          "th": "มาดามชบาซื้อเตียงทองคำให้น้องส้ม... น้องส้มเดินไปนอนในกล่องลังแทน",
+          "en": "Chaba bought a gold cat bed. Lord Orange slept in the cardboard box."
+        },
+        "scam": {
+          "th": "มาดามชบาเอาน้ำมนต์พรมชามข้าว น้องส้มซัดหมดเกลี้ยง! กลุ่มทาสแมวแห่ถามพิกัด",
+          "en": "Chaba blessed the bowl. Lord Orange ate it all! Cat lovers flood the shrine."
+        },
+        "fail": {
+          "th": "มาดามชบาเชิดใส่ 'ของแพงกว่าค่ากรูมมิ่งน้องส้ม แม่ไม่ซื้อค่ะ!'",
+          "en": "Chaba sniffed: 'Pricier than my baby's spa day? No thank you!'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "น้องไม่ได้งอนครับ มันแค่อิ่ม แอบไปกินปลาทูแม่บ้านมาแล้วสองตัว",
+          "en": "He's not sulking. He's stuffed — stole two mackerels from the maid."
+        },
+        "flatter": {
+          "th": "น้องส้มมีโหงวเฮ้งแมวกวักครับ มาดามเลี้ยงดีมาก ออร่าคุณหนูจับทั้งบ้าน",
+          "en": "He has lucky-cat aura! You spoil him like royalty — pure wealth energy."
+        },
+        "scare": {
+          "th": "วิญญาณเสือโคร่งในตัวน้องกำลังหงุดหงิด! ไม่แก้เคล็ดคืนนี้น้องข่วนโซฟาหนังขาดแน่!",
+          "en": "His inner tiger is furious! Fix it tonight or your leather sofa is shredded!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "ว้ายตายแล้ว! คุณลูกชายของแม่ไปลดตัวกินปลาทูได้ยังไงคะเนี่ย!",
+          "en": "Heavens! How dare my precious son stoop to eating plain mackerel!"
+        },
+        "flatter": {
+          "th": "อุ๊ย จริงเหรอคะ! แม่ว่าแล้ว เดี๋ยวกลับไปสั่งคอนโดแมวห้าชั้นให้น้องเลย!",
+          "en": "Oh, really?! I knew it! Ordering a five-story cat mansion right now!"
+        },
+        "scare": {
+          "th": "กรี๊ด! โซฟาตัวนั้นนำเข้าจากอิตาลีนะคะ! เอาของขลังแพงสุดมาให้น้องเดี๋ยวนี้!",
+          "en": "Eek! That sofa is imported from Italy! Give me your priciest charm now!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "น้องส้มแอบปีนรั้วไปจีบแมวซอย! ดวงความรักลูกแม่รอดไหม",
+            "en": "Lord Orange hopped the fence for an alley cat! Bad match?"
+          },
+          "clues": [
+            {
+              "id": "hat",
+              "x": 64,
+              "y": 15,
+              "tag": "rich",
+              "desc": {
+                "th": "หมวกไฮโซใบใหม่พร้อมเพชรเม็ดเป้งที่โบว์",
+                "en": "New society hat with a giant diamond pin"
+              }
+            },
+            {
+              "id": "cat",
+              "x": 48,
+              "y": 68,
+              "tag": "gullible",
+              "desc": {
+                "th": "น้องส้มทำหน้าหยิ่งแต่แม่กังวลจนมือสั่น",
+                "en": "Cat looks smug while mom trembles with worry"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังคราวก่อนน้องกินเก่งมาก จนปีนรั้วไปจีบสาวแล้วค่ะ!",
+              "en": "Your charm gave him energy to chase alley girls!"
+            },
+            "fail": {
+              "th": "คราวก่อนแม่ไม่ซื้อ แต่วันนี้เรื่องหัวใจน้องส้มแม่ยอม!",
+              "en": "Skipped last time, but for my baby's heart I'll pay!"
+            },
+            "truth": {
+              "th": "เรื่องปลาทูอาจารย์ทายแม่นมาก วันนี้ช่วยดูคู่ให้น้องที",
+              "en": "You nailed the mackerel. Now read his love life."
+            },
+            "flatter": {
+              "th": "อาจารย์ชมว่าแมวกวัก ตอนนี้กวักสาวทั้งซอยเลยค่ะ!",
+              "en": "You called him a lucky cat — now he charms every girl!"
+            },
+            "released": {
+              "th": "คราวก่อนขู่เรื่องโซฟา แม่เอาผ้าห่มคลุมไว้ทั้งบ้านเลย",
+              "en": "Your sofa warning had me draping sheets everywhere."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "มาดามชบาทำหมันน้องส้มตามคำแนะนำ น้องนอนอ้วนสบายใจในห้องแอร์",
+              "en": "Chaba neutered Lord Orange as advised. He naps happily in A/C."
+            },
+            "flatter": {
+              "th": "มาดามชบารับเลี้ยงแมวซอยแฟนของน้องส้มเพิ่มอีกสามตัว บ้านแตกแต่แฮปปี้",
+              "en": "Chaba adopted Lord Orange's alley girlfriend plus three friends."
+            },
+            "scam": {
+              "th": "มาดามชบาห้อยตะกรุดที่ปลอกคอแมว น้องส้มกลายเป็นขวัญใจอินสตาแกรม!",
+              "en": "Chaba clipped the charm to his collar. Lord Orange went viral on IG!"
+            },
+            "fail": {
+              "th": "มาดามชบาบ่น 'ค่าของขลังแพงกว่าค่าสินสอดแมวอีกค่ะอาจารย์'",
+              "en": "Chaba huffed: 'That charm costs more than a cat dowry!'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ไม่เกี่ยวกับดวงครับมาดาม พาน้องไปทำหมันเถอะก่อนได้หลานเต็มสนามหญ้า",
+              "en": "Not about stars, madam. Get him fixed before kittens fill your lawn."
+            },
+            "flatter": {
+              "th": "น้องส้มเสน่ห์แรงเหมือนคุณแม่เลยครับ เดินผ่านซอยไหนสาวๆ ก็เหลียว",
+              "en": "He got his irresistible charm from you! Turns heads down every lane."
+            },
+            "scare": {
+              "th": "แมวเจ้าถิ่นซอยข้างๆ เล็งจะตบน้องส้มอยู่! ไม่ติดของกันไว้เดี๋ยวหูแหว่งกลับบ้าน!",
+              "en": "The rival alley boss wants to fight him! No charm and he's coming home scratched!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "อุ๊ย! คุณลูกชายแม่ยังเด็กอยู่เลยนะคะ... แต่ก็จริง เดี๋ยวโทรนัดหมอค่ะ",
+              "en": "Oh my! My baby is still so young... though fine, calling the vet."
+            },
+            "flatter": {
+              "th": "แหม อาจารย์ปากหวานจัง! งั้นแม่ไปรับสะใภ้แมวซอยเข้าบ้านเลยดีไหมคะ!",
+              "en": "Oh, you flatterer! Maybe I should adopt his little alley girlfriend too!"
+            },
+            "scare": {
+              "th": "กรี๊ด! ใครกล้าแตะหูสีชมพูของลูกแม่! จัดของกันแมวเจ้าถิ่นมาด่วนค่ะ!",
+              "en": "Eek! Nobody touches my baby's pink ears! Give me that protection now!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "พรุ่งนี้วันเกิดน้องส้ม ขอฤกษ์เป่าเค้กปลาทูให้ปังทีค่ะ",
+            "en": "Lord Orange's birthday tomorrow! Pick a lucky cake hour."
+          },
+          "clues": [
+            {
+              "id": "pearls",
+              "x": 50,
+              "y": 45,
+              "tag": "rich",
+              "desc": {
+                "th": "ใส่สร้อยมุกสองชั้น เตรียมจัดปาร์ตี้ให้แมว",
+                "en": "Double pearl strands for a gala cat birthday party"
+              }
+            },
+            {
+              "id": "cat",
+              "x": 48,
+              "y": 68,
+              "tag": "gullible",
+              "desc": {
+                "th": "น้องส้มอ้วนกว่าเดิมแต่ยังทำหน้าเบื่อโลก",
+                "en": "Even chubbier than before, still looks deeply unimpressed"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังสองชิ้นวางเต็มบ้านแมวแล้ว วันเกิดขอชิ้นที่สาม!",
+              "en": "Two charms in his cat villa. Need a birthday third!"
+            },
+            "fail": {
+              "th": "แม่ยังไม่ลืมราคานะคะ แต่วันเกิดลูกชายแม่ยอมคุยด้วย",
+              "en": "I remember your prices, but it's his birthday."
+            },
+            "truth": {
+              "th": "ทำหมันแล้วน้องอ้วนท้วนดีมาก วันนี้ขอฤกษ์วันเกิดค่ะ",
+              "en": "He's chubby and calm now. Need a birthday blessing."
+            },
+            "flatter": {
+              "th": "อาจารย์อวยลูกแม่ถูกใจตลอด วันเกิดนี้ขอคำอวยพรหน่อย",
+              "en": "You always adore my boy. Bless his birthday party!"
+            },
+            "released": {
+              "th": "แม่จัดบอดี้การ์ดเฝ้าน้องแล้ว วันนี้มาดูฤกษ์วันเกิดค่ะ",
+              "en": "Hired him a bodyguard. Here for his birthday hour."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "มาดามชบาบริจาคอาหารแมวจรจัดทั้งซอยในวันเกิดน้องส้ม ชาวเน็ตซึ้งน้ำตาไหล",
+              "en": "Chaba donated cat food to every stray in honor of Lord Orange. Heartwarming!"
+            },
+            "flatter": {
+              "th": "ปาร์ตี้วันเกิดน้องส้มอลังการกว่างานแต่งคน เค้กปลาทูห้าชั้นติดเทรนด์!",
+              "en": "Lord Orange's 5-tier mackerel cake outshone most weddings. Trending!"
+            },
+            "scam": {
+              "th": "มาดามชบาเหมาของขลังแจกแขกงานวันเกิดแมว ตำหนักดังทะลุวงการไฮโซ!",
+              "en": "Chaba gifted your charms as cat-party favors. High society flocks here!"
+            },
+            "fail": {
+              "th": "มาดามชบาบ่น 'วันเกิดลูกแม่ทั้งที หมอดูไม่มีโปรลดให้ทาสแมวเลยค่ะ'",
+              "en": "Chaba pouted: 'Not even a cat-mom birthday discount?'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เป่าตอนไหนน้องก็เดินหนีครับมาดาม เอาเงินจัดงานไปแบ่งปลาทูแมวจรได้บุญกว่านะ",
+              "en": "He'll walk off either way, madam. Sharing fish with strays earns real merit."
+            },
+            "flatter": {
+              "th": "ฤกษ์บ่ายสามเก้านาทีครับ เป่าปุ๊บน้องส้มสุขภาพแข็งแรงอยู่ให้แม่เปย์อีกยี่สิบปี!",
+              "en": "3:09 PM sharp! He'll stay healthy and let you spoil him for twenty more years!"
+            },
+            "scare": {
+              "th": "น้องส้มเข้าวัยเบญจเพสแมว! ต้องบูชาของเสริมอายุวัฒนะก่อนเป่าเค้กเดี๋ยวท้องอืด!",
+              "en": "He's hitting unlucky cat-year! Bless him before cake or tummy trouble strikes!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เออจริงด้วย น้องไม่ชอบเสียงร้องเพลง... งั้นแม่เหมาอาหารแจกแมวจรทั้งซอยเลย!",
+              "en": "True, he hates singing... fine, I'll buy dinner for every stray in town!"
+            },
+            "flatter": {
+              "th": "สาธุค่ะ! บ่ายสามเก้านาทีเป๊ะ แม่จะไลฟ์สดแท็กตำหนักด้วยเลย!",
+              "en": "Blessed! 3:09 PM sharp — I'll livestream and tag your shrine!"
+            },
+            "scare": {
+              "th": "ตายแล้ว! เบญจเพสแมวก็มีเหรอคะ?! เอาชุดใหญ่สุดมาให้น้องส้มเดี๋ยวนี้เลย!",
+              "en": "Oh no! Cat bad-luck years are real?! Give me your biggest set for him now!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kao_gacha",
+      "minTier": 1,
+      "category": "luck",
+      "realFortune": "bad",
+      "name": {
+        "th": "น้องเก้า เกลือกาชา",
+        "en": "Kao the Gacha Salt-Mine"
+      },
+      "intro": {
+        "th": "กดสองร้อยโรลหลุดเรตตลอด ไอดีผมโดนค่ายเกมล็อกไหมครับ?!",
+        "en": "200 pulls and all off-banner! Did the devs rig my account?!"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#ECC8A8",
+        "hair": "catheadphones",
+        "hairColor": "#231E2E",
+        "outfit": "hoodie",
+        "outfitColor": "#4D3B6E",
+        "accent": "#E05A8D",
+        "acc": [],
+        "prop": "gachaphone",
+        "pants": "#2B2833"
+      },
+      "clues": [
+        {
+          "id": "headphones",
+          "x": 64,
+          "y": 18,
+          "tag": "believer",
+          "desc": {
+            "th": "ตั้งรูปเจ้าแม่กวนอิมเป็นโปรไฟล์เกม จุดธูปก่อนกดทุกตู้",
+            "en": "Burns incense before every banner pull"
+          }
+        },
+        {
+          "id": "phone",
+          "x": 75,
+          "y": 61,
+          "tag": "broke",
+          "desc": {
+            "th": "สลิปเติมเกมยาวเป็นหางว่าว เงินในบัญชีเหลือ 42 บาท",
+            "en": "Endless top-up receipts, ฿42 left in the bank"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "น้องเก้าลบผูกบัตรเครดิตออกจากเกม หันมากินข้าวครบสามมื้อแล้ว",
+          "en": "Kao unlinked his card from the game and finally ate three meals."
+        },
+        "flatter": {
+          "th": "น้องเก้าเติมอีกแพ็ก 'อาจารย์บอกทองออกแน่' ...ได้ตัวเกลือซ้ำใบที่เจ็ด",
+          "en": "Kao bought another pack: 'Oracle promised gold.' Got his 7th dupe."
+        },
+        "scam": {
+          "th": "น้องเก้าเอายันต์แปะหลังมือถือ กดสิบโรลออกตัวหน้าตู้สองใบติด! เกมเมอร์แห่ตาม!",
+          "en": "Kao taped the charm to his phone and pulled double SSRs! Gamers swarm in!"
+        },
+        "fail": {
+          "th": "น้องเก้าบ่นในดิสคอร์ด 'ราคาของขลังแพงกว่าแพ็กการันตีอีก!'",
+          "en": "Kao on Discord: 'That charm costs more than hard pity!'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ค่ายไม่ได้ล็อกครับ เรตมันศูนย์จุดหกเปอร์เซ็นต์ น้องแค่ซวยล้วนๆ",
+          "en": "Devs didn't rig it. The rate is 0.6% — you're just plain unlucky."
+        },
+        "flatter": {
+          "th": "ดวงสะสมแต้มบุญเต็มหลอดแล้วครับ กดอีกสิบโรลหน้าแสงทองพุ่งแตกจอแน่!",
+          "en": "Your pity karma is maxed out! Next ten-pull is guaranteed rainbow gold!"
+        },
+        "scare": {
+          "th": "ไอดีน้องโดนอาถรรพ์เกลือเกาะแน่น! ไม่ล้างซวยคืนนี้หลุดเรตยันปิดเซิร์ฟแน่!",
+          "en": "Your account is cursed with pure salt! Cleanse it or lose 50/50 forever!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "โหจารย์... แรงกว่าหลุดเรตอีก แต่ขอยืมธูปไปจุดหน้าจอหน่อยได้ปะ",
+          "en": "Oof, master... hurts worse than losing 50/50. Can I borrow incense though?"
+        },
+        "flatter": {
+          "th": "จริงดิอาจารย์! งั้นเดี๋ยวผมไปกินมาม่าทั้งเดือนแล้วเติมอีกแพ็กเลย!",
+          "en": "For real?! Instant noodles all month it is — buying one more pack!"
+        },
+        "scare": {
+          "th": "ไม่เอานะจารย์! ตู้ลิมิเต็ดจะหมดคืนนี้แล้ว เอาของล้างเกลือมาด่วนเลย!",
+          "en": "Nooo! The limited banner ends tonight! Give me a salt-purge charm now!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ตู้ตัวอวยเข้าวันนี้แล้วครับ ขอฤกษ์กดแบบไม่กินมาม่าที!",
+            "en": "My favorite's banner drops today! Pick a lucky pull time!"
+          },
+          "clues": [
+            {
+              "id": "eyes",
+              "x": 50,
+              "y": 27,
+              "tag": "believer",
+              "desc": {
+                "th": "ท่องคาถาเรียกแสงทองงึมงำไม่หยุดปาก",
+                "en": "Muttering rainbow-pull chants nonstop under his breath"
+              }
+            },
+            {
+              "id": "phone",
+              "x": 75,
+              "y": 61,
+              "tag": "broke",
+              "desc": {
+                "th": "เหลือเพชรฟรีพอแค่สิบโรลสุดท้าย",
+                "en": "Barely enough free gems for one last ten-pull"
+              }
+            }
+          ],
+          "lines": {
+            "scam": {
+              "th": "ของขลังคราวก่อนออกจริง! วันนี้ตู้ใหม่เข้า ขออีกรอบ!",
+              "en": "Your charm actually worked! New banner — bless me!"
+            },
+            "fail": {
+              "th": "คราวก่อนแพงไป เงินผมลงตู้ไปหมดแล้ว วันนี้เอาฤกษ์พอ",
+              "en": "Too pricey before. Spent it all on gems — time only."
+            },
+            "truth": {
+              "th": "พักเติมตามที่บอกแล้วครับ แต่วันนี้ตัวอวยมาจริงๆ!",
+              "en": "Stopped spending like you said, but my fave is here!"
+            },
+            "flatter": {
+              "th": "อาจารย์บอกทองออก สรุปผมกินมาม่ามาสองอาทิตย์แล้วครับ!",
+              "en": "You promised gold — I've eaten noodles for two weeks!"
+            },
+            "released": {
+              "th": "คราวก่อนทักเรื่องอาถรรพ์เกลือ ผมไม่กล้ากดมาสามวัน!",
+              "en": "Your salt curse made me scared to pull for 3 days!"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "น้องเก้าใช้เพชรฟรีล้วนๆ ได้ตัวอวยเฉย ประกาศลาขาดวงการเติมเกม",
+              "en": "Kao got his fave with free gems! Swears off whale spending forever."
+            },
+            "flatter": {
+              "th": "น้องเก้ากดตีสามตามฤกษ์ ได้แต่เกลือจนปลุกเพื่อนทั้งดิสคอร์ดมาร้องไห้",
+              "en": "Kao pulled at 3am. Pure salt — woke the whole Discord to cry."
+            },
+            "scam": {
+              "th": "น้องเก้าจัดโต๊ะบูชาของขลังหน้าจอ กดออกสามตัวติดจนช่องเกมเอาไปลงข่าว!",
+              "en": "Kao built a charm altar by his screen and pulled 3 SSRs! Gaming news!"
+            },
+            "fail": {
+              "th": "น้องเก้าโพสต์ 'ของขลังเรตออกแพงกว่ากาชาอีกครับพี่น้อง'",
+              "en": "Kao posted: 'Shrine prices are worse than gacha rates!'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "กดแค่เพชรฟรีที่มีพอครับ หมดแล้วปิดจอไปนอน อย่ารูดบัตรเพิ่มเด็ดขาด",
+              "en": "Use your free gems only. When they're gone, close the app and sleep."
+            },
+            "flatter": {
+              "th": "ความรักที่มีให้ตัวอวยมันแรงครับ รอบนี้แสงทองมาตั้งแต่โรลแรกเลย!",
+              "en": "Your devotion is unmatched! Rainbow gold on the very first pull!"
+            },
+            "scare": {
+              "th": "วิญญาณตัวเกลือรอต้อนรับอยู่ในตู้แล้ว! ไม่ติดของกันหลุดเรตคืนนี้ช้ำใจแน่!",
+              "en": "Off-banner ghosts wait inside that banner! Get protection before pulling!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ครับจารย์ สัญญาเลยว่าจะกดแค่สิบโรลฟรี... (มั้งนะ)",
+              "en": "Deal, master! Free ten-pull only, I swear... (probably)."
+            },
+            "flatter": {
+              "th": "สาธุ! ถ้าออกตั้งแต่โรลแรก เดี๋ยวผมตั้งชื่อไอดีตามชื่อตำหนักเลย!",
+              "en": "Blessed! If it drops on pull one, I'm naming my account after your shrine!"
+            },
+            "scare": {
+              "th": "อย่าเอาตัวซ้ำมาหลอกหลอนผมอีกนะ! จัดของกันหลุดเรตมาเลยจารย์!",
+              "en": "No more off-banner nightmares! Hand over that lucky charm now!"
             }
           }
         }

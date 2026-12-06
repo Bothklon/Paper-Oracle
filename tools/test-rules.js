@@ -45,8 +45,8 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('18 customers, 6 items, 4 tiers', () => {
-  assert.strictEqual(data.customers.length, 18);
+test('22 customers, 6 items, 4 tiers', () => {
+  assert.strictEqual(data.customers.length, 22);
   assert.strictEqual(data.items.length, 6);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
@@ -56,7 +56,6 @@ test('every localized field has th + en', () => {
   data.items.forEach((i) => check(i.name, i.id));
   data.customers.forEach((c) => {
     check(c.name, c.id); check(c.intro, c.id + '.intro');
-    if (c.rivalIntro) check(c.rivalIntro, c.id + '.rivalIntro');
     ['truth', 'flatter', 'scam', 'fail'].forEach((k) => check(c.news[k], c.id + '.news.' + k));
     c.clues.forEach((cl) => check(cl.desc, c.id + '.' + cl.id));
     (c.stages || []).forEach((st, i) => {
@@ -102,7 +101,8 @@ test('customer tags match the brief', () => {
     lung_chai: 'broke,gullible', khun_kong: 'rich,spy', sia_peng: 'gullible,rich',
     fading_star: 'fragile,rich', fake_nun: 'spy', white_man: 'fragile',
     jack_win: 'believer,broke,gullible', mint_minimal: 'fragile,rich', sergeant_pe: 'spy', ann_clinic: 'fragile,gullible',
-    mind_dating: 'fragile,gullible', lung_herb: 'believer,broke'
+    mind_dating: 'fragile,gullible', lung_herb: 'believer,broke',
+    coach_ken: 'broke,gullible', rin_tax: 'spy', madam_cat: 'gullible,rich', kao_gacha: 'believer,broke'
   };
   data.customers.forEach((c) => assert.strictEqual([...customerTags(c)].sort().join(), want[c.id], c.id));
 });
@@ -113,16 +113,33 @@ test('Sgt. Pe alternates spy / believer visit by visit', () => {
 });
 test('3 regulars have 3-stage arcs, 6 characters have 2 stages', () => {
   const stages = (id) => 1 + (data.customers.find((c) => c.id === id).stages || []).length;
-  ['jae_meow', 'khun_kong', 'khun_nat'].forEach((id) => assert.strictEqual(stages(id), 3, id));
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb'].forEach((id) => assert.strictEqual(stages(id), 2, id));
+  ['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat'].forEach((id) => assert.strictEqual(stages(id), 3, id));
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'kao_gacha'].forEach((id) => assert.strictEqual(stages(id), 2, id));
 });
-test('new props and the earpiece draw without errors', () => {
+test('every avatar part used by the data has a drawing in ui.js', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui.js'), 'utf8');
-  ["'earpiece'", "'herbs'", "'cuecard'", "'dossier'"].forEach((k) => assert.ok(ui.includes(k), k));
+  const parts = new Set();
+  data.customers.forEach((c) => [c.avatar].concat((c.stages || []).map((st) => st.avatar || {})).forEach((a) => {
+    ['hair', 'outfit', 'prop'].forEach((k) => { if (a[k]) parts.add(a[k]); });
+    (a.acc || []).forEach((k) => parts.add(k));
+  }));
+  parts.delete('tee'); parts.delete('none'); // plain tee is the default torso
+  parts.forEach((k) => assert.ok(ui.includes("'" + k + "'"), 'no drawing for ' + k));
+  ['earpiece', 'cuecard', 'dossier'].forEach((k) => assert.ok(!ui.includes("'" + k + "'"), 'unused part left: ' + k));
+});
+test('stage avatars change traits and look', () => {
+  const tags = (c, n) => [...customerTags(n === 1 ? c : Object.assign({}, c, { traits: stageData(c, n).traits || c.traits }))].sort().join();
+  const rin = data.customers.find((c) => c.id === 'rin_tax');
+  assert.ok(rin.avatar.acc.includes('taxbadge'));
+  assert.ok(!stageData(rin, 2).avatar.acc.includes('taxbadge')); assert.strictEqual(stageData(rin, 2).avatar.prop, 'coffee');
+  assert.ok(stageData(rin, 3).avatar.acc.includes('taxbadge'));
+  const ken = data.customers.find((c) => c.id === 'coach_ken');
+  assert.strictEqual(stageData(ken, 2).avatar.prop, 'phone');
+  assert.strictEqual(stageData(ken, 3).avatar.prop, 'carkey');
 });
 test('intro and story lines are short (<= 2 lines on a phone)', () => {
   data.customers.forEach((c) => {
-    const lines = [c.intro].concat(c.rivalIntro ? [c.rivalIntro] : []);
+    const lines = [c.intro];
     (c.stages || []).forEach((st) => { lines.push(st.intro); Object.values(st.lines || {}).forEach((l) => lines.push(l)); });
     lines.forEach((l) => {
       assert.ok(l.th.length <= 60, c.id + ' th too long: ' + l.th);
@@ -413,10 +430,10 @@ test('declining bribe → exposed', () => {
 
 console.log('\nEndings');
 const endState = (o) => Object.assign({ tier: 1, rep: 0, drama: 0, money: 0 }, o);
-test('true guru: tier>=3, rep>=80, drama<=12', () => {
+test('true guru: tier>=3, rep>=80, drama<=15', () => {
   const { eng } = setup();
-  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 12 })), 'trueGuru');
-  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 13 })), 'normal');
+  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 15 })), 'trueGuru');
+  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 16 })), 'normal');
   assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 79, drama: 0 })), 'normal');
   assert.strictEqual(eng.day10Ending(endState({ tier: 2, rep: 100, drama: 0 })), 'normal');
 });
@@ -780,7 +797,7 @@ test('truth + spy + neutral cards unchanged: rep +20, drama -15', () => {
 
 console.log('\nRound 3.7: newcomer stage 2 lines');
 test('newcomers speak their own stage 2 lines (th + en, not stage 1)', () => {
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb'].forEach((id) => {
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'coach_ken', 'rin_tax', 'madam_cat', 'kao_gacha'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     const sd = stageData(c, 2);
     ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
@@ -879,41 +896,6 @@ test('old v2 save (no exposeCause) can still be played into an exposed ending', 
   assert.strictEqual(s.ending, 'exposed'); assert.strictEqual(s.exposeCause, 'reading');
 });
 
-console.log('\nRival intros');
-/** Data copy where two existing customers name-drop each other (the mechanic ships without rivals for now). */
-const rivalData = JSON.parse(JSON.stringify(data));
-const rv = (id) => rivalData.customers.find((c) => c.id === id);
-rv('mind_dating').rivalIds = ['lung_herb'];
-rv('mind_dating').rivalIntro = { th: 'เห็นลุงศักดิ์เพิ่งมา หนูขอดูต่อเลยค่ะ', en: 'Saw Uncle Sak here. My turn!' };
-rv('pee_tor').rivalIds = ['lung_herb', 'mind_dating'];
-rv('pee_tor').rivalIntro = { th: 'ได้ข่าวว่าทั้งลุงทั้งน้องมาดูที่นี่', en: 'Heard both of them came here.' };
-function seatAfter(id, met) {
-  const eng = createEngine(rivalData, { rng: seededRng(5) });
-  const s = eng.newGame();
-  s.phase = 'prep';
-  met.forEach((m) => { s.memory[m] = { visits: 1, last: { reading: 'truth', outcome: 'truth', mult: 0 } }; s.seen[m] = 1; });
-  eng.openNextDay(s);
-  s.queue[s.queueIndex] = id; delete s.seen[id];
-  s.phase = 'outcome'; s.queueIndex -= 1; eng.next(s);
-  return { eng, s, c: rv(id) };
-}
-test('a first-time visitor name-drops a rival the player already met', () => {
-  let { eng, s, c } = seatAfter('mind_dating', ['lung_herb']);
-  assert.strictEqual(s.visit.customerId, 'mind_dating'); assert.strictEqual(s.visit.stage, 1);
-  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
-  ({ eng, s, c } = seatAfter('mind_dating', []));
-  assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
-});
-test('with two rivals, both must have visited', () => {
-  let { eng, s, c } = seatAfter('pee_tor', ['lung_herb', 'mind_dating']);
-  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
-  ({ eng, s, c } = seatAfter('pee_tor', ['lung_herb']));
-  assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
-});
-test('every rivalIds entry names a real customer', () => {
-  data.customers.filter((c) => c.rivalIds).forEach((c) => c.rivalIds.forEach((id) => assert.ok(data.customers.some((x) => x.id === id), c.id + ' → ' + id)));
-});
-
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {
@@ -935,8 +917,8 @@ test('story arcs actually play out in real runs', () => {
   let stage3 = 0, stage2 = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const s = simulate(data, seed, strategies.tycoon);
-    if (['jae_meow', 'khun_kong', 'khun_nat'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
-    if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
+    if (['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
+    if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb', 'kao_gacha'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
   }
   console.log('       runs reaching an arc finale: ' + stage3 + '/100, a newcomer return: ' + stage2 + '/100');
   assert.ok(stage3 >= 30, 'arc finales too rare: ' + stage3);
