@@ -45,8 +45,8 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('21 customers, 6 items, 4 tiers', () => {
-  assert.strictEqual(data.customers.length, 21);
+test('18 customers, 6 items, 4 tiers', () => {
+  assert.strictEqual(data.customers.length, 18);
   assert.strictEqual(data.items.length, 6);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
@@ -102,8 +102,7 @@ test('customer tags match the brief', () => {
     lung_chai: 'broke,gullible', khun_kong: 'rich,spy', sia_peng: 'gullible,rich',
     fading_star: 'fragile,rich', fake_nun: 'spy', white_man: 'fragile',
     jack_win: 'believer,broke,gullible', mint_minimal: 'fragile,rich', sergeant_pe: 'spy', ann_clinic: 'fragile,gullible',
-    mind_dating: 'fragile,gullible', lung_herb: 'believer,broke', lawyer_tom: 'rich,spy',
-    korn_fixer: 'believer,rich', nueng_host: 'rich,spy'
+    mind_dating: 'fragile,gullible', lung_herb: 'believer,broke'
   };
   data.customers.forEach((c) => assert.strictEqual([...customerTags(c)].sort().join(), want[c.id], c.id));
 });
@@ -112,21 +111,10 @@ test('Sgt. Pe alternates spy / believer visit by visit', () => {
   const tagsAt = (n) => [...customerTags(pe, stageData(pe, stageFor(pe, n)).clues)].join();
   assert.deepStrictEqual([1, 2, 3, 4].map(tagsAt), ['spy', 'believer', 'spy', 'believer']);
 });
-test('6 regulars have 3-stage arcs, 6 characters have 2 stages', () => {
+test('3 regulars have 3-stage arcs, 6 characters have 2 stages', () => {
   const stages = (id) => 1 + (data.customers.find((c) => c.id === id).stages || []).length;
-  ['jae_meow', 'khun_kong', 'khun_nat', 'lawyer_tom', 'korn_fixer', 'nueng_host'].forEach((id) => assert.strictEqual(stages(id), 3, id));
+  ['jae_meow', 'khun_kong', 'khun_nat'].forEach((id) => assert.strictEqual(stages(id), 3, id));
   ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb'].forEach((id) => assert.strictEqual(stages(id), 2, id));
-});
-test('the file-war trio changes traits stage by stage', () => {
-  const want = {
-    lawyer_tom: ['rich,spy', 'gullible,rich', 'fragile,rich'],
-    korn_fixer: ['believer,rich', 'fragile,rich', 'rich,spy'],
-    nueng_host: ['rich,spy', 'fragile,rich', 'rich,spy']
-  };
-  Object.keys(want).forEach((id) => {
-    const c = data.customers.find((x) => x.id === id);
-    assert.deepStrictEqual([1, 2, 3].map((st) => [...customerTags(c, stageData(c, st).clues)].sort().join()), want[id], id);
-  });
 });
 test('new props and the earpiece draw without errors', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui.js'), 'utf8');
@@ -152,7 +140,7 @@ test('all 16 customers have oracleLines + reactLines for every reading (th + en)
   });
 });
 test('regulars speak their own stage 2 and stage 3 lines', () => {
-  ['jae_meow', 'khun_nat', 'khun_kong', 'lawyer_tom', 'korn_fixer', 'nueng_host'].forEach((id) => {
+  ['jae_meow', 'khun_nat', 'khun_kong'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     [2, 3].forEach((st) => {
       const sd = stageData(c, st);
@@ -892,33 +880,34 @@ test('old v2 save (no exposeCause) can still be played into an exposed ending', 
 });
 
 console.log('\nRival intros');
-/** Seat `id` as a first-time visitor after meeting `met` (each with one finished visit). */
+/** Data copy where two existing customers name-drop each other (the mechanic ships without rivals for now). */
+const rivalData = JSON.parse(JSON.stringify(data));
+const rv = (id) => rivalData.customers.find((c) => c.id === id);
+rv('mind_dating').rivalIds = ['lung_herb'];
+rv('mind_dating').rivalIntro = { th: 'เห็นลุงศักดิ์เพิ่งมา หนูขอดูต่อเลยค่ะ', en: 'Saw Uncle Sak here. My turn!' };
+rv('pee_tor').rivalIds = ['lung_herb', 'mind_dating'];
+rv('pee_tor').rivalIntro = { th: 'ได้ข่าวว่าทั้งลุงทั้งน้องมาดูที่นี่', en: 'Heard both of them came here.' };
 function seatAfter(id, met) {
-  const eng = createEngine(data, { rng: seededRng(5) });
+  const eng = createEngine(rivalData, { rng: seededRng(5) });
   const s = eng.newGame();
-  s.tier = 3; s.phase = 'prep';
+  s.phase = 'prep';
   met.forEach((m) => { s.memory[m] = { visits: 1, last: { reading: 'truth', outcome: 'truth', mult: 0 } }; s.seen[m] = 1; });
   eng.openNextDay(s);
   s.queue[s.queueIndex] = id; delete s.seen[id];
-  // re-run the visit start for the seated customer
   s.phase = 'outcome'; s.queueIndex -= 1; eng.next(s);
-  return { eng, s, c: data.customers.find((x) => x.id === id) };
+  return { eng, s, c: rv(id) };
 }
-test('lawyer_tom name-drops Korn once Korn has visited', () => {
-  let { eng, s, c } = seatAfter('lawyer_tom', ['korn_fixer']);
-  assert.strictEqual(s.visit.customerId, 'lawyer_tom'); assert.strictEqual(s.visit.stage, 1);
+test('a first-time visitor name-drops a rival the player already met', () => {
+  let { eng, s, c } = seatAfter('mind_dating', ['lung_herb']);
+  assert.strictEqual(s.visit.customerId, 'mind_dating'); assert.strictEqual(s.visit.stage, 1);
   assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
-  ({ eng, s, c } = seatAfter('lawyer_tom', []));
+  ({ eng, s, c } = seatAfter('mind_dating', []));
   assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
 });
-test('korn_fixer name-drops Tom once Tom has visited', () => {
-  const { eng, s, c } = seatAfter('korn_fixer', ['lawyer_tom']);
+test('with two rivals, both must have visited', () => {
+  let { eng, s, c } = seatAfter('pee_tor', ['lung_herb', 'mind_dating']);
   assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
-});
-test('nueng_host needs both rivals before the rival intro', () => {
-  let { eng, s, c } = seatAfter('nueng_host', ['lawyer_tom', 'korn_fixer']);
-  assert.strictEqual(s.visit.line, 'rival'); assert.deepStrictEqual(eng.visitIntro(s), c.rivalIntro);
-  ({ eng, s, c } = seatAfter('nueng_host', ['lawyer_tom']));
+  ({ eng, s, c } = seatAfter('pee_tor', ['lung_herb']));
   assert.strictEqual(s.visit.line, null); assert.deepStrictEqual(eng.visitIntro(s), c.intro);
 });
 test('every rivalIds entry names a real customer', () => {
@@ -946,7 +935,7 @@ test('story arcs actually play out in real runs', () => {
   let stage3 = 0, stage2 = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const s = simulate(data, seed, strategies.tycoon);
-    if (['jae_meow', 'khun_kong', 'khun_nat', 'lawyer_tom', 'korn_fixer', 'nueng_host'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
+    if (['jae_meow', 'khun_kong', 'khun_nat'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
     if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
   }
   console.log('       runs reaching an arc finale: ' + stage3 + '/100, a newcomer return: ' + stage2 + '/100');
