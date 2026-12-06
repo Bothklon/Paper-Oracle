@@ -39,7 +39,8 @@
       "pa_somsri",
       "nong_beam",
       "lung_chai"
-    ]
+    ],
+    "gameVersion": "3.7"
   },
   "rules": {
     "reading": {
@@ -2854,7 +2855,11 @@
       "cause_sale": "สาเหตุ: ธูปโดนแฉเต็ม 100% จากการขายของขลังต่อเนื่อง",
       "cause_refuse": "สาเหตุ: ลูกค้าเดินหนีจนดราม่าเต็ม 100%",
       "cause_reading": "สาเหตุ: คำทักปั่นดราม่าจนธูปโดนแฉเต็ม 100%",
-      "cause_spy": "สาเหตุ: ขายของให้สายสืบจนคลิปหลุดกลางฟีด"
+      "cause_spy": "สาเหตุ: ขายของให้สายสืบจนคลิปหลุดกลางฟีด",
+      "whatsNewTitle": "มีอะไรใหม่ · v{version}",
+      "whatsNewOk": "รับทราบ เปิดตำหนัก!",
+      "updateBar": "มีเวอร์ชันใหม่! แตะเพื่อโหลด",
+      "versionLabel": "เวอร์ชัน"
     },
     "en": {
       "title": "Karma Clinic",
@@ -2981,7 +2986,32 @@
       "cause_sale": "Cause: Exposure hit 100% from selling risky charms.",
       "cause_refuse": "Cause: Walkouts pushed exposure to 100%.",
       "cause_reading": "Cause: Risky readings pushed exposure to 100%.",
-      "cause_spy": "Cause: Sold a charm to an undercover spy."
+      "cause_spy": "Cause: Sold a charm to an undercover spy.",
+      "whatsNewTitle": "What's New · v{version}",
+      "whatsNewOk": "Got it!",
+      "updateBar": "New version! Tap to update",
+      "versionLabel": "Version"
     }
+  },
+  "whatsNew": {
+    "version": "3.7",
+    "items": [
+      {
+        "th": "ดูตัวเลข 'โดนแฉ +X%' ข้างพานก่อนเคาะระฆัง",
+        "en": "See 'Exposure +X%' by the tray before you ring the bell"
+      },
+      {
+        "th": "ธูปใกล้หมดจะมีเตือน · โดนแฉแล้วบอกสาเหตุ",
+        "en": "Warning when the incense runs low, and the cause when you're exposed"
+      },
+      {
+        "th": "ขู่ให้กลัวช่วยปิดดีล +15% · ค่าปิดข่าวขั้นต่ำ ฿100",
+        "en": "Scaring now helps close (+15%) · hush money starts at ฿100"
+      },
+      {
+        "th": "ลูกค้าหน้าใหม่มีบทพูดรอบสองครบแล้ว",
+        "en": "Newcomers have their own lines on a return visit"
+      }
+    ]
   }
 }

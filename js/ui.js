@@ -409,7 +409,8 @@
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
-    const comicEl = layer('comic'), coachEl = layer('coach');
+    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update');
+    ui.whatsNew = false;
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
     // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
     try {
@@ -880,6 +881,7 @@
         sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
+        '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
         '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>', 'title');
     }
 
@@ -891,9 +893,28 @@
         '<button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
 
+    function overlayWhatsNew() {
+      const w = data.whatsNew;
+      let li = '';
+      w.items.forEach((it, i) => { li += '<li><span class="num">' + (i + 1) + '</span>' + esc(L(it)) + '</li>'; });
+      return sheet('<h2>' + esc(t('whatsNewTitle').replace('{version}', w.version)) + '</h2><ol class="rules">' + li + '</ol>' +
+        '<button class="btn gold" data-act="whatsnewok">' + t('whatsNewOk') + '</button>', 'help whatsnew');
+    }
+
+    /** Thin paper strip: a newer build is live, tap to load it. */
+    function showUpdateBar(on) {
+      if (!on) { updateEl.hidden = true; updateEl.innerHTML = ''; return; }
+      if (!updateEl.hidden && updateEl.dataset.lang === ui.lang) return;
+      updateEl.dataset.lang = ui.lang;
+      updateEl.innerHTML = '<button class="btn gold update-btn" data-act="reload">' + esc(t('updateBar')) + '</button>';
+      updateEl.hidden = false;
+    }
+    ui.showUpdateBar = showUpdateBar;
+
     function renderOverlay(s, opts) {
       let html = '', key = '';
       if (ui.help) { html = overlayHelp(); key = 'help'; }
+      else if (ui.whatsNew && data.whatsNew) { html = overlayWhatsNew(); key = 'whatsnew'; }
       else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
       else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
@@ -996,6 +1017,7 @@
       renderTable(s);
       renderOverlay(s, opts);
       renderComic();
+      if (!updateEl.hidden) showUpdateBar(true);
       renderCoach(opts && opts.coachStep);
       return { entered };
     }

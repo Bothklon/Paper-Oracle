@@ -40,7 +40,7 @@
       if (window.__GAME_DATA__) {
         data = window.__GAME_DATA__;
       } else {
-        const res = await fetch('data/game_data.json');
+        const res = await fetch('data/game_data.json', { cache: 'no-cache' });
         data = await res.json();
       }
     } catch (e) {
@@ -145,6 +145,26 @@
       if (tutorialStep()) coachTimer = setTimeout(() => ui.renderCoach(tutorialStep()), 800);
     }
     let coachTimer = null;
+    // ---------- update notices ----------
+    const VERSION = data.config.gameVersion || '';
+    // brand-new players have nothing to compare against: start them on this version silently
+    if (!meta.seenVersion && !meta.hasSeenIntro && !Object.keys(meta.seals).length) { meta.seenVersion = VERSION; saveMeta(); }
+    if (data.whatsNew && meta.seenVersion !== VERSION) ui.whatsNew = true;
+    /** Ask the server which build is live; show the reload strip if it is not this one. */
+    let updateShown = false;
+    async function checkForUpdate() {
+      if (updateShown || !VERSION || location.protocol === 'file:') return;
+      try {
+        const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const v = (await res.json()).version;
+        if (v && v !== VERSION) { updateShown = true; ui.showUpdateBar(true); }
+      } catch (e) { /* offline or blocked: try again next time */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
+    setInterval(checkForUpdate, 10 * 60 * 1000);
+    setTimeout(checkForUpdate, 3000);
+
     window.addEventListener('resize', () => { if (!onTitle) ui.renderCoach(tutorialStep()); });
 
     function morningNotes() {
@@ -181,6 +201,8 @@
       // draw() mounts the first customer with .enter and plays the chime itself
       comicdone() { ui.comic = 0; meta.hasSeenIntro = true; saveMeta(); },
       replayintro() { ui.help = false; ui.comic = 1; audio.play('paperFlip'); },
+      whatsnewok() { ui.whatsNew = false; meta.seenVersion = VERSION; saveMeta(); audio.play('paperFlip'); },
+      reload() { save(); location.reload(); },
       skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
       flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },

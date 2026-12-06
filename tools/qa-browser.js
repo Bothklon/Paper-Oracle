@@ -441,7 +441,8 @@ async function forceState(page, mutate) {
       await page.reload(); await page.waitForTimeout(400);
       await page.click('[data-act=new]'); await page.waitForTimeout(600);
       await page.click('#comic .comic-grid'); await page.waitForTimeout(250);
-      await page.click('#hud [data-act=lang]'); await page.waitForTimeout(400);
+      // the comic covers the HUD; fire the switch directly to prove a mid-comic language change is safe
+      await page.$eval('#hud [data-act=lang]', (b) => b.click()); await page.waitForTimeout(400);
       if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'comic closed by a language switch');
       if (await page.$('#puppet-wrap .puppet')) report(where, 'customer drawn behind the intro comic');
       await auditComic(page, where + ' lang-comic');
@@ -466,8 +467,23 @@ async function forceState(page, mutate) {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
     await page.goto(base);
-    await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true })), lang);
+    await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: '0.0' })), lang);
+    await page.reload(); await page.waitForTimeout(500);
+    // returning player on an older version: "what's new" first, once
+    if (!(await page.$('#overlay [data-act=whatsnewok]'))) report(where, "what's new sheet not shown to a returning player");
+    await audit(page, where + ' whatsnew');
+    await page.screenshot({ path: path.join(OUT, where + '_whatsnew.png') });
+    await page.click('[data-act=whatsnewok]'); await page.waitForTimeout(300);
+    await page.reload(); await page.waitForTimeout(500);
+    if (await page.$('#overlay [data-act=whatsnewok]')) report(where, "what's new shown twice");
+    // a newer build goes live: the reload strip appears
+    await page.route('**/version.json*', (rt) => rt.fulfill({ contentType: 'application/json', body: '{"version":"99.0"}' }));
     await page.reload(); await page.waitForTimeout(400);
+    await page.waitForTimeout(3500);
+    if (!(await page.$('#update:not([hidden]) [data-act=reload]'))) report(where, 'update strip not shown for a newer version');
+    await audit(page, where + ' update-strip');
+    await page.screenshot({ path: path.join(OUT, where + '_update.png') });
+    await page.unroute('**/version.json*');
     await page.click('[data-act=new]'); await page.waitForTimeout(600);
     for (const ph of ['prep', 'consult']) {
       await forceState(page, 's.phase = "' + ph + '"; s.ending = null; s.tier = 4; s.endless = true; s.day = 14; s.money = 123456; s.drama = 100; s.bribeUsed = true;');

@@ -575,3 +575,9 @@ button { font: inherit; color: inherit; }
 .mood .risk.danger { opacity: 1; font-weight: 700; color: var(--cloth); background: var(--paper); padding: 0 1.2cqw; border-radius: 2px; margin-top: 0.3cqh; display: inline-block; }
 .sheet .cause { font-size: 0.9em; font-weight: 600; color: var(--cloth); margin-top: -0.4cqh; }
 .sheet .btn[disabled] + .need { margin-top: -0.6cqh; }
+
+/* update notices */
+#update { position: absolute; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: center; padding: 0 4cqw max(1.6cqh, env(safe-area-inset-bottom)); pointer-events: none; }
+#update[hidden] { display: none; }
+#update .update-btn { pointer-events: auto; min-height: 44px; width: 100%; max-width: 92cqw; transform: rotate(-.6deg); }
+.sheet .version { text-align: center; font-size: 0.8em; opacity: .6; }
