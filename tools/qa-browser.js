@@ -371,7 +371,7 @@ async function forceState(page, mutate) {
         await audit(page, where + ' drawer-9-' + lg);
         await page.screenshot({ path: path.join(OUT, where + '_drawer9_' + lg + '.png') });
       }
-      if ((await page.evaluate(() => document.documentElement.lang)) !== 'th') { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+      if ((await page.evaluate(() => document.documentElement.lang)) !== lang) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
       // prep boosts: buy charity + lookout, both turn into a disabled "done" button
       for (const lg of ['th', 'en']) {
         await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.prepUsed = {};');
@@ -385,7 +385,7 @@ async function forceState(page, mutate) {
         await audit(page, where + ' prep-boosts-' + lg);
         await page.screenshot({ path: path.join(OUT, where + '_boosts_' + lg + '.png') });
       }
-      if ((await page.evaluate(() => document.documentElement.lang)) !== 'th') { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+      if ((await page.evaluate(() => document.documentElement.lang)) !== lang) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
 
       // force each ending
       for (const ending of ['bankrupt', 'exposed', 'trueGuru', 'richScammer', 'normal']) {
@@ -454,7 +454,7 @@ async function forceState(page, mutate) {
       await page.screenshot({ path: path.join(OUT, where + '_prep_tier4.png') });
       // ---- Round 3.7 checks ----
       // 1) upsell risk preview, normal and danger, without crowding the drawer/prices
-      await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.bribeUsed = false; s.visit.reading = "truth"; s.visit.fortune = "neutral"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 20;');
+      await forceState(page, 's.phase = "upsell"; s.ending = null; s.event = null; s.tier = 4; s.bribeUsed = false; s.visit.reading = "truth"; s.visit.fortune = "neutral"; s.stock = {ro_water:3,anti_ex:3,ot_yantra:3,sampeng_gem:3,karma_ritual:3,vip_rename:3}; s.drama = 20;');
       await page.click('[data-act=pick][data-id=ro_water]');
       await page.click('[data-act=price][data-m="1"]');
       await page.waitForTimeout(300);
