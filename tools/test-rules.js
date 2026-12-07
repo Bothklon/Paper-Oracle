@@ -521,6 +521,22 @@ test('nobody repeats within a day or on two days in a row (tiers 1-3, 40 seeds)'
     }
   });
 });
+test('people from 2 days ago stay away when the pool is big enough (tier 3, 40 seeds)', () => {
+  let repeats = 0, checks = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const days = [];
+    walkDays(seed, 10, 3, (s) => {
+      const two = days[days.length - 2] || [];
+      s.queue.forEach((id) => {
+        const st = (data.customers.find((c) => c.id === id).stages || []).length;
+        if (st) return; // mid-story customers may come back sooner
+        checks++; if (two.indexOf(id) !== -1) repeats++;
+      });
+      days.push(s.queue.slice());
+    });
+  }
+  assert.ok(repeats / checks < 0.02, 'repeat rate ' + repeats + '/' + checks);
+});
 test('Sgt. Pe never shows up on day 1', () => {
   for (let seed = 1; seed <= 60; seed++) {
     const s = createEngine(data, { rng: seededRng(seed) }).newGame();
@@ -572,20 +588,32 @@ function forcedDay(plan, opts) {
   eng.next(s);
   return s;
 }
-test('feed: 2-3 posts, one roasts the day (all-truth, no sales)', () => {
+test('feed: one roast plus a post for every customer of the day (all-truth, no sales)', () => {
   const s = forcedDay([['pa_somsri', 'truth'], ['nong_beam', 'truth'], ['pee_tor', 'truth']]);
-  assert.ok(s.news.length >= 2 && s.news.length <= 3, 'got ' + s.news.length);
+  assert.strictEqual(s.news.length, 4, 'got ' + s.news.length);
   assert.strictEqual(s.news[0].key, 'dayAllTruth');
+  ['pa_somsri', 'nong_beam', 'pee_tor'].forEach((id) => assert.ok(s.news.some((n) => n.customerId === id), id + ' missing from feed'));
+});
+test('day summary adds up income, rent and meter changes', () => {
+  const s = forcedDay([['pa_somsri', 'truth'], ['nong_beam', 'truth'], ['pee_tor', 'truth']]);
+  const eng = createEngine(data, { rng: seededRng(1) });
+  const d = eng.daySummary(s);
+  assert.strictEqual(d.visits, 3);
+  assert.strictEqual(d.rent, s.lastRent);
+  assert.strictEqual(d.net, s.money - s.dayStart.money);
+  assert.strictEqual(d.rep, s.rep - s.dayStart.rep);
+  assert.strictEqual(d.drama, s.drama - s.dayStart.drama);
+  assert.ok(d.income >= 0);
 });
 test('feed roasts a 4x rip-off', () => {
   const s = forcedDay([['sia_peng', 'scare', ['sampeng_gem', 4]], ['pa_somsri', 'truth'], ['nong_beam', 'flatter']], { rolls: [0.0] });
   assert.ok(s.news.some((n) => n.key === 'dayRip4x' && n.customerId === 'sia_peng'));
-  assert.ok(s.news.length <= 3);
+  assert.ok(s.news.length <= data.config.feedSize);
 });
 test('feed: spy exposé always makes the cut', () => {
   const s = forcedDay([['khun_kong', 'scare', ['ro_water', 1]], ['pa_somsri', 'truth'], ['nong_beam', 'flatter']]);
   assert.strictEqual(s.news[0].key, 'spyExpose');
-  assert.ok(s.news.length <= 3);
+  assert.ok(s.news.length <= data.config.feedSize);
 });
 test('feed: a spy who leaves empty-handed is mocked', () => {
   const s = forcedDay([['fake_nun', 'truth'], ['pa_somsri', 'flatter'], ['nong_beam', 'scare']]);

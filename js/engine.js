@@ -233,6 +233,8 @@
         seen: {},
         memory: {},
         lastQueue: [],
+        recentQueues: [],
+        dayStart: null,
         lastSatire: null,
         whiteManSeen: false,
         exposeCause: null,
@@ -251,9 +253,14 @@
     function buildQueue(s) {
       const n = C.customersPerDay + (s.buff && s.buff.extraCustomer ? s.buff.extraCustomer : 0);
       const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue && (c.minDay || 1) <= s.day);
-      // Nobody from yesterday's line comes back today (unless the pool is too small).
+      // Nobody from yesterday's line comes back today, and people from the line
+      // before that only if the pool runs short (C.repeatCooldownDays).
       const recent = {};
-      (s.lastQueue || []).forEach((id) => { recent[id] = true; });
+      (s.lastQueue || []).forEach((id) => { recent[id] = 2; });
+      const older = (s.recentQueues || []).slice(0, -1).slice(-Math.max(0, (C.repeatCooldownDays || 1) - 1));
+      // Someone mid-story only sits out yesterday, so their arc still moves on.
+      const midStory = (id) => CUST[id] && (s.seen[id] || 0) > 0 && (s.seen[id] || 0) <= (CUST[id].stages || []).length;
+      older.forEach((day) => day.forEach((id) => { if (!recent[id] && !midStory(id)) recent[id] = 1; }));
       // Least-seen first (regulars with a story count as half-seen), random tie-break.
       // On a tie, someone mid-story usually goes first, so arcs still finish in a bigger cast.
       const nudge = {};
@@ -271,8 +278,10 @@
         }
         return sc;
       };
-      let ranked = shuffle(pool.filter((c) => !recent[c.id])).sort((a, b) => score(a) - score(b));
-      if (ranked.length < n) ranked = ranked.concat(shuffle(pool.filter((c) => recent[c.id])).sort((a, b) => score(a) - score(b)));
+      const byScore = (list) => shuffle(list).sort((a, b) => score(a) - score(b));
+      let ranked = byScore(pool.filter((c) => !recent[c.id]));
+      if (ranked.length < n) ranked = ranked.concat(byScore(pool.filter((c) => recent[c.id] === 1)));
+      if (ranked.length < n) ranked = ranked.concat(byScore(pool.filter((c) => recent[c.id] === 2)));
       const q = ranked.slice(0, n).map((c) => c.id);
 
       const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
@@ -286,11 +295,13 @@
         if (comes) { q[n - 1] = sp.id; s.whiteManSeen = true; }
       });
       s.lastQueue = q.slice();
+      s.recentQueues = (s.recentQueues || []).concat([q.slice()]).slice(-Math.max(1, C.repeatCooldownDays || 1));
       return q;
     }
 
     function startDay(s) {
       s.day += 1;
+      s.dayStart = { money: s.money, rep: s.rep, drama: s.drama };
       s.morning = [];
       s.prepUsed = {};
       s.buff = { repDouble: false, extraCustomer: 0, lookout: false };
@@ -670,6 +681,17 @@
       return feed;
     }
 
+    /** What today did to the till and the meters, for the day-end sheet. */
+    function daySummary(s) {
+      const st = s.dayStart || { money: s.money, rep: s.rep, drama: s.drama };
+      const income = (s.dayLog || []).reduce((a, e) => a + Math.max(0, e.deltas.money), 0);
+      const sold = (s.dayLog || []).filter((e) => e.sold).length;
+      return {
+        income, sold, visits: (s.dayLog || []).length, rent: s.lastRent || 0,
+        net: s.money - st.money, rep: s.rep - st.rep, drama: s.drama - st.drama, event: s.event || null
+      };
+    }
+
     function finalizeDay(s) {
       s.phase = 'dayEnd';
       if (!s.endless && s.day >= C.maxDays) s.ending = day10Ending(s);
@@ -780,6 +802,7 @@
       if (inLine) s.queue[s.queue.indexOf(id)] = old;
       s.queue[0] = id;
       s.lastQueue = s.queue.slice();
+      if (s.recentQueues && s.recentQueues.length) s.recentQueues[s.recentQueues.length - 1] = s.queue.slice();
       beginVisit(s);
       return true;
     }
@@ -796,7 +819,7 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
-      playstyleEpithet,
+      playstyleEpithet, daySummary,
       boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
       events: EVENTS, eventData, nextEventData, rollNextEvent,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,

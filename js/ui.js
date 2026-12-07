@@ -884,8 +884,22 @@
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
       return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
+        daySummaryBox(s) +
         '<div class="rentline"><span>' + t('rentPaid') + (s.lastRentDiscount > 0 ? ' (' + t('rentDiscountTag') + ')' : '') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
         '<button class="btn wood" data-act="dayok">' + t('closeShop') + '</button>', 'newspaper');
+    }
+
+    function daySummaryBox(s) {
+      const d = eng.daySummary(s);
+      const sign = (n) => (n > 0 ? '+' : n < 0 ? '-' : '±') + fmt(Math.abs(n));
+      const row = (label, val, good) => '<div class="sum-row"><span>' + esc(label) + '</span><span class="' + (val === 0 ? '' : (good ? 'up' : 'down')) + '">' + sign(val) + '</span></div>';
+      let h = '<div class="day-sum"><div class="sum-head">' + t('sumTitle') + '<small>' + esc(t('sumSold').replace('{n}', d.sold).replace('{v}', d.visits)) + '</small></div>';
+      const ev = eng.eventData(s);
+      if (ev) {
+        h += '<div class="sum-event">' + esc(t('sumEvent')) + ': <b>' + esc(L(ev.name)) + '</b> · ' + esc(L(ev.desc)) + '</div>';
+      }
+      h += row(t('sumIncome'), d.income, true) + row(t('sumRep'), d.rep, d.rep > 0) + row(t('sumDrama'), d.drama, d.drama < 0) + row(t('sumNet'), d.net, d.net > 0);
+      return h + '</div>';
     }
 
     function eventCard(ev, head) {
