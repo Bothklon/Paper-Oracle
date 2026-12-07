@@ -1,29 +1,64 @@
-# Roadmap อนาคต · Karma Clinic (Paper Oracle)
+# Karma Clinic: Road Map
 
-ปัจจุบัน: **v4.3** — เกมหลักครบ 10 วัน + 5 ฉากจบ + endless mode, ลูกค้า 16 คน, เหตุการณ์ประจำวัน, การ์ดแชร์ผล
+The plan for upcoming updates. Ideas come from player feedback and from development.
+Every round keeps saves at `SAVE_VERSION = 2` (new fields are optional), ships Thai and English text, keeps the paper-cut style, and passes all 4 checks before release.
 
-## 4.4 — เก็บงานให้พร้อมเผยแพร่ (ระยะสั้น)
-- [ ] Playtest กับคนจริง 5–10 คน: วัดว่าเล่นจบ 10 วันกี่ % และติดตรงไหน
-- [ ] ปรับสมดุลจาก `tools/simulate.js`: ไม่ให้ฉากจบไหนเกิน 90% หรือไม่เคยเกิดเลย
-- [ ] เปิดตัวเลือกปิดภาพเคลื่อนไหวและปรับขนาดตัวอักษร (accessibility)
-- [ ] ใส่ PWA manifest + offline cache ให้กด "เพิ่มลงหน้าจอหลัก" ได้
+## ✅ Live now (4.3)
+- 22 customers, with looks that change by story stage
+- Daily events and tomorrow's forecast
+- 9 charms in a 2-row swipe drawer, plus shop boosts (charity, page ads, alley lookout)
+- Result card with run titles, GATE CORP. link, tip jar (PromptPay QR) **(done; no more work planned)**
 
-## 5.0 — เนื้อหาใหม่ (ระยะกลาง)
-- [ ] ลูกค้าประจำเพิ่ม 2–3 คน มีเนื้อเรื่อง 3 ขั้นแบบ Meow/Kong/Nat
-- [ ] ฉากจบใหม่ 2 แบบ เช่น "กลายเป็นเจ้าลัทธิ" / "กลับตัวเป็นนักสืบช่วยตำรวจ"
-- [ ] สำรับไพ่ชุดที่สอง ปลดล็อกจาก wax-seal collection
-- [ ] ตกแต่งร้าน: ฉากหลัง/โต๊ะที่เปลี่ยนตามระดับร้าน
-- [ ] เหตุการณ์ประจำวันเพิ่ม (เทศกาล, ไฟดับ, ไวรัลออนไลน์)
+## 🔜 v5.0 เปิดบิลสำเพ็ง (stock up)
+Source: Facebook comment: "อยากให้มีเปิดบิลซื้อของมาขายเพิ่มในตำหนัก พวกเครื่องราง"
+- **"เปิดบิล x5" button** next to +1 in prep: 5 at once, 15% off cost
+- **"ยี่ปั๊วเข้าตำหนัก" box** in prep: one random lot offer per day, good that day only
+  - Clearance bill: cheap lot of 4–5 charms, small exposure catch
+  - Limited bill: 2–3 limited charms
+- **3 limited charms (only from the wholesaler):**
 
-## 5.x — ให้กลับมาเล่นซ้ำ (ระยะกลาง–ยาว)
-- [ ] Daily seed: ทุกคนเจอลูกค้าชุดเดียวกันในวันนั้น แล้วเทียบคะแนนผ่านการ์ดแชร์
-- [ ] ความสำเร็จ (achievements) ผูกกับเงื่อนไขเฉพาะ เช่น "ซื่อตรงทั้ง 10 วัน"
-- [ ] โหมดท้าทาย: ค่าเช่าแพงขึ้น ตำรวจมาบ่อยขึ้น
+  | Charm | Categories | Cost | Base price | Exposure | Tier | Role |
+  |---|---|---|---|---|---|---|
+  | อาร์ตทอยปลุกเสก | fame, love | 900 | 8,900 | +12 | 2 | big profit, mid exposure |
+  | สีผึ้งเรียกยอดไลฟ์ | money, work | 350 | 2,900 | +5 | 1 | easy close, low exposure |
+  | สายสิญจน์ไฟเบอร์ออปติก | luck, health | 1,800 | 15,900 | +16 | 3 | tech joke, pricey |
 
-## 6.0 — ขยายแพลตฟอร์ม (ระยะยาว)
-- [ ] แพ็กลง itch.io / Poki / CrazyGames ด้วย `tools/build-single.js`
-- [ ] ห่อเป็นแอปมือถือ (Capacitor) หลังมีผลตอบรับจากเวอร์ชันเว็บ
-- [ ] เพิ่มภาษาที่ 3 (เช่น ภาษาจีนหรือเวียดนาม) — ระบบข้อความ th/en รองรับอยู่แล้ว
+  (starting numbers; tune with simulate)
+- Netizen feed: "รถกระบะสำเพ็งจอดลงลังหน้าตำหนักแต่เช้ามืด ศักดิ์สิทธิ์แน่นอน!"
+- ⚠️ Balance: cheaper stock plus lots may push richScammer past its guard, so re-check tycoon/gouger
+- 📒 Start recording codex data in meta now (customers met, highest stage, limited charms bought) so v5.3 opens with real history
 
-## หลักการทุกรอบ
-ผ่าน `node tools/test-rules.js`, `node tools/simulate.js 200`, `node tools/qa-browser.js` ก่อนออกเวอร์ชัน และคงสไตล์ paper-cut ตาม skill `papercut-ui`
+Facebook angle: answers players' requests directly, faster restocks, new toys for charm sellers
+
+## v5.1 วิชาอาคม (first set)
+- System for buying and swapping table equipment in prep (bought once, owned for good)
+- **กระบอกเซียมซี (tier 2):** one re-shake per customer, costs +2% exposure
+- **แผนผังลายมือ (tier 2):** tap the category to reveal 1 tell for free
+- ⚠️ The table is tight on 390x660: equipment replaces existing buttons, no new rows
+- Owned equipment goes in an optional save field
+
+Facebook angle: the table looks and sounds clearly different; easy short clips of the fortune-stick shake
+
+## v5.2 พิธีกรรมชั้นสูง
+- **หยดเทียนขันน้ำมนต์ (tier 3):** flatter-style buff (flatter tip +20%, close +5%, walkout exposure +2%)
+- **กงล้อจักรราศีกระดาษ (tier 4):** spin for a one-customer buff (ดาวศุกร์ / ราหู / พระเกตุ)
+- ⚠️ Riskiest round for balance: simulate buffs stacking with daily events
+
+Facebook angle: late-game and Endless content, built quickly on top of 5.1
+
+## v5.3 สมุดลูกค้า & season finale
+- **Client Codex:** profiles of all 22 customers + story stages reached (kept in meta, survives new runs)
+- Collection of the 8 run titles + record of limited charms bought
+- Balance and bug fixes from v5.0–5.2 feedback
+
+Facebook angle: collectors come back to chase 100%, a clean season close
+
+## 💡 Idea bank (not scheduled)
+- Gather 1–2 days of feedback after each post before starting the next round
+
+## Release checklist
+1. `node tools/test-rules.js`: 0 failed
+2. `node tools/simulate.js 200`: honest trueGuru 50–75%, reckless exposed >83%, tycoon richScammer >30%, gouger bankrupt >10%
+3. `node tools/qa-browser.js`: "QA: no problems found." (run only one at a time)
+4. `node tools/build-single.js`
+5. Bump `gameVersion` + `whatsNew` + `version.json`, open a PR, then **Squash and merge**
