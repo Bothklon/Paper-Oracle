@@ -1575,6 +1575,40 @@ test('v5.2.1 minigame: zodiacWheel explicit buff selection on spin & respin', ()
   assert.strictEqual(s.drama, 3);
 });
 
+test('v5.2.2 palmistry trace: clean vs sloppy, spyDetected & budgetTier + meta.quickRitual', () => {
+  // Clean heart on a spy detects spy
+  const { eng: eSpy, s: sSpy } = setup({ tier: 2, customer: 'khun_kong' });
+  sSpy.equippedTool = 'palmistry';
+  const rSpy = eSpy.readPalmLine(sSpy, 'heart', { quality: 'clean' });
+  assert.strictEqual(rSpy.quality, 'clean');
+  assert.strictEqual(rSpy.spyDetected, true);
+  assert.strictEqual(sSpy.visit.palmSpyChecked, true);
+  assert.strictEqual(sSpy.visit.palmSpyDetected, true);
+  assert.strictEqual(sSpy.drama, 0);
+
+  // Clean wealth computes budgetTier (sia_peng is rich+gullible -> 4x) & grants +10% palmWealth
+  const { eng: eRich, s: sRich } = setup({ tier: 2, customer: 'sia_peng' });
+  sRich.equippedTool = 'palmistry';
+  const rRich = eRich.readPalmLine(sRich, 'wealth', { quality: 'clean' });
+  assert.strictEqual(rRich.budgetTier, '4x');
+  assert.strictEqual(sRich.visit.palmWealth, true);
+
+  // Sloppy trace adds +1 drama, sets palmSloppy, and withholds palmWealth / palmSpyChecked
+  const { eng: eSlop, s: sSlop } = setup({ tier: 2, customer: 'pa_somsri' });
+  sSlop.equippedTool = 'palmistry';
+  const rSlop = eSlop.readPalmLine(sSlop, 'wealth', { quality: 'sloppy' });
+  assert.strictEqual(rSlop.quality, 'sloppy');
+  assert.strictEqual(sSlop.visit.palmSloppy, true);
+  assert.strictEqual(sSlop.visit.palmWealth, false);
+  assert.strictEqual(sSlop.drama, 1);
+
+  // meta.quickRitual optional field keeps SAVE_VERSION = 2 compatibility
+  const meta = { seals: {}, quickRitual: true };
+  eSlop.updateCodex(meta, sSlop);
+  assert.strictEqual(meta.quickRitual, true);
+  assert.strictEqual(sSlop.saveVersion, 2);
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {

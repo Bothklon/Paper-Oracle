@@ -5591,7 +5591,7 @@
       "palmHeartResult": "พิรุธ: {clue}",
       "palmHeartNone": "ส่องพิรุธครบแล้ว",
       "palmWealthResult": "ปิดดีล +10%",
-      "candleHint": "เล็งตัวชี้เข้าโซนทองแล้วกดปล่อยหยดเทียน",
+      "candleHint": "รอปลายเทียนเล็งกลางวงทอง แล้วแตะปล่อยหยดน้ำตาเทียน",
       "candleDropsCount": "หยดแล้ว {n}/3",
       "candleMaxDrops": "หยดครบ 3 หยดแล้ว!",
       "candleBonusLine": "ทิปอวย +{tip}% · ปิดดีล +{deal}%",
@@ -5606,7 +5606,7 @@
       "fortuneSays_candleBowl": "น้ำตาเทียนบอกว่า{f} จะทักแบบไหนดี?",
       "fortuneSays_zodiacWheel": "จักรราศีบอกว่า{f} จะทักแบบไหนดี?",
       "palmHint": "แตะเส้นบนฝ่ามือเลือกส่อง 2 จาก 3 เส้น",
-      "zodiacHint": "กดหมุนกงล้อแล้วกดเบรกหยุดเล็งดาวที่ต้องการ",
+      "zodiacHint": "กดหมุนกงล้อ แล้วกดเบรกให้ดาวที่เล็งหยุดใต้เข็มชี้",
       "siamseeHoldBtn": "กดค้างเขย่า",
       "siamseeTooLight": "เบาไป! ไม้ยังไม่หล่น ลองใหม่",
       "siamseePerfect": "เป๊ะ! หล่น 1 ไม้สวยๆ",
@@ -5621,7 +5621,26 @@
       "zodiacStartBtn": "เริ่มหมุนกงล้อ",
       "zodiacStopBtn": "กดหยุดเล็งดาว!",
       "zodiacRespinStartBtn": "หมุนฝืนดวง (+3% แฉ)",
-      "zodiacRespinStopBtn": "เบรกฝืนดวง!"
+      "zodiacRespinStopBtn": "เบรกฝืนดวง!",
+      "ritualStartSiamsee": "เริ่มเขย่าเซียมซี",
+      "ritualStartPalm": "จับมือลากเส้น",
+      "ritualStartCandle": "หยดเทียนน้ำมนต์",
+      "ritualStartZodiac": "หมุนกงล้อจักรราศี",
+      "ritualAgainBtn": "เขย่าใหม่",
+      "ritualPalmMore": "ส่องต่อ ({n}/2)",
+      "ritualCandleMore": "หยดต่อ",
+      "ritualDoneBtn": "เสร็จพิธี",
+      "ritualQuickOn": "โหมดเร็ว: เปิด",
+      "ritualQuickOff": "โหมดเร็ว: ปิด",
+      "palmTraceHint": "ลากนิ้วตามเส้นทองให้สุดปลาย ({n}/2 เส้น)",
+      "palmSpyYes": "มือสะอาดผิดปกติ · สงสัยสายสืบ!",
+      "palmSpyNo": "เส้นใจปกติ · ลูกค้าตัวจริง",
+      "palmBudgetBadge": "งบ {tier}",
+      "palmSloppyNote": "มือสั่นหลุดเส้น! อดโบนัส · แฉ +1%",
+      "palmSloppyToast": "อาจารย์มือสั่นหรือจั๊กจี้ครับ! ลากเบี้ยวเลย (แฉ +1%)",
+      "palmBudget4x": "งบหนา! ฟัน 4× ไหว",
+      "palmBudget2x": "งบกลาง · 2× กำลังดี",
+      "palmBudget1x": "งบจำกัด · 1× ก็พอ"
     },
     "en": {
       "title": "Karma Clinic",
@@ -5877,7 +5896,7 @@
       "palmHeartResult": "Tell: {clue}",
       "palmHeartNone": "All tells found",
       "palmWealthResult": "Deals +10%",
-      "candleHint": "Time the pointer in the gold zone and drop wax",
+      "candleHint": "Wait for the wick over the gold ring, then tap to drip",
       "candleDropsCount": "Drops {n}/3",
       "candleMaxDrops": "Max 3 drops!",
       "candleBonusLine": "Flatter tip +{tip}% · Deals +{deal}%",
@@ -5892,7 +5911,7 @@
       "fortuneSays_candleBowl": "The wax says {f}. Your read?",
       "fortuneSays_zodiacWheel": "The wheel says {f}. Your read?",
       "palmHint": "Tap 2 of 3 lines right on the palm",
-      "zodiacHint": "Spin the wheel, then brake to land on your star",
+      "zodiacHint": "Spin the wheel, then brake to land your star under the pin",
       "siamseeHoldBtn": "Hold to Shake",
       "siamseeTooLight": "Too soft! No stick fell. Try again",
       "siamseePerfect": "Clean drop! 1 temple stick",
@@ -5907,7 +5926,26 @@
       "zodiacStartBtn": "Spin Wheel",
       "zodiacStopBtn": "Stop Wheel!",
       "zodiacRespinStartBtn": "Defy Fate (+3% exp)",
-      "zodiacRespinStopBtn": "Brake Now!"
+      "zodiacRespinStopBtn": "Brake Now!",
+      "ritualStartSiamsee": "Shake Fortune Cup",
+      "ritualStartPalm": "Trace Palm",
+      "ritualStartCandle": "Drip Holy Wax",
+      "ritualStartZodiac": "Spin Zodiac Wheel",
+      "ritualAgainBtn": "Shake Again",
+      "ritualPalmMore": "Trace More ({n}/2)",
+      "ritualCandleMore": "Drip Again",
+      "ritualDoneBtn": "Finish Ritual",
+      "ritualQuickOn": "Quick: ON",
+      "ritualQuickOff": "Quick: OFF",
+      "palmTraceHint": "Trace gold lines smoothly from dot to end ({n}/2)",
+      "palmSpyYes": "Hands too clean · Likely a spy!",
+      "palmSpyNo": "Normal palm · Regular client",
+      "palmBudgetBadge": "Budget {tier}",
+      "palmSloppyNote": "Shaky trace! No bonus · +1% exp",
+      "palmSloppyToast": "Ticklish or shaky hands, Master? Missed the line! (+1% exp)",
+      "palmBudget4x": "Deep pockets! 4× safe",
+      "palmBudget2x": "Mid budget · 2× sweet spot",
+      "palmBudget1x": "Tight budget · stick to 1×"
     }
   },
   "tableTools": [
@@ -5943,16 +5981,16 @@
         "en": "Palm Chart"
       },
       "desc": {
-        "th": "แตะส่อง 2 จาก 3 เส้นบนฝ่ามือกระดาษตัดจริง: วาสนา (เปิดดวง), ใจ (เบาะแสฟรี), ทรัพย์ (ปิดดีล +10%)",
-        "en": "Tap 2 of 3 lines on the paper palm: Fate (luck), Heart (free tell), Wealth (+10% deals)."
+        "th": "ลากนิ้วตาม 2 จาก 3 เส้นบนฝ่ามือ: วาสนา (เปิดดวง), ใจ (จับพิรุธสายสืบ), ทรัพย์ (เช็กเพดานงบ + ปิดดีล +10%)",
+        "en": "Trace 2 of 3 palm lines: Fate (luck), Heart (spot spies), Wealth (budget ceiling +10% deals)."
       },
       "effectLine": {
-        "th": "จิ้มส่อง 2/3 เส้นบนฝ่ามือ · วาสนา · ใจ · ทรัพย์ +10%",
-        "en": "Tap 2/3 palm lines · Fate · Heart · Wealth +10%"
+        "th": "ลาก 2/3 เส้นลายมือ · เปิดดวง · จับสายสืบ · เช็กงบ +10%",
+        "en": "Trace 2/3 lines · Luck · Spy check · Budget +10%"
       },
       "flavor": {
-        "th": "ขอดูเส้นทรัพย์หน่อย... จริงๆ แอบส่องนาฬิกาข้อมือกับรอยกระเป๋าตังค์",
-        "en": "Checking your wealth line... mostly checking your watch and wallet."
+        "th": "มือนิ่งๆ หน่อยโยม... เส้นทรัพย์ชัดแจ๋ว แต่ถ้ามือสะอาดไร้รอยกรำงาน ระวังสายสืบปลอมตัว!",
+        "en": "Hold still... crisp wealth line, though hands this spotless scream undercover cop!"
       }
     },
     {
@@ -6066,8 +6104,8 @@
     "version": "5.2",
     "items": [
       {
-        "th": "มินิเกมเปิดดวงลงมือเล่นเองครบ 4 โต๊ะ (3–5 วิ/คิว): ไม่ใช่แค่กดปุ่มสุ่ม แต่ได้คุมแรง จิ้มฝ่ามือ กะจังหวะ และกดเบรกเองจริง",
-        "en": "4 Hands-On Ritual Minigames (3–5s each): control shake power, tap the palm, time wax drops, and brake the wheel yourself"
+        "th": "หน้าต่างมินิเกมพิธีกรรมเต็มตาครบ 4 โต๊ะ: เขย่ากระบอกเซียมซี, ลากนิ้วตามเส้นลายมือ (จับสายสืบ & เช็กเพดานงบ), หยดเทียนขันน้ำมนต์มุมมองบน, หมุนกงล้อ 12 หมุด พร้อมปุ่ม \"โหมดเร็ว\" กดจบใน 1 ที",
+        "en": "Full-View Ritual Modal for all 4 tools: Shake Fortune Cup, Trace Palm Lines (spot spies & budget ceiling), Top-Down Wax Bowl, and 12-Pin Zodiac Wheel, plus a 1-tap \"Quick Mode\" toggle"
       },
       {
         "th": "เซียมซีกดค้างเขย่าลงโซนทอง (แรงเกินหล่น 2 ไม้อดโบนัส!) และ ฝ่ามือกระดาษตัดจิ้มเลือกส่อง 2/3 เส้น (วาสนา · ใจ · ทรัพย์)",

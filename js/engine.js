@@ -403,6 +403,10 @@
         palmUsed: false,
         palmPicked: [],
         palmWealth: false,
+        palmSpyChecked: false,
+        palmSpyDetected: false,
+        palmBudgetTier: null,
+        palmSloppy: false,
         candleDrops: 0,
         candleRuined: false,
         zodiacBuff: null,
@@ -527,26 +531,42 @@
       return v.siamseeStick;
     }
 
-    function readPalmLine(s, lineId) {
+    function readPalmLine(s, lineId, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
       if (['fate', 'heart', 'wealth'].indexOf(lineId) === -1) return null;
       const v = s.visit;
       if (!Array.isArray(v.palmPicked)) v.palmPicked = [];
       if (v.palmPicked.length >= 2 || v.palmPicked.indexOf(lineId) !== -1) return null;
+      const quality = (opts && opts.quality === 'sloppy') ? 'sloppy' : 'clean';
+      const clean = quality === 'clean';
       v.palmPicked.push(lineId);
+      if (!clean) {
+        v.palmSloppy = true;
+        apply(s, { drama: 1 }, v.deltas);
+        checkDrama(s, 'consult', 'palmistry');
+      }
       if (lineId === 'fate') {
         v.flipped = [true, true, true];
-        return { line: 'fate', fortune: v.fortune };
+        return { line: 'fate', fortune: v.fortune, quality };
       }
+      const cust = current(s);
+      const tags = customerTags(cust, visitClues(s));
       if (lineId === 'heart') {
         const unfound = visitClues(s).filter((c) => v.cluesFound.indexOf(c.id) === -1);
         const clue = unfound.length ? (unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0]) : null;
         if (clue) v.cluesFound.push(clue.id);
         v.palmUsed = true;
-        return { line: 'heart', clue };
+        const spyDetected = !!(tags.has('spy') || (cust && cust.isSpy));
+        if (clean) {
+          v.palmSpyChecked = true;
+          v.palmSpyDetected = spyDetected;
+        }
+        return { line: 'heart', clue, spyDetected, quality };
       }
-      v.palmWealth = true;
-      return { line: 'wealth' };
+      const budgetTier = (tags.has('rich') && (tags.has('gullible') || tags.has('believer'))) ? '4x' : (tags.has('broke') ? '1x' : '2x');
+      v.palmBudgetTier = budgetTier;
+      if (clean) v.palmWealth = true;
+      return { line: 'wealth', budgetTier, quality };
     }
 
     function usePalmistry(s) {

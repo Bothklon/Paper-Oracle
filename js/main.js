@@ -156,10 +156,12 @@
 
     // ---------- 4-table interactive mini-games ----------
     const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const isQuick = () => !!(meta.quickRitual || reducedMotion());
     const mg = {
       visitKey: null,
       siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
-      candleRaf: 0, candlePos: 50, candleDir: 1, candleLast: 0,
+      palmTrace: null,
+      candleRaf: 0, candleT: 0, candleDist: 0, candleLast: 0,
       zodiacRaf: 0, zodiacActive: false, zodiacBraking: false, zodiacRespin: false,
       zodiacAngle: 0, zodiacSpeed: 0, zodiacLast: 0, zodiacTickSector: -1, zodiacBrakeStart: 0, zodiacBrakeSpeed: 0
     };
@@ -167,40 +169,53 @@
     function stopMinigames() {
       if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
       mg.siamseeActive = false;
+      mg.palmTrace = null;
       if (mg.candleRaf) { cancelAnimationFrame(mg.candleRaf); mg.candleRaf = 0; }
       if (mg.zodiacRaf) { cancelAnimationFrame(mg.zodiacRaf); mg.zodiacRaf = 0; }
       mg.zodiacActive = false; mg.zodiacBraking = false;
     }
 
     function syncMinigames() {
-      if (!state || state.phase !== 'consult' || !state.visit) {
+      if (!state || state.phase !== 'consult' || !state.visit || !ui.ritualOpen) {
         stopMinigames();
-        mg.visitKey = null;
+        if (!state || state.phase !== 'consult') mg.visitKey = null;
         return;
       }
       if (mg.visitKey !== ui.visitKey) {
         stopMinigames();
         mg.visitKey = ui.visitKey;
-        mg.candlePos = 50; mg.candleDir = 1;
+        mg.candleT = 0; mg.candleDist = 0;
       }
       const v = state.visit;
-      const needCandle = state.equippedTool === 'candleBowl' && !v.candleRuined && (v.candleDrops || 0) < 3 && !reducedMotion();
+      // Init palm trace dash lengths
+      if (state.equippedTool === 'palmistry') {
+        app.querySelectorAll('#palm-trace-svg .palm-line-g').forEach((g) => {
+          const prog = g.querySelector('.line-progress');
+          if (!prog || !prog.getTotalLength) return;
+          const len = prog.getTotalLength();
+          prog.style.strokeDasharray = String(len);
+          prog.style.strokeDashoffset = g.classList.contains('done') ? '0' : String(len);
+        });
+      }
+      const needCandle = state.equippedTool === 'candleBowl' && !v.candleRuined && (v.candleDrops || 0) < 3 && !isQuick();
       if (needCandle && !mg.candleRaf) {
         mg.candleLast = performance.now();
         const stepCandle = (now) => {
-          if (!state || state.phase !== 'consult' || state.equippedTool !== 'candleBowl' || !state.visit || state.visit.candleRuined || (state.visit.candleDrops || 0) >= 3) {
+          if (!ui.ritualOpen || !state || state.phase !== 'consult' || state.equippedTool !== 'candleBowl' || !state.visit || state.visit.candleRuined || (state.visit.candleDrops || 0) >= 3) {
             mg.candleRaf = 0;
             return;
           }
           const dt = Math.min(0.05, (now - mg.candleLast) / 1000);
           mg.candleLast = now;
           const drops = state.visit.candleDrops || 0;
-          const spd = drops === 0 ? 55 : (drops === 1 ? 95 : 140);
-          mg.candlePos += mg.candleDir * spd * dt;
-          if (mg.candlePos >= 98) { mg.candlePos = 98; mg.candleDir = -1; }
-          else if (mg.candlePos <= 2) { mg.candlePos = 2; mg.candleDir = 1; }
-          const needle = app.querySelector('.candle-needle');
-          if (needle) needle.style.left = mg.candlePos.toFixed(1) + '%';
+          const spd = drops === 0 ? 1.8 : (drops === 1 ? 2.7 : 3.7);
+          mg.candleT += dt * spd;
+          const dist = 10 + 66 * (0.5 + 0.5 * Math.sin(mg.candleT));
+          mg.candleDist = dist;
+          const cx = 120 + Math.cos(mg.candleT * 0.85) * dist;
+          const cy = 120 + Math.sin(mg.candleT * 0.85) * dist * 0.85;
+          const tip = app.querySelector('.candle-orbit-tip');
+          if (tip) { tip.setAttribute('cx', cx.toFixed(1)); tip.setAttribute('cy', cy.toFixed(1)); }
           mg.candleRaf = requestAnimationFrame(stepCandle);
         };
         mg.candleRaf = requestAnimationFrame(stepCandle);
@@ -208,6 +223,90 @@
         cancelAnimationFrame(mg.candleRaf);
         mg.candleRaf = 0;
       }
+    }
+
+    function startPalmTrace(e, g) {
+      if (!state || state.phase !== 'consult' || state.equippedTool !== 'palmistry' || !state.visit) return;
+      const id = g.dataset.line;
+      const picked = state.visit.palmPicked || [];
+      if (picked.indexOf(id) !== -1 || picked.length >= 2) return;
+      if (isQuick()) {
+        const before = snap();
+        const res = eng.readPalmLine(state, id, { quality: 'clean' });
+        if (res) { audio.play('palmOpen'); save(); draw(); feedback(before); }
+        return;
+      }
+      const svg = document.getElementById('palm-trace-svg');
+      const prog = g.querySelector('.line-progress');
+      if (!svg || !prog || !prog.getTotalLength) return;
+      e.preventDefault();
+      audio.unlock();
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      const len = prog.getTotalLength();
+      const pts = [];
+      for (let i = 0; i <= 20; i++) {
+        const pt = prog.getPointAtLength((len * i) / 20);
+        pts.push({ x: pt.x, y: pt.y });
+      }
+      mg.palmTrace = { id, svg, prog, len, pts, maxIdx: 0, offCount: 0, moves: 0 };
+      audio.play('zodiacTick');
+
+      const onMove = (ev) => {
+        if (!mg.palmTrace) return;
+        let px, py;
+        const ctm = mg.palmTrace.svg.getScreenCTM && mg.palmTrace.svg.getScreenCTM();
+        if (ctm && mg.palmTrace.svg.createSVGPoint) {
+          const pt = mg.palmTrace.svg.createSVGPoint();
+          pt.x = ev.clientX; pt.y = ev.clientY;
+          const loc = pt.matrixTransform(ctm.inverse());
+          px = loc.x; py = loc.y;
+        } else {
+          const r = mg.palmTrace.svg.getBoundingClientRect();
+          px = ((ev.clientX - r.left) / r.width) * 260;
+          py = ((ev.clientY - r.top) / r.height) * 280;
+        }
+        mg.palmTrace.moves += 1;
+        let bestIdx = mg.palmTrace.maxIdx;
+        let bestDist = Infinity;
+        for (let i = Math.max(0, mg.palmTrace.maxIdx - 2); i <= Math.min(mg.palmTrace.pts.length - 1, mg.palmTrace.maxIdx + 5); i++) {
+          const d = Math.hypot(px - mg.palmTrace.pts[i].x, py - mg.palmTrace.pts[i].y);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestDist <= 30) {
+          if (bestIdx > mg.palmTrace.maxIdx) {
+            mg.palmTrace.maxIdx = bestIdx;
+            const pct = mg.palmTrace.maxIdx / (mg.palmTrace.pts.length - 1);
+            mg.palmTrace.prog.style.strokeDashoffset = String(mg.palmTrace.len * (1 - pct));
+            if (mg.palmTrace.maxIdx >= mg.palmTrace.pts.length - 2) {
+              const clean = mg.palmTrace.offCount <= Math.max(5, mg.palmTrace.moves * 0.35);
+              const lineId = mg.palmTrace.id;
+              cleanup();
+              const before = snap();
+              const res = eng.readPalmLine(state, lineId, { quality: clean ? 'clean' : 'sloppy' });
+              if (res) {
+                audio.play(clean ? 'palmOpen' : 'dramaAlert');
+                if (!clean) ui.showToast(ui.t('palmSloppyToast'), true);
+                save(); draw(); feedback(before);
+              }
+            }
+          }
+        } else {
+          mg.palmTrace.offCount += 1;
+        }
+      };
+      const onEnd = () => {
+        if (mg.palmTrace) mg.palmTrace.prog.style.strokeDashoffset = String(mg.palmTrace.len);
+        cleanup();
+      };
+      const cleanup = () => {
+        mg.palmTrace = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd, { once: true });
+      window.addEventListener('pointercancel', onEnd, { once: true });
     }
 
     function startSiamseeHold(btn) {
@@ -280,7 +379,7 @@
 
     function startOrStopZodiac(b, isRespin) {
       if (!state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') return;
-      if (reducedMotion()) {
+      if (isQuick()) {
         const buff = isRespin ? eng.respinZodiac(state) : eng.spinZodiac(state);
         if (buff) { audio.play('zodiacSpin'); ui.local.spun = Date.now(); ui.fx.confettiAt(b); }
         return;
@@ -389,8 +488,8 @@
     }
 
     const actions = {
-      lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
-      setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
+      lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; stopMinigames(); savePrefs(); },
+      setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; stopMinigames(); savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
       buytool(b) { if (eng.buyTool(state, b.dataset.id)) audio.play('bell'); },
@@ -433,11 +532,15 @@
           }, 2600);
         }
       },
+      openritual() { ui.ritualOpen = true; audio.play('paperFlip'); },
+      closeritual() { ui.ritualOpen = false; stopMinigames(); audio.play('paperFlip'); },
+      togglequick() { meta.quickRitual = !meta.quickRitual; saveMeta(); stopMinigames(); audio.play('paperFlip'); },
       dripcandle(b) {
         const drops = (state && state.visit && state.visit.candleDrops) || 0;
         let opts = undefined;
-        if (!reducedMotion()) {
-          const hit = drops === 0 ? true : (drops === 1 ? (mg.candlePos >= 22 && mg.candlePos <= 78) : (mg.candlePos >= 32 && mg.candlePos <= 68));
+        if (!isQuick()) {
+          const targetR = drops === 0 ? 58 : (drops === 1 ? 40 : 25);
+          const hit = drops === 0 ? true : (mg.candleDist <= targetR);
           opts = { hit };
         }
         const res = eng.dripCandle(state, opts);
@@ -565,8 +668,10 @@
     };
 
     app.addEventListener('pointerdown', (e) => {
+      const palmG = e.target.closest('#palm-trace-svg .palm-line-g');
+      if (palmG && !busy) { startPalmTrace(e, palmG); return; }
       const b = e.target.closest('[data-act="shake"]');
-      if (!b || b.disabled || busy || reducedMotion()) return;
+      if (!b || b.disabled || busy || isQuick()) return;
       startSiamseeHold(b);
     });
 

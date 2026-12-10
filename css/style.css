@@ -1069,3 +1069,68 @@ button { font: inherit; color: inherit; }
   .siamsee-hold-btn.holding .siamsee-svg { animation: none; }
   .siamsee-meter, .candle-meter { display: none; }
 }
+
+/* ---------- v5.2.2: Full-Screen Ritual Stage Modal ---------- */
+.ritual-open-btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.5cqh 3.2cqw; }
+.palm-summary-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.ritual-summary-pills { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.ritual-pill {
+  background: var(--paper); color: var(--ink); font-size: 0.75em; font-weight: 600;
+  padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--gold);
+}
+.ritual-overlay {
+  position: absolute; inset: 0; z-index: 45;
+  background: rgba(24, 15, 12, 0.82);
+  display: flex; align-items: center; justify-content: center; padding: 12px;
+}
+.ritual-overlay[hidden] { display: none; }
+.ritual-sheet {
+  width: 100%; max-width: 360px; max-height: 94%; overflow-y: auto;
+  background: var(--paper); color: var(--ink); border-radius: 10px; padding: 12px;
+  box-shadow: 0 6px 0 var(--paper-edge), 0 14px 30px rgba(0,0,0,.55);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ritual-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1.5px dashed var(--paper-edge); padding-bottom: 8px;
+}
+.ritual-head b { font-family: 'Mitr', sans-serif; font-size: 1.02em; color: var(--cloth); }
+.ritual-head-btns { display: flex; align-items: center; gap: 6px; }
+.ritual-quick-btn { min-height: 44px; padding: 0 10px; font-size: 0.78em; background: #E6DAC0; color: var(--ink); }
+.ritual-quick-btn.on { background: #3A6B56; color: #FFF8E7; }
+.ritual-close-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 1em; background: #E6DAC0; color: var(--ink); }
+.ritual-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.ritual-hint { margin: 0; font-size: 0.84em; color: var(--ink-soft); line-height: 1.35; }
+.ritual-art-box { width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
+.ritual-art-svg { width: 140px; height: 140px; display: block; }
+.ritual-meter { max-width: 260px; height: 14px; }
+.ritual-main-btn, .ritual-sub-btn, .ritual-done-btn { min-height: 46px; padding: 8px 16px; flex: 1; }
+.ritual-btn-row { display: flex; gap: 8px; width: 100%; }
+.ritual-result-box {
+  width: 100%; background: #FFF9EB; border-left: 4px solid var(--gold); border-radius: 6px;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; text-align: left;
+}
+.ritual-result-box.bad { border-left-color: #8B2626; background: #FBEAE8; }
+.ritual-result-box.good { border-left-color: #3A6B56; }
+.palm-trace-wrap { width: 100%; max-width: 300px; touch-action: none; user-select: none; }
+.palm-trace-svg { width: auto; max-width: 100%; max-height: 220px; height: auto; display: block; margin: 0 auto; }
+.palm-trace-svg .line-guide { fill: none; stroke-width: 11; stroke-linecap: round; opacity: 0.22; }
+.palm-trace-svg .line-dash { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 7 6; pointer-events: none; }
+.palm-trace-svg .line-progress { fill: none; stroke-width: 6.5; stroke-linecap: round; pointer-events: none; }
+.palm-trace-svg .line-hit { fill: none; stroke: transparent; stroke-width: 34; stroke-linecap: round; cursor: pointer; }
+.palm-trace-svg .line-label { font-size: 11px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+.palm-trace-svg .palm-line-g.done .line-dash { opacity: 0.25; }
+.palm-quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+.palm-q-btn { min-height: 44px; font-size: 0.8em; padding: 6px 4px; background: #E6DAC0; color: var(--ink); }
+.palm-q-btn.picked { background: #DFECE3; color: #2E5443; }
+.ritual-res-list { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.ritual-res-pill {
+  display: flex; justify-content: space-between; gap: 8px; font-size: 0.8em;
+  background: #FFF9EB; border-left: 4px solid #3A6B56; padding: 6px 8px; border-radius: 5px;
+}
+.ritual-res-pill.bad { border-left-color: #8B2626; background: #FBEAE8; }
+.candle-stage-svg { width: auto; max-width: 210px; max-height: 210px; height: auto; display: block; margin: 0 auto; }
+.ritual-wheel-wrap { position: relative; width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; }
+.ritual-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; z-index: 2; }
+.ritual-wheel-disc { width: 168px; height: 168px; }
+.ritual-wheel-svg { width: 168px; height: 168px; display: block; }
