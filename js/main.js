@@ -31,6 +31,12 @@
     m.best = m.best && typeof m.best === 'object' ? m.best : { day: 0, money: 0 };
     m.hasSeenIntro = !!m.hasSeenIntro;
     m.hasCompletedTutorial = !!m.hasCompletedTutorial;
+    const cx = (m.codex && typeof m.codex === 'object') ? m.codex : {};
+    m.codex = {
+      customersMet: (cx.customersMet && typeof cx.customersMet === 'object') ? cx.customersMet : {},
+      highestStage: (cx.highestStage && typeof cx.highestStage === 'object') ? cx.highestStage : {},
+      limitedBought: (cx.limitedBought && typeof cx.limitedBought === 'object') ? cx.limitedBought : {}
+    };
     return m;
   }
 
@@ -119,11 +125,11 @@
     function newRun() {
       store.del(SAVE_KEY);
       state = eng.newGame();
-      onTitle = false; newSeal = null; ui.cardUrl = null;
+      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
     }
-    /** Record seals + endless bests; remembers which seal is new for the ending sheet. */
+    /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
@@ -131,6 +137,7 @@
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
       }
+      eng.updateCodex(meta, state);
       saveMeta();
     }
     const save = () => { if (state) { store.set(SAVE_KEY, state); finishTutorialIfDone(); track(); } };
@@ -198,6 +205,27 @@
       setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
+      buytool(b) { if (eng.buyTool(state, b.dataset.id)) audio.play('bell'); },
+      equiptool(b) { if (eng.equipTool(state, b.dataset.id)) audio.play('paperFlip'); },
+      shake() { if (eng.shakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
+      reshake() { if (eng.reshakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
+      palmclue(b) {
+        const clue = eng.usePalmistry(state);
+        if (!clue) return;
+        audio.play('palmOpen');
+        ui.fx.confettiAt(b);
+        clearTimeout(freshTimer);
+        const vk = ui.visitKey;
+        ui.local.fresh = clue.id;
+        freshTimer = setTimeout(() => {
+          if (ui.visitKey === vk && ui.local.fresh === clue.id) {
+            ui.local.fresh = null;
+            if (!onTitle) draw();
+          }
+        }, 2600);
+      },
+      eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
+      closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
       new() { newRun(); },
       continue() {
@@ -258,10 +286,20 @@
       },
       'bribe-yes'() { eng.payBribe(state); },
       'bribe-no'() { eng.declineBribe(state); },
-      dayok() { eng.acknowledgeDayEnd(state); },
-      buy(b) { if (eng.buyStock(state, b.dataset.id, 1)) audio.play('paperFlip'); },
+      dayok() { ui.eventModal = false; eng.acknowledgeDayEnd(state); },
+      buy(b) {
+        const qty = +(b.dataset.qty || 1);
+        if (eng.buyStock(state, b.dataset.id, qty)) audio.play(qty >= 5 ? 'coin' : 'paperFlip');
+      },
+      buywholesaler() {
+        const wo = eng.buyWholesaler(state);
+        if (wo) {
+          eng.updateCodex(meta, state, wo);
+          audio.play('coin');
+        }
+      },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
-      openday() { eng.openNextDay(state); morningNotes(); },
+      openday() { ui.eventModal = false; eng.openNextDay(state); morningNotes(); },
       endless() { eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
       async savecard() {
         if (!state || state.phase !== 'ended') return;

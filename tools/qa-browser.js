@@ -26,18 +26,29 @@ try { ({ chromium } = require('playwright')); } catch (e) {
 }
 
 const ROOT = path.join(__dirname, '..');
+const FAST = process.argv.includes('--fast');
 const outArg = process.argv.indexOf('--out');
 const OUT = outArg > -1 ? path.resolve(process.argv[outArg + 1]) : fs.mkdtempSync(path.join(os.tmpdir(), 'karma-qa-'));
 fs.mkdirSync(OUT, { recursive: true });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const FILE_CACHE = new Map();
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
-      const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html'));
-      if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.writeHead(404); res.end(); return; }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
-      fs.createReadStream(p).pipe(res);
+      const urlPath = decodeURIComponent(req.url.split('?')[0]).replace(/\/$/, '/index.html');
+      const p = path.join(ROOT, urlPath);
+      if (!p.startsWith(ROOT)) { res.writeHead(404); res.end(); return; }
+      let entry = FILE_CACHE.get(p);
+      if (entry === undefined) {
+        entry = fs.existsSync(p) && fs.statSync(p).isFile()
+          ? { type: MIME[path.extname(p)] || 'application/octet-stream', body: fs.readFileSync(p) }
+          : null;
+        FILE_CACHE.set(p, entry);
+      }
+      if (!entry) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': entry.type, 'Cache-Control': 'no-cache' });
+      res.end(entry.body);
     });
     srv.listen(0, '127.0.0.1', () => resolve(srv));
   });
@@ -162,16 +173,16 @@ async function playThrough(page, where, seed) {
       }
       if (clicked) {
         const key = sel.replace(/[^a-z]/g, '');
-        if (!shots.has(key)) { shots.add(key); await page.waitForTimeout(700); await page.screenshot({ path: path.join(OUT, where.replace(/\W+/g, '_') + '_' + key + '.png') }); }
+        if (!shots.has(key)) { shots.add(key); await page.waitForTimeout(80); await page.screenshot({ path: path.join(OUT, where.replace(/\W+/g, '_') + '_' + key + '.png') }); }
         break;
       }
     }
     if (!clicked) { report(where, 'no clickable action in phase ' + phase); break; }
     // 'next' plays a 420ms exit animation during which input is (correctly) locked
-    await page.waitForTimeout(phase === 'outcome' ? 600 : 40);
+    await page.waitForTimeout(phase === 'outcome' ? 480 : 15);
     if (++n % 3 === 0) await audit(page, where + ' step' + step);
   }
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(120);
   await audit(page, where + ' end');
 }
 
@@ -195,7 +206,7 @@ async function auditComic(page, where) {
 
 /** Coach note visible, on the right step, inside the stage and not covering any highlighted target. */
 async function auditCoach(page, where, step) {
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(180);
   const r = await page.evaluate((step) => {
     const c = document.getElementById('coach');
     if (c.hidden) return ['coach hidden at step ' + step];
@@ -219,17 +230,17 @@ async function auditCoach(page, where, step) {
 
 async function onboarding(page, where, vname) {
   await page.click('[data-act=new]');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(100);
   if (await page.$eval('#comic', (c) => c.hidden)) { report(where, 'intro comic did not open on the first new game'); return; }
   await auditComic(page, where + ' comic1');
-  for (let i = 0; i < 3; i++) { await page.click('#comic .comic-grid'); await page.waitForTimeout(250); }
-  await page.waitForTimeout(500);
+  for (let i = 0; i < 3; i++) { await page.click('#comic .comic-grid'); await page.waitForTimeout(60); }
+  await page.waitForTimeout(80);
   const on = await page.$$eval('#comic .panel.on', (p) => p.length);
   if (on !== 4) report(where, 'comic revealed ' + on + '/4 panels after 3 taps');
   await auditComic(page, where + ' comic4');
   await page.screenshot({ path: path.join(OUT, where + '_comic.png') });
   await page.click('#comic .comic-go');
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(150);
   // step 1-5, played for real
   await auditCoach(page, where, 1);
   await page.screenshot({ path: path.join(OUT, where + '_tut1.png') });
@@ -253,18 +264,35 @@ async function onboarding(page, where, vname) {
   if (!m.hasSeenIntro || !m.hasCompletedTutorial) report(where, 'onboarding flags not saved: ' + JSON.stringify(m));
   // "End the visit" at step 4 also finishes it; and Skip works mid-way
   await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
-  await page.reload(); await page.waitForTimeout(400);
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
   await page.click('[data-act=new]'); await page.waitForTimeout(900);
   if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic shown again after it was seen');
   await page.click('[data-act=read][data-type=truth]'); await page.waitForTimeout(300);
   await page.click('[data-act=endvisit]'); await page.waitForTimeout(300);
   if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, '"End the visit" did not finish the tutorial');
   await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
-  await page.reload(); await page.waitForTimeout(400);
+  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
   await page.click('[data-act=new]'); await page.waitForTimeout(900);
   await page.click('[data-act=skiptut]'); await page.waitForTimeout(300);
   if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'skip tutorial did not close the coach');
   if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, 'skip tutorial not saved');
+}
+
+async function newQaContext(browser, viewport) {
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  await ctx.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (rt) => rt.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await ctx.addInitScript(() => {
+    const add = () => {
+      if (document.getElementById('__qa_fast')) return;
+      const st = document.createElement('style');
+      st.id = '__qa_fast';
+      st.textContent = '*,*::before,*::after{animation-duration:0.001s!important;animation-delay:0s!important;transition-duration:0.001s!important;transition-delay:0s!important;}';
+      (document.head || document.documentElement).appendChild(st);
+    };
+    if (document.head) add();
+    else document.addEventListener('DOMContentLoaded', add, { once: true });
+  });
+  return ctx;
 }
 
 async function forceState(page, mutate) {
@@ -273,86 +301,93 @@ async function forceState(page, mutate) {
     (new Function('s', src))(s);
     localStorage.setItem('karmaClinic.save', JSON.stringify(s));
   }, mutate);
-  await page.reload();
-  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.click('[data-act=continue]');
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => {
+    const p = document.querySelector('#puppet-wrap .puppet.enter');
+    return !p || p.getAnimations().every((a) => a.playState !== 'running');
+  }, null, { timeout: 500 }).catch(() => {});
+  await page.waitForTimeout(20);
 }
 
 (async () => {
+  const t0 = Date.now();
   const srv = await serve();
   const base = 'http://127.0.0.1:' + srv.address().port + '/';
-  const browser = await chromium.launch();
-  const views = [['phone', { width: 390, height: 844 }], ['short', { width: 390, height: 660 }], ['desktop', { width: 1280, height: 800 }]];
-  for (const [vname, vp] of views) {
-    for (const lang of ['th', 'en']) {
-      const where = vname + '-' + lang;
-      const ctx = await browser.newContext({ viewport: vp });
-      const page = await ctx.newPage();
-      page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
-      page.on('console', (m) => { if (m.type() === 'error') report(where, 'console error: ' + m.text()); });
-      await page.goto(base);
-      await page.waitForTimeout(500);
-      await page.click('[data-act=setlang][data-l=' + lang + ']');
-      await audit(page, where + ' title');
-      // ---- onboarding: intro comic + first-visit tutorial ----
-      await onboarding(page, where, vname);
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
+  const views = FAST
+    ? [['short', { width: 390, height: 660 }], ['desktop', { width: 1280, height: 800 }]]
+    : [['phone', { width: 390, height: 844 }], ['short', { width: 390, height: 660 }], ['desktop', { width: 1280, height: 800 }]];
+  const langs = FAST ? ['th'] : ['th', 'en'];
+  async function runOne(vname, vp, lang) {
+    const where = vname + '-' + lang;
+    const ctx = await newQaContext(browser, vp);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
+    page.on('response', (r) => { if (r.status() === 404) console.error('404:', where, r.url()); });
+    page.on('console', (m) => { if (m.type() === 'error') report(where, 'console error: ' + m.text()); });
+    await page.goto(base, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-act=setlang]');
+    await page.click('[data-act=setlang][data-l=' + lang + ']');
+    await audit(page, where + ' title');
+    // ---- onboarding: intro comic + first-visit tutorial ----
+    await onboarding(page, where, vname);
 
-      // fresh run with onboarding already done
-      await page.evaluate(() => localStorage.removeItem('karmaClinic.save'));
-      await page.reload(); await page.waitForTimeout(400);
-      await page.click('[data-act=new]');
-      await page.waitForTimeout(800);
-      if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'intro comic shown again on the 2nd run');
-      if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'tutorial shown again on the 2nd run');
-      await audit(page, where + ' first-turn');
+    // fresh run with onboarding already done
+    await page.evaluate(() => localStorage.removeItem('karmaClinic.save'));
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('[data-act=new]');
+    await page.click('[data-act=new]');
+    await page.waitForTimeout(120);
+    if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'intro comic shown again on the 2nd run');
+    if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'tutorial shown again on the 2nd run');
+    await audit(page, where + ' first-turn');
 
-      // replay the intro from the rules sheet
-      await page.click('[data-act=help]'); await page.waitForTimeout(400);
-      await page.click('[data-act=replayintro]'); await page.waitForTimeout(400);
-      if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'replay intro did not open the comic');
-      await page.click('.comic-skip'); await page.waitForTimeout(300);
-      if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic skip did not close it');
+    // replay the intro from the rules sheet
+    await page.click('[data-act=help]'); await page.waitForTimeout(80);
+    await page.click('[data-act=replayintro]'); await page.waitForTimeout(80);
+    if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'replay intro did not open the comic');
+    await page.click('.comic-skip'); await page.waitForTimeout(80);
+    if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic skip did not close it');
 
-      // help sheet
-      await page.click('[data-act=help]');
-      await page.waitForTimeout(500);
-      await audit(page, where + ' help');
-      await page.screenshot({ path: path.join(OUT, where + '_help.png') });
-      await page.click('#overlay [data-act=help]');
+    // help sheet
+    await page.click('[data-act=help]');
+    await page.waitForTimeout(80);
+    await audit(page, where + ' help');
+    await page.screenshot({ path: path.join(OUT, where + '_help.png') });
+    await page.click('#overlay [data-act=help]');
 
-      // rapid taps: double-tap flips, reading, next
-      for (let i = 0; i < 6; i++) page.click('[data-act=flip][data-i="1"]').catch(() => {});
-      await page.waitForTimeout(400);
-      await page.click('[data-act=read][data-type=truth]').catch(() => {});
-      const nexts = [];
-      for (let i = 0; i < 6; i++) nexts.push(page.click('[data-act=next]', { timeout: 500 }).catch(() => {}));
-      await Promise.all(nexts);
-      await page.waitForTimeout(900);
-      const qi = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')).queueIndex);
-      if (qi > 1) report(where, 'rapid "next" taps skipped customers (queueIndex ' + qi + ')');
+    // rapid taps: double-tap flips, reading, next
+    for (let i = 0; i < 6; i++) page.click('[data-act=flip][data-i="1"]').catch(() => {});
+    await page.waitForTimeout(120);
+    await page.click('[data-act=read][data-type=truth]').catch(() => {});
+    const nexts = [];
+    for (let i = 0; i < 6; i++) nexts.push(page.click('[data-act=next]', { timeout: 500 }).catch(() => {}));
+    await Promise.all(nexts);
+    await page.waitForTimeout(600);
+    const qi = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')).queueIndex);
+    if (qi > 1) report(where, 'rapid "next" taps skipped customers (queueIndex ' + qi + ')');
 
-      await playThrough(page, where, { phone: 7, short: 23, desktop: 11 }[vname]);
+    await playThrough(page, where, { phone: 7, short: 23, desktop: 11 }[vname]);
 
-      // every customer at every story stage: clue tags vs. bubble, full charm drawer
-      const ids = await page.evaluate(() => fetch('data/game_data.json').then((r) => r.json()).then((d) => d.customers.map((c) => [c.id, 1 + (c.stages || []).length])));
-      for (const [id, stages] of ids) {
-        for (let st = 1; st <= stages; st++) {
-          await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.queue[s.queueIndex] = "' + id + '"; s.visit = Object.assign(s.visit || {}, { customerId: "' + id + '", stage: ' + st + ', line: null, flipped: [true,true,true], cards: ["good","good","bad"], fortune: "good", cluesFound: [], reading: null, expression: "normal", deltas: {money:0,rep:0,drama:0}, sale: null });');
-          const clues = await page.$$eval('[data-act=clue]', (bs) => bs.map((b) => b.dataset.id));
-          for (const c of clues) { await page.click('[data-act=clue][data-id=' + c + ']', { force: true }); }
-          await page.waitForTimeout(400);
-          await audit(page, where + ' ' + id + '@' + st);
-          // the pitch slip (oracle's words) + the customer's answer, for every reading
-          if (vname !== 'desktop') {
-            for (const r of ['truth', 'flatter', 'scare']) {
-              await forceState(page, 's.phase = "pitch"; s.visit.reading = "' + r + '"; s.visit.expression = "normal";');
-              await audit(page, where + ' ' + id + '@' + st + ' pitch-' + r);
-            }
+    // every customer at every story stage: clue tags vs. bubble, full charm drawer
+    const ids = await page.evaluate(() => fetch('data/game_data.json').then((r) => r.json()).then((d) => d.customers.map((c) => [c.id, 1 + (c.stages || []).length])));
+    for (const [id, stages] of ids) {
+      for (let st = 1; st <= stages; st++) {
+        await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.queue[s.queueIndex] = "' + id + '"; s.visit = Object.assign(s.visit || {}, { customerId: "' + id + '", stage: ' + st + ', line: null, flipped: [true,true,true], cards: ["good","good","bad"], fortune: "good", cluesFound: [], reading: null, expression: "normal", deltas: {money:0,rep:0,drama:0}, sale: null });');
+        const clues = await page.$$eval('[data-act=clue]', (bs) => bs.map((b) => b.dataset.id));
+        for (const c of clues) { await page.click('[data-act=clue][data-id=' + c + ']', { force: true }); }
+        await page.waitForTimeout(20);
+        await audit(page, where + ' ' + id + '@' + st);
+        // the pitch slip (oracle's words) + the customer's answer, for every reading
+        if (vname !== 'desktop' && !FAST) {
+          for (const r of ['truth', 'flatter', 'scare']) {
+            await forceState(page, 's.phase = "pitch"; s.visit.reading = "' + r + '"; s.visit.expression = "normal";');
+            await audit(page, where + ' ' + id + '@' + st + ' pitch-' + r);
           }
         }
       }
-      // full 9-charm drawer: two rows that scroll sideways, never pushing the tray off the table
+    }
+      // full 12-charm drawer (9 normal + 3 limited): two rows that scroll sideways, never pushing the tray off the table
       const full = data.items.map((i) => i.id + ':3').join(',');
       for (const lg of ['th', 'en']) {
         await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.visit.sale = null; s.stock = {' + full + '}; s.drama = 50;');
@@ -362,16 +397,218 @@ async function forceState(page, mutate) {
           if (!d) return -1;
           return new Set([...d.querySelectorAll('.charm')].map((c) => Math.round(c.offsetTop))).size;
         });
-        if (rows === -1) report(where, 'drawer-9 is not scrollable (' + lg + ')');
-        else if (rows > 2) report(where, 'drawer-9 has ' + rows + ' rows (' + lg + ')');
+        if (rows === -1) report(where, 'drawer-12 is not scrollable (' + lg + ')');
+        else if (rows > 2) report(where, 'drawer-12 has ' + rows + ' rows (' + lg + ')');
+        for (const limId of ['live_wax', 'art_toy', 'fiber_thread']) {
+          if (!(await page.$('[data-act=pick][data-id=' + limId + ']'))) report(where, 'limited charm missing from drawer: ' + limId + ' (' + lg + ')');
+        }
+        await page.$eval('[data-act=pick][data-id=fiber_thread]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+        await page.click('[data-act=pick][data-id=fiber_thread]');
+        await page.click('[data-act=price][data-m="4"]');
+        await page.waitForTimeout(400);
+        await audit(page, where + ' drawer-12-limited-' + lg);
         await page.$eval('[data-act=pick][data-id=mansion_fengshui]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
         await page.click('[data-act=pick][data-id=mansion_fengshui]');
         await page.click('[data-act=price][data-m="4"]');
-        await page.waitForTimeout(500);
-        await audit(page, where + ' drawer-9-' + lg);
-        await page.screenshot({ path: path.join(OUT, where + '_drawer9_' + lg + '.png') });
+        await page.waitForTimeout(400);
+        await audit(page, where + ' drawer-12-' + lg);
+        await page.screenshot({ path: path.join(OUT, where + '_drawer12_' + lg + '.png') });
       }
       if ((await page.evaluate(() => document.documentElement.lang)) !== lang) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
+      // v5.0 prep checks: x5 bulk button, wholesaler limited + clearance lots, limited items hidden from normal restock
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 4; s.money = 12000; s.drama = 20; s.stock = { ro_water: 1 }; s.wholesalerOffer = { type: "limited", items: [{ id: "art_toy", qty: 1 }, { id: "live_wax", qty: 1 }], cost: 1250, normalCost: 1250, dramaRisk: 0, bought: false };');
+      for (const limId of ['live_wax', 'art_toy', 'fiber_thread']) {
+        if (await page.$('.prep-row [data-act=buy][data-id=' + limId + ']')) report(where, 'limited item shown in normal restock: ' + limId);
+      }
+      await audit(page, where + ' prep-v5-limited');
+      await page.$eval('[data-act=buywholesaler]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buywholesaler]');
+      await page.waitForTimeout(300);
+      if (!(await page.$('[data-act=buywholesaler][disabled]'))) report(where, 'wholesaler button not disabled after purchase');
+      await page.$eval('[data-act=buy][data-id=ro_water][data-qty="5"]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buy][data-id=ro_water][data-qty="5"]');
+      await page.waitForTimeout(300);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if ((st.stock.ro_water || 0) !== 6) report(where, 'bulk x5 did not add 5 stock (got ' + st.stock.ro_water + ')');
+      }
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 3000; s.drama = 20; s.wholesalerOffer = { type: "clearance", items: [{ id: "ro_water", qty: 2 }, { id: "anti_ex", qty: 2 }], cost: 400, normalCost: 650, dramaRisk: 4, bought: false };');
+      await audit(page, where + ' prep-v5-clearance');
+      // v5.1 prep checks: tools locked at tier 1, buy & equip/swap at tier 2+, all buttons >= 44px
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 1; s.money = 5000; s.ownedTools = []; s.equippedTool = null;');
+      {
+        const lockedCnt = await page.$$eval('#overlay .tool-row.locked', (rs) => rs.length);
+        if (lockedCnt !== 2) report(where, 'v5.1 prep tier 1 expected 2 locked tools, got ' + lockedCnt);
+        if (await page.$('#overlay [data-act=buytool]')) report(where, 'v5.1 prep tier 1 should not show buytool button');
+      }
+      await audit(page, where + ' prep-v51-tier1');
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.ownedTools = []; s.equippedTool = null;');
+      await audit(page, where + ' prep-v51-tier2');
+      await page.$eval('[data-act=buytool][data-id=siamsee]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buytool][data-id=siamsee]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.money !== 3800 || !(st.ownedTools || []).includes('siamsee') || st.equippedTool !== 'siamsee') {
+          report(where, 'v5.1 buy siamsee failed: ' + JSON.stringify({ money: st.money, owned: st.ownedTools, eq: st.equippedTool }));
+        }
+      }
+      await page.$eval('[data-act=buytool][data-id=palmistry]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buytool][data-id=palmistry]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.money !== 2600 || !(st.ownedTools || []).includes('palmistry') || st.equippedTool !== 'palmistry') {
+          report(where, 'v5.1 buy palmistry failed: ' + JSON.stringify({ money: st.money, owned: st.ownedTools, eq: st.equippedTool }));
+        }
+      }
+      await page.$eval('[data-act=equiptool][data-id=none]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=equiptool][data-id=none]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.equippedTool !== null) report(where, 'v5.1 equip none failed: ' + st.equippedTool);
+      }
+      await audit(page, where + ' prep-v51-owned');
+      await page.screenshot({ path: path.join(OUT, where + '_prep_v51.png') });
+      // v5.1 consult checks: siamsee (shake, reshake once, no extra row, drama=98 -> bribe)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.bribeUsed = false; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [false,false,false]; s.visit.rerolled = false; s.visit.reading = null; s.visit.sale = null;');
+      {
+        const info = await page.evaluate(() => ({
+          shake: !!document.querySelector('#table .cards.siamsee-row [data-act=shake]'),
+          cardsRow: document.querySelectorAll('#table .cards').length,
+          flips: document.querySelectorAll('#table [data-act=flip]').length
+        }));
+        if (!info.shake || info.cardsRow !== 1 || info.flips !== 0) report(where, 'v5.1 siamsee pre-shake DOM wrong: ' + JSON.stringify(info));
+      }
+      await audit(page, where + ' v51-siamsee-pre');
+      await page.click('[data-act=shake]');
+      await page.waitForTimeout(120);
+      {
+        const info = await page.evaluate(() => {
+          const sticks = document.querySelectorAll('#table .stick-res').length;
+          const reshake = document.querySelector('#table [data-act=reshake]');
+          const tbl = document.getElementById('table').getBoundingClientRect();
+          const row = document.querySelector('#table .siamsee-row') && document.querySelector('#table .siamsee-row').getBoundingClientRect();
+          const rds = document.querySelector('#table .readings') && document.querySelector('#table .readings').getBoundingClientRect();
+          const overlap = row && rds && (row.bottom > rds.top + 2);
+          const off = rds && (rds.bottom > tbl.bottom + 1);
+          return { sticks, hasReshake: !!reshake, disabled: !!(reshake && reshake.disabled), overlap, off };
+        });
+        if (info.sticks !== 3 || !info.hasReshake || info.disabled || info.overlap || info.off) {
+          report(where, 'v5.1 siamsee post-shake wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v51-siamsee-post');
+      await page.screenshot({ path: path.join(OUT, where + '_siamsee.png') });
+      await page.click('[data-act=reshake]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        const dis = !!(await page.$('[data-act=reshake][disabled]'));
+        if (st.drama !== 22 || !st.visit.rerolled || !dis) {
+          report(where, 'v5.1 siamsee reshake wrong: ' + JSON.stringify({ drama: st.drama, rerolled: st.visit.rerolled, dis }));
+        }
+      }
+      await audit(page, where + ' v51-siamsee-reshaked');
+      // drama = 98 reshake -> enters bribe phase
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 98; s.bribeUsed = false; s.money = 3000; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.rerolled = false; s.visit.reading = null; s.visit.sale = null;');
+      await page.click('[data-act=reshake]');
+      await page.waitForTimeout(150);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.phase !== 'bribe' || st.bribeReturn !== 'consult') {
+          report(where, 'v5.1 siamsee drama=98 did not enter bribe: ' + JSON.stringify({ phase: st.phase, bribeReturn: st.bribeReturn, drama: st.drama }));
+        }
+      }
+      await audit(page, where + ' v51-siamsee-bribe');
+      // v5.1 consult checks: palmistry (free clue, >= 44px, no overlap with tagchip/clue/bubble, th & en)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmUsed = false; s.visit.cluesFound = []; s.visit.reading = null; s.visit.sale = null;');
+      {
+        const info = await page.evaluate(() => ({
+          cards: document.querySelectorAll('#table [data-act=flip]').length,
+          palm: !!document.querySelector('[data-act=palmclue]:not([disabled])')
+        }));
+        if (info.cards !== 3 || !info.palm) report(where, 'v5.1 palmistry pre-tap wrong: ' + JSON.stringify(info));
+      }
+      await audit(page, where + ' v51-palmistry-pre');
+      await page.click('[data-act=palmclue]');
+      await page.waitForTimeout(120);
+      {
+        const res = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const btn = document.querySelector('[data-act=palmclue]');
+          const br = btn && btn.getBoundingClientRect();
+          const bub = document.querySelector('#bubble .inner') && document.querySelector('#bubble .inner').getBoundingClientRect();
+          const outBub = br && bub && (br.left < bub.left - 1 || br.right > bub.right + 1 || br.bottom > bub.bottom + 1);
+          let clash = '';
+          if (br) {
+            document.querySelectorAll('.tagchip, .clue').forEach((el) => {
+              const r = el.getBoundingClientRect();
+              const ox = Math.min(r.right, br.right) - Math.max(r.left, br.left);
+              const oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
+              if (ox > 4 && oy > 4) clash = 'palmclue overlaps ' + el.className;
+            });
+          }
+          return {
+            clues: st.visit.cluesFound.length,
+            palmUsed: st.visit.palmUsed,
+            drama: st.drama,
+            chips: document.querySelectorAll('.tagchip').length,
+            disabled: !!(btn && btn.disabled),
+            outBub,
+            clash
+          };
+        });
+        if (res.clues !== 1 || !res.palmUsed || res.drama !== 20 || res.chips !== 1 || !res.disabled || res.outBub || res.clash) {
+          report(where, 'v5.1 palmistry post-tap wrong: ' + JSON.stringify(res));
+        }
+      }
+      await audit(page, where + ' v51-palmistry-post');
+      await page.screenshot({ path: path.join(OUT, where + '_palmistry.png') });
+      // switch language mid-palmistry and back
+      await page.click('[data-act=lang]'); await page.waitForTimeout(120);
+      await audit(page, where + ' v51-palmistry-lang');
+      await page.click('[data-act=lang]'); await page.waitForTimeout(120);
+      // old v4.3/v5.0 save without ownedTools/equippedTool/rerolled/palmUsed loads cleanly
+      await forceState(page, 's.phase = "consult"; s.ending = null; delete s.ownedTools; delete s.equippedTool; delete s.visit.rerolled; delete s.visit.palmUsed; s.visit.flipped = [false,false,false];');
+      if ((await page.$$eval('#table [data-act=flip]', (bs) => bs.length)) !== 3) report(where, 'v5.1 old save did not fall back to 3 cards');
+      await audit(page, where + ' v51-oldsave');
+      // v5.1 dayEnd news keys check
+      await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.day = 5; s.lastRent = 350; s.lastRentDiscount = 0; s.dayStartStats = { money: 2000, rep: 50, drama: 20 }; s.money = 3200; s.rep = 55; s.drama = 22; s.dayLog = []; s.news = [{ key: "toolSiamsee", generic: true }, { key: "toolSiamseeReshake", generic: true }, { key: "toolPalmistry", generic: true }, { key: "toolPalmistryShock", generic: true }];');
+      await audit(page, where + ' v51-news');
+      // v5.0 day-end checks: 5-post feed + daily summary, close button reachable on 390x660
+      await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.day = 5; s.lastRent = 350; s.lastRentDiscount = 0; s.dayStartStats = { money: 2000, rep: 50, drama: 20 }; s.money = 3650; s.rep = 58; s.drama = 25; s.dayLog = [{ customerId: "pa_somsri", stage: 2, reading: "truth", outcome: "truth", deltas: { money: 200, rep: 3, drama: -3 } }]; s.news = [{ key: "dayBigMoney", generic: true, satire: true }, { key: "wholesalerLot", generic: true }, { key: "truth", customerId: "pa_somsri", stage: 2 }, { key: "scam", customerId: "nong_beam", stage: 3 }, { key: "flatter", customerId: "pee_tor", stage: 2 }];');
+      {
+        const postCount = await page.$$eval('#overlay .posts-list .post', (ps) => ps.length);
+        if (postCount !== 5) report(where, 'dayEnd 5-post feed rendered ' + postCount + ' posts');
+        if (!(await page.$('#overlay .day-summary'))) report(where, 'dayEnd summary missing');
+      }
+      await audit(page, where + ' dayend-5posts');
+      await page.$eval('#overlay [data-act=dayok]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('#overlay [data-act=dayok]');
+      await page.waitForTimeout(300);
+      // v5.0 event-tag tap check: all 9 events on short phone, 3 new events on other views
+      const evIds = vname === 'short' ? data.events.map((e) => e.id) : ['payday_rush', 'full_moon_love', 'temple_fair'];
+      for (const evId of evIds) {
+        await forceState(page, 's.phase = "consult"; s.ending = null; s.day = 3; s.event = "' + evId + '";');
+        await page.click('#event-tag');
+        await page.waitForTimeout(250);
+        const modalOk = await page.evaluate(() => {
+          const m = document.querySelector('#event-modal:not([hidden]) .event-modal-box');
+          if (!m) return 'missing';
+          const st = document.getElementById('app').getBoundingClientRect();
+          const r = m.getBoundingClientRect();
+          if (r.left < st.left - 1 || r.right > st.right + 1 || r.top < st.top - 1 || r.bottom > st.bottom + 1) return 'outside stage';
+          if (!m.querySelector('.ev-gain')) return 'no ev-gain';
+          return '';
+        });
+        if (modalOk) report(where, 'event modal ' + evId + ': ' + modalOk);
+        await audit(page, where + ' event-' + evId);
+        await page.click('[data-act=closeevent]');
+        await page.waitForTimeout(200);
+        if (!(await page.$('#event-modal[hidden]'))) report(where, 'event modal did not close for ' + evId);
+      }
       // prep boosts: buy charity + lookout, both turn into a disabled "done" button
       for (const lg of ['th', 'en']) {
         await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.prepUsed = {};');
@@ -426,7 +663,7 @@ async function forceState(page, mutate) {
       for (const [ending, extra] of [['richScammer', ''], ['exposed', ' s.exposeCause = "sale"; s.bribeUsed = true;']]) {
         await forceState(page, 's.phase = "ended"; s.ending = "' + ending + '"; s.day = 10;' + extra);
         if (!(await page.$('#overlay .epithet'))) report(where, ending + ': no epithet on the ending');
-        if (!(await page.$('#overlay a.promo-link'))) report(where, ending + ': no cross-promo link');
+        if (!(await page.$('#overlay .studio-news'))) report(where, ending + ': no studio news box');
         await page.click('[data-act=savecard]');
         await page.waitForSelector('#card-modal:not([hidden]) img.card-preview', { timeout: 5000 }).catch(() => report(where, ending + ': card modal did not open'));
         await page.waitForTimeout(400);
@@ -510,7 +747,7 @@ async function forceState(page, mutate) {
       await page.screenshot({ path: path.join(OUT, where + '_exposed_cause.png') });
       // 4) language switch mid-comic and mid-tutorial
       await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasSeenIntro = false; m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
-      await page.reload(); await page.waitForTimeout(400);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
       await page.click('[data-act=new]'); await page.waitForTimeout(600);
       await page.click('#comic .comic-grid'); await page.waitForTimeout(250);
       // the comic covers the HUD; fire the switch directly to prove a mid-comic language change is safe
@@ -519,7 +756,7 @@ async function forceState(page, mutate) {
       if (await page.$('#puppet-wrap .puppet')) report(where, 'customer drawn behind the intro comic');
       await auditComic(page, where + ' lang-comic');
       // refresh mid-comic → continue shows the comic again
-      await page.reload(); await page.waitForTimeout(400);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
       await page.click('[data-act=continue]'); await page.waitForTimeout(600);
       if (await page.$eval('#comic', (c) => c.hidden)) report(where, 'refresh mid-comic skipped the intro');
       await page.click('.comic-skip'); await page.waitForTimeout(900);
@@ -530,33 +767,37 @@ async function forceState(page, mutate) {
       await page.click('[data-act=lang]'); await page.waitForTimeout(300);
       await page.click('[data-act=skiptut]').catch(() => {});
       await ctx.close();
-    }
+      process.stderr.write('[qa] done ' + where + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)\n');
   }
+  const jobs = [];
+  for (const [vname, vp] of views) for (const lang of langs) jobs.push([vname, vp, lang]);
+  await Promise.all(jobs.map(([vname, vp, lang]) => runOne(vname, vp, lang)));
   // 6) narrow phone spot check: endless day 14, big money, full incense
-  for (const lang of ['th', 'en']) {
+  await Promise.all(langs.map(async (lang) => {
     const where = 'narrow-' + lang;
-    const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+    const ctx = await newQaContext(browser, { width: 360, height: 640 });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
-    await page.goto(base);
+    await page.goto(base, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-act=new]');
     await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: '0.0' })), lang);
-    await page.reload(); await page.waitForTimeout(500);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('#overlay [data-act=whatsnewok]', { timeout: 3000 }).catch(() => {});
     // returning player on an older version: "what's new" first, once
     if (!(await page.$('#overlay [data-act=whatsnewok]'))) report(where, "what's new sheet not shown to a returning player");
     await audit(page, where + ' whatsnew');
     await page.screenshot({ path: path.join(OUT, where + '_whatsnew.png') });
-    await page.click('[data-act=whatsnewok]'); await page.waitForTimeout(300);
-    await page.reload(); await page.waitForTimeout(500);
+    await page.click('[data-act=whatsnewok]'); await page.waitForTimeout(80);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
     if (await page.$('#overlay [data-act=whatsnewok]')) report(where, "what's new shown twice");
     // a newer build goes live: the reload strip appears
     await page.route('**/version.json*', (rt) => rt.fulfill({ contentType: 'application/json', body: '{"version":"99.0"}' }));
-    await page.reload(); await page.waitForTimeout(400);
-    await page.waitForTimeout(3500);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#update:not([hidden]) [data-act=reload]', { timeout: 5000 }).catch(() => {});
     if (!(await page.$('#update:not([hidden]) [data-act=reload]'))) report(where, 'update strip not shown for a newer version');
     await audit(page, where + ' update-strip');
     await page.screenshot({ path: path.join(OUT, where + '_update.png') });
     await page.unroute('**/version.json*');
-    await page.click('[data-act=new]'); await page.waitForTimeout(600);
+    await page.click('[data-act=new]'); await page.waitForTimeout(120);
     for (const ph of ['prep', 'consult']) {
       await forceState(page, 's.phase = "' + ph + '"; s.ending = null; s.tier = 4; s.endless = true; s.day = 14; s.money = 123456; s.drama = 100; s.bribeUsed = true;');
       const out = await page.evaluate(() => {
@@ -569,11 +810,18 @@ async function forceState(page, mutate) {
       await audit(page, where + ' ' + ph);
       await page.screenshot({ path: path.join(OUT, where + '_' + ph + '.png') });
     }
+    // v5.1 narrow phone spot check: siamsee + palmistry on 360x640
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.rerolled = false;');
+    await audit(page, where + ' v51-siamsee');
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmUsed = false; s.visit.cluesFound = [];');
+    await audit(page, where + ' v51-palmistry');
     await ctx.close();
-  }
+    process.stderr.write('[qa] done ' + where + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)\n');
+  }));
   await browser.close();
   srv.close();
   console.log('Screenshots: ' + OUT);
+  console.log('Elapsed: ' + ((Date.now() - t0) / 1000).toFixed(1) + 's' + (FAST ? ' (--fast)' : ''));
   if (problems.length) {
     console.log('\nQA problems (' + problems.length + '):\n  - ' + problems.join('\n  - '));
     process.exit(1);

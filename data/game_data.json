@@ -33,7 +33,7 @@
     "regularWeight": 2,
     "storyTieEdge": 0.7,
     "highDrama": 50,
-    "feedSize": 3,
+    "feedSize": 5,
     "bigDayRent": 6,
     "shareUrl": "https://bothklon.github.io/Paper-Oracle/",
     "tutorialCustomers": [
@@ -41,9 +41,8 @@
       "nong_beam",
       "lung_chai"
     ],
-    "gameVersion": "4.3",
+    "gameVersion": "5.1",
     "eventChance": 0.65,
-    "crossPromoUrl": "https://both-12.itch.io/gate-corp",
     "donateQr": "data:image/png;base64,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"
   },
   "rules": {
@@ -294,6 +293,54 @@
         "money",
         "luck"
       ]
+    },
+    {
+      "id": "live_wax",
+      "name": {
+        "th": "สีผึ้งเรียกยอดไลฟ์",
+        "en": "Viral Stream Wax"
+      },
+      "cost": 350,
+      "basePrice": 2900,
+      "dramaRisk": 5,
+      "minTier": 1,
+      "limited": true,
+      "bestCategories": [
+        "money",
+        "work"
+      ]
+    },
+    {
+      "id": "art_toy",
+      "name": {
+        "th": "อาร์ตทอยปลุกเสก",
+        "en": "Blessed Art Toy"
+      },
+      "cost": 900,
+      "basePrice": 8900,
+      "dramaRisk": 12,
+      "minTier": 2,
+      "limited": true,
+      "bestCategories": [
+        "fame",
+        "love"
+      ]
+    },
+    {
+      "id": "fiber_thread",
+      "name": {
+        "th": "สายสิญจน์ไฟเบอร์ออปติก",
+        "en": "Fiber-Optic Sacred Thread"
+      },
+      "cost": 1800,
+      "basePrice": 15900,
+      "dramaRisk": 16,
+      "minTier": 3,
+      "limited": true,
+      "bestCategories": [
+        "luck",
+        "health"
+      ]
     }
   ],
   "boosts": [
@@ -472,7 +519,180 @@
           "th": "ว้ายตายแล้ว! งวดที่แล้วก็เฉียดไปแต้มเดียว ต้องแก้ด่วนเลยอาจารย์!",
           "en": "Oh my god! I missed by ONE digit last time! Fix it now, master!"
         }
-      }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "งวดใหม่มาแล้วอาจารย์ เมื่อคืนป้าฝันเห็นปลาไหลยักษ์!",
+            "en": "New draw coming! I dreamed of a giant eel last night!"
+          },
+          "avatar": {
+            "outfitColor": "#6E4F73",
+            "accent": "#F2D16B",
+            "bagColor": "#8B2626",
+            "acc": [
+              "glasses",
+              "bag",
+              "bracelet"
+            ],
+            "prop": "incense_powder"
+          },
+          "lines": {
+            "scam": {
+              "th": "ของขลังเฮงจริง ถูกสองตัว! งวดนี้ป้าขอสามตัวตรง",
+              "en": "Your charm hit two digits! Now I want all three."
+            },
+            "fail": {
+              "th": "คราวก่อนแพงจนหนี แต่แผงหวยข้างบ้านให้มาลองอีกที",
+              "en": "Too pricey last time, but the lottery stall sent me back."
+            },
+            "truth": {
+              "th": "คราวก่อนงดซื้อตามที่บอก เหลือเงินซื้อกับข้าวทั้งสัปดาห์",
+              "en": "Skipped the draw like you said. Extra grocery cash all week."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกรับทรัพย์ ป้าเหมาไปสิบใบ... เรียบวุธ!",
+              "en": "You said big money! Bought ten tickets... won nothing!"
+            },
+            "released": {
+              "th": "คราวก่อนขู่ซะป้าจุดธูปขอขมาทั้งคืน ท่านหายงอนยัง?",
+              "en": "You scared me into burning incense all night. All clear?"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ป้าสมศรีหันไปเปิดบัญชีฝากประจำ แผงหวยปากซอยน้ำตาซึม",
+              "en": "Somsri opened a savings account. The street lottery vendor wept."
+            },
+            "flatter": {
+              "th": "ป้าสมศรีตั้งกลุ่มไลน์แจกเลขเด็ด อ้างเครดิตอาจารย์เต็มๆ",
+              "en": "Somsri started a lucky-number chat, crediting the oracle."
+            },
+            "scam": {
+              "th": "ป้าสมศรีถูกเลขหน้าสามตัว! หิ้วขนมมาตั้งโรงทานหน้าตำหนัก",
+              "en": "Somsri hit three digits! Brought snacks for the whole shrine queue."
+            },
+            "fail": {
+              "th": "ป้าสมศรีบ่นในตลาด 'ซื้อหวยยังลุ้นกว่าซื้อของตำหนักนี้'",
+              "en": "Somsri grumbled at the market: 'Lottery tickets have better odds.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ฝันเห็นปลาไหลแปลว่าป้าหิวแกงป่าครับ ไม่ใช่เลขแปดแปด",
+              "en": "Dreaming of eels means you want spicy curry, not number 88."
+            },
+            "flatter": {
+              "th": "ฝันแม่นระดับเซียนเลยครับป้า งวดนี้ดวงจับเงินก้อนมาแรงมาก",
+              "en": "Pro-level dream, auntie! Big cash energy is heading your way."
+            },
+            "scare": {
+              "th": "เลขเด็ดงวดนี้มีเจ้ากรรมบังตาอยู่! ไม่บูชาของเปิดดวงเดี๋ยวเฉียดอีกแต้มเดียว",
+              "en": "Karma is blocking your lucky digits! Unblock it or miss by one again."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เอ๊ะ ไอ้หมอนี่รู้ทัน! เมื่อเย็นป้าก็เพิ่งเปิดดูคลิปแกงป่าจริงๆ แหละ",
+              "en": "Hey, sharp! I really did watch a curry recipe video last night."
+            },
+            "flatter": {
+              "th": "สาธุ! ป้าจดเลขไว้ในสมุดแล้ว เดี๋ยวแวะแผงหน้าปากซอยเลย",
+              "en": "Blessed! Numbers written down. Heading straight to the stall!"
+            },
+            "scare": {
+              "th": "ไม่เอาเฉียดแล้วอาจารย์! เฉียดมาเจ็ดงวดใจจะวาย จัดของเปิดดวงมา!",
+              "en": "No more near-misses! Seven times in a row! Give me the opener!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "งวดใหญ่สิ้นปีแล้ว ป้าพกสูตรมาเอง รอบนี้ชี้ชะตาเลย!",
+            "en": "Year-end jackpot! Brought my formula. Call my fate!"
+          },
+          "avatar": {
+            "outfitColor": "#A63A3A",
+            "accent": "#F2D16B",
+            "bagColor": "#C99A3B",
+            "acc": [
+              "glasses",
+              "goldchain",
+              "rings",
+              "bag"
+            ],
+            "prop": "lottery_fan"
+          },
+          "lines": {
+            "scam": {
+              "th": "เสื้อแดงสร้อยทองพร้อมรับโชคแล้ว อาจารย์ปิดจ็อบที!",
+              "en": "Red blouse and gold chain ready! Seal my jackpot!"
+            },
+            "fail": {
+              "th": "งวดนี้ป้าพกงบมาแล้วนะ แต่อย่าฟันแรงเหมือนคราวก่อนล่ะ",
+              "en": "Brought a budget this time, just go easy on the price."
+            },
+            "truth": {
+              "th": "ฟังอาจารย์จนเก็บเงินได้ก้อนนึง แวะมาขอพรปีใหม่เฉยๆ",
+              "en": "Saved a nest egg thanks to you. Just here for a blessing."
+            },
+            "flatter": {
+              "th": "งวดก่อนเชียร์จนป้าเหมาแผง งวดนี้ขอเลขเน้นๆ นะคะ",
+              "en": "You hyped me into a whole rack last time. Real deal now."
+            },
+            "released": {
+              "th": "คราวก่อนใจแป้วไม่กล้าซื้อ เลขที่เก็งดันออกเฉยเลย!",
+              "en": "Too spooked to buy last time, and my numbers won!"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ป้าสมศรีเลิกซื้อหวย หันมาขายข้าวเหนียวหมูปิ้งหน้าตำหนัก รวยกว่าเดิม",
+              "en": "Somsri quit the lottery to sell grilled pork outside. Richer than ever."
+            },
+            "flatter": {
+              "th": "ป้าสมศรีเปิดสำนักใบ้หวยคู่แข่ง ข้างๆ โต๊ะอาจารย์เลย",
+              "en": "Somsri opened a rival lucky-number booth right next door."
+            },
+            "scam": {
+              "th": "ป้าสมศรีถูกรางวัลที่สอง! ตะโกนชื่อตำหนักออกทีวีสามรอบติด",
+              "en": "Somsri won second prize! Shouted the shrine's name on live TV."
+            },
+            "fail": {
+              "th": "ป้าสมศรีหิ้วเครื่องคิดเลขกลับบ้าน โพสต์ว่า 'พึ่งคณิตศาสตร์ดีกว่า'",
+              "en": "Somsri took her calculator home: 'Math beats magic.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "สูตรป้ากดยังไงก็แพ้ความน่าจะเป็นครับ เอาเงินไปต่อยอดขายของดีกว่า",
+              "en": "No calculator beats the odds, auntie. Put that cash into a real stall."
+            },
+            "flatter": {
+              "th": "ออร่าเศรษฐีนีจับเต็มหน้าแล้วครับป้า งวดนี้เตรียมนับแบงก์พันได้เลย",
+              "en": "Millionaire aura all over you! Get ready to count big bills."
+            },
+            "scare": {
+              "th": "ดวงใหญ่กำลังจะชนกับเคราะห์ส่งท้ายปี! ต้องมีของล็อกโชคไม่งั้นลาภหลุดมือ",
+              "en": "Big luck is colliding with year-end bad karma! Lock it in or lose it!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ เออจริงของอาจารย์ ป้าเก็บตังค์ซื้อเตาหมูปิ้งดีกว่า ขอบใจนะลูก",
+              "en": "Haha, fair point! I'll buy a pork grill instead. Thanks, kid."
+            },
+            "flatter": {
+              "th": "สาธุ! ถ้าถูกจริงป้าเหมารถแห่มารำหน้าตำหนักให้เลยคอยดู!",
+              "en": "Blessed! If I win, I'm hiring a parade truck for your shrine!"
+            },
+            "scare": {
+              "th": "อย่าให้ลาภหลุดนะอาจารย์! งวดนี้ป้าทุ่มสุดตัวแล้ว เอาของล็อกโชคมา!",
+              "en": "Don't let it slip! I went all-in this draw—give me the luck lock!"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "nong_beam",
@@ -567,7 +787,178 @@
           "th": "เห้ยจริงดิ! มิน่าล่ะ ไลน์เด้งตอนเที่ยงคืนทุกวันเลยอาจารย์!",
           "en": "No way! That's why my chat pings at midnight every night!"
         }
-      }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "เดือนหน้าประเมินงานค่ะ บอสจะขึ้นเงินเดือนหรือเพิ่มงาน?",
+            "en": "Review next month. Raise, or just more work?"
+          },
+          "avatar": {
+            "outfit": "cardigan",
+            "outfitColor": "#5D7A86",
+            "accent": "#3A3632",
+            "acc": [
+              "lanyard",
+              "glasses",
+              "bracelet"
+            ],
+            "prop": "yantra_laptop"
+          },
+          "lines": {
+            "scam": {
+              "th": "ยันต์ขลังมาก บอสเลิกทักดึกจริง! รอบนี้ขอเสริมโบนัสค่ะ",
+              "en": "Yantra worked! No midnight pings! Now boost my bonus!"
+            },
+            "fail": {
+              "th": "คราวก่อนงบน้อยไม่ได้ซื้อ เดือนนี้เพิ่งได้ค่าโอทีค่ะ",
+              "en": "Short on cash last time, but my overtime just landed."
+            },
+            "truth": {
+              "th": "ไปหาหมอกายภาพแล้วหายปวดไหล่ แต่ยังปวดหัวกับบอสอยู่",
+              "en": "Physio fixed my shoulders, boss headache remains."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกโบนัสจุกๆ หนูรับเพิ่มสามงาน จะตุยแล้วค่ะ",
+              "en": "You promised a fat bonus, so I took three jobs. Send help."
+            },
+            "released": {
+              "th": "คราวก่อนขู่เรื่องผีบอสเก่า หนูไม่กล้าอยู่ดึกคนเดียวเลย",
+              "en": "Your old-boss ghost kept me from staying late alone."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "น้องบีมยื่นสไลด์สรุปผลงานตรงๆ บอสยอมอนุมัติขึ้นเงินเดือน 8%",
+              "en": "Beam showed a crisp impact deck. Boss approved an 8% raise."
+            },
+            "flatter": {
+              "th": "น้องบีมได้รางวัล 'พนักงานดีเด่น' เป็นแก้วน้ำสกรีนโลโก้บริษัท",
+              "en": "Beam won 'Employee of the Month'—prize was a branded mug."
+            },
+            "scam": {
+              "th": "น้องบีมวางของขลังข้างแก้วกาแฟ บอสเดินผ่านแล้วใจอ่อนเซ็นโบนัสเฉย",
+              "en": "Beam put the charm by her coffee. Boss signed the bonus on the spot."
+            },
+            "fail": {
+              "th": "น้องบีมบ่นในกรุ๊ปออฟฟิศ 'ราคาของขลังโหดกว่าเคพีไอบริษัทอีก'",
+              "en": "Beam in office chat: 'Shrine prices are harsher than our KPIs.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "บอสจำไม่ได้หรอกว่าคุณทำอะไรบ้าง ทำสรุปผลงานเป็นข้อๆ ไปยื่นเลยครับ",
+              "en": "Your boss forgot half your work. Bring a bullet list to the review."
+            },
+            "flatter": {
+              "th": "ดวงดาวเด่นสุดในแผนกครับ ปีนี้เตรียมรับตำแหน่งกับโบนัสก้อนโตได้เลย",
+              "en": "Brightest star in the department! Promotion and big bonus incoming."
+            },
+            "scare": {
+              "th": "มีเพื่อนร่วมงานแอบแทงข้างหลังในห้องประชุม! ไม่รีบกันไว้โดนปาดโบนัสแน่",
+              "en": "A coworker is backstabbing you in meetings! Ward it off or lose your bonus."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "จริงด้วย! หนูทำเงียบๆ มาทั้งปี เดี๋ยวคืนนี้ปั่นสรุปผลงานเลยค่ะ",
+              "en": "So true! I worked quietly all year. Writing my brag doc tonight."
+            },
+            "flatter": {
+              "th": "สาธุค่ะอาจารย์! หนูเล็งกระเป๋าใบใหม่รอเงินโบนัสไว้แล้ว",
+              "en": "Blessed! I've already got a new bag sitting in my cart."
+            },
+            "scare": {
+              "th": "ว้าย! หนูว่าแล้ว อีโต๊ะข้างๆ ชอบแอบดูจอหนูบ่อยๆ อาจารย์ช่วยที!",
+              "en": "Knew it! The desk next to mine keeps peeking at my screen! Help!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "หนูได้งานที่ใหม่แล้วค่ะ! ยื่นใบลาออกวันนี้เลยดีไหม?",
+            "en": "Got a new job offer! Should I resign today?"
+          },
+          "avatar": {
+            "outfit": "blazer",
+            "outfitColor": "#4A6B5D",
+            "accent": "#C99A3B",
+            "acc": [
+              "watch",
+              "bracelet"
+            ],
+            "prop": "office_kit"
+          },
+          "lines": {
+            "scam": {
+              "th": "พกของขลังไปสัมภาษณ์ ผ่านฉลุยสามรอบ! ขอปิดจ็อบทีค่ะ",
+              "en": "Brought your charm—aced all three interviews! One last boost!"
+            },
+            "fail": {
+              "th": "รอบก่อนไม่ได้อุดหนุน แต่วันนี้มาดูฤกษ์ยื่นซองขาวค่ะ",
+              "en": "Skipped buying last time, still here for a quit date."
+            },
+            "truth": {
+              "th": "อาจารย์เตือนสติจนกล้าอัปโปรไฟล์ ขอคำตรงๆ อีกทีค่ะ",
+              "en": "Your straight talk got me updating my CV. Be blunt again."
+            },
+            "flatter": {
+              "th": "รอบก่อนได้แค่แก้วโลโก้ หนูเลยหางานใหม่เองเลยค่ะ!",
+              "en": "Only got a company mug, so I found a new job myself!"
+            },
+            "released": {
+              "th": "คราวก่อนหลอนไม่กล้าอยู่ดึก เลยมีเวลาไปสัมภาษณ์ที่ใหม่",
+              "en": "Too spooked to work late, which gave me interview time!"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "น้องบีมยื่นใบลาออกอย่างสง่างาม อัปเงินเดือนเพิ่ม 30% ชาวออฟฟิศแห่ยินดี",
+              "en": "Beam resigned with grace for a 30% raise. Office Twitter cheered."
+            },
+            "flatter": {
+              "th": "น้องบีมลาออกปุ๊บ ที่เก่าเสนอขึ้นเงินเดือนให้ แต่หนูไม่กลับแล้วจ้า",
+              "en": "Old boss counter-offered the second Beam quit. Too late!"
+            },
+            "scam": {
+              "th": "น้องบีมเปิดกรุของขลังสมัครงาน ชาวออฟฟิศตามมาจองคิวตำหนักยาวเหยียด",
+              "en": "Beam shared her job-hunt charm haul. Office workers flooded the shrine."
+            },
+            "fail": {
+              "th": "น้องบีมปิดโน้ตบุ๊กเดินออก 'เก็บเงินไว้กินชาบูฉลองงานใหม่ดีกว่า'",
+              "en": "Beam closed her laptop: 'Saving that cash for a celebratory hotpot.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เช็กสัญญาที่ใหม่ให้ชัวร์ก่อนเซ็น แล้วค่อยยื่นซองขาวครับ ดวงนี้ไปรุ่งแน่นอน",
+              "en": "Read the new contract closely, sign it, then resign. You're set to soar."
+            },
+            "flatter": {
+              "th": "ฤกษ์มหาเศรษฐีครับ ยื่นวันนี้เลย เดี๋ยวที่ใหม่ต้อนรับแบบพรมแดง",
+              "en": "Millionaire timing! Resign today—the new place will roll out the red carpet."
+            },
+            "scare": {
+              "th": "ระวังบอสเก่าดึงเรื่องยื้อเวลาจนที่ใหม่หลุดมือ! ต้องบูชาของตัดกรรมที่ทำงานเก่า",
+              "en": "Old boss might stall your exit until the new offer expires! Cut that tie now."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ขอบคุณมากค่ะอาจารย์! หนูอ่านสัญญาครบทุกบรรทัดแล้ว พร้อมโบยบิน!",
+              "en": "Thanks, master! Read every line of the contract—ready to fly!"
+            },
+            "flatter": {
+              "th": "เลิศมากค่ะ! เดี๋ยวหนูกดส่งอีเมลลาออกหน้าตำหนักเลยนะ!",
+              "en": "Iconic! I'm hitting send on my resignation right outside!"
+            },
+            "scare": {
+              "th": "ไม่ยอมนะ! กว่าจะได้ออฟเฟอร์นี้มา จัดของตัดกรรมที่เก่าด่วนเลยค่ะ!",
+              "en": "No way! I fought hard for this offer—cut my old-job karma now!"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "pee_tor",
@@ -662,7 +1053,178 @@
           "th": "ไม่เอานะอาจารย์! รอบก่อนก็หมดไปครึ่งแสน มีของกันมั้ยครับ!",
           "en": "No, master! Last time cost me fifty grand! Got anything to ward it off?"
         }
-      }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "แฟนเก่าทักจากแอคหลุมอีกแล้ว แถมมีคนใหม่มาจีบด้วย!",
+            "en": "Ex texted from a burner—and someone new is flirting!"
+          },
+          "avatar": {
+            "outfit": "polo",
+            "outfitColor": "#3A4E68",
+            "accent": "#C99A3B",
+            "acc": [
+              "amulets",
+              "bracelet"
+            ],
+            "prop": "chat_phone"
+          },
+          "lines": {
+            "scam": {
+              "th": "ตะกรุดโคตรดี แฟนเก่าทักผิดคน! แต่ตอนนี้มาแอคหลุมแล้ว",
+              "en": "Amulet worked—ex texted wrong guy! Now on a burner."
+            },
+            "fail": {
+              "th": "คราวก่อนไม่ได้ซื้อ เลยใจอ่อนโอนไปอีกสองพัน... พลาดครับ",
+              "en": "Skipped your charm and caved for two grand... huge mistake."
+            },
+            "truth": {
+              "th": "บล็อกตามที่บอก สบายใจขึ้นเยอะ แต่นี่โผล่แอคหลุมมาอีก",
+              "en": "Blocked them like you said. Now a burner popped up."
+            },
+            "flatter": {
+              "th": "อาจารย์บอกถ่านไฟยังคุ ผมเลยโอนไป... หายเข้ากลีบเมฆเลย",
+              "en": "You said embers glowed, so I wired cash... got ghosted."
+            },
+            "released": {
+              "th": "คราวก่อนขู่จนผมปิดเน็ตหนีสามวัน เปิดมาข้อความเพียบ",
+              "en": "Your warning sent me offline 3 days. Fifty new texts."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่ต่อกดบล็อกแอคหลุมแล้วชวนคนใหม่ไปกินข้าว เพื่อนร่วมรุ่นปรบมือรัว",
+              "en": "Tor blocked the burner and took his new crush to dinner. Friends cheered."
+            },
+            "flatter": {
+              "th": "พี่ต่อลังเลสองทาง สุดท้ายคนใหม่เท ส่วนแฟนเก่ายังทวงเงินเพิ่ม",
+              "en": "Tor hesitated; the new crush bailed while the ex asked for more."
+            },
+            "scam": {
+              "th": "พี่ต่อพกของขลังไปเดตแรก คนใหม่ประทับใจ แฟนเก่าบล็อกตัวเองหนีเฉย",
+              "en": "Tor brought the charm on his first date. Smash hit—the ex vanished!"
+            },
+            "fail": {
+              "th": "พี่ต่อถอนหายใจ 'เก็บตังค์ไว้เลี้ยงข้าวคนใหม่ดีกว่าครับอาจารย์'",
+              "en": "Tor sighed: 'I'd rather spend that cash on dinner with my new crush.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "แอคหลุมก็ยังจะยืมตังค์เหมือนเดิมครับ กดบล็อกแล้วไปโฟกัสคนใหม่เถอะ",
+              "en": "Burner account, same loan request. Block it and focus on the new spark."
+            },
+            "flatter": {
+              "th": "เสน่ห์คุณมันแรงครับพี่ สับรางไหวอยู่แล้ว ทั้งเก่าทั้งใหม่หลงหัวปักหัวปำ",
+              "en": "Your charm is magnetic! Old flame and new crush are both hooked."
+            },
+            "scare": {
+              "th": "แฟนเก่ากำลังทำของดึงคุณกลับไปเป็นตู้เอทีเอ็ม! ต้องบูชาของตัดขาดเด็ดขาด",
+              "en": "Your ex is hexing you back into their ATM! Sever the bond for good."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "เออจริงครับ! แอคหลุมเพิ่งพิมพ์มาว่า 'จำเราได้มั้ย ช่วงนี้ช็อต' บล็อกแม่มเลย!",
+              "en": "Dead on! The burner literally just typed 'short on cash.' Blocked!"
+            },
+            "flatter": {
+              "th": "ฮ่าๆ เอาเรื่องนะอาจารย์ งั้นผมตอบแชตคนใหม่ก่อนเลยละกัน",
+              "en": "Haha, nice! Alright, I'll text the new crush first."
+            },
+            "scare": {
+              "th": "ไม่เอาตู้เอทีเอ็มแล้วครับ! จัดของตัดขาดแรงสุดมาเลยอาจารย์!",
+              "en": "No more human ATM! Hit me with your strongest bond-breaker!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "วันนี้จะขอคนใหม่เป็นแฟนแล้วครับ ดูฤกษ์มูฟออนให้ที!",
+            "en": "Asking my new crush to be official! Check my luck!"
+          },
+          "avatar": {
+            "outfit": "shirt",
+            "outfitColor": "#4A6B5D",
+            "accent": "#F2D16B",
+            "acc": [
+              "sunglasses",
+              "watch",
+              "amulets"
+            ],
+            "prop": "bouquet"
+          },
+          "lines": {
+            "scam": {
+              "th": "ตั้งแต่บูชาของขลัง รักผมดีขึ้นเยอะ! ขอปิดดีลรักแท้ครับ",
+              "en": "Love life soared after your charm! Help seal the deal."
+            },
+            "fail": {
+              "th": "ผมไม่ค่อยซื้อของขลัง แวะมาขอกำลังใจก่อนสารภาพรักครับ",
+              "en": "Not big on charms, just here for courage to confess."
+            },
+            "truth": {
+              "th": "ขอบคุณที่ตบสติผมทุกครั้ง วันนี้พร้อมเริ่มใหม่แล้วครับ",
+              "en": "Thanks for knocking sense into me. Ready to move on."
+            },
+            "flatter": {
+              "th": "รอบก่อนเกือบพังเพราะหลงตัวเอง รอบนี้ผมตั้งใจจริงครับ",
+              "en": "Almost blew it getting cocky. I am serious this time."
+            },
+            "released": {
+              "th": "คราวก่อนตกใจจนลบแอปแชต แต่ดีครับ แฟนเก่าตามไม่เจอ",
+              "en": "Panic-deleted the chat app—great, ex cannot find me."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "พี่ต่อเปิดตัวแฟนใหม่สุดหวาน คอมเมนต์ยินดีล้นฟีด 'ในที่สุดก็หลุดพ้น'",
+              "en": "Tor went official with his new partner! Feed flooded with cheers."
+            },
+            "flatter": {
+              "th": "พี่ต่อขอเป็นแฟนกลางร้านกาแฟ คนทั้งร้านลุ้นจนลืมดื่ม",
+              "en": "Tor confessed in a café; the whole shop held its breath."
+            },
+            "scam": {
+              "th": "พี่ต่อควงแฟนใหม่มาไหว้ขอบคุณตำหนัก แจกความหวานจนคนโสดตาร้อน",
+              "en": "Tor brought his new partner to thank the shrine. Singles wept."
+            },
+            "fail": {
+              "th": "พี่ต่อยิ้มเขิน 'งั้นผมเอาเงินไปซื้อดอกไม้ให้เขาแทนนะครับอาจารย์'",
+              "en": "Tor smiled sheepishly: 'I'll buy them flowers with that cash instead.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "เป็นตัวของตัวเองแล้วอย่าพูดถึงแฟนเก่าบนโต๊ะอาหารครับ รับรองติดแน่นอน",
+              "en": "Just be yourself and don't mention your ex at dinner. Easy yes."
+            },
+            "flatter": {
+              "th": "ดวงคู่แท้เปิดเต็มร้อยครับ เย็นนี้ได้เปลี่ยนสถานะแน่นอน",
+              "en": "Soulmate luck is at 100%! You're updating your status tonight."
+            },
+            "scare": {
+              "th": "ระวังแฟนเก่าโผล่มาป่วนกลางร้าน! พกของเสริมเสน่ห์กันมารผจญไว้ก่อนดีกว่า",
+              "en": "Watch out—your ex could crash the date! Carry a ward against drama."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "รับทราบครับอาจารย์! สัญญาว่าจะไม่หลุดชื่อแฟนเก่าเด็ดขาด!",
+              "en": "Copy that, master! Not a single word about my ex, I swear!"
+            },
+            "flatter": {
+              "th": "สาธุครับ! ถ้าเขายอมตกลง เดี๋ยวผมพาเขามาดูดวงคู่ด้วยเลย!",
+              "en": "Blessed! If they say yes, I'm bringing them for a couple's reading!"
+            },
+            "scare": {
+              "th": "เห้ย อย่าให้มาพังงานผมนะ! เอาของกันมารผจญมาชิ้นนึงเลยอาจารย์!",
+              "en": "Don't let them ruin tonight! Give me a drama-blocker right now!"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "jae_meow",
@@ -1344,7 +1906,176 @@
           "th": "เห้ยอาจารย์! คืนนี้ผมต้องเดินตรวจตึกร้างคนเดียวด้วยนะ อย่าทิ้งผม!",
           "en": "Hey, master! I patrol an abandoned building alone tonight! Don't leave me!"
         }
-      }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ลุงอุ้มไอ้ส้มมาด้วยเลยครับ มันไม่ลงป้อม ไฟก็กะพริบอีก",
+            "en": "Brought the orange cat! Won't leave, and lights flicker."
+          },
+          "avatar": {
+            "outfitColor": "#45536B",
+            "accent": "#F2D16B",
+            "acc": [
+              "radio",
+              "amulets"
+            ],
+            "prop": "orangecat"
+          },
+          "lines": {
+            "scam": {
+              "th": "น้ำมนต์ดีครับ แมวเลิกจ้องมุมมืด... แต่หันมาจ้องลุงแทน",
+              "en": "Holy water worked—cat stopped staring dark, stares at me."
+            },
+            "fail": {
+              "th": "คราวก่อนงบไม่พอ วันนี้ลูกบ้านให้ทิปเลยแวะมาใหม่ครับ",
+              "en": "Short on cash last time, got a resident tip today."
+            },
+            "truth": {
+              "th": "คราวก่อนเจอตุ๊กแกจริงครับ แต่คืนนี้หลอดไฟกะพริบแปลกๆ",
+              "en": "Really was a gecko! Tonight the hallway bulbs blink."
+            },
+            "flatter": {
+              "th": "ลุงซื้อปลาทูให้แมวเทวดาทุกวัน อ้วนจนไล่หนูไม่ไหวแล้ว",
+              "en": "Fed the angel cat daily—too chubby to chase mice now."
+            },
+            "released": {
+              "th": "คราวก่อนขู่ซะลุงเดินหันหลังชนกำแพงทั้งคืน ปวดคอเลย",
+              "en": "Scared me into walking back-to-wall all night."
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ลุงชัยแจ้งช่างเปลี่ยนบัลลาสต์ไฟทางเดิน หายหลอนทั้งตึก นิติฯ ชมเปาะ",
+              "en": "Chai called maintenance to fix the flickering bulb. Whole building relieved."
+            },
+            "flatter": {
+              "th": "ไอ้ส้มแมวป้อมยามดังข้ามคืน ลูกบ้านแห่มาลูบหัวขอเลขเด็ด",
+              "en": "Chai's booth cat went viral; residents rub its belly for lottery tips."
+            },
+            "scam": {
+              "th": "ลุงชัยผูกของขลังไว้ที่ป้อม ตึกเงียบสงบทั้งคืน แมวหลับปุ๋ย",
+              "en": "Chai hung the charm in the booth. Peaceful night—cat slept like a rock."
+            },
+            "fail": {
+              "th": "ลุงชัยอุ้มแมวเดินกลับ 'เก็บตังค์ไว้ซื้อปลาทูให้ไอ้ส้มดีกว่า'",
+              "en": "Chai walked off with his cat: 'Better buy mackerel for Orange instead.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "ไฟกะพริบเพราะหลอดจะขาดครับลุง ส่วนแมวติดลุงเพราะลุงให้ข้าวอร่อย",
+              "en": "The bulb's just dying, uncle. And the cat clings to you for the snacks."
+            },
+            "flatter": {
+              "th": "แมวตัวนี้นำโชคมาให้ลุงครับ อยู่คู่ป้อมยามแบบนี้เดี๋ยวมีข่าวดีเรื่องงาน",
+              "en": "That cat is a lucky charm! Good career news is coming to your booth."
+            },
+            "scare": {
+              "th": "ไฟกะพริบสามทีตอนตีสามคือสัญญาณเรียก! คืนนี้อย่าเดินตรวจตึกมือเปล่าเด็ดขาด",
+              "en": "Three flickers at 3am is a summoning! Never patrol empty-handed tonight."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "ฮ่าๆ จริงด้วยครับ ไอ้ส้มมันติดปลาทูทอดลุง เดี๋ยวพรุ่งนี้แจ้งช่างเปลี่ยนหลอดเลย",
+              "en": "Haha, true! Orange loves my fried mackerel. I'll call the electrician."
+            },
+            "flatter": {
+              "th": "สาธุครับอาจารย์! ได้ยินมั้ยไอ้ส้ม เขาว่าเอ็งเป็นแมวเรียกทรัพย์นะ",
+              "en": "Blessed! Hear that, Orange? You're a money-maker cat!"
+            },
+            "scare": {
+              "th": "โอ๊ย อย่าพูดแบบนั้นสิอาจารย์! คืนนี้ลุงเข้าเวรชั้นดาดฟ้าด้วย จัดของกันมาที!",
+              "en": "Don't say that! I have rooftop patrol tonight—give me protection!"
+            }
+          }
+        },
+        {
+          "intro": {
+            "th": "นิติฯ จะเลื่อนเป็นหัวหน้า รปภ. แต่ต้องคุมตึกเก่า ลุยดีไหม?",
+            "en": "Offered Head Guard, plus the old annex. Take it?"
+          },
+          "avatar": {
+            "outfitColor": "#2F3A4F",
+            "accent": "#E0BE6A",
+            "acc": [
+              "radio",
+              "amulets",
+              "watch"
+            ],
+            "prop": "blessed_flashlight"
+          },
+          "lines": {
+            "scam": {
+              "th": "ของขลังทำป้อมสงบจนได้เลื่อนขั้น! ขอชิ้นไว้รับตำแหน่งครับ",
+              "en": "Your charm calmed the booth—got promoted! Need one more."
+            },
+            "fail": {
+              "th": "ลุงไม่ค่อยมีงบซื้อของแพง แต่ลุงศรัทธาคำทักอาจารย์นะครับ",
+              "en": "No budget for pricey charms, still trust your readings."
+            },
+            "truth": {
+              "th": "ฟังอาจารย์จนหายหลอน แจ้งซ่อมตึกจนได้เลื่อนขั้นเลยครับ",
+              "en": "Stopped panicking, fixed the building, got promoted!"
+            },
+            "flatter": {
+              "th": "ตั้งไอ้ส้มเป็นรองหัวหน้าแล้วครับ ขอคำชี้แนะเรื่องตึกเก่าที",
+              "en": "Made Orange deputy guard. Tell me about the old annex."
+            },
+            "released": {
+              "th": "คราวก่อนกลัวจนพกไฟฉายสามอัน ลูกบ้านชมว่าขยันเฉยเลย",
+              "en": "Carried three flashlights in fear—residents praised me!"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "ลุงชัยรับตำแหน่งหัวหน้า รปภ. ตึกเก่าสว่างไสว ไร้เรื่องหลอนเพราะติดไฟครบ",
+              "en": "Uncle Chai took Head Guard. Fixed every bulb—no more ghost rumors."
+            },
+            "flatter": {
+              "th": "ลุงชัยพาไอ้ส้มเดินตรวจตึกเก่าอย่างสง่างาม กลายเป็นขวัญใจทั้งคอนโด",
+              "en": "Chai and Orange patrol the annex like royalty. Condo favorites!"
+            },
+            "scam": {
+              "th": "ลุงชัยติดของขลังหน้าลิฟต์ตึกเก่า ลูกบ้านอุ่นใจจนค่าเช่าห้องขึ้น",
+              "en": "Chai placed the charm by the old elevator. Residents feel so safe rent went up."
+            },
+            "fail": {
+              "th": "ลุงชัยตะเบ๊ะลา 'ลุงขอพึ่งไฟฉายกับสติก่อนนะครับอาจารย์'",
+              "en": "Chai saluted: 'I'll stick with my flashlight and common sense, master.'"
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "รับเลยครับลุง เงินเดือนขึ้นแถมตึกเก่าไม่มีผีหรอก มีแต่หนูกับท่อน้ำรั่ว",
+              "en": "Take the job, uncle! Better pay, and no ghosts—just rats and leaky pipes."
+            },
+            "flatter": {
+              "th": "บารมีหัวหน้ามาเต็มครับลุง ผีสางเห็นหน้าลุงยังต้องยกมือไหว้",
+              "en": "Born leader's aura! Even ghosts would salute you on sight."
+            },
+            "scare": {
+              "th": "ตึกเก่านั้นเจ้าที่ดุมากครับลุง! รับงานได้แต่ต้องพกของขลังไว้คุมเชิงคืนแรก",
+              "en": "That old annex has a fierce spirit! Take the job, but bring a ward night one."
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "จริงของอาจารย์! ลุงซ่อมท่อเป็นอยู่แล้ว งั้นพรุ่งนี้ลุงเซ็นรับตำแหน่งเลย!",
+              "en": "You're right! I can fix leaky pipes. Signing the promotion tomorrow!"
+            },
+            "flatter": {
+              "th": "ฮ่าๆ ฟังแล้วฮึกเหิมเลยครับ! เดี๋ยวลุงพกไอ้ส้มไปตรวจตึกคืนแรกด้วย",
+              "en": "Haha, fired up now! Bringing Orange along for the first patrol!"
+            },
+            "scare": {
+              "th": "เอาแล้วไง! ลุงก็ไม่อยากพลาดเงินเดือนขึ้น จัดของคุมเชิงมาเลยครับอาจารย์!",
+              "en": "Uh-oh! Can't pass up the raise—give me a spirit ward right now!"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "khun_kong",
@@ -4162,6 +4893,14 @@
         "th": "สายลุ้นโชคแห่มา · ปิดดีลง่าย +10% · พลาดโดนแฉเพิ่ม +3%",
         "en": "Luck seekers swarm · Deals +10% · Walkouts +3% exposure"
       },
+      "shortGain": {
+        "th": "ปิดดีลง่าย +10% · สายลุ้นโชคมาเยอะ",
+        "en": "Deals +10% · More luck seekers"
+      },
+      "shortLoss": {
+        "th": "ลูกค้าเดินหนี โดนแฉเพิ่ม +3%",
+        "en": "Walkouts +3% exposure"
+      },
       "effects": {
         "preferCategories": [
           "money",
@@ -4183,6 +4922,14 @@
         "th": "ทักตามไพ่ได้บารมีเพิ่ม +2 · ขายของขลังเสี่ยงโดนแฉเพิ่ม +5%",
         "en": "Truth gives +2 merit · Charm sales +5% exposure"
       },
+      "shortGain": {
+        "th": "ทักตามไพ่ บารมีเพิ่ม +2",
+        "en": "Truth gives +2 merit"
+      },
+      "shortLoss": {
+        "th": "ขายของขลัง โดนแฉเพิ่ม +5%",
+        "en": "Charm sales +5% exposure"
+      },
       "effects": {
         "truthExtraRep": 2,
         "saleExtraDrama": 5
@@ -4199,6 +4946,14 @@
       "desc": {
         "th": "สายสืบชุกชุม · รอดทั้งวันไม่โดนแฉ ลดเกจโดนแฉ -5%",
         "en": "More spies around · Dodge them all for -5% exposure"
+      },
+      "shortGain": {
+        "th": "รอดทั้งวัน ลดโดนแฉ -5%",
+        "en": "Safe day: -5% exposure"
+      },
+      "shortLoss": {
+        "th": "สายสืบแฝงตัวมาบ่อยขึ้น",
+        "en": "More undercover spies"
       },
       "effects": {
         "preferSpy": true,
@@ -4217,6 +4972,14 @@
         "th": "ขายของขลังเสี่ยงเพิ่ม +4% · ทักเอาใจได้ทิปเพิ่มเป็น 75%",
         "en": "Sales +4% exposure · Flattery tips jump to 75%"
       },
+      "shortGain": {
+        "th": "ทักเอาใจ ทิปเพิ่มเป็น 75%",
+        "en": "Flatter tips jump to 75%"
+      },
+      "shortLoss": {
+        "th": "ขายของขลัง โดนแฉเพิ่ม +4%",
+        "en": "Sales +4% exposure"
+      },
       "effects": {
         "saleExtraDrama": 4,
         "flatterTipShare": 0.75
@@ -4233,6 +4996,14 @@
       "desc": {
         "th": "เจ้าของที่ใจดีลดค่าเช่า 30% · ราคาฟันหัวแบะ 4x ขายยาก -15%",
         "en": "Rent 30% off today · 4x rip-off prices -15% chance"
+      },
+      "shortGain": {
+        "th": "ลดค่าเช่าวันนี้ 30%",
+        "en": "30% off today's rent"
+      },
+      "shortLoss": {
+        "th": "ราคา 4x ขายยากลง -15%",
+        "en": "4x prices -15% chance"
       },
       "effects": {
         "rentDiscount": 0.3,
@@ -4251,9 +5022,102 @@
         "th": "ค่าครูพุ่ง +30% · ของขลังตรงหมวดปิดดีลง่ายขึ้น +10%",
         "en": "Reading fees +30% · Matching charms +10% to close"
       },
+      "shortGain": {
+        "th": "ค่าครู +30% · ของตรงหมวด +10%",
+        "en": "Fees +30% · Matching charms +10%"
+      },
       "effects": {
         "feeMultiplier": 1.3,
         "matchChanceBonus": 10
+      }
+    },
+    {
+      "id": "payday_rush",
+      "icon": "ico-coin",
+      "minDay": 2,
+      "name": {
+        "th": "วันเงินเดือนออก",
+        "en": "Payday Rush"
+      },
+      "desc": {
+        "th": "สายงานและการเงินแห่มา · ค่าครูพุ่ง +25% · ขายของขลังเสี่ยงโดนแฉเพิ่ม +3%",
+        "en": "Work & money crowd swarms · Fees +25% · Charm sales +3% exposure"
+      },
+      "shortGain": {
+        "th": "ค่าครู +25%",
+        "en": "Fees +25%"
+      },
+      "shortLoss": {
+        "th": "ขายของแฉ +3%",
+        "en": "Sales +3% exp"
+      },
+      "effects": {
+        "preferCategories": [
+          "money",
+          "work"
+        ],
+        "feeMultiplier": 1.25,
+        "saleExtraDrama": 3
+      }
+    },
+    {
+      "id": "full_moon_love",
+      "icon": "ico-anti_ex",
+      "minDay": 2,
+      "name": {
+        "th": "คืนจันทร์เต็มดวงขอพรรัก",
+        "en": "Full Moon Love Night"
+      },
+      "desc": {
+        "th": "สายความรักแห่มา · ทักเอาใจทิปพุ่ง 80% + ตรงหมวดขายง่าย +10% · ปิดดีลพลาดโดนแฉเพิ่ม +4%",
+        "en": "Love seekers swarm · Flatter tips 80% + match deals +10% · Walkouts +4% exposure"
+      },
+      "shortGain": {
+        "th": "ทิป 80% · ตรงหมวด +10%",
+        "en": "Tips 80% · Match +10%"
+      },
+      "shortLoss": {
+        "th": "พลาดแฉ +4%",
+        "en": "Walkout +4% exp"
+      },
+      "effects": {
+        "preferCategories": [
+          "love",
+          "fame"
+        ],
+        "flatterTipShare": 0.8,
+        "matchChanceBonus": 10,
+        "refuseExtraDrama": 4
+      }
+    },
+    {
+      "id": "temple_fair",
+      "icon": "ico-lotus",
+      "minDay": 2,
+      "name": {
+        "th": "งานวัดข้างตำหนัก",
+        "en": "Temple Fair Next Door"
+      },
+      "desc": {
+        "th": "ทักตามไพ่ได้บารมีเพิ่ม +1 · ปิดดีลง่ายขึ้น +8% · ราคาฟันหัวแบะ 4x ขายยาก -20%",
+        "en": "Truth gives +1 merit · Deals +8% easier · 4x rip-off prices -20% chance"
+      },
+      "shortGain": {
+        "th": "ทักตรง +1 · ขายง่าย +8%",
+        "en": "Truth +1 · Deals +8%"
+      },
+      "shortLoss": {
+        "th": "ราคา 4x -20%",
+        "en": "4x price -20%"
+      },
+      "effects": {
+        "preferCategories": [
+          "luck",
+          "health"
+        ],
+        "truthExtraRep": 1,
+        "chanceBonus": 8,
+        "price4xPenalty": -20
       }
     }
   ],
@@ -4321,6 +5185,46 @@
     "eventRainRent": {
       "th": "ฝนตกน้ำท่วมซอย เจ้าของที่สงสารเลยลดค่าเช่าวันนี้ให้ 30%",
       "en": "Flash flood hit the alley. Landlord cut today's rent by 30%."
+    },
+    "wholesalerLot": {
+      "th": "รถกระบะสำเพ็งจอดลงลังหน้าตำหนักแต่เช้ามืด ศักดิ์สิทธิ์แน่นอน!",
+      "en": "A Sampeng pickup unloaded crates at dawn. Definitely sacred!"
+    },
+    "wholesalerClearance": {
+      "th": "ชาวเน็ตซูมเห็นป้าย 'โละสต็อกหน้าโรงงาน' หลุดจากลังหลังตำหนัก",
+      "en": "Netizens spotted a 'Factory Clearance' sticker on a crate out back."
+    },
+    "wholesalerLimited": {
+      "th": "ลือสนั่นซอย! ตำหนักนี้มีของขลังลิมิเต็ดหลุดจากสายลับสำเพ็ง",
+      "en": "Street rumor: this shrine scored limited charms from a Sampeng plug."
+    },
+    "eventPaydayRush": {
+      "th": "วันเงินเดือนออก คิวหน้าตำหนักยาวพอๆ กับตู้เอทีเอ็มปากซอย",
+      "en": "Payday rush! The shrine queue is longer than the alley ATM."
+    },
+    "eventFullMoonLove": {
+      "th": "คืนจันทร์เต็มดวง หน้าตำหนักมีแต่คนถือแชตแฟนเก่ามารอคิว",
+      "en": "Full moon night: everyone in line is clutching old ex-chats."
+    },
+    "eventTempleFair": {
+      "th": "เสียงชิงช้าสวรรค์งานวัดกลบเสียงระฆังตำหนัก แต่คนยังแวะดูดวงเพียบ",
+      "en": "Temple fair music drowns out the shrine bell, yet crowds keep coming."
+    },
+    "toolSiamsee": {
+      "th": "เสียงเขย่ากระบอกเซียมซีดังลั่นซอย นึกว่าตำหนักเปิดวงโปงลาง",
+      "en": "Fortune sticks rattling down the whole alley—sounds like a street band."
+    },
+    "toolSiamseeReshake": {
+      "th": "ชาวเน็ตจับโป๊ะ! อาจารย์แอบเขย่าเซียมซีซ้ำจนกว่าจะได้ใบดี",
+      "en": "Netizens caught the oracle re-shaking the sticks until a lucky one dropped."
+    },
+    "toolPalmistry": {
+      "th": "อาจารย์ขอดูลายมือแป๊บเดียว แต่จ้องนาฬิกาข้อมือลูกค้าซะนาน",
+      "en": "The oracle read their palm for two seconds, then stared at their watch."
+    },
+    "toolPalmistryShock": {
+      "th": "ลูกค้าอึ้ง! อาจารย์แค่จับมือก็รู้ทันทีว่ากระเป๋าตังค์แฟบ",
+      "en": "Customer stunned: one handshake and the oracle knew their wallet was flat."
     }
   },
   "newsHandles": [
@@ -4547,12 +5451,53 @@
       "cardStatDrama": "โดนแฉ",
       "cardStatSold": "ขายของขลัง",
       "cardStatTruth": "ทักตรง",
-      "crossPromoLabel": "ลองอีกเกมของผู้สร้าง (แนะนำบน PC)",
-      "crossPromoName": "GATE CORP. · บริหารกิลด์ฮันเตอร์",
-      "donateBtn": "หยอดตู้ค่าน้ำไฟตำหนัก",
+      "studioNewsTitle": "ข่าวอัปเดตจากตำหนัก & โปรเจกต์ถัดไป",
+      "studioNewsRoadmap": "Road Map: v5.2 พิธีกรรมชั้นสูง · v5.3 สมุดลูกค้า + กระจกแต่งตัวอาจารย์",
+      "studioNewsMedia": "โปรเจกต์ใหม่: Media Empire · ปั้นอาณาจักรสื่อ (กำลังพัฒนา)",
+      "donateBtn": "หยอดค่าตู้ตำหนัก",
       "donateSub": "ไม่มีของขลังแถม · บารมีไม่เพิ่ม 😆",
       "donateTitle": "ตู้ค่าน้ำไฟตำหนัก",
-      "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ ขอบคุณที่ช่วยให้ตำหนักเปิดต่อ 🙏"
+      "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ ขอบคุณที่ช่วยให้ตำหนักเปิดต่อ 🙏",
+      "eventTapHint": "ดูผล",
+      "eventGainLabel": "ผลดี",
+      "eventLossLabel": "ข้อควรระวัง",
+      "daySummaryTitle": "สรุปผลได้/เสียวันนี้",
+      "dayEarned": "รายรับวันนี้",
+      "dayNet": "ยอดสุทธิ",
+      "bulk5Btn": "เปิดบิล x5",
+      "bulk5Off": "ลด 15%",
+      "wholesalerTitle": "ยี่ปั๊วเข้าตำหนัก",
+      "wholesalerClearance": "บิลโละสต็อก",
+      "wholesalerLimited": "บิลลิมิเต็ด",
+      "wholesalerOnce": "ดีลเฉพาะวันนี้ · ซื้อได้ 1 ครั้ง",
+      "wholesalerBuy": "เปิดบิล",
+      "wholesalerBought": "เปิดบิลแล้ว",
+      "wholesalerRisk": "โดนแฉ +{risk}%",
+      "wholesalerSave": "ลด {pct}%",
+      "limitedBadge": "ลิมิเต็ด",
+      "toolsTitle": "วิชาอาคม (อุปกรณ์ประจำโต๊ะ)",
+      "toolBaseCards": "ไพ่ 3 ใบมาตรฐาน",
+      "toolBaseCardsDesc": "เปิดไพ่ทีละใบ ไม่มีค่าแฉเพิ่ม",
+      "toolBuy": "ซื้อ",
+      "toolEquip": "ใช้งาน",
+      "toolEquipped": "ใช้อยู่",
+      "siamseeTap": "เขย่าเซียมซี",
+      "siamseeHint": "แตะกระบอกเซียมซีเสี่ยงทาย แล้วส่องพิรุธ",
+      "siamseeReshake": "เขย่าใหม่ (+{risk}% แฉ)",
+      "siamseeReshaked": "เขย่าซ้ำแล้ว",
+      "palmBtn": "ดูลายมือฟรี",
+      "palmUsed": "ดูลายมือแล้ว",
+      "palmNone": "เจอเบาะแสครบแล้ว",
+      "cat_money": "การเงิน",
+      "cat_love": "ความรัก",
+      "cat_work": "การงาน",
+      "cat_health": "สุขภาพ",
+      "cat_luck": "โชคลาภ",
+      "cat_fame": "ชื่อเสียง",
+      "toolsSub": "ซื้อครั้งเดียวใช้ได้ทั้งรอบ · สลับใช้ได้ทุกเช้า",
+      "toolLockTier2": "ปลดล็อกขั้น 2",
+      "siamseeToast": "เขย่าเซียมซีใหม่แล้ว! (โดนแฉ +{risk}%)",
+      "palmToast": "ส่องลายมือเจอพิรุธ: {clue}"
     },
     "en": {
       "title": "Karma Clinic",
@@ -4712,32 +5657,120 @@
       "cardStatDrama": "Exposure",
       "cardStatSold": "Charms Sold",
       "cardStatTruth": "Honest Reads",
-      "crossPromoLabel": "Try my other game (Best on PC)",
-      "crossPromoName": "GATE CORP. · Hunter Guild Sim",
-      "donateBtn": "Tip the Shrine's Power Bill",
+      "studioNewsTitle": "Shrine Road Map & Next Project",
+      "studioNewsRoadmap": "Road Map: v5.2 High Rituals · v5.3 Client Codex + Oracle Mirror",
+      "studioNewsMedia": "Coming Soon: Media Empire · Build Your News & Viral Studio",
+      "donateBtn": "Shrine Tip Jar",
       "donateSub": "No charms, no merit, just thanks 😆",
       "donateTitle": "Shrine Tip Jar",
-      "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount helps keep the shrine open 🙏"
+      "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount helps keep the shrine open 🙏",
+      "eventTapHint": "Info",
+      "eventGainLabel": "Gain",
+      "eventLossLabel": "Risk",
+      "daySummaryTitle": "Today's Summary",
+      "dayEarned": "Earned today",
+      "dayNet": "Net cash",
+      "bulk5Btn": "Bulk x5",
+      "bulk5Off": "15% off",
+      "wholesalerTitle": "Sampeng Wholesaler",
+      "wholesalerClearance": "Clearance Lot",
+      "wholesalerLimited": "Limited Lot",
+      "wholesalerOnce": "Today only · 1 lot/day",
+      "wholesalerBuy": "Buy Lot",
+      "wholesalerBought": "Bought",
+      "wholesalerRisk": "Exposure +{risk}%",
+      "wholesalerSave": "{pct}% off",
+      "limitedBadge": "LTD",
+      "toolsTitle": "Table Equipment",
+      "toolBaseCards": "Classic 3 Cards",
+      "toolBaseCardsDesc": "Flip one by one · no extra exposure",
+      "toolBuy": "Buy",
+      "toolEquip": "Equip",
+      "toolEquipped": "Equipped",
+      "siamseeTap": "Shake Sticks",
+      "siamseeHint": "Tap the cup to shake sticks, then spot tells",
+      "siamseeReshake": "Re-shake (+{risk}%)",
+      "siamseeReshaked": "Re-shaken",
+      "palmBtn": "Free Palm Read",
+      "palmUsed": "Palm Read",
+      "palmNone": "All tells found",
+      "cat_money": "Money",
+      "cat_love": "Love",
+      "cat_work": "Work",
+      "cat_health": "Health",
+      "cat_luck": "Luck",
+      "cat_fame": "Fame",
+      "toolsSub": "Buy once per run · swap anytime in prep",
+      "toolLockTier2": "Unlocks Tier 2",
+      "siamseeToast": "Re-shook the sticks! (Exposure +{risk}%)",
+      "palmToast": "Palm read spotted: {clue}"
     }
   },
+  "tableTools": [
+    {
+      "id": "siamsee",
+      "minTier": 2,
+      "cost": 1200,
+      "dramaCost": 2,
+      "icon": "ico-siamsee",
+      "name": {
+        "th": "กระบอกเซียมซี",
+        "en": "Fortune Sticks"
+      },
+      "desc": {
+        "th": "เขย่าเสี่ยงทายรวดเดียว 3 ไม้ ไม่พอใจเขย่าซ้ำได้ 1 ครั้งต่อคน",
+        "en": "Shake 3 sticks at once. Re-shake once per customer if you dislike the draw."
+      },
+      "effectLine": {
+        "th": "เขย่าซ้ำได้ 1 ครั้ง/คน · แฉ +2%",
+        "en": "Re-shake 1/customer · +2% exp"
+      },
+      "flavor": {
+        "th": "ดวงไม่ดีเหรอ? เขย่าใหม่จนกว่าจะดี เดี๋ยวคนก็เชื่อเอง",
+        "en": "Bad draw? Just keep shaking until fate agrees with you."
+      }
+    },
+    {
+      "id": "palmistry",
+      "minTier": 2,
+      "cost": 1200,
+      "icon": "ico-palmistry",
+      "name": {
+        "th": "แผนผังลายมือ",
+        "en": "Palm Chart"
+      },
+      "desc": {
+        "th": "แตะป้ายหมวดคำถามเพื่อดูลายมือ เปิดเบาะแสฟรีทันที 1 จุด",
+        "en": "Tap the question category to read their palm and reveal 1 tell for free."
+      },
+      "effectLine": {
+        "th": "แตะหมวดคำถาม เปิดเบาะแสฟรี 1 จุด",
+        "en": "Tap category · 1 free tell"
+      },
+      "flavor": {
+        "th": "ขอดูเส้นวาสนาหน่อย... จริงๆ แค่แอบดูนาฬิกาที่ข้อมือ",
+        "en": "Let me read your fate line... mostly checking your watch."
+      }
+    }
+  ],
   "whatsNew": {
-    "version": "4.3",
+    "version": "5.1",
     "items": [
       {
-        "th": "ลูกค้าใหม่ 4 คน รวม 22 คน · หน้าตาเปลี่ยนตามเรื่อง",
-        "en": "4 new customers (22 total) · looks change as their story goes"
+        "th": "วิชาอาคมชุดแรก (ขั้น 2): ซื้อ-สลับ กระบอกเซียมซี (เขย่าซ้ำ 1 ครั้ง/คน แลก +2% แฉ) และ แผนผังลายมือ (แตะหมวดเปิดเบาะแสฟรี)",
+        "en": "Table Equipment (Tier 2): buy & swap Fortune Sticks (1 re-shake/customer, +2% exp) and Palm Chart (tap category for 1 free tell)"
       },
       {
-        "th": "พยากรณ์วันพรุ่งนี้: วันหวยออก วันพระ ฝนตก และอีกเพียบ",
-        "en": "Tomorrow's forecast: lottery day, holy day, floods and more"
+        "th": "เปิดบิลสำเพ็ง: ปุ่มซื้อทีละ x5 (ลด 15%) + กล่องยี่ปั๊วสุ่มล็อตพิเศษ และของขลังลิมิเต็ด 3 ชิ้น",
+        "en": "Sampeng Stock-Up: Bulk x5 (15% off) + daily Wholesaler special lots & 3 limited charms"
       },
       {
-        "th": "ของขลังใหม่ 3 ชิ้น + ตัวช่วยหน้าร้าน (บริจาค ยิงแอด เด็กดูต้นทาง)",
-        "en": "3 new charms + shop boosts (charity, ads, alley lookout)"
+        "th": "แก้ตามฟีดแบ็ก: ฟีดข่าว 5 โพสต์, แตะป้ายวันดูผลได้เสีย + สรุปยอดท้ายวัน, และลดการเจอซ้ำ",
+        "en": "Feedback polish: 5-post feed, tappable daily event effects + day tally, and fewer repeats"
       },
       {
-        "th": "จบเกมแล้วบันทึกการ์ดอวดผลพร้อมฉายาประจำรอบได้",
-        "en": "Save a result card with your run title at the end"
+        "th": "เนื้อเรื่องต่อตอน 2–3 ของป้าสมศรี น้องบีม พี่ต่อ ลุงชัย พร้อมลุคใหม่ + อีเวนต์ใหม่ 3 วัน",
+        "en": "Stage 2–3 story arcs & looks for 4 regulars + 3 new daily events"
       }
     ]
   },

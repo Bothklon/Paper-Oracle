@@ -5,7 +5,7 @@
  */
 (function (root) {
   'use strict';
-  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert'];
+  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen'];
   const MASTER = 0.5;
   let ctx = null, master = null, noiseBuf = null, primed = false;
   let muted = false;
@@ -128,6 +128,21 @@
       tone(659, t + 0.05, 0.16, { type: 'triangle', gain: 0.06 });
       tone(784, t + 0.19, 0.16, { type: 'triangle', gain: 0.06 });
       tone(988, t + 0.33, 0.3, { type: 'triangle', gain: 0.05 });
+    },
+    // Bamboo fortune sticks rattling in a cup.
+    siamseeShake(t) {
+      const hits = [0, 0.05, 0.11, 0.16, 0.22, 0.28, 0.34];
+      hits.forEach((dt, i) => {
+        const f = 950 + ((i * 197) % 650) + Math.random() * 140;
+        noise(t + dt, 0.032, { freq: f, q: 3.2, gain: 0.24 - i * 0.015 });
+        tone(f * 1.15, t + dt, 0.045, { type: 'triangle', gain: 0.06, attack: 0.002 });
+      });
+    },
+    // Unfurling the palm chart + soft chime.
+    palmOpen(t) {
+      noise(t, 0.11, { freq: 1800, sweepTo: 4200, q: 0.8, gain: 0.26 });
+      tone(1046, t + 0.06, 0.22, { type: 'triangle', gain: 0.1 });
+      tone(1568, t + 0.13, 0.32, { type: 'sine', gain: 0.09 });
     }
   };
 

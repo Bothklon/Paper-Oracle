@@ -45,9 +45,10 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('22 customers, 9 items, 4 tiers', () => {
+test('22 customers, 12 items (9 regular + 3 limited), 4 tiers', () => {
   assert.strictEqual(data.customers.length, 22);
-  assert.strictEqual(data.items.length, 9);
+  assert.strictEqual(data.items.length, 12);
+  assert.strictEqual(data.items.filter((i) => i.limited).length, 3);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
 test('every localized field has th + en', () => {
@@ -572,20 +573,21 @@ function forcedDay(plan, opts) {
   eng.next(s);
   return s;
 }
-test('feed: 2-3 posts, one roasts the day (all-truth, no sales)', () => {
+test('feed: up to 5 posts, one roasts the day (all-truth, no sales)', () => {
+  assert.strictEqual(data.config.feedSize, 5);
   const s = forcedDay([['pa_somsri', 'truth'], ['nong_beam', 'truth'], ['pee_tor', 'truth']]);
-  assert.ok(s.news.length >= 2 && s.news.length <= 3, 'got ' + s.news.length);
+  assert.ok(s.news.length >= 2 && s.news.length <= 5, 'got ' + s.news.length);
   assert.strictEqual(s.news[0].key, 'dayAllTruth');
 });
 test('feed roasts a 4x rip-off', () => {
   const s = forcedDay([['sia_peng', 'scare', ['sampeng_gem', 4]], ['pa_somsri', 'truth'], ['nong_beam', 'flatter']], { rolls: [0.0] });
   assert.ok(s.news.some((n) => n.key === 'dayRip4x' && n.customerId === 'sia_peng'));
-  assert.ok(s.news.length <= 3);
+  assert.ok(s.news.length <= data.config.feedSize);
 });
 test('feed: spy exposé always makes the cut', () => {
   const s = forcedDay([['khun_kong', 'scare', ['ro_water', 1]], ['pa_somsri', 'truth'], ['nong_beam', 'flatter']]);
   assert.strictEqual(s.news[0].key, 'spyExpose');
-  assert.ok(s.news.length <= 3);
+  assert.ok(s.news.length <= data.config.feedSize);
 });
 test('feed: a spy who leaves empty-handed is mocked', () => {
   const s = forcedDay([['fake_nun', 'truth'], ['pa_somsri', 'flatter'], ['nong_beam', 'scare']]);
@@ -899,14 +901,14 @@ test('old v2 save (no exposeCause) can still be played into an exposed ending', 
 console.log('\nDaily events');
 const evSetup = (id, o) => { const r = setup(o); r.s.event = id; return r; };
 const endOfDay = (eng, s) => { s.phase = 'outcome'; s.queueIndex = s.queue.length - 1; eng.next(s); };
-test('6 events, th + en, icons exist in index.html', () => {
+test('9 events, th + en, icons exist in index.html', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.strictEqual(data.events.length, 6);
+  assert.strictEqual(data.events.length, 9);
   data.events.forEach((e) => {
     assert.ok(e.name.th && e.name.en && e.desc.th && e.desc.en, e.id);
     assert.ok(html.includes('<symbol id="' + e.icon + '"'), e.id + ' icon ' + e.icon);
   });
-  ['eventPatrolSafe', 'eventRainRent'].forEach((k) => assert.ok(data.genericNews[k].th && data.genericNews[k].en, k));
+  ['eventPatrolSafe', 'eventRainRent', 'eventPaydayRush', 'eventFullMoonLove', 'eventTempleFair'].forEach((k) => assert.ok(data.genericNews[k].th && data.genericNews[k].en, k));
 });
 test('day 1 has no event; day end rolls tomorrow, never the same one twice running', () => {
   const eng = createEngine(data, { rng: seededRng(11) });
@@ -1094,10 +1096,11 @@ test('old v2 saves without prepUsed / new buff fields still load and play', () =
 });
 
 console.log('\nPlaystyle epithets');
-test('epithets have th + en; cross-promo url', () => {
+test('epithets have th + en; studio news texts present (no GATE CORP)', () => {
   assert.strictEqual(Object.keys(data.epithets).length, 8);
   Object.keys(data.epithets).forEach((k) => assert.ok(data.epithets[k].th && data.epithets[k].en, k));
-  assert.strictEqual(data.config.crossPromoUrl, 'https://both-12.itch.io/gate-corp');
+  assert.strictEqual(data.config.crossPromoUrl, undefined);
+  ['studioNewsTitle', 'studioNewsRoadmap', 'studioNewsMedia'].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
 });
 test('playstyleEpithet picks the right title', () => {
   const { playstyleEpithet } = require('../js/engine.js');
@@ -1117,6 +1120,264 @@ test('playstyleEpithet picks the right title', () => {
 test('tip jar: QR is an inline PNG, texts in th + en', () => {
   assert.ok(/^data:image\/png;base64,/.test(data.config.donateQr));
   ['donateBtn', 'donateSub', 'donateTitle', 'donateHint'].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
+});
+
+console.log('\nv5.0: Sampeng stock-up & feedback 1-3');
+test('feedSize 5 shows up to 5 posts including wholesalerLot', () => {
+  const eng = createEngine(data, { rng: seededRng(9) });
+  const s = eng.newGame();
+  s.tier = 2; s.money = 10000;
+  s.pending.push({ type: 'wholesalerLot' });
+  s.phase = 'prep';
+  eng.openNextDay(s);
+  assert.strictEqual(s.buff.wholesalerLot, true);
+  // Use 3 non-spy customers so the all-truth roast has no customerId and all 3 customer posts show
+  s.queue = ['pa_somsri', 'nong_beam', 'pee_tor'];
+  s.queueIndex = -1; s.phase = 'outcome'; s.dayLog = []; s.news = [];
+  eng.next(s);
+  while (s.phase !== 'dayEnd') {
+    if (s.phase === 'consult') eng.chooseReading(s, 'truth');
+    else if (s.phase === 'pitch') eng.skipSale(s);
+    else if (s.phase === 'outcome') eng.next(s);
+  }
+  assert.ok(s.news.some((n) => n.key === 'wholesalerLot'), 'missing wholesalerLot post');
+  assert.strictEqual(s.news.length, 5, 'expected 5 posts (roast + wholesaler + 3 customers), got ' + s.news.length);
+});
+test('2-day customer anti-repeat (prevQueue + lastQueue) across tiers 1-3', () => {
+  [1, 2, 3].forEach((tier) => {
+    for (let seed = 1; seed <= 30; seed++) {
+      let prev1 = [], prev2 = [];
+      walkDays(seed, 12, tier, (s) => {
+        s.queue.forEach((id) => {
+          assert.ok(prev1.indexOf(id) === -1, id + ' repeated after 1 day (tier ' + tier + ', seed ' + seed + ')');
+          assert.ok(prev2.indexOf(id) === -1, id + ' repeated after 2 days (tier ' + tier + ', seed ' + seed + ')');
+        });
+        prev2 = prev1;
+        prev1 = s.queue.slice();
+      });
+    }
+  });
+});
+test('event anti-repeat avoids last 3 recentEvents', () => {
+  const eng = createEngine(data, { rng: seededRng(21) });
+  const s = eng.newGame();
+  const seenEvents = [];
+  for (let d = 0; d < 40; d++) {
+    s.phase = 'dayEnd'; s.ending = null; s.money = 99999; s.drama = 0;
+    eng.acknowledgeDayEnd(s);
+    eng.openNextDay(s);
+    if (s.event) {
+      const last3 = seenEvents.slice(-3);
+      assert.ok(last3.indexOf(s.event) === -1, 'event ' + s.event + ' repeated within last 3: ' + last3.join(','));
+      seenEvents.push(s.event);
+    }
+  }
+  assert.ok(seenEvents.length >= 15, 'expected >= 15 events, got ' + seenEvents.length);
+});
+test('daySummary calculates daily earned, rent, netMoney, repDelta, dramaDelta & falls back on old saves', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', money: 500, rep: 20, drama: 10 });
+  s.dayStartStats = { money: 500, rep: 20, drama: 10 };
+  s.queue = ['pa_somsri']; s.queueIndex = 0;
+  eng.chooseReading(s, 'truth'); eng.skipSale(s); eng.next(s);
+  const sum = eng.daySummary(s);
+  assert.strictEqual(sum.earned, 99);
+  assert.strictEqual(sum.rent, 50);
+  assert.strictEqual(sum.netMoney, 49);
+  assert.strictEqual(sum.repDelta, 3);
+  assert.strictEqual(sum.dramaDelta, -3);
+  // Fallback when dayStartStats is missing (old v4.3 save)
+  delete s.dayStartStats;
+  const sumOld = eng.daySummary(s);
+  assert.strictEqual(sumOld.netMoney, 49);
+  assert.strictEqual(sumOld.repDelta, 3);
+  assert.strictEqual(sumOld.dramaDelta, -3);
+});
+test('bulk x5 restock: 15% off, rejects insufficient funds, rejects limited items', () => {
+  const { eng, s } = prepState({ tier: 2, money: 500 });
+  const cost5 = eng.stockCost('anti_ex', 5);
+  assert.strictEqual(cost5, Math.round(60 * 5 * 0.85));
+  assert.strictEqual(eng.buyStock(s, 'anti_ex', 5), true);
+  assert.strictEqual(s.money, 500 - cost5);
+  assert.strictEqual(s.stock.anti_ex, 5);
+  // Not enough money for another x5 of sampeng_gem (150*5*0.85 = 638)
+  assert.strictEqual(eng.buyStock(s, 'sampeng_gem', 5), false);
+  // Limited items cannot be bought via normal buyStock
+  s.money = 99999;
+  assert.strictEqual(eng.buyStock(s, 'live_wax', 1), false);
+  assert.strictEqual(eng.buyStock(s, 'art_toy', 5), false);
+});
+test('wholesaler offer: clearance & limited lots, once/day, cleared on openNextDay', () => {
+  let gotClearance = false, gotLimited = false;
+  for (let seed = 1; seed <= 40; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame();
+    s.tier = 3; s.money = 50000; s.drama = 10; s.phase = 'dayEnd'; s.ending = null;
+    eng.acknowledgeDayEnd(s);
+    const wo = s.wholesalerOffer;
+    assert.ok(wo && Array.isArray(wo.items) && wo.items.length > 0, 'seed ' + seed);
+    const totalQty = wo.items.reduce((a, x) => a + x.qty, 0);
+    if (wo.type === 'clearance') {
+      gotClearance = true;
+      assert.ok(totalQty >= 4 && totalQty <= 5, 'clearance qty ' + totalQty);
+      assert.ok(wo.cost < wo.normalCost, 'clearance should be discounted');
+      assert.ok(wo.dramaRisk >= 3 && wo.dramaRisk <= 5, 'clearance dramaRisk ' + wo.dramaRisk);
+      assert.ok(wo.items.every((x) => !eng.items[x.id].limited));
+    } else if (wo.type === 'limited') {
+      gotLimited = true;
+      assert.ok(totalQty >= 2 && totalQty <= 3, 'limited qty ' + totalQty);
+      assert.strictEqual(wo.dramaRisk, 0);
+      assert.ok(wo.items.every((x) => eng.items[x.id].limited && eng.items[x.id].minTier <= s.tier));
+    }
+    assert.strictEqual(eng.canBuyWholesaler(s), true);
+    const moneyBefore = s.money, dramaBefore = s.drama;
+    const bought = eng.buyWholesaler(s);
+    assert.ok(bought && wo.bought === true);
+    assert.strictEqual(s.money, moneyBefore - wo.cost);
+    assert.strictEqual(s.drama, Math.min(99, dramaBefore + wo.dramaRisk));
+    assert.strictEqual(eng.canBuyWholesaler(s), false);
+    assert.strictEqual(eng.buyWholesaler(s), null);
+    assert.ok(s.pending.some((p) => p.type === 'wholesalerLot'));
+    eng.openNextDay(s);
+    assert.strictEqual(s.wholesalerOffer, null, 'offer cleared next day');
+  }
+  assert.ok(gotClearance && gotLimited, 'both clearance and limited should roll');
+});
+test('limited charms: stats, sellable when in stock, SVG symbols in index.html', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('<symbol id="ico-wholesaler"'), 'missing ico-wholesaler');
+  const want = {
+    live_wax: [1, 350, 2900, 5, 'money,work'],
+    art_toy: [2, 900, 8900, 12, 'fame,love'],
+    fiber_thread: [3, 1800, 15900, 16, 'health,luck']
+  };
+  Object.keys(want).forEach((id) => {
+    const it = item(id);
+    assert.ok(it && it.limited === true, id);
+    assert.strictEqual(it.minTier, want[id][0], id + ' tier');
+    assert.strictEqual(it.cost, want[id][1], id + ' cost');
+    assert.strictEqual(it.basePrice, want[id][2], id + ' basePrice');
+    assert.strictEqual(it.dramaRisk, want[id][3], id + ' dramaRisk');
+    assert.strictEqual(it.bestCategories.slice().sort().join(), want[id][4], id + ' cats');
+    assert.ok(html.includes('<symbol id="ico-' + id + '"'), 'missing ico-' + id);
+  });
+  const { eng, s } = setup({ customer: 'pa_somsri', tier: 2, rng: () => 0 });
+  s.stock.art_toy = 1;
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  assert.ok(eng.sellable(s).some((i) => i.id === 'art_toy'));
+});
+test('codex tracking in meta: records customersMet, highestStage, limitedBought & tolerates old meta', () => {
+  const { eng, s } = setup({ customer: 'jae_meow', tier: 2, stage: 2 });
+  const oldMeta = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 } };
+  eng.updateCodex(oldMeta, s, { items: [{ id: 'art_toy', qty: 2 }, { id: 'ro_water', qty: 3 }] });
+  assert.strictEqual(oldMeta.codex.customersMet.jae_meow, true);
+  assert.strictEqual(oldMeta.codex.highestStage.jae_meow, 2);
+  assert.strictEqual(oldMeta.codex.limitedBought.art_toy, 2);
+  assert.strictEqual(oldMeta.codex.limitedBought.ro_water, undefined);
+});
+test('old v4.3 save (SAVE_VERSION=2 without v5 fields) loads and plays cleanly', () => {
+  const { eng, s } = setup({ tier: 2, money: 2000 });
+  delete s.prevQueue;
+  delete s.recentEvents;
+  delete s.wholesalerOffer;
+  delete s.dayStartStats;
+  const old = JSON.parse(JSON.stringify(s));
+  assert.strictEqual(old.saveVersion, 2);
+  assert.ok(eng.isCompatible(old));
+  eng.chooseReading(old, 'truth'); eng.skipSale(old);
+  old.queueIndex = old.queue.length - 1;
+  eng.next(old);
+  assert.strictEqual(old.phase, 'dayEnd');
+  assert.ok(Number.isFinite(eng.daySummary(old).netMoney));
+  eng.acknowledgeDayEnd(old);
+  assert.strictEqual(old.phase, 'prep');
+  assert.ok(old.wholesalerOffer !== null);
+  eng.openNextDay(old);
+  assert.strictEqual(old.day, 2);
+});
+test('events have shortGain (th+en) and v5 UI strings match th/en', () => {
+  data.events.forEach((ev) => {
+    assert.ok(ev.shortGain && ev.shortGain.th && ev.shortGain.en, ev.id + ' shortGain');
+    if (ev.shortLoss) assert.ok(ev.shortLoss.th && ev.shortLoss.en, ev.id + ' shortLoss');
+  });
+  ['eventTapHint', 'eventGainLabel', 'eventLossLabel', 'daySummaryTitle', 'dayEarned', 'dayNet',
+    'bulk5Btn', 'bulk5Off', 'wholesalerTitle', 'wholesalerClearance', 'wholesalerLimited',
+    'wholesalerOnce', 'wholesalerBuy', 'wholesalerBought', 'wholesalerRisk', 'wholesalerSave', 'limitedBadge'
+  ].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], 'ui.' + k));
+});
+
+console.log('\nv5.1 Table Equipment');
+test('buyTool & equipTool: tier/cash checks, auto-equip, swap to null/owned', () => {
+  const { eng, s } = setup({ tier: 1, money: 2000 });
+  s.phase = 'prep';
+  assert.strictEqual(eng.buyTool(s, 'siamsee'), false); // tier 1 locked
+  s.tier = 2; s.money = 1199;
+  assert.strictEqual(eng.buyTool(s, 'siamsee'), false); // not enough cash
+  s.money = 3000;
+  assert.strictEqual(eng.buyTool(s, 'siamsee'), true);
+  assert.strictEqual(s.money, 1800);
+  assert.deepStrictEqual(s.ownedTools, ['siamsee']);
+  assert.strictEqual(s.equippedTool, 'siamsee');
+  assert.strictEqual(eng.buyTool(s, 'siamsee'), false); // already owned
+  assert.strictEqual(eng.equipTool(s, 'palmistry'), false); // not owned yet
+  assert.strictEqual(eng.equipTool(s, null), true);
+  assert.strictEqual(s.equippedTool, null);
+  assert.strictEqual(eng.buyTool(s, 'palmistry'), true);
+  assert.strictEqual(s.equippedTool, 'palmistry');
+  assert.strictEqual(eng.equipTool(s, 'siamsee'), true);
+  assert.strictEqual(s.equippedTool, 'siamsee');
+  assert.strictEqual(eng.equipTool(s, 'none'), true);
+  assert.strictEqual(s.equippedTool, null);
+});
+test('siamsee: shake opens all 3, reshake once (+2% drama), blocks 2nd reshake, triggers bribe at 100%', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri', drama: 10 });
+  s.ownedTools = ['siamsee'];
+  s.equippedTool = 'siamsee';
+  s.visit.flipped = [false, false, false];
+  s.visit.rerolled = false;
+  assert.strictEqual(eng.reshakeSiamsee(s), false); // cannot reshake before shaking
+  assert.ok(Array.isArray(eng.shakeSiamsee(s)));
+  assert.deepStrictEqual(s.visit.flipped, [true, true, true]);
+  assert.strictEqual(eng.shakeSiamsee(s), false); // already shaken
+  assert.ok(Array.isArray(eng.reshakeSiamsee(s)));
+  assert.strictEqual(s.visit.rerolled, true);
+  assert.strictEqual(s.drama, 12);
+  assert.strictEqual(eng.reshakeSiamsee(s), false); // max 1 reshake per customer
+
+  // Bribe trigger at 100% drama during consult
+  const { eng: e2, s: s2 } = setup({ tier: 2, customer: 'pa_somsri', drama: 99, money: 500 });
+  s2.ownedTools = ['siamsee']; s2.equippedTool = 'siamsee';
+  s2.visit.flipped = [true, true, true]; s2.visit.rerolled = false;
+  e2.reshakeSiamsee(s2);
+  assert.strictEqual(s2.phase, 'bribe');
+  assert.strictEqual(s2.bribeReturn, 'consult');
+  assert.strictEqual(s2.lastDramaCause, 'siamsee');
+  assert.ok(e2.isCompatible(JSON.parse(JSON.stringify(s2))));
+});
+test('palmistry: reveals 1 free clue (real tag first), blocks 2nd use on same customer', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri' });
+  s.ownedTools = ['palmistry'];
+  s.equippedTool = 'palmistry';
+  s.visit.cluesFound = [];
+  s.visit.palmUsed = false;
+  const clue = eng.usePalmistry(s);
+  assert.ok(clue && clue.id);
+  assert.notStrictEqual(clue.tag, 'odd');
+  assert.strictEqual(s.visit.palmUsed, true);
+  assert.ok(s.visit.cluesFound.indexOf(clue.id) !== -1);
+  assert.strictEqual(eng.usePalmistry(s), null); // max 1 per customer
+});
+test('old v4.3/v5.0 save without ownedTools/equippedTool passes isCompatibleSave', () => {
+  const { eng, s } = setup({ tier: 2, money: 2000 });
+  delete s.ownedTools;
+  delete s.equippedTool;
+  delete s.visit.rerolled;
+  delete s.visit.palmUsed;
+  const old = JSON.parse(JSON.stringify(s));
+  assert.strictEqual(old.saveVersion, 2);
+  assert.ok(eng.isCompatible(old));
+  old.phase = 'prep';
+  assert.strictEqual(eng.buyTool(old, 'siamsee'), true);
+  assert.strictEqual(old.equippedTool, 'siamsee');
 });
 
 console.log('\nSimulated runs');

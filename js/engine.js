@@ -117,7 +117,7 @@
     if (!Array.isArray(s.dayLog) || !Array.isArray(s.news) || !Array.isArray(s.pending)) return false;
     if (!(s.day >= 1) || !(s.rep >= 0 && s.rep <= 100) || !(s.drama >= 0 && s.drama <= 100)) return false;
     if (!Number.isInteger(s.queueIndex) || s.queueIndex < 0) return false;
-    if (s.phase === 'bribe' && ['pitch', 'outcome', 'dayEnd'].indexOf(s.bribeReturn) === -1) return false;
+    if (s.phase === 'bribe' && ['consult', 'pitch', 'outcome', 'dayEnd'].indexOf(s.bribeReturn) === -1) return false;
     if (VISIT_PHASES.indexOf(s.phase) !== -1 || (s.phase === 'bribe' && s.bribeReturn !== 'dayEnd')) {
       const v = s.visit;
       if (!isObj(v)) return false;
@@ -137,6 +137,19 @@
       const evIds = {};
       (data.events || []).forEach((e) => { evIds[e.id] = true; });
       if (['event', 'nextEvent', 'lastEvent'].some((k) => s[k] && !evIds[s[k]])) return false;
+      if (s.recentEvents !== undefined && (!Array.isArray(s.recentEvents) || !s.recentEvents.every((id) => evIds[id]))) return false;
+      if (s.prevQueue !== undefined && (!Array.isArray(s.prevQueue) || !s.prevQueue.every((id) => ids[id]))) return false;
+      if (s.wholesalerOffer !== undefined && s.wholesalerOffer !== null) {
+        const wo = s.wholesalerOffer;
+        if (!isObj(wo) || !Array.isArray(wo.items) || !Number.isFinite(wo.cost)) return false;
+        const itemIds = {};
+        data.items.forEach((it) => { itemIds[it.id] = true; });
+        if (!wo.items.every((x) => isObj(x) && itemIds[x.id] && Number.isInteger(x.qty) && x.qty > 0)) return false;
+      }
+      const toolIds = {};
+      (data.tableTools || []).forEach((t) => { toolIds[t.id] = true; });
+      if (s.ownedTools !== undefined && (!Array.isArray(s.ownedTools) || !s.ownedTools.every((id) => toolIds[id]))) return false;
+      if (s.equippedTool !== undefined && s.equippedTool !== null && !toolIds[s.equippedTool]) return false;
     }
     return true;
   }
@@ -167,6 +180,7 @@
     const CUST = byId(data.customers);
     const EVENTS = byId(data.events || []);
     const BOOSTS = byId(data.boosts || []);
+    const TOOLS = byId(data.tableTools || []);
     const eventData = (s) => (s && s.event && EVENTS[s.event]) || null;
     const nextEventData = (s) => (s && s.nextEvent && EVENTS[s.nextEvent]) || null;
     const fxOf = (s) => { const ev = eventData(s); return (ev && ev.effects) || {}; };
@@ -233,15 +247,21 @@
         seen: {},
         memory: {},
         lastQueue: [],
+        prevQueue: [],
         lastSatire: null,
         whiteManSeen: false,
         exposeCause: null,
         lastDramaCause: null,
         lastRent: 0,
         lastRentDiscount: 0,
+        dayStartStats: null,
         event: null,
         nextEvent: null,
         lastEvent: null,
+        recentEvents: [],
+        wholesalerOffer: null,
+        ownedTools: [],
+        equippedTool: null,
         stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0 }
       };
       startDay(s);
@@ -251,15 +271,22 @@
     function buildQueue(s) {
       const n = C.customersPerDay + (s.buff && s.buff.extraCustomer ? s.buff.extraCustomer : 0);
       const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue && (c.minDay || 1) <= s.day);
-      // Nobody from yesterday's line comes back today (unless the pool is too small).
-      const recent = {};
-      (s.lastQueue || []).forEach((id) => { recent[id] = true; });
-      // Least-seen first (regulars with a story count as half-seen), random tie-break.
+      // Nobody from the last 2 days comes back today (fall back to 2-days-ago, then yesterday if pool is tiny).
+      const lastSet = {};
+      (s.lastQueue || []).forEach((id) => { lastSet[id] = true; });
+      const prevSet = {};
+      (s.prevQueue || []).forEach((id) => { prevSet[id] = true; });
+      // Least-seen first (regulars with a story count as partially seen), random tie-break.
       // On a tie, someone mid-story usually goes first, so arcs still finish in a bigger cast.
       const nudge = {};
       pool.forEach((c) => {
         const seen = s.seen[c.id] || 0;
-        nudge[c.id] = seen > 0 && seen <= (c.stages || []).length && rng() < (C.storyTieEdge || 0) ? 0.01 : 0;
+        const stages = (c.stages || []).length;
+        if (seen > 0 && seen <= stages && rng() < (C.storyTieEdge || 0)) {
+          nudge[c.id] = seen >= 2 ? 1.05 : (c.regular ? 0.55 : 0.75);
+        } else {
+          nudge[c.id] = 0;
+        }
       });
       const fx = fxOf(s);
       const score = (c) => {
@@ -271,8 +298,13 @@
         }
         return sc;
       };
-      let ranked = shuffle(pool.filter((c) => !recent[c.id])).sort((a, b) => score(a) - score(b));
-      if (ranked.length < n) ranked = ranked.concat(shuffle(pool.filter((c) => recent[c.id])).sort((a, b) => score(a) - score(b)));
+      let ranked = shuffle(pool.filter((c) => !lastSet[c.id] && !prevSet[c.id])).sort((a, b) => score(a) - score(b));
+      if (ranked.length < n) {
+        ranked = ranked.concat(shuffle(pool.filter((c) => !lastSet[c.id] && prevSet[c.id])).sort((a, b) => score(a) - score(b)));
+      }
+      if (ranked.length < n) {
+        ranked = ranked.concat(shuffle(pool.filter((c) => lastSet[c.id])).sort((a, b) => score(a) - score(b)));
+      }
       const q = ranked.slice(0, n).map((c) => c.id);
 
       const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
@@ -281,19 +313,22 @@
         if (!s.endless && s.day <= C.maxDays) {
           comes = !s.whiteManSeen && s.day >= 3 && (rng() < 0.35 || s.day >= 7);
         } else {
-          comes = !recent[sp.id] && rng() < 0.1;
+          comes = !lastSet[sp.id] && !prevSet[sp.id] && rng() < 0.1;
         }
         if (comes) { q[n - 1] = sp.id; s.whiteManSeen = true; }
       });
+      s.prevQueue = (s.lastQueue || []).slice();
       s.lastQueue = q.slice();
       return q;
     }
 
     function startDay(s) {
       s.day += 1;
+      s.dayStartStats = { money: s.money, rep: s.rep, drama: s.drama };
       s.morning = [];
       s.prepUsed = {};
-      s.buff = { repDouble: false, extraCustomer: 0, lookout: false };
+      s.wholesalerOffer = null;
+      s.buff = { repDouble: false, extraCustomer: 0, lookout: false, wholesalerLot: false };
       const pending = s.pending;
       s.pending = [];
       pending.forEach((p) => {
@@ -310,11 +345,17 @@
           s.morning.push({ type: 'extraCustomer' });
         } else if (p.type === 'lookout') {
           s.buff.lookout = true;
+        } else if (p.type === 'wholesalerLot') {
+          s.buff.wholesalerLot = true;
         }
       });
       s.event = s.day >= 2 && s.nextEvent && EVENTS[s.nextEvent] ? s.nextEvent : null;
       s.nextEvent = null;
-      if (s.event) { s.lastEvent = s.event; s.morning.push({ type: 'event', eventId: s.event }); }
+      if (s.event) {
+        s.lastEvent = s.event;
+        s.recentEvents = (s.recentEvents || []).concat([s.event]).slice(-3);
+        s.morning.push({ type: 'event', eventId: s.event });
+      }
       s.dayLog = [];
       s.news = [];
       s.queue = buildQueue(s);
@@ -353,6 +394,8 @@
         fortune: rolled.fortune,
         cards: rolled.cards,
         flipped: [false, false, false],
+        rerolled: false,
+        palmUsed: false,
         cluesFound: [],
         reading: null,
         expression: 'normal',
@@ -400,6 +443,63 @@
       const clue = visitClues(s).find((c) => c.id === clueId);
       if (!clue || s.visit.cluesFound.indexOf(clueId) !== -1) return null;
       s.visit.cluesFound.push(clueId);
+      return clue;
+    }
+
+    function buyTool(s, toolId) {
+      if (s.phase !== 'prep') return false;
+      const tool = TOOLS[toolId];
+      if (!tool || s.tier < tool.minTier) return false;
+      if (!Array.isArray(s.ownedTools)) s.ownedTools = [];
+      if (s.ownedTools.indexOf(toolId) !== -1) return false;
+      if (s.money < tool.cost) return false;
+      s.money -= tool.cost;
+      s.ownedTools.push(toolId);
+      s.equippedTool = toolId;
+      return true;
+    }
+
+    function equipTool(s, toolIdOrNull) {
+      if (s.phase !== 'prep') return false;
+      if (toolIdOrNull === null || toolIdOrNull === undefined || toolIdOrNull === '' || toolIdOrNull === 'none') {
+        s.equippedTool = null;
+        return true;
+      }
+      if (!TOOLS[toolIdOrNull]) return false;
+      if (!Array.isArray(s.ownedTools) || s.ownedTools.indexOf(toolIdOrNull) === -1) return false;
+      s.equippedTool = toolIdOrNull;
+      return true;
+    }
+
+    function shakeSiamsee(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
+      if (s.visit.flipped.every(Boolean)) return false;
+      s.visit.flipped = [true, true, true];
+      return s.visit.cards;
+    }
+
+    function reshakeSiamsee(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
+      if (!s.visit.flipped.every(Boolean) || s.visit.rerolled) return false;
+      const rolled = rollCards(current(s));
+      s.visit.cards = rolled.cards;
+      s.visit.fortune = rolled.fortune;
+      s.visit.flipped = [true, true, true];
+      s.visit.rerolled = true;
+      const cost = (TOOLS.siamsee && TOOLS.siamsee.dramaCost) || 2;
+      apply(s, { drama: cost }, s.visit.deltas);
+      checkDrama(s, 'consult', 'siamsee');
+      return s.visit.cards;
+    }
+
+    function usePalmistry(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
+      if (s.visit.palmUsed) return null;
+      const unfound = visitClues(s).filter((c) => s.visit.cluesFound.indexOf(c.id) === -1);
+      if (!unfound.length) return null;
+      const clue = unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0];
+      s.visit.cluesFound.push(clue.id);
+      s.visit.palmUsed = true;
       return clue;
     }
 
@@ -639,6 +739,11 @@
       const fx = fxOf(s);
       if (fx.safeDayDrama && !log.some((e) => e.spySold)) found.push({ key: 'eventPatrolSafe' });
       if (fx.rentDiscount) found.push({ key: 'eventRainRent' });
+      if (s.event === 'payday_rush' && data.genericNews && data.genericNews.eventPaydayRush) found.push({ key: 'eventPaydayRush' });
+      if (s.event === 'full_moon_love' && data.genericNews && data.genericNews.eventFullMoonLove) found.push({ key: 'eventFullMoonLove' });
+      if (s.event === 'temple_fair' && data.genericNews && data.genericNews.eventTempleFair) found.push({ key: 'eventTempleFair' });
+      if (s.equippedTool === 'siamsee' && data.genericNews && data.genericNews.toolSiamsee) found.push({ key: 'toolSiamsee' });
+      if (s.equippedTool === 'palmistry' && data.genericNews && data.genericNews.toolPalmistry) found.push({ key: 'toolPalmistry' });
       if (rip) found.push({ key: 'dayRip4x', customerId: rip.customerId });
       if (spyDodged) found.push({ key: 'daySpyDodged', customerId: spyDodged.customerId });
       if (all('truth')) found.push({ key: 'dayAllTruth' });
@@ -657,6 +762,9 @@
       const roasts = daySatire(s);
       const roast = roasts.find((r) => r.key !== s.lastSatire) || roasts[0];
       if (roast) { feed.push(Object.assign({ generic: true, satire: true }, roast)); s.lastSatire = roast.key; }
+      if (s.buff && s.buff.wholesalerLot && feed.length < room && data.genericNews && data.genericNews.wholesalerLot) {
+        feed.push({ key: 'wholesalerLot', generic: true });
+      }
       const weight = { scam: 0, fail: 1, released: 2, flatter: 3, truth: 4 };
       const posts = s.dayLog
         .filter((e) => !e.spySold && !(roast && roast.customerId === e.customerId))
@@ -685,20 +793,44 @@
     function acknowledgeDayEnd(s) {
       if (s.phase !== 'dayEnd') throw new Error('Not in dayEnd phase');
       s.phase = s.ending ? 'ended' : 'prep';
-      if (!s.ending) rollNextEvent(s);
+      if (!s.ending) {
+        rollNextEvent(s);
+        rollWholesalerOffer(s);
+      }
     }
 
-    /** Pick tomorrow's event (shown in prep), never the same one two days running. */
+    /** Pick tomorrow's event (shown in prep), avoiding the last 3 events when possible. */
     function rollNextEvent(s) {
       const list = data.events || [];
       if (!list.length) { s.nextEvent = null; return null; }
       const nextDay = s.day + 1;
       const chance = C.eventChance !== undefined ? C.eventChance : 0.65;
       if (nextDay < 2 || rng() >= chance) { s.nextEvent = null; return null; }
-      const pool = list.filter((ev) => (ev.minDay || 2) <= nextDay && ev.id !== s.lastEvent && ev.id !== s.event);
-      const chosen = pool.length ? pick(pool) : pick(list);
+      const eligible = list.filter((ev) => (ev.minDay || 2) <= nextDay);
+      const recent = (s.recentEvents || []).slice(-3);
+      if (s.lastEvent && recent.indexOf(s.lastEvent) === -1) recent.push(s.lastEvent);
+      if (s.event && recent.indexOf(s.event) === -1) recent.push(s.event);
+      let pool = eligible.filter((ev) => recent.indexOf(ev.id) === -1);
+      if (!pool.length) pool = eligible.filter((ev) => ev.id !== s.lastEvent && ev.id !== s.event);
+      const chosen = pool.length ? pick(pool) : pick(eligible.length ? eligible : list);
       s.nextEvent = chosen.id;
       return chosen;
+    }
+
+    /** Daily summary of gains/losses for the day-end sheet (tolerant of older saves). */
+    function daySummary(s) {
+      const log = s.dayLog || [];
+      const earned = log.reduce((a, e) => a + Math.max(0, (e.deltas && e.deltas.money) || 0), 0);
+      const rent = s.lastRent || 0;
+      const start = s.dayStartStats;
+      return {
+        earned,
+        rent,
+        rentDiscount: s.lastRentDiscount || 0,
+        netMoney: start ? (s.money - start.money) : (earned - rent),
+        repDelta: start ? (s.rep - start.rep) : log.reduce((a, e) => a + ((e.deltas && e.deltas.rep) || 0), 0),
+        dramaDelta: start ? (s.drama - start.drama) : log.reduce((a, e) => a + ((e.deltas && e.deltas.drama) || 0), 0)
+      };
     }
 
     // ---------- prep ----------
@@ -728,16 +860,116 @@
       return true;
     }
 
+    function stockCost(itemId, qty) {
+      qty = qty || 1;
+      const item = ITEMS[itemId];
+      if (!item) return Infinity;
+      if (qty === 5) return Math.round(item.cost * 5 * (C.bulk5Discount || 0.85));
+      return item.cost * qty;
+    }
+
     function buyStock(s, itemId, qty) {
       qty = qty || 1;
       if (s.phase !== 'prep') return false;
       const item = ITEMS[itemId];
-      if (!item || item.minTier > s.tier) return false;
-      const cost = item.cost * qty;
+      if (!item || item.minTier > s.tier || item.limited) return false;
+      const cost = stockCost(itemId, qty);
       if (s.money < cost) return false;
       s.money -= cost;
       s.stock[itemId] = (s.stock[itemId] || 0) + qty;
       return true;
+    }
+
+    /** Roll one daily Sampeng wholesaler lot offer for the prep screen. */
+    function rollWholesalerOffer(s) {
+      const normalPool = data.items.filter((it) => !it.limited && it.minTier <= s.tier);
+      const limitedPool = data.items.filter((it) => it.limited && it.minTier <= s.tier);
+      if (!normalPool.length && !limitedPool.length) { s.wholesalerOffer = null; return null; }
+      const isLimited = limitedPool.length > 0 && (!normalPool.length || rng() < 0.45);
+      if (isLimited) {
+        const totalQty = 2 + (rng() < 0.5 ? 1 : 0); // 2-3 pieces
+        const picked = shuffle(limitedPool);
+        const counts = {};
+        for (let i = 0; i < totalQty; i++) {
+          const it = picked[i % picked.length];
+          counts[it.id] = (counts[it.id] || 0) + 1;
+        }
+        const items = Object.keys(counts).map((id) => ({ id, qty: counts[id] }));
+        const normalCost = items.reduce((a, x) => a + ITEMS[x.id].cost * x.qty, 0);
+        s.wholesalerOffer = { type: 'limited', items, cost: normalCost, normalCost, dramaRisk: 0, bought: false };
+      } else {
+        const totalQty = s.tier >= 3 ? 5 : (4 + (rng() < 0.4 ? 1 : 0)); // 4-5 pieces
+        const picked = shuffle(normalPool).slice(0, Math.min(3, normalPool.length));
+        const counts = {};
+        for (let i = 0; i < totalQty; i++) {
+          const it = picked[i % picked.length];
+          counts[it.id] = (counts[it.id] || 0) + 1;
+        }
+        const items = Object.keys(counts).map((id) => ({ id, qty: counts[id] }));
+        const normalCost = items.reduce((a, x) => a + ITEMS[x.id].cost * x.qty, 0);
+        const cost = Math.max(1, Math.round(normalCost * 0.62)); // ~38% off
+        const dramaRisk = 3 + Math.floor(rng() * 3); // +3% to +5%
+        s.wholesalerOffer = { type: 'clearance', items, cost, normalCost, dramaRisk, bought: false };
+      }
+      return s.wholesalerOffer;
+    }
+
+    function canBuyWholesaler(s) {
+      const wo = s && s.wholesalerOffer;
+      return s && s.phase === 'prep' && !!wo && !wo.bought && s.money >= wo.cost;
+    }
+
+    function buyWholesaler(s) {
+      if (!canBuyWholesaler(s)) return null;
+      const wo = s.wholesalerOffer;
+      s.money -= wo.cost;
+      wo.items.forEach((x) => {
+        s.stock[x.id] = (s.stock[x.id] || 0) + x.qty;
+      });
+      if (wo.dramaRisk) s.drama = clamp(s.drama + wo.dramaRisk, 0, 99);
+      wo.bought = true;
+      s.pending.push({ type: 'wholesalerLot' });
+      return wo;
+    }
+
+    /** Record met customers, highest story stage, and limited charms bought into meta.codex. */
+    function updateCodex(meta, s, boughtOffer) {
+      if (!meta || typeof meta !== 'object') return null;
+      const cx = isObj(meta.codex) ? meta.codex : {};
+      cx.customersMet = isObj(cx.customersMet) ? cx.customersMet : {};
+      cx.highestStage = isObj(cx.highestStage) ? cx.highestStage : {};
+      cx.limitedBought = isObj(cx.limitedBought) ? cx.limitedBought : {};
+      meta.codex = cx;
+      if (s) {
+        if (s.visit && s.visit.customerId) {
+          const id = s.visit.customerId;
+          cx.customersMet[id] = true;
+          cx.highestStage[id] = Math.max(cx.highestStage[id] || 0, s.visit.stage || 1);
+        }
+        (s.dayLog || []).forEach((e) => {
+          if (!e || !e.customerId) return;
+          cx.customersMet[e.customerId] = true;
+          cx.highestStage[e.customerId] = Math.max(cx.highestStage[e.customerId] || 0, e.stage || 1);
+        });
+        if (isObj(s.seen)) {
+          Object.keys(s.seen).forEach((id) => {
+            if (s.seen[id] > 0 && CUST[id]) {
+              cx.customersMet[id] = true;
+              const st = stageFor(CUST[id], s.seen[id]);
+              cx.highestStage[id] = Math.max(cx.highestStage[id] || 0, st);
+            }
+          });
+        }
+      }
+      if (boughtOffer && Array.isArray(boughtOffer.items)) {
+        boughtOffer.items.forEach((x) => {
+          const it = ITEMS[x.id];
+          if (it && it.limited && x.qty > 0) {
+            cx.limitedBought[x.id] = (cx.limitedBought[x.id] || 0) + x.qty;
+          }
+        });
+      }
+      return cx;
     }
 
     function upgradeStatus(s) {
@@ -790,17 +1022,20 @@
       s.ending = null;
       s.phase = 'prep';
       rollNextEvent(s);
+      rollWholesalerOffer(s);
       return true;
     }
 
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
+      tools: TOOLS, buyTool, equipTool, shakeSiamsee, reshakeSiamsee, usePalmistry,
       playstyleEpithet,
       boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
-      events: EVENTS, eventData, nextEventData, rollNextEvent,
+      events: EVENTS, eventData, nextEventData, rollNextEvent, daySummary,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,
-      next, acknowledgeDayEnd, buyStock, upgradeStatus, upgrade, openNextDay,
+      next, acknowledgeDayEnd, stockCost, buyStock, rollWholesalerOffer, canBuyWholesaler, buyWholesaler, updateCodex,
+      upgradeStatus, upgrade, openNextDay,
       continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer,
       isCompatible: (s) => isCompatibleSave(s, data),
       tagsOf: (s) => customerTags(current(s), visitClues(s))
