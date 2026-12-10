@@ -369,6 +369,200 @@
     return s;
   }
 
+  // ---------- v5.3 Oracle Mirror puppet (PHASE-1 PLACEHOLDER: same signature as the phase-2 art) ----------
+  const ORACLE_DEFAULT = { hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' };
+  /**
+   * Paper-cut Oracle bust behind a desk, viewBox 0 0 200 240. Layers: mirror -> outfit -> head ->
+   * glasses/necklace -> hat/hair -> desk + trinket. `standalone` adds xmlns + size and uses no
+   * external <use>/filters, so the string can be drawn onto the result-card canvas.
+   */
+  function oraclePuppetSVG(equipped, viewBox, standalone) {
+    const eq = Object.assign({}, ORACLE_DEFAULT, equipped || {});
+    const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg" width="200" height="240"' : '';
+    const vb = viewBox || '0 0 200 240';
+
+    const bgLayer = '<g class="po-layer-bg">' +
+      '<path d="M12 232 L12 68 Q12 12 100 12 Q188 12 188 68 L188 232 Z" fill="#C99A3B"/>' +
+      '<path d="M100 12 Q188 12 188 68 L188 232 L100 232 Z" fill="#B0832F" opacity="0.45"/>' +
+      '<path d="M22 224 L22 72 Q22 22 100 22 Q178 22 178 72 L178 224 Z" fill="#F4ECD8"/>' +
+      '<path d="M36 168 L126 30 L146 36 L52 182 Z" fill="#FFFDF6" opacity="0.55"/>' +
+      '<path d="M64 186 L154 48 L162 54 L72 192 Z" fill="#FFFDF6" opacity="0.35"/>' +
+      '<path d="M22 72 Q22 24 72 22 L46 66 Q30 78 22 96 Z" fill="#8B2626"/>' +
+      '<path d="M178 72 Q178 24 128 22 L154 66 Q170 78 178 96 Z" fill="#6E1D1D"/>' +
+      '<path d="M100 4 L106 16 L100 24 L94 16 Z" fill="#E0BE6A"/>' +
+      '<path d="M100 22 L88 14 L86 22 L96 25 Z M100 22 L112 14 L114 22 L104 25 Z" fill="#C99A3B"/>' +
+      '</g>';
+
+    const OUTFITS = {
+      outfit_classic: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#8B2626"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#6E1D1D" opacity="0.55"/>' +
+        '<path d="M84 134 L100 152 L116 134 L122 140 L100 162 L78 140 Z" fill="#C99A3B"/>' +
+        '<path d="M100 160 L124 176 L120 198 L100 198 Z" fill="#5A1515" opacity="0.35"/>' +
+        '<rect x="97" y="164" width="12" height="3" rx="1.5" fill="#E0BE6A"/>' +
+        '<rect x="97" y="176" width="12" height="3" rx="1.5" fill="#E0BE6A"/>',
+      outfit_white: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#F4ECD8"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#E5DEC9"/>' +
+        '<path d="M62 138 L140 198 L112 198 L48 152 Z" fill="#FFFDF6"/>' +
+        '<path d="M62 138 L140 198 L134 198 L58 141 Z" fill="#C99A3B" opacity="0.65"/>' +
+        '<path d="M84 134 Q100 148 116 134 L112 139 Q100 151 88 139 Z" fill="#D5CCB6"/>',
+      outfit_gold: '<path d="M42 198 L52 144 Q68 134 100 134 Q132 134 148 144 L158 198 Z" fill="#C99A3B"/>' +
+        '<path d="M100 134 Q132 134 148 144 L158 198 L100 198 Z" fill="#A67B28" opacity="0.55"/>' +
+        '<path d="M84 134 L100 176 L116 134 Z" fill="#F4ECD8"/>' +
+        '<path d="M96 142 L104 142 L106 176 L100 184 L94 176 Z" fill="#8B2626"/>' +
+        '<path d="M84 134 L72 152 L82 156 L78 166 L100 178 Z" fill="#E0BE6A"/>' +
+        '<path d="M116 134 L128 152 L118 156 L122 166 L100 178 Z" fill="#B0832F"/>' +
+        '<path d="M122 164 L136 164 L132 156 L126 160 Z" fill="#8B2626"/>',
+      outfit_cyber: '<path d="M42 198 L50 144 Q68 134 100 134 Q132 134 150 144 L158 198 Z" fill="#3E5C63"/>' +
+        '<path d="M100 134 Q132 134 150 144 L158 198 L100 198 Z" fill="#2A4248" opacity="0.6"/>' +
+        '<path d="M74 134 L82 122 L92 142 Z M126 134 L118 122 L108 142 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 146 L112 162 L100 178 L88 162 Z" fill="#C99A3B"/>' +
+        '<path d="M100 152 L106 162 L100 172 L94 162 Z" fill="#3E5C63"/>' +
+        '<rect x="66" y="160" width="16" height="3" fill="#E0BE6A"/>' +
+        '<rect x="118" y="160" width="16" height="3" fill="#E0BE6A"/>' +
+        '<circle cx="64" cy="161.5" r="3" fill="#E0BE6A"/>' +
+        '<circle cx="136" cy="161.5" r="3" fill="#E0BE6A"/>',
+      outfit_street: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#1C1311" opacity="0.5"/>' +
+        '<path d="M82 134 Q100 148 118 134 L115 140 Q100 154 85 140 Z" fill="#E5DEC9"/>' +
+        '<rect x="82" y="152" width="36" height="34" fill="#8B2626"/>' +
+        '<path d="M100 156 L112 169 L100 182 L88 169 Z" fill="#E0BE6A"/>' +
+        '<circle cx="100" cy="169" r="4" fill="#2A1E1B"/>'
+    };
+    const outfitLayer = '<g class="po-layer-outfit">' + (OUTFITS[eq.outfit] || OUTFITS.outfit_classic) + '</g>';
+
+    const headLayer = '<g class="po-layer-head">' +
+      '<rect x="88" y="118" width="24" height="22" rx="6" fill="#E5C7A3"/>' +
+      '<path d="M88 124 Q100 134 112 124 L112 132 Q100 139 88 132 Z" fill="#C9A67E"/>' +
+      '<ellipse cx="66" cy="94" rx="7" ry="10" fill="#E5C7A3"/>' +
+      '<ellipse cx="134" cy="94" rx="7" ry="10" fill="#D4B28C"/>' +
+      '<path d="M68 86 Q68 54 100 54 Q132 54 132 86 Q132 126 100 128 Q68 126 68 86 Z" fill="#F0D5B3"/>' +
+      '<path d="M100 54 Q132 54 132 86 Q132 126 100 128 Z" fill="#DFBE97" opacity="0.5"/>' +
+      '<ellipse cx="79" cy="102" rx="6.5" ry="3.5" fill="#C97A6D" opacity="0.28"/>' +
+      '<ellipse cx="121" cy="102" rx="6.5" ry="3.5" fill="#C97A6D" opacity="0.28"/>' +
+      '<path d="M77 82 Q85 78 92 81 L91 84 Q85 82 78 85 Z" fill="#2A1E1B"/>' +
+      '<path d="M108 81 Q115 78 123 82 L122 85 Q115 82 109 84 Z" fill="#2A1E1B"/>' +
+      '<ellipse cx="85" cy="91" rx="3.4" ry="4" fill="#2A1E1B"/>' +
+      '<ellipse cx="115" cy="91" rx="3.4" ry="4" fill="#2A1E1B"/>' +
+      '<circle cx="86" cy="89.5" r="1.1" fill="#F4ECD8"/>' +
+      '<circle cx="116" cy="89.5" r="1.1" fill="#F4ECD8"/>' +
+      '<path d="M100 88 L104 101 L97 102 Z" fill="#D4B28C"/>' +
+      '<path d="M91 111 Q100 116 109 111 L107 114 Q100 118 93 114 Z" fill="#8B2626"/>' +
+      '</g>';
+
+    const GLASSES = {
+      glasses_none: '',
+      glasses_round: '<circle cx="85" cy="91" r="11" fill="#F4ECD8" opacity="0.24"/>' +
+        '<circle cx="115" cy="91" r="11" fill="#F4ECD8" opacity="0.24"/>' +
+        '<circle cx="85" cy="91" r="11" fill="none" stroke="#C99A3B" stroke-width="2.6"/>' +
+        '<circle cx="115" cy="91" r="11" fill="none" stroke="#C99A3B" stroke-width="2.6"/>' +
+        '<path d="M96 91 Q100 88 104 91" fill="none" stroke="#C99A3B" stroke-width="2.4"/>' +
+        '<path d="M68 89 L74 90 M126 90 L132 89" stroke="#B0832F" stroke-width="2.2"/>',
+      glasses_shades: '<path d="M70 84 L96 84 L94 98 Q83 102 72 97 Z" fill="#2A1E1B"/>' +
+        '<path d="M104 84 L130 84 L128 97 Q117 102 106 98 Z" fill="#2A1E1B"/>' +
+        '<rect x="94" y="86" width="12" height="3.5" fill="#C99A3B"/>' +
+        '<path d="M74 86 L82 86 L76 96 L72 96 Z" fill="#F4ECD8" opacity="0.32"/>' +
+        '<path d="M108 86 L116 86 L110 96 L106 96 Z" fill="#F4ECD8" opacity="0.32"/>',
+      glasses_monocle: '<circle cx="115" cy="91" r="11.5" fill="#E0BE6A" opacity="0.22"/>' +
+        '<circle cx="115" cy="91" r="11.5" fill="none" stroke="#C99A3B" stroke-width="2.8"/>' +
+        '<path d="M126 95 Q134 114 126 142" fill="none" stroke="#C99A3B" stroke-width="1.8" stroke-dasharray="3 2"/>',
+      glasses_amulet: '<g fill="#C99A3B">' +
+        '<circle cx="80" cy="134" r="4.2"/><circle cx="84" cy="143" r="4.4"/><circle cx="91" cy="150" r="4.6"/>' +
+        '<circle cx="100" cy="153" r="5.2" fill="#E0BE6A"/>' +
+        '<circle cx="109" cy="150" r="4.6"/><circle cx="116" cy="143" r="4.4"/><circle cx="120" cy="134" r="4.2"/>' +
+        '</g><path d="M100 157 L106 167 L100 175 L94 167 Z" fill="#8B2626"/><circle cx="100" cy="166" r="2.2" fill="#E0BE6A"/>'
+    };
+    const glassesLayer = '<g class="po-layer-glasses">' + (GLASSES[eq.glasses] || '') + '</g>';
+
+    const HATS = {
+      hat_none: '<circle cx="100" cy="44" r="14" fill="#2A1E1B"/>' +
+        '<path d="M100 30 A14 14 0 0 1 100 58 Z" fill="#1C1311" opacity="0.5"/>' +
+        '<rect x="78" y="42" width="44" height="3.2" rx="1.6" fill="#C99A3B"/>' +
+        '<circle cx="122" cy="43.6" r="4" fill="#8B2626"/>' +
+        '<path d="M66 86 Q66 50 100 50 Q134 50 134 86 Q128 66 100 66 Q72 66 66 86 Z" fill="#2A1E1B"/>',
+      hat_brahmin: '<path d="M66 84 Q68 62 100 62 Q132 62 134 84 L128 74 Q100 68 72 74 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 14 L112 46 L88 46 Z" fill="#E0BE6A"/>' +
+        '<path d="M100 14 L112 46 L100 46 Z" fill="#C99A3B"/>' +
+        '<path d="M74 62 L82 42 L118 42 L126 62 Z" fill="#F4ECD8"/>' +
+        '<path d="M100 42 L118 42 L126 62 L100 62 Z" fill="#E5DEC9"/>' +
+        '<path d="M68 68 L74 56 L126 56 L132 68 Q100 62 68 68 Z" fill="#8B2626"/>' +
+        '<path d="M100 52 L106 62 L100 68 L94 62 Z" fill="#E0BE6A"/>',
+      hat_goldcrown: '<path d="M66 84 Q68 60 100 60 Q132 60 134 84 L128 72 Q100 66 72 72 Z" fill="#2A1E1B"/>' +
+        '<path d="M68 68 L64 38 L82 52 L100 26 L118 52 L136 38 L132 68 Z" fill="#E0BE6A"/>' +
+        '<path d="M100 26 L118 52 L136 38 L132 68 L100 68 Z" fill="#C99A3B" opacity="0.65"/>' +
+        '<rect x="68" y="60" width="64" height="9" fill="#8B2626"/>' +
+        '<circle cx="100" cy="64.5" r="4" fill="#F4ECD8"/>' +
+        '<circle cx="82" cy="64.5" r="2.8" fill="#4A6B5D"/>' +
+        '<circle cx="118" cy="64.5" r="2.8" fill="#4A6B5D"/>',
+      hat_bucket: '<path d="M68 82 Q70 64 100 64 Q130 64 132 82 Z" fill="#2A1E1B"/>' +
+        '<path d="M72 64 L78 40 L122 40 L128 64 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 40 L122 40 L128 64 L100 64 Z" fill="#365246" opacity="0.6"/>' +
+        '<rect x="74" y="55" width="52" height="6" fill="#C99A3B"/>' +
+        '<path d="M56 72 Q100 60 144 72 L138 78 Q100 68 62 78 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 63 Q122 65 144 72 L138 78 Q119 71 100 70 Z" fill="#365246" opacity="0.5"/>',
+      hat_tinfoil: '<path d="M68 84 Q70 64 100 64 Q130 64 132 84 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 18 L134 68 L66 68 Z" fill="#D7DDD9"/>' +
+        '<path d="M100 18 L134 68 L100 68 Z" fill="#AEB8B4"/>' +
+        '<path d="M100 18 L86 68 L108 68 Z" fill="#EDF2EF" opacity="0.75"/>' +
+        '<path d="M62 66 L76 62 L92 67 L110 62 L126 67 L138 65 L134 74 L66 74 Z" fill="#9AA5A1"/>' +
+        '<circle cx="100" cy="17" r="4" fill="#C99A3B"/>'
+    };
+    const hatLayer = '<g class="po-layer-hat">' + (HATS[eq.hat] || HATS.hat_none) + '</g>';
+
+    const TRINKETS = {
+      trinket_none: '',
+      trinket_cat: '<g transform="translate(132, 166)">' +
+        '<path d="M10 38 Q6 18 14 12 L16 4 L22 10 L30 10 L36 4 L38 12 Q46 18 42 38 Z" fill="#F4ECD8"/>' +
+        '<path d="M26 10 L36 4 L38 12 Q46 18 42 38 L26 38 Z" fill="#E5DEC9"/>' +
+        '<path d="M6 22 Q2 12 10 10 Q15 12 14 24 Z" fill="#F4ECD8"/>' +
+        '<rect x="13" y="21" width="26" height="4" fill="#8B2626"/>' +
+        '<circle cx="26" cy="25" r="3" fill="#C99A3B"/>' +
+        '<circle cx="20" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<circle cx="32" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<path d="M24 18 L28 18 L26 20 Z" fill="#8B2626"/></g>',
+      trinket_incense: '<g transform="translate(22, 162)">' +
+        '<path d="M18 18 Q12 10 18 4 Q24 -2 18 -8" fill="none" stroke="#E5DEC9" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M26 16 Q32 8 26 2" fill="none" stroke="#E5DEC9" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>' +
+        '<rect x="15" y="14" width="2.2" height="16" fill="#C99A3B"/>' +
+        '<rect x="21" y="12" width="2.2" height="18" fill="#C99A3B"/>' +
+        '<rect x="27" y="15" width="2.2" height="15" fill="#C99A3B"/>' +
+        '<circle cx="16.1" cy="14" r="1.6" fill="#8B2626"/>' +
+        '<circle cx="22.1" cy="12" r="1.6" fill="#8B2626"/>' +
+        '<circle cx="28.1" cy="15" r="1.6" fill="#8B2626"/>' +
+        '<path d="M8 28 L36 28 L33 42 L11 42 Z" fill="#C99A3B"/>' +
+        '<path d="M22 28 L36 28 L33 42 L22 42 Z" fill="#A67B28" opacity="0.55"/>' +
+        '<rect x="6" y="25" width="32" height="4" fill="#E0BE6A"/></g>',
+      trinket_phone: '<g transform="translate(136, 152)">' +
+        '<circle cx="22" cy="16" r="14" fill="none" stroke="#F4ECD8" stroke-width="4"/>' +
+        '<circle cx="22" cy="16" r="14" fill="none" stroke="#C99A3B" stroke-width="1.2" opacity="0.6"/>' +
+        '<rect x="15" y="7" width="14" height="22" rx="2" fill="#2A1E1B"/>' +
+        '<rect x="17" y="10" width="10" height="16" fill="#3E5C63"/>' +
+        '<circle cx="22" cy="14" r="2.2" fill="#8B2626"/>' +
+        '<rect x="20.5" y="30" width="3" height="20" fill="#2A1E1B"/>' +
+        '<path d="M22 44 L10 54 L14 54 L22 48 L30 54 L34 54 Z" fill="#2A1E1B"/></g>',
+      trinket_catgold: '<g transform="translate(132, 166)">' +
+        '<path d="M10 38 Q6 18 14 12 L16 4 L22 10 L30 10 L36 4 L38 12 Q46 18 42 38 Z" fill="#E0BE6A"/>' +
+        '<path d="M26 10 L36 4 L38 12 Q46 18 42 38 L26 38 Z" fill="#C99A3B"/>' +
+        '<path d="M6 22 Q2 12 10 10 Q15 12 14 24 Z" fill="#E0BE6A"/>' +
+        '<rect x="13" y="21" width="26" height="4" fill="#8B2626"/>' +
+        '<rect x="19" y="27" width="14" height="9" rx="2" fill="#F4ECD8"/>' +
+        '<path d="M26 28.5 L29 31.5 L26 34.5 L23 31.5 Z" fill="#8B2626"/>' +
+        '<circle cx="20" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<circle cx="32" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<path d="M24 18 L28 18 L26 20 Z" fill="#8B2626"/></g>'
+    };
+
+    const deskLayer = '<g class="po-layer-desk">' +
+      '<rect x="8" y="196" width="184" height="38" fill="#8B2626"/>' +
+      '<rect x="100" y="196" width="92" height="38" fill="#6E1D1D" opacity="0.45"/>' +
+      '<rect x="8" y="196" width="184" height="5" fill="#C99A3B"/>' +
+      '<rect x="8" y="201" width="184" height="3" fill="#2A1E1B" opacity="0.22"/>' +
+      '<path d="M20 234 L32 222 L44 234 M156 234 L168 222 L180 234" fill="#C99A3B" opacity="0.5"/>' +
+      (TRINKETS[eq.trinket] || '') + '</g>';
+
+    return '<svg' + ns + ' viewBox="' + vb + '" class="oracle-puppet-svg" aria-hidden="true">' +
+      bgLayer + outfitLayer + headLayer + glassesLayer + hatLayer + deskLayer + '</svg>';
+  }
+
   // ---------- backdrops (viewBox 0 0 360 300) ----------
   const CUT = 'filter="url(#paper-cutout-sm)"';
   const BACKDROPS = {
@@ -540,6 +734,9 @@
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
     const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal'), eventEl = layer('event-modal');
+    const codexEl = layer('codex-modal'), mirrorEl = layer('mirror-modal');
+    ui.codexOpen = false; ui.codexTab = 'clients';
+    ui.mirrorOpen = false; ui.mirrorTab = 'hat'; ui.mirrorLast = null;
     ui.donate = false;
     ui.eventModal = false;
     ui.whatsNew = false;
@@ -711,16 +908,7 @@
       const cust = eng.current(s);
       const name = L(cust.name);
       if (s.phase === 'consult') {
-        let extra = '';
-        if (s.equippedTool === 'palmistry') {
-          const used = !!s.visit.palmUsed;
-          const unfound = eng.visitClues(s).some((c) => s.visit.cluesFound.indexOf(c.id) === -1);
-          const catName = t('cat_' + cust.category) || cust.category;
-          const label = used ? t('palmUsed') : (unfound ? t('palmBtn') : t('palmNone'));
-          extra = '<button type="button" class="btn palm-btn' + (used || !unfound ? ' used' : '') + '" data-act="palmclue"' + (used || !unfound ? ' disabled' : '') + '>' +
-            use('ico-palm-mini', 'palm-ico') + '<span class="palm-txt"><b>' + esc(catName) + '</b><small>' + esc(label) + '</small></span></button>';
-        }
-        return say(name, L(eng.visitIntro(s)), extra);
+        return say(name, L(eng.visitIntro(s)));
       }
       // Right after a reading (and while the drawer is still empty) the customer
       // answers in their own words; once a price is on the tray, their mood shows.
@@ -772,8 +960,16 @@
     // ---------- table ----------
     function fortuneLine(s) {
       const v = s.visit;
-      if (v.flipped.every(Boolean)) return t('fortuneSays').replace('{f}', t('fortune_' + v.fortune));
-      return s.equippedTool === 'siamsee' ? t('siamseeHint') : t('flipHint');
+      const tool = s.equippedTool;
+      if (v.flipped.every(Boolean)) {
+        const key = tool && data.ui[ui.lang]['fortuneSays_' + tool] ? 'fortuneSays_' + tool : 'fortuneSays';
+        return t(key).replace('{f}', t('fortune_' + v.fortune));
+      }
+      if (tool === 'siamsee') return t('siamseeHint');
+      if (tool === 'palmistry') return t('palmHint');
+      if (tool === 'candleBowl') return t('candleHint');
+      if (tool === 'zodiacWheel') return t('zodiacHint');
+      return t('flipHint');
     }
     function fortuneHint(s) {
       const v = s.visit;
@@ -788,40 +984,143 @@
       return k ? '<span class="ribbon">' + esc(t(k)) + '</span>' : '';
     }
 
+    function zodiacPromptHtml(s) {
+      const v = s.visit;
+      if (!v.zodiacBuff) {
+        return '<button type="button" class="btn gold zodiac-spin-btn" data-act="spinzodiac">' +
+          use('ico-zodiac-wheel', 'zodiac-ico') + '<span>' + esc(t('zodiacSpinBtn')) + '</span></button>';
+      }
+      const zMap = data.zodiacBuffs || {};
+      const zb = zMap[v.zodiacBuff] || { icon: 'ico-zodiac-' + v.zodiacBuff, name: { th: v.zodiacBuff, en: v.zodiacBuff }, effectLine: { th: '', en: '' } };
+      return '<div class="zodiac-badge ' + esc(v.zodiacBuff) + (ui.local.spun ? ' spinning' : '') + '">' +
+        use(zb.icon || ('ico-zodiac-' + v.zodiacBuff), 'zodiac-ico') +
+        '<span class="zodiac-txt"><b>' + esc(L(zb.name)) + '</b><small>' + esc(L(zb.effectLine)) + '</small></span></div>';
+    }
+
+    function candleHintHtml(s) {
+      return fortuneHint(s) + '<span class="candle-pill">' + use('ico-candle-bowl', 'candle-ico') + '<span>' + esc(t('candlePromptBadge')) + '</span></span>';
+    }
+
     function tableConsult(s) {
       const v = s.visit;
       const tool = s.equippedTool || 'cards';
       const all = v.flipped.every(Boolean);
-      const rb = (type, sub) => '<button class="btn" data-act="read" data-type="' + type + '">' + t(type) + '<small>' + t(sub) + '</small>' + ribbonFor(s, type) + '</button>';
+      const rahuLock = v.zodiacBuff === 'rahu';
+      const rb = (type, sub) => {
+        const locked = rahuLock && type === 'truth';
+        return '<button class="btn' + (locked ? ' locked-btn' : '') + '" data-act="read" data-type="' + type + '"' + (locked ? ' disabled' : '') + '>' +
+          (locked ? use('ico-lock-mini', 'lock-ico') : '') + t(type) +
+          '<small>' + (locked ? esc(t('rahuLockTruth')) : t(sub)) + '</small>' + (locked ? '' : ribbonFor(s, type)) + '</button>';
+      };
+
       if (tool === 'siamsee') {
-        const key = 'consult:siamsee:' + ui.visitKey + ':' + (all ? '1' : '0') + ':' + (v.rerolled ? '1' : '0') + ':' + (ui.local.shook || 0);
+        const stick = v.siamseeStick;
+        const reshakes = v.siamseeReshakes || 0;
+        const spilled = !!v.siamseeSpilled;
+        const key = 'consult:siamsee:' + ui.visitKey + ':' + (stick ? stick.num + ':' + stick.fortune : '0') + ':' + reshakes + ':' + (spilled ? '1' : '0') + ':' + (ui.local.shook || 0);
         if (table.dataset.key === key) return;
         table.dataset.key = key;
         const hint = fortuneHint(s);
         let mid = '';
-        if (!all) {
-          mid = '<div class="cards siamsee-row"><button type="button" class="btn gold siamsee-btn" data-act="shake">' +
-            use('siamsee-cup', 'siamsee-svg') + '<span>' + esc(t('siamseeTap')) + '</span></button></div>';
+        if (!stick) {
+          mid = '<div class="cards siamsee-row"><button type="button" class="btn gold ritual-open-btn" data-act="openritual">' +
+            use('siamsee-cup', 'siamsee-svg') + '<span>' + esc(t('ritualStartSiamsee')) + '</span></button></div>';
         } else {
-          const dramaCost = (eng.tools && eng.tools.siamsee && eng.tools.siamsee.dramaCost) || 2;
-          const sticks = v.cards.map((f) => '<div class="stick-res ' + f + (ui.local.shook ? ' shaking' : '') + '">' + use('stick-' + f, 'stick-svg') + '<span class="stick-cap">' + esc(t('fortune_' + f)) + '</span></div>').join('');
-          const reshakeLbl = v.rerolled ? t('siamseeReshaked') : t('siamseeReshake').replace('{risk}', dramaCost);
-          mid = '<div class="cards siamsee-row done"><div class="sticks-wrap">' + sticks + '</div>' +
-            '<button type="button" class="btn reshake-btn" data-act="reshake"' + (v.rerolled ? ' disabled' : '') + '>' + esc(reshakeLbl) + '</button></div>';
+          const canReshake = reshakes < 2;
+          const oneShot = (reshakes === 0 && !spilled)
+            ? '<span class="stick-bonus">' + esc(t('siamseeOneShot')) + '</span>'
+            : (spilled && reshakes === 0 ? '<span class="stick-spill-note">' + esc(t('siamseeSpill')) + '</span>' : '');
+          mid = '<div class="cards siamsee-row done"><div class="stick-single ' + stick.fortune + (spilled ? ' spilled' : '') + (ui.local.shook ? ' shaking' : '') + '">' +
+            use(spilled && reshakes === 0 ? 'art-siamsee-spill' : 'art-siamsee-single', 'stick-single-svg') +
+            '<div class="stick-single-info"><b>' + esc(t('siamseeStickNum').replace('{n}', stick.num)) + ' · ' + esc(t('fortune_' + stick.fortune)) + '</b>' + oneShot + '</div></div>' +
+            (canReshake ? '<button type="button" class="btn reshake-btn" data-act="openritual">' + esc(t('ritualAgainBtn')) + '</button>' : '') + '</div>';
         }
-        table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
+        table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
           '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
         return;
       }
-      const key = 'consult:' + tool + ':' + ui.visitKey;
+
+      if (tool === 'palmistry') {
+        const picked = Array.isArray(v.palmPicked) ? v.palmPicked : [];
+        const key = 'consult:palmistry:' + ui.visitKey + ':' + picked.join(',') + ':' + (v.palmSpyChecked ? (v.palmSpyDetected ? 'S' : 'C') : '0') + ':' + (v.palmBudgetTier || '') + ':' + (all ? '1' : '0');
+        if (table.dataset.key === key) return;
+        table.dataset.key = key;
+        const prompt = all ? fortuneHint(s) : '<b>' + esc(t('palmPickHint').replace('{n}', picked.length)) + '</b>';
+        const badges = [];
+        if (picked.indexOf('fate') !== -1) badges.push(t('palmPinFate') + ': ' + t('fortune_' + v.fortune));
+        if (picked.indexOf('heart') !== -1) badges.push(v.palmSpyChecked ? (v.palmSpyDetected ? t('palmSpyYes') : t('palmSpyNo')) : t('palmPinHeart'));
+        if (picked.indexOf('wealth') !== -1) badges.push(t('palmBudgetBadge').replace('{tier}', v.palmBudgetTier || '2x') + (v.palmWealth ? ' +10%' : ''));
+        const summaryHtml = badges.length
+          ? '<div class="ritual-summary-pills">' + badges.map((x) => '<span class="ritual-pill">' + esc(x) + '</span>').join('') + '</div>'
+          : '';
+        const canMore = picked.length < 2;
+        const mid = '<div class="cards palm-summary-row">' + summaryHtml +
+          (canMore ? '<button type="button" class="btn gold ritual-open-btn" data-act="openritual">' + use('ico-palm-mini', 'siamsee-svg') + '<span>' + esc(picked.length ? t('ritualPalmMore').replace('{n}', picked.length) : t('ritualStartPalm')) + '</span></button>' : '') +
+          '</div>';
+        table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(prompt) + '">' + prompt + '</div>' + mid +
+          '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
+        return;
+      }
+
+      if (tool === 'candleBowl') {
+        const drops = v.candleDrops || 0;
+        const ruined = !!v.candleRuined;
+        const key = 'consult:candleBowl:' + ui.visitKey + ':' + drops + ':' + (ruined ? '1' : '0') + ':' + (ui.local.dripped || 0);
+        if (table.dataset.key === key) return;
+        table.dataset.key = key;
+        const hint = fortuneHint(s);
+        const canDrip = !ruined && drops < 3;
+        const tipPct = drops === 1 ? 20 : (drops === 2 ? 40 : (drops >= 3 ? 65 : 0));
+        const closePct = drops === 1 ? 5 : (drops === 2 ? 10 : (drops >= 3 ? 16 : 0));
+        const statusTxt = ruined
+          ? t('candleRuinedStatus')
+          : (drops > 0 ? t('candleStatus').replace('{n}', drops).replace('{tip}', tipPct).replace('{close}', closePct) : t('candleReadyStatus'));
+        const mid = drops === 0 && !ruined
+          ? '<div class="cards candle-row"><button type="button" class="btn gold ritual-open-btn" data-act="openritual">' +
+            use('ico-candle-bowl', 'siamsee-svg') + '<span>' + esc(t('ritualStartCandle')) + '</span></button></div>'
+          : '<div class="cards candle-row' + (ruined ? ' ruined' : '') + '">' +
+            '<div class="candle-bowl-card">' + use(ruined ? 'art-candle-splash' : 'ico-candle-bowl', 'candle-bowl-svg') +
+            '<div class="candle-bowl-info"><b>' + esc(drops + '/3') + '</b><small>' + esc(statusTxt) + '</small></div></div>' +
+            (canDrip ? '<button type="button" class="btn gold candle-drip-btn" data-act="openritual">' + esc(t('ritualCandleMore')) + '</button>' : '') + '</div>';
+        table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
+          '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
+        return;
+      }
+
+      if (tool === 'zodiacWheel') {
+        const zbId = v.zodiacBuff || '';
+        const respins = v.zodiacRespins || 0;
+        const key = 'consult:zodiacWheel:' + ui.visitKey + ':' + zbId + ':' + respins + ':' + (ui.local.spun || 0);
+        if (table.dataset.key === key) return;
+        table.dataset.key = key;
+        const hint = fortuneHint(s);
+        let mid = '';
+        if (!zbId) {
+          mid = '<div class="cards zodiac-row"><button type="button" class="btn gold ritual-open-btn" data-act="openritual">' +
+            use('ico-zodiac-wheel', 'siamsee-svg') + '<span>' + esc(t('ritualStartZodiac')) + '</span></button></div>';
+        } else {
+          const zMap = data.zodiacBuffs || {};
+          const zb = zMap[zbId] || { icon: 'ico-zodiac-' + zbId, name: { th: zbId, en: zbId }, effectLine: { th: '', en: '' } };
+          const canRespin = respins < 1;
+          mid = '<div class="cards zodiac-row done"><div class="zodiac-badge ' + esc(zbId) + (ui.local.spun ? ' spinning' : '') + '">' +
+            use(zb.icon || ('ico-zodiac-' + zbId), 'zodiac-ico') +
+            '<span class="zodiac-txt"><b>' + esc(L(zb.name)) + '</b><small>' + esc(L(zb.effectLine)) + '</small></span></div>' +
+            (canRespin ? '<button type="button" class="btn zodiac-respin-btn" data-act="openritual">' + esc(t('zodiacRespinStartBtn')) + '</button>' : '') + '</div>';
+        }
+        table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
+          '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
+        return;
+      }
+
+      const key = 'consult:cards:' + ui.visitKey;
+      const promptHtml = fortuneHint(s);
       if (table.dataset.key === key) {
         table.querySelectorAll('.card').forEach((c, i) => {
           if (v.flipped[i] && !c.classList.contains('flipped')) c.classList.add('flipped', 'just');
         });
-        const hint = table.querySelector('.hint');
-        const html = fortuneHint(s);
-        if (hint.dataset.h !== html) {
-          hint.dataset.h = html; hint.innerHTML = html; hint.classList.toggle('ready', all);
+        const hint = table.querySelector('#fortune-prompt');
+        if (hint && hint.dataset.h !== promptHtml) {
+          hint.dataset.h = promptHtml; hint.innerHTML = promptHtml; hint.classList.toggle('ready', all);
           table.querySelectorAll('[data-act=read]').forEach((b) => {
             if (!b.querySelector('.ribbon')) b.insertAdjacentHTML('beforeend', ribbonFor(s, b.dataset.type));
           });
@@ -835,8 +1134,7 @@
           '<span class="face back">' + use('card-back') + '</span>' +
           '<span class="face front">' + use('card-' + f) + '<span class="cap">' + t('fortune_' + f) + '</span></span></span></span></button>';
       });
-      const hint = fortuneHint(s);
-      table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div><div class="cards">' + cards + '</div>' +
+      table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(promptHtml) + '">' + promptHtml + '</div><div class="cards">' + cards + '</div>' +
         '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
     }
 
@@ -848,14 +1146,15 @@
 
     function tablePitch(s) {
       const v = s.visit;
-      const key = 'pitch:' + ui.visitKey;
+      const ketuLock = v.zodiacBuff === 'ketu';
+      const key = 'pitch:' + ui.visitKey + (ketuLock ? ':ketu' : '');
       if (table.dataset.key === key) return;
       table.dataset.key = key;
-      const canSell = eng.sellable(s).length > 0;
+      const canSell = !ketuLock && eng.sellable(s).length > 0;
       table.innerHTML = '<div class="pitch">' +
         '<div class="slip-wrap"><div class="slip mini oracle">' + deltaChips(v.deltas, true) + '<p class="said">' + esc(oracleSays(s)) + '</p></div></div>' +
         '<div class="pitch-row">' +
-        '<button class="btn gold" data-act="pitch"' + (canSell ? '' : ' disabled') + '>' + use('ico-bell', 'ico') + t('pitchSell') + '<small>' + t(canSell ? 'pitchSellSub' : 'pitchNoStock') + '</small></button>' +
+        '<button class="btn gold' + (ketuLock ? ' locked-btn' : '') + '" data-act="pitch"' + (canSell ? '' : ' disabled') + '>' + use(ketuLock ? 'ico-lock-mini' : 'ico-bell', 'ico') + t('pitchSell') + '<small>' + esc(ketuLock ? t('ketuLockSell') : t(canSell ? 'pitchSellSub' : 'pitchNoStock')) + '</small></button>' +
         '<button class="btn wood" data-act="endvisit">' + t('endQueue') + '<small>' + t('endQueueSub') + '</small></button>' +
         '</div></div>';
     }
@@ -965,21 +1264,27 @@
       const cust = n.customerId ? eng.customers[n.customerId] : null;
       if (n.alert) return '<div class="av alert">' + use('seal-exposed') + '</div>';
       if (n.satire) {
-        const ico = { dayRip4x: 'ico-coin', dayBigMoney: 'ico-coin', dayNoSale: 'phan', daySpyDodged: 'pushpin', dayAllScare: 'card-bad', dayRefusedMany: 'card-bad', dayAllTruth: 'card-good', dayFlatter: 'ico-lotus' }[n.key] || 'ico-lotus';
+        const ico = { dayRip4x: 'ico-coin', dayBigMoney: 'ico-coin', dayNoSale: 'phan', daySpyDodged: 'pushpin', dayAllScare: 'card-bad', dayRefusedMany: 'card-bad', dayAllTruth: 'card-good', dayFlatter: 'ico-lotus', toolSiamsee: 'ico-siamsee', toolPalmistry: 'ico-palmistry', toolCandleBowl: 'ico-candle-bowl', toolZodiacWheel: 'ico-zodiac-wheel' }[n.key] || 'ico-lotus';
         return '<div class="av plain roast">' + use(ico) + '</div>';
       }
       if (cust) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
       return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : (n.key === 'wholesalerLot' ? 'ico-wholesaler' : 'ico-lotus')) + '</div>';
     }
 
-    function overlayDayEnd(s) {
+    function overlayDayEnd(s, opts) {
       let posts = '';
       const handles = data.newsHandles;
       const list = s.news.length ? s.news : [{ key: 'quiet', generic: true }];
       list.forEach((n, i) => {
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
-      const sum = eng.daySummary(s);
+      const eqLook = opts && opts.meta && opts.meta.oracle && opts.meta.oracle.equipped;
+      const sum = eng.daySummary(s, eqLook || null);
+      if (sum.banter) {
+        // v5.3: one netizen post roasting the Oracle's look (display only, never stored in s.news)
+        posts += '<div class="post banter"><div class="av mirror">' + oraclePuppetSVG(eqLook, '50 40 100 100') + '</div><div><div class="h">' +
+          esc(t('mirrorBanterHandle')) + '</div><div class="t">' + esc(L(sum.banter.text)) + '</div></div></div>';
+      }
       const netCls = sum.netMoney >= 0 ? 'up' : 'down';
       const repCls = sum.repDelta > 0 ? 'up' : (sum.repDelta < 0 ? 'down' : '');
       const dramaCls = sum.dramaDelta < 0 ? 'up' : (sum.dramaDelta > 0 ? 'down' : '');
@@ -1109,7 +1414,7 @@
               '<button class="btn bulk5" data-act="buy" data-id="' + it.id + '" data-qty="5"' + (s.money >= cost5 ? '' : ' disabled') + '>x5<small>' + t('money') + fmt(cost5) + '</small></button></div>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + woBox + toolsHtml + boosts +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + metaRow() + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + woBox + toolsHtml + boosts +
         '<div class="section-title">' + t('restock') + ' <small>(' + esc(t('bulk5Btn')) + ' ' + esc(t('bulk5Off')) + ')</small></div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }
@@ -1153,9 +1458,133 @@
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
         '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
-        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' + metaRow() +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
         '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + studioNewsBox() + donateBtn(), 'ending ' + e.kind);
+    }
+
+    // ---------- v5.3 Client Codex + Oracle Mirror ----------
+    /** Icon from index.html when the phase-2 art symbol exists, else nothing (text-only button). */
+    const artIcon = (id) => (document.getElementById(id) ? use(id, 'meta-ico') : '');
+    /** Two buttons in one row (Title / Prep / Ended only; never on the consult table). */
+    function metaRow() {
+      return '<div class="meta-row">' +
+        '<button class="btn meta-btn" data-act="opencodex">' + artIcon('art-icon-codex') + '<span>' + esc(t('codexBtn')) + '</span></button>' +
+        '<button class="btn meta-btn" data-act="openmirror">' + artIcon('art-icon-mirror') + '<span>' + esc(t('mirrorBtn')) + '</span></button></div>';
+    }
+
+    const fill = (str, map) => Object.keys(map).reduce((a, k) => a.split('{' + k + '}').join(String(map[k])), String(str));
+
+    /** Re-render a modal layer but keep its list scroll when the same view is re-drawn. */
+    function paintModal(el, key, html) {
+      const body = el.querySelector('.cx-body');
+      const sc = el.dataset.key === key && body ? body.scrollTop : 0;
+      el.innerHTML = html;
+      el.hidden = false;
+      const nb = el.querySelector('.cx-body');
+      if (nb && sc) nb.scrollTop = sc;
+      if (el.dataset.key === key) { const box = el.querySelector('.cx-box'); if (box) box.classList.add('static'); }
+      el.dataset.key = key;
+    }
+    function closeModal(el) {
+      if (!el.hidden || el.innerHTML) { el.hidden = true; el.innerHTML = ''; el.dataset.key = ''; }
+    }
+    const modalHead = (title, sub, closeAct) => '<div class="cx-head"><div><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
+      '<button type="button" class="btn cx-close" data-act="' + closeAct + '" aria-label="' + esc(t('close')) + '">✕</button></div>';
+
+    function renderCodexModal(meta) {
+      if (!ui.codexOpen || !meta) { closeModal(codexEl); return; }
+      const prog = eng.codexProgress(meta);
+      const cx = meta.codex || {};
+      const met = cx.customersMet || {}, hi = cx.highestStage || {}, eps = cx.epithets || {}, lb = cx.limitedBought || {};
+      const seals = meta.seals || {};
+      const tab = ['clients', 'titles', 'limited'].indexOf(ui.codexTab) !== -1 ? ui.codexTab : 'clients';
+      const tabBtn = (id, label) => '<button type="button" class="btn cx-tab' + (tab === id ? ' sel' : '') + '" data-act="codextab" data-tab="' + id + '" role="tab" aria-selected="' + (tab === id) + '">' + esc(label) + '</button>';
+      let body = '';
+      if (tab === 'clients') {
+        body += '<div class="cx-grid">';
+        data.customers.forEach((c) => {
+          const known = !!met[c.id];
+          const total = 1 + (c.stages ? c.stages.length : 0);
+          const st = Math.min(total, Math.max(1, hi[c.id] || 1));
+          body += '<div class="cx-card' + (known ? '' : ' unknown') + '" title="' + esc(known ? L(c.name) : t('codexUnknownHint')) + '">' +
+            '<div class="av">' + puppetSVG(c, 'happy', '46 18 108 108') + '</div>' +
+            '<div class="nm">' + esc(known ? L(c.name) : t('codexUnknown')) + '</div>' +
+            '<div class="stg">' + (known ? esc(fill(t('codexStage'), { c: st, t: total })) : '&nbsp;') + '</div></div>';
+        });
+        body += '</div>';
+      } else if (tab === 'titles') {
+        const hints = data.epithetHints || {}, sHints = data.sealHints || {};
+        body += '<div class="cx-sec">' + esc(fill(t('codexEpithetsHead'), { n: prog.epithets, t: prog.epithetsTotal })) + '</div>';
+        Object.keys(data.epithets || {}).forEach((k) => {
+          const got = !!eps[k];
+          body += '<div class="cx-row' + (got ? '' : ' locked') + '"><div class="ic">' + (got ? use('ico-lotus') : '<span class="empty"></span>') + '</div>' +
+            '<div class="nm">' + esc(got ? L(data.epithets[k]) : t('codexUnknown')) + (hints[k] ? '<small>' + esc(L(hints[k])) + '</small>' : '') + '</div>' +
+            '<span class="cx-chip' + (got ? '' : ' off') + '">' + esc(t(got ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+        body += '<div class="cx-sec">' + esc(fill(t('codexSealsHead'), { n: prog.seals, t: prog.sealsTotal })) + '</div>';
+        root.KarmaEngine.ENDINGS.forEach((k) => {
+          const got = !!seals[k];
+          body += '<div class="cx-row' + (got ? '' : ' locked') + '"><div class="ic">' + (got ? use('seal-' + k) : '<span class="empty"></span>') + '</div>' +
+            '<div class="nm">' + esc(L(data.endings[k].title)) + (sHints[k] ? '<small>' + esc(L(sHints[k])) + '</small>' : '') + '</div>' +
+            '<span class="cx-chip' + (got ? '' : ' off') + '">' + esc(t(got ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+      } else {
+        body += '<div class="cx-sec">' + esc(fill(t('codexLimitedHead'), { n: prog.limited, t: prog.limitedTotal })) + '</div>';
+        data.items.filter((it) => it.limited).forEach((it) => {
+          const n = lb[it.id] || 0;
+          body += '<div class="cx-row' + (n > 0 ? '' : ' locked') + '"><div class="ic">' + use('ico-' + it.id) + '</div>' +
+            '<div class="nm">' + esc(n > 0 ? L(it.name) : t('codexUnknown')) + '<small>' + esc(n > 0 ? fill(t('codexBought'), { n }) : t('codexLocked')) + '</small></div>' +
+            '<span class="cx-chip' + (n > 0 ? '' : ' off') + '">' + esc(t(n > 0 ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+      }
+      paintModal(codexEl, 'codex:' + tab + ':' + ui.lang, '<div class="cx-box codex-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t('codexTitle')) + '">' +
+        modalHead(t('codexTitle'), t('codexSub'), 'closecodex') +
+        '<div class="cx-progress"><div class="cx-bar"><span style="width:' + prog.percent + '%"></span></div><span class="cx-pct">' + esc(fill(t('codexProgress'), { p: prog.percent })) + '</span></div>' +
+        '<div class="cx-tabs" role="tablist">' + tabBtn('clients', fill(t('codexTabClients'), { n: prog.customersMet, t: prog.customersTotal })) +
+        tabBtn('titles', t('codexTabSeals')) + tabBtn('limited', t('codexTabLimited')) + '</div>' +
+        '<div class="cx-body">' + body + '</div></div>');
+    }
+
+    /** Crop of the 200x240 Oracle that frames one slot (used for the try-on swatches). */
+    const SLOT_CROP = { hat: '50 6 100 100', outfit: '30 140 140 100', glasses: '66 80 68 68', trinket: '120 130 80 110' };
+    const SLOT_TABS = [['hat', 'mirrorTabHat'], ['outfit', 'mirrorTabOutfit'], ['glasses', 'mirrorTabGlasses'], ['trinket', 'mirrorTabTrinket']];
+
+    function renderMirrorModal(s, meta) {
+      if (!ui.mirrorOpen || !meta) { closeModal(mirrorEl); return; }
+      const o = eng.ensureOracleMeta(meta);
+      const eq = o.equipped;
+      const slot = SLOT_TABS.some((x) => x[0] === ui.mirrorTab) ? ui.mirrorTab : 'hat';
+      const items = (data.oracleItems || []).filter((it) => it.slot === slot);
+      const inPrep = !!(s && s.phase === 'prep');
+      const lastIt = ui.mirrorLast && eng.oracleItems[ui.mirrorLast];
+      const lineIt = (lastIt && eq[lastIt.slot] === lastIt.id) ? lastIt : eng.oracleItems[eq[slot]];
+      let rows = '';
+      items.forEach((it) => {
+        const on = eq[slot] === it.id;
+        const unlocked = eng.isOracleItemUnlocked(it, meta);
+        const cost = eng.oracleItemCost(it);
+        let act;
+        if (on) act = '<button type="button" class="btn equipped" disabled>' + esc(t('mirrorEquipped')) + '</button>';
+        else if (unlocked) act = '<button type="button" class="btn gold" data-act="mirrorequip" data-id="' + it.id + '">' + esc(t('mirrorEquip')) + '</button>';
+        else if (cost !== null && inPrep && eng.canBuyOracleItem(meta, s, it.id)) act = '<button type="button" class="btn gold" data-act="mirrorbuy" data-id="' + it.id + '">' + esc(fill(t('mirrorBuy'), { cost: fmt(cost) })) + '</button>';
+        else if (cost !== null) act = '<button type="button" class="btn" disabled>' + esc(inPrep ? fill(t('mirrorNeedMoney'), { cost: fmt(cost) }) : t('mirrorBuyPrepOnly')) + '</button>';
+        else act = '<span class="lock-stamp">' + esc(t('mirrorLocked')) + '</span>';
+        const tryOn = Object.assign({}, eq); tryOn[slot] = it.id;
+        rows += '<div class="cx-row mr-row' + (on ? ' on' : '') + (unlocked ? '' : ' locked') + '">' +
+          '<div class="sw">' + oraclePuppetSVG(tryOn, SLOT_CROP[slot]) + '</div>' +
+          '<div class="nm">' + esc(L(it.name)) + '<small>' + esc(L(unlocked || cost !== null ? it.desc : it.unlockHint)) + '</small>' +
+          (!unlocked && cost === null ? '' : (!unlocked ? '<small class="hint">' + esc(L(it.unlockHint)) + '</small>' : '')) + '</div>' + act + '</div>';
+      });
+      const tabs = SLOT_TABS.map((x) => '<button type="button" class="btn cx-tab' + (slot === x[0] ? ' sel' : '') + '" data-act="mirrortab" data-slot="' + x[0] + '" role="tab" aria-selected="' + (slot === x[0]) + '">' + esc(t(x[1])) + '</button>').join('');
+      paintModal(mirrorEl, 'mirror:' + slot + ':' + ui.lang, '<div class="cx-box mirror-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t('mirrorTitle')) + '">' +
+        modalHead(t('mirrorTitle'), '', 'closemirror') +
+        '<div class="mr-top"><div class="mr-preview">' + oraclePuppetSVG(eq) + '</div><div class="mr-side">' +
+        (lineIt && lineIt.mirrorLine ? '<p class="mr-line">' + esc(L(lineIt.mirrorLine)) + '</p>' : '') +
+        '<small class="mr-note">' + esc(t('mirrorCosmeticNote')) + '</small>' +
+        (inPrep ? '<small class="mr-cash">' + t('money') + ' ' + fmt(s.money) + '</small>' : '') + '</div></div>' +
+        '<div class="cx-tabs" role="tablist">' + tabs + '</div>' +
+        '<div class="cx-body">' + rows + '</div></div>');
     }
 
     function donateBtn() {
@@ -1208,7 +1637,7 @@
         '<div class="logo">' + data.ui.th.title + '</div><div class="logo-en">' + data.ui.en.title + '</div><p>' + t('subtitle') + '</p></div>' +
         sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
-        '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
+        '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' + metaRow() +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
         '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + studioNewsBox() + donateBtn(), 'title');
     }
@@ -1240,13 +1669,163 @@
     }
     ui.showUpdateBar = showUpdateBar;
 
+    const ritualModalEl = document.createElement('div');
+    ritualModalEl.id = 'ritual-modal';
+    ritualModalEl.className = 'ritual-overlay';
+    ritualModalEl.hidden = true;
+    app.appendChild(ritualModalEl);
+
+    function renderRitualModal(s, opts) {
+      const tool = s && s.equippedTool;
+      if (!ui.ritualOpen || !s || s.phase !== 'consult' || !s.visit || !tool || tool === 'cards') {
+        ui.ritualOpen = false;
+        ritualModalEl.hidden = true;
+        ritualModalEl.innerHTML = '';
+        ritualModalEl.dataset.key = '';
+        return;
+      }
+      const v = s.visit;
+      const quickMode = false;
+      const tInfo = (data.tableTools || []).find((x) => x.id === tool);
+      const titleTxt = tInfo ? L(tInfo.name) : tool;
+      const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' +
+        (v.siamseeStick ? v.siamseeStick.num + ':' + v.siamseeReshakes + ':' + (v.siamseeSpilled ? 1 : 0) : '0') + ':' +
+        (v.palmPicked || []).join(',') + ':' + (v.candleDrops || 0) + ':' + (v.candleRuined ? 1 : 0) + ':' +
+        (v.zodiacBuff || '') + ':' + (v.zodiacRespins || 0);
+      if (ritualModalEl.dataset.key === stateKey && !ritualModalEl.hidden) return;
+      ritualModalEl.dataset.key = stateKey;
+
+      let body = '';
+      if (tool === 'siamsee') {
+        const stick = v.siamseeStick;
+        const reshakes = v.siamseeReshakes || 0;
+        const spilled = !!v.siamseeSpilled;
+        if (!stick) {
+          body = '<div class="ritual-stage siamsee-stage">' +
+            '<div class="ritual-art-box">' + use('art-ritual-siamsee', 'ritual-art-svg') + '</div>' +
+            '<p class="ritual-hint">' + esc(t('siamseeHint')) + '</p>' +
+            (quickMode ? '' : '<div class="siamsee-meter ritual-meter" aria-hidden="true"><span class="siamsee-zone-gold"></span><span class="siamsee-zone-red"></span><span class="siamsee-fill" style="width:0%"></span></div>') +
+            '<button type="button" class="btn gold ritual-main-btn siamsee-hold-btn" data-act="shake">' + esc(quickMode ? t('siamseeTap') : t('siamseeHoldBtn')) + '</button>' +
+            '</div>';
+        } else {
+          const nextCost = reshakes === 0 ? 2 : 5;
+          const canReshake = reshakes < 2;
+          const reshakeLbl = canReshake ? t('siamseeReshake').replace('{d}', nextCost).replace('{risk}', nextCost) : t('siamseeReshaked');
+          const note = (reshakes === 0 && !spilled) ? t('siamseeOneShot') : (spilled && reshakes === 0 ? t('siamseeSpill') : '');
+          body = '<div class="ritual-stage siamsee-stage done">' +
+            '<div class="ritual-art-box">' + use(spilled && reshakes === 0 ? 'art-siamsee-spill' : 'art-siamsee-single', 'ritual-art-svg') + '</div>' +
+            '<div class="ritual-result-box ' + stick.fortune + '"><b>' + esc(t('siamseeStickNum').replace('{n}', stick.num)) + ' · ' + esc(t('fortune_' + stick.fortune)) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>' +
+            '<div class="ritual-btn-row">' +
+            (canReshake ? '<button type="button" class="btn ritual-sub-btn" data-act="reshake">' + esc(reshakeLbl) + '</button>' : '') +
+            '<button type="button" class="btn gold ritual-done-btn" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div></div>';
+        }
+      } else if (tool === 'palmistry') {
+        const picked = Array.isArray(v.palmPicked) ? v.palmPicked : [];
+        const isDone = (id) => picked.indexOf(id) !== -1;
+        const resItems = [];
+        if (isDone('fate')) resItems.push('<div class="ritual-res-pill good"><b>' + esc(t('palmPinFate')) + '</b><span>' + esc(t('fortune_' + v.fortune)) + '</span></div>');
+        if (isDone('heart')) resItems.push('<div class="ritual-res-pill ' + (v.palmSpyChecked && v.palmSpyDetected ? 'bad' : 'good') + '"><b>' + esc(t('palmPinHeart')) + '</b><span>' + esc(v.palmSpyChecked ? (v.palmSpyDetected ? t('palmSpyYes') : t('palmSpyNo')) : t('palmSloppyNote')) + '</span></div>');
+        if (isDone('wealth')) {
+          const bt = v.palmBudgetTier || '2x';
+          const bKey = bt === '4x' ? 'palmBudget4x' : (bt === '1x' ? 'palmBudget1x' : 'palmBudget2x');
+          const bLbl = t(bKey) !== bKey ? t(bKey) : t('palmBudgetBadge').replace('{tier}', bt);
+          resItems.push('<div class="ritual-res-pill ' + (v.palmWealth ? 'good' : 'bad') + '"><b>' + esc(t('palmPinWealth')) + '</b><span>' + esc(bLbl + (v.palmWealth ? ' · +10%' : '')) + '</span></div>');
+        }
+        const quickBtns = '';
+        body = '<div class="ritual-stage palm-stage">' +
+          '<p class="ritual-hint">' + esc(t('palmTraceHint').replace('{n}', picked.length)) + '</p>' +
+          '<div class="palm-trace-wrap">' +
+          '<svg id="palm-trace-svg" class="palm-trace-svg" viewBox="0 0 260 280" aria-label="palmistry">' +
+          use('art-ritual-hand', 'ritual-hand-bg') +
+          '<g class="palm-line-g' + (isDone('fate') ? ' done' : '') + '" data-line="fate">' +
+          '<path class="line-guide" stroke="#C99A3B" d="M130 218 Q128 174 132 130"/>' +
+          '<path class="line-dash" stroke="#A67A22" d="M130 218 Q128 174 132 130"/>' +
+          '<path class="line-progress" stroke="#C99A3B" d="M130 218 Q128 174 132 130"/>' +
+          '<path class="line-hit" d="M130 218 Q128 174 132 130"/>' +
+          '<circle class="start-dot" cx="130" cy="218" r="10" fill="#C99A3B" stroke="#231A14" stroke-width="2"/>' +
+          '<text class="line-label" x="132" y="122" text-anchor="middle">' + esc(t('palmPinFate')) + '</text></g>' +
+          '<g class="palm-line-g' + (isDone('heart') ? ' done' : '') + '" data-line="heart">' +
+          '<path class="line-guide" stroke="#C04848" d="M84 146 Q130 132 178 142"/>' +
+          '<path class="line-dash" stroke="#8B2626" d="M84 146 Q130 132 178 142"/>' +
+          '<path class="line-progress" stroke="#C04848" d="M84 146 Q130 132 178 142"/>' +
+          '<path class="line-hit" d="M84 146 Q130 132 178 142"/>' +
+          '<circle class="start-dot" cx="84" cy="146" r="10" fill="#C04848" stroke="#231A14" stroke-width="2"/>' +
+          '<text class="line-label" x="180" y="134" text-anchor="end">' + esc(t('palmPinHeart')) + '</text></g>' +
+          '<g class="palm-line-g' + (isDone('wealth') ? ' done' : '') + '" data-line="wealth">' +
+          '<path class="line-guide" stroke="#3A6B56" d="M88 192 Q132 176 174 184"/>' +
+          '<path class="line-dash" stroke="#2B5241" d="M88 192 Q132 176 174 184"/>' +
+          '<path class="line-progress" stroke="#3A6B56" d="M88 192 Q132 176 174 184"/>' +
+          '<path class="line-hit" d="M88 192 Q132 176 174 184"/>' +
+          '<circle class="start-dot" cx="88" cy="192" r="10" fill="#3A6B56" stroke="#231A14" stroke-width="2"/>' +
+          '<text class="line-label" x="176" y="198" text-anchor="end">' + esc(t('palmPinWealth')) + '</text></g>' +
+          '</svg></div>' +
+          quickBtns +
+          '<div class="ritual-res-list">' + resItems.join('') + '</div>' +
+          '<button type="button" class="btn gold ritual-done-btn" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div>';
+      } else if (tool === 'candleBowl') {
+        const drops = v.candleDrops || 0;
+        const ruined = !!v.candleRuined;
+        const canDrip = !ruined && drops < 3;
+        const targetR = drops === 0 ? 58 : (drops === 1 ? 40 : 25);
+        const tipPct = drops === 1 ? 20 : (drops === 2 ? 40 : (drops >= 3 ? 65 : 0));
+        const closePct = drops === 1 ? 5 : (drops === 2 ? 10 : (drops >= 3 ? 16 : 0));
+        const statusTxt = ruined ? t('candleRuinedStatus') : (drops > 0 ? t('candleStatus').replace('{n}', drops).replace('{tip}', tipPct).replace('{close}', closePct) : t('candleReadyStatus'));
+        const freshDrip = !quickMode && (Date.now() - (ui.local.dripped || 0) < 700);
+        let waxDots = '';
+        for (let i = 0; i < drops && !ruined; i++) {
+          const cx = 120 + (i - 1) * 14, cy = 120 + (i % 2 ? 10 : -8);
+          const isLast = freshDrip && i === drops - 1;
+          if (isLast) waxDots += '<circle class="candle-ripple" cx="' + cx + '" cy="' + cy + '" r="22" fill="none" stroke="#F4ECD8" stroke-width="2.5"/>';
+          waxDots += '<circle' + (isLast ? ' class="candle-wax-fresh"' : '') + ' cx="' + cx + '" cy="' + cy + '" r="8" fill="#F2D16B" stroke="#8A6424" stroke-width="1.5"/>';
+        }
+        body = '<div class="ritual-stage candle-stage' + (ruined ? ' ruined' : '') + '">' +
+          '<p class="ritual-hint">' + esc(t('candleHint')) + '</p>' +
+          '<svg id="candle-stage-svg" class="candle-stage-svg' + (ruined && freshDrip ? ' candle-splash-shake' : '') + '" viewBox="0 0 240 240" aria-label="candle bowl">' +
+          use(ruined ? 'art-candle-splash' : 'art-ritual-bowl', 'ritual-bowl-bg') +
+          (canDrip ? '<circle class="candle-target-ring" cx="120" cy="120" r="' + targetR + '" fill="rgba(212,168,72,0.22)" stroke="#D4A848" stroke-width="3" stroke-dasharray="6 4"/>' : '') +
+          waxDots +
+          (canDrip && !quickMode ? '<circle class="candle-orbit-tip" cx="120" cy="120" r="10" fill="#FFF3C4" stroke="#8B2626" stroke-width="2.5"/>' : '') +
+          '</svg>' +
+          '<div class="ritual-result-box ' + (ruined ? 'bad' : 'good') + '"><b>' + esc(drops + '/3') + '</b><small>' + esc(statusTxt) + '</small></div>' +
+          '<div class="ritual-btn-row">' +
+          (canDrip ? '<button type="button" class="btn gold ritual-main-btn" data-act="dripcandle">' + esc(t('candleDropBtn')) + '</button>' : '') +
+          '<button type="button" class="btn ' + (canDrip ? 'ritual-sub-btn' : 'gold ritual-done-btn') + '" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div></div>';
+      } else if (tool === 'zodiacWheel') {
+        const zbId = v.zodiacBuff || '';
+        const respins = v.zodiacRespins || 0;
+        const ang = ui.local.zodiacAngle || 0;
+        const zMap = data.zodiacBuffs || {};
+        const zb = zbId ? (zMap[zbId] || { name: { th: zbId, en: zbId }, effectLine: { th: '', en: '' } }) : null;
+        const canRespin = zbId && respins < 1;
+        body = '<div class="ritual-stage zodiac-stage">' +
+          '<p class="ritual-hint">' + esc(t('zodiacHint')) + '</p>' +
+          '<div class="ritual-wheel-wrap">' +
+          use('ico-zodiac-pointer', 'ritual-wheel-pointer') +
+          '<div class="zodiac-disc ritual-wheel-disc" style="transform:rotate(' + ang.toFixed(1) + 'deg)">' +
+          use('art-ritual-wheel', 'ritual-wheel-svg') + '</div></div>' +
+          (zb ? '<div class="ritual-result-box good"><b>' + esc(L(zb.name)) + '</b><small>' + esc(L(zb.effectLine)) + '</small></div>' : '') +
+          '<div class="ritual-btn-row">' +
+          (!zbId
+            ? '<button type="button" class="btn gold ritual-main-btn" data-act="spinzodiac"><span>' + esc(t('zodiacStartBtn')) + '</span></button>'
+            : (canRespin ? '<button type="button" class="btn ritual-sub-btn" data-act="respinzodiac"><span>' + esc(t('zodiacRespinStartBtn')) + '</span></button>' : '')) +
+          '<button type="button" class="btn ' + (zbId ? 'gold ' : '') + 'ritual-done-btn" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div></div>';
+      }
+
+      ritualModalEl.innerHTML = '<div class="ritual-sheet">' +
+        '<div class="ritual-head"><b>' + esc(titleTxt) + '</b>' +
+        '<div class="ritual-head-btns">' +
+        '<button type="button" class="btn ritual-close-btn" data-act="closeritual" aria-label="close">✕</button>' +
+        '</div></div>' + body + '</div>';
+      ritualModalEl.hidden = false;
+    }
+
     function renderOverlay(s, opts) {
       let html = '', key = '';
       if (ui.help) { html = overlayHelp(s); key = 'help'; }
       else if (ui.whatsNew && data.whatsNew) { html = overlayWhatsNew(); key = 'whatsnew'; }
       else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
-      else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
+      else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s, opts); key = 'dayEnd'; }
       else if (s && s.phase === 'prep') { html = overlayPrep(s); key = 'prep'; }
       else if (s && s.phase === 'ended') { html = overlayEnded(s, opts); key = 'ended'; }
       if (!html) { overlay.hidden = true; overlay.innerHTML = ''; overlay.dataset.key = ''; return; }
@@ -1346,7 +1925,10 @@
       renderTable(s);
       renderOverlay(s, opts);
       renderEventModal(s);
+      renderRitualModal(s, opts);
       renderCardModal(s);
+      renderCodexModal(opts && opts.meta);
+      renderMirrorModal(s, opts && opts.meta);
       renderDonate();
       renderComic();
       if (!updateEl.hidden) showUpdateBar(true);
@@ -1457,6 +2039,36 @@
       ctx.restore();
     }
 
+    /** SVG string -> loaded Image via a data URL (no network, no canvas taint); null on error/timeout. */
+    function svgToImage(svg, timeoutMs) {
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        try {
+          const img = new Image();
+          img.onload = () => finish(img.naturalWidth || img.width ? img : null);
+          img.onerror = () => finish(null);
+          setTimeout(() => finish(null), timeoutMs || 900);
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        } catch (e) { finish(null); }
+      });
+    }
+    async function drawOracleOnCard(ctx, meta, x, y, w, h) {
+      const o = eng.ensureOracleMeta(meta);
+      const eq = (o && o.equipped) || ORACLE_DEFAULT;
+      const img = await svgToImage(oraclePuppetSVG(eq, null, true), 900);
+      if (img) {
+        try { ctx.drawImage(img, x, y, w, h); return true; } catch (e) { /* fall through to the silhouette */ }
+      }
+      ctx.save();
+      ctx.fillStyle = '#C99A3B'; ctx.fillRect(x + 6, y + 10, w - 12, h - 10);
+      ctx.fillStyle = '#3E5C63'; ctx.fillRect(x + 14, y + 18, w - 28, h - 18);
+      ctx.fillStyle = '#8B2626'; ctx.beginPath(); ctx.moveTo(x + 30, y + h); ctx.quadraticCurveTo(x + w / 2, y + h * 0.55, x + w - 30, y + h); ctx.fill();
+      ctx.fillStyle = '#E0B48A'; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * 0.46, w * 0.15, h * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return false;
+    }
+
     async function generateResultCard(s, meta) {
       try {
         if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]);
@@ -1502,11 +2114,16 @@
       ctx.fillStyle = '#8A6424'; fitFont(ctx, tierLine, 400, 24, MITR, 560); ctx.fillText(tierLine, W / 2, 150);
       ctx.fillStyle = '#231A14'; ctx.fillRect(px + 40, 168, pw - 80, 3); ctx.fillRect(px + 40, 175, pw - 80, 1.5);
 
-      // wax seal
-      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 360, 291, 84); ctx.fill();
-      ctx.fillStyle = sealCol; sealShape(ctx, 360, 285, 84); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(360, 285, 60, 0, Math.PI * 2); ctx.stroke();
-      sealSymbol(ctx, s.ending, 360, 285, 1.5);
+      // wax seal (left) + Oracle Mirror portrait (right), balanced pair
+      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 248, 291, 82); ctx.fill();
+      ctx.fillStyle = sealCol; sealShape(ctx, 248, 285, 82); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(248, 285, 58, 0, Math.PI * 2); ctx.stroke();
+      sealSymbol(ctx, s.ending, 248, 285, 1.45);
+      // v5.3: paper mat + the player's own Oracle look (falls back to a paper silhouette)
+      ctx.fillStyle = 'rgba(20,12,8,0.24)'; ctx.fillRect(390, 196, 162, 190);
+      ctx.fillStyle = '#E9DEC2'; ctx.fillRect(386, 190, 162, 190);
+      ctx.strokeStyle = '#C99A3B'; ctx.lineWidth = 3; ctx.strokeRect(388, 192, 158, 186);
+      await drawOracleOnCard(ctx, meta, 392, 195, 150, 180);
 
       // ending title, epithet ribbon, text, cause
       ctx.textAlign = 'center';
@@ -1565,6 +2182,7 @@
       return cv.toDataURL('image/png');
     }
     ui.generateResultCard = generateResultCard;
+    ui.renderResultCard = generateResultCard;
     ui.cardUrl = null;
 
     /** Brag text for the ending sheet (copied by the share button). */
@@ -1582,8 +2200,9 @@
     ui.showToast = showToast;
     ui.newsText = newsText;
     ui.puppetSVG = puppetSVG;
+    ui.oraclePuppetSVG = oraclePuppetSVG;
     return ui;
   }
 
-  root.KarmaUI = { createUI, puppetSVG, blob };
+  root.KarmaUI = { createUI, puppetSVG, oraclePuppetSVG, blob };
 })(typeof self !== 'undefined' ? self : this);

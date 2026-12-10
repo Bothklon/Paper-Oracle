@@ -20,10 +20,20 @@
   'use strict';
 
   const FORTUNES = ['good', 'neutral', 'bad'];
+  const ZODIAC_BUFFS = ['venus', 'rahu', 'ketu'];
   const DAY10_ENDINGS = ['trueGuru', 'richScammer', 'normal'];
   const ENDINGS = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
   const SAVE_VERSION = 2;
   const PHASES = ['consult', 'pitch', 'upsell', 'outcome', 'bribe', 'dayEnd', 'prep', 'ended'];
+  // v5.3 Oracle Mirror: pure cosmetics kept in meta.oracle (never in the run save, never in any odds).
+  const ORACLE_SLOTS = ['hat', 'outfit', 'glasses', 'trinket'];
+  const DEFAULT_ORACLE_EQUIPPED = Object.freeze({ hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' });
+  /** Small stable string hash (FNV-1a) for deterministic, flicker-free picks on re-render. */
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(list) { const m = {}; list.forEach((x) => { m[x.id] = x; }); return m; }
@@ -395,7 +405,22 @@
         cards: rolled.cards,
         flipped: [false, false, false],
         rerolled: false,
+        siamseeStick: null,
+        siamseeShakes: 0,
+        siamseeReshakes: 0,
+        siamseeSpilled: false,
         palmUsed: false,
+        palmPicked: [],
+        palmWealth: false,
+        palmSpyChecked: false,
+        palmSpyDetected: false,
+        palmBudgetTier: null,
+        palmSloppy: false,
+        candleDrops: 0,
+        candleRuined: false,
+        zodiacBuff: null,
+        zodiacSpins: 0,
+        zodiacRespins: 0,
         cluesFound: [],
         reading: null,
         expression: 'normal',
@@ -471,36 +496,137 @@
       return true;
     }
 
-    function shakeSiamsee(s) {
+    function shakeSiamsee(s, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
-      if (s.visit.flipped.every(Boolean)) return false;
-      s.visit.flipped = [true, true, true];
-      return s.visit.cards;
+      const v = s.visit;
+      if (v.siamseeStick) return false;
+      const power = (opts && typeof opts.power === 'number' && !isNaN(opts.power)) ? clamp(opts.power, 0, 100) : 55;
+      if (power < 30) return { outcome: 'light' };
+      const rolled = rollCards(current(s));
+      const num = 1 + Math.floor(rng() * 28);
+      v.cards = rolled.cards;
+      v.fortune = rolled.fortune;
+      v.flipped = [true, true, true];
+      v.siamseeStick = { num, fortune: rolled.fortune };
+      v.siamseeShakes = 1;
+      v.siamseeReshakes = 0;
+      if (power > 78) {
+        v.siamseeSpilled = true;
+        apply(s, { drama: 1 }, v.deltas);
+        checkDrama(s, 'consult', 'siamsee');
+        return { outcome: 'spill', stick: v.siamseeStick, num, fortune: rolled.fortune };
+      }
+      v.siamseeSpilled = false;
+      return { outcome: 'clean', stick: v.siamseeStick, num, fortune: rolled.fortune };
     }
 
     function reshakeSiamsee(s) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
-      if (!s.visit.flipped.every(Boolean) || s.visit.rerolled) return false;
+      const v = s.visit;
+      const reshakes = v.siamseeReshakes || 0;
+      if (!v.siamseeStick || reshakes >= 2) return false;
       const rolled = rollCards(current(s));
-      s.visit.cards = rolled.cards;
-      s.visit.fortune = rolled.fortune;
-      s.visit.flipped = [true, true, true];
-      s.visit.rerolled = true;
-      const cost = (TOOLS.siamsee && TOOLS.siamsee.dramaCost) || 2;
-      apply(s, { drama: cost }, s.visit.deltas);
+      let num = 1 + Math.floor(rng() * 28);
+      if (num === v.siamseeStick.num) num = (num % 28) + 1;
+      v.cards = rolled.cards;
+      v.fortune = rolled.fortune;
+      v.flipped = [true, true, true];
+      v.siamseeStick = { num, fortune: rolled.fortune };
+      v.siamseeReshakes = reshakes + 1;
+      v.rerolled = true;
+      const cost = v.siamseeReshakes === 1 ? 2 : 5;
+      apply(s, { drama: cost }, v.deltas);
       checkDrama(s, 'consult', 'siamsee');
-      return s.visit.cards;
+      return v.siamseeStick;
+    }
+
+    function readPalmLine(s, lineId, opts) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
+      if (['fate', 'heart', 'wealth'].indexOf(lineId) === -1) return null;
+      const v = s.visit;
+      if (!Array.isArray(v.palmPicked)) v.palmPicked = [];
+      if (v.palmPicked.length >= 2 || v.palmPicked.indexOf(lineId) !== -1) return null;
+      const quality = (opts && opts.quality === 'sloppy') ? 'sloppy' : 'clean';
+      const clean = quality === 'clean';
+      v.palmPicked.push(lineId);
+      if (!clean) {
+        v.palmSloppy = true;
+        apply(s, { drama: 1 }, v.deltas);
+        checkDrama(s, 'consult', 'palmistry');
+      }
+      if (lineId === 'fate') {
+        v.flipped = [true, true, true];
+        return { line: 'fate', fortune: v.fortune, quality };
+      }
+      const cust = current(s);
+      const tags = customerTags(cust, visitClues(s));
+      if (lineId === 'heart') {
+        const unfound = visitClues(s).filter((c) => v.cluesFound.indexOf(c.id) === -1);
+        const clue = unfound.length ? (unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0]) : null;
+        if (clue) v.cluesFound.push(clue.id);
+        v.palmUsed = true;
+        const spyDetected = !!(tags.has('spy') || (cust && cust.isSpy));
+        if (clean) {
+          v.palmSpyChecked = true;
+          v.palmSpyDetected = spyDetected;
+        }
+        return { line: 'heart', clue, spyDetected, quality };
+      }
+      const budgetTier = (tags.has('rich') && (tags.has('gullible') || tags.has('believer'))) ? '4x' : (tags.has('broke') ? '1x' : '2x');
+      v.palmBudgetTier = budgetTier;
+      if (clean) v.palmWealth = true;
+      return { line: 'wealth', budgetTier, quality };
     }
 
     function usePalmistry(s) {
-      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
-      if (s.visit.palmUsed) return null;
-      const unfound = visitClues(s).filter((c) => s.visit.cluesFound.indexOf(c.id) === -1);
-      if (!unfound.length) return null;
-      const clue = unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0];
-      s.visit.cluesFound.push(clue.id);
-      s.visit.palmUsed = true;
-      return clue;
+      const res = readPalmLine(s, 'heart');
+      return res ? res.clue : null;
+    }
+
+    function dripCandle(s, opts) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'candleBowl') return null;
+      const v = s.visit;
+      const drops = v.candleDrops || 0;
+      if (v.candleRuined || drops >= 3) return null;
+      const next = drops + 1;
+      v.candleDrops = next;
+      v.flipped = [true, true, true];
+      const risk = next === 2 ? 0.20 : (next === 3 ? 0.45 : 0);
+      const hasHit = opts && typeof opts.hit === 'boolean';
+      const failed = next > 1 && (hasHit ? !opts.hit : (risk > 0 && rng() < risk));
+      if (failed) {
+        v.candleRuined = true;
+        v.fortune = 'bad';
+        apply(s, { drama: 6 }, v.deltas);
+        checkDrama(s, 'consult', 'candleBowl');
+        return { drops: next, ruined: true, fortune: 'bad' };
+      }
+      return { drops: next, ruined: false, fortune: v.fortune };
+    }
+
+    function spinZodiac(s, opts) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
+      const v = s.visit;
+      if (v.zodiacBuff) return null;
+      const buff = (opts && ZODIAC_BUFFS.indexOf(opts.buff) !== -1) ? opts.buff : pick(ZODIAC_BUFFS);
+      v.zodiacBuff = buff;
+      v.zodiacSpins = 1;
+      v.zodiacRespins = 0;
+      v.flipped = [true, true, true];
+      return buff;
+    }
+
+    function respinZodiac(s, opts) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
+      const v = s.visit;
+      if (!v.zodiacBuff || (v.zodiacRespins || 0) >= 1) return null;
+      const others = ZODIAC_BUFFS.filter((b) => b !== v.zodiacBuff);
+      const nextBuff = (opts && ZODIAC_BUFFS.indexOf(opts.buff) !== -1) ? opts.buff : pick(others);
+      v.zodiacBuff = nextBuff;
+      v.zodiacRespins = 1;
+      apply(s, { drama: 3 }, v.deltas);
+      checkDrama(s, 'consult', 'zodiacWheel');
+      return nextBuff;
     }
 
     function chooseReading(s, type) {
@@ -508,29 +634,43 @@
       if (['truth', 'flatter', 'scare'].indexOf(type) === -1) throw new Error('Bad reading: ' + type);
       const cust = current(s);
       const v = s.visit;
+      if (v.zodiacBuff === 'rahu' && type === 'truth') throw new Error('Rahu locks truth reading');
       const tags = customerTags(cust, visitClues(s));
       const RR = R.reading;
       // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
       const fx = fxOf(s);
-      const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare * (fx.feeMultiplier || 1));
+      const zb = v.zodiacBuff || null;
+      let fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare * (fx.feeMultiplier || 1));
+      if (zb === 'venus' && fee > 0) fee = Math.round(fee * 1.3);
       let rep = RR[type].rep;
       let drama = RR[type].drama;
       const tipShare = (type === 'flatter' && fx.flatterTipShare !== undefined) ? fx.flatterTipShare : RR[type].tipShare;
-      let tip = Math.round(fee * tipShare);
+      let tipMult = 1;
+      if (type === 'flatter' && s.equippedTool === 'candleBowl' && !v.candleRuined) {
+        const drops = v.candleDrops || 0;
+        if (drops === 1) tipMult = 1.2;
+        else if (drops === 2) tipMult = 1.4;
+        else if (drops >= 3) tipMult = 1.65;
+      }
+      let tip = Math.round(fee * tipShare * tipMult);
 
       if (type === 'truth') {
         if (tags.has('fragile') && v.fortune === 'bad') { rep = RR.truthFragileBad.rep; tip = 0; }
         if (tags.has('spy')) { rep = RR.truthSpy.rep; drama = RR.truthSpy.drama; }
         if (v.fortune === 'good') { rep += R.fortune.goodTruth.rep; drama += R.fortune.goodTruth.drama; }
         if (fx.truthExtraRep && !(tags.has('fragile') && v.fortune === 'bad')) rep += fx.truthExtraRep;
+        if (zb === 'venus') rep += 1;
+        if (zb === 'ketu') rep += 3;
         v.expression = v.fortune === 'good' ? 'happy' : (tags.has('fragile') && v.fortune === 'bad' ? 'shocked' : 'normal');
       } else if (type === 'flatter') {
         if (v.fortune === 'bad') s.pending.push({ type: 'badReview', customerId: cust.id });
+        if (zb === 'venus') rep += 1;
         v.expression = 'happy';
       } else {
         if (tags.has('spy')) drama = RR.scareSpy.drama;
         v.expression = tags.has('spy') ? 'suspicious' : 'shocked';
       }
+      if (zb === 'ketu' && drama > 0) drama = Math.max(0, drama - 5);
 
       v.reading = type;
       v.fee = fee;
@@ -550,6 +690,7 @@
     /** Open the charm drawer (from the pitch choice). */
     function openDrawer(s) {
       if (s.phase !== 'pitch') throw new Error('Not in pitch phase');
+      if (s.visit && s.visit.zodiacBuff === 'ketu') throw new Error('Ketu locks charm drawer');
       s.phase = 'upsell';
       return true;
     }
@@ -558,10 +699,24 @@
     function chanceFor(s, itemId, mult) {
       const cust = current(s);
       const item = ITEMS[itemId];
+      const v = s.visit;
+      const zb = (v && v.zodiacBuff) || null;
+      let toolBonus = 0;
+      if (s.equippedTool === 'siamsee' && v && v.siamseeShakes === 1 && !(v.siamseeReshakes > 0) && !v.siamseeSpilled) toolBonus += 5;
+      if (v && v.palmWealth) toolBonus += 10;
+      if (s.equippedTool === 'candleBowl' && v && !v.candleRuined) {
+        const drops = v.candleDrops || 0;
+        if (drops === 1) toolBonus += 5;
+        else if (drops === 2) toolBonus += 10;
+        else if (drops >= 3) toolBonus += 16;
+      }
+      if (zb === 'venus') toolBonus += 8;
+      if (zb === 'rahu') toolBonus += 18;
       const c = acceptChance(R, customerTags(cust, visitClues(s)), cust.category, item, mult) +
         readingChanceBonus(R, s.visit.reading) +
         fortuneChanceBonus(R, s.visit.fortune, s.visit.reading, cust.category, item) +
-        eventChanceBonus(eventData(s), cust.category, item, mult);
+        eventChanceBonus(eventData(s), cust.category, item, mult) +
+        toolBonus;
       return clamp(c, R.accept.min, R.accept.max);
     }
 
@@ -570,9 +725,13 @@
       const item = ITEMS[itemId];
       if (!item) return 0;
       const v = s.visit;
+      const zb = (v && v.zodiacBuff) || null;
       const extra4x = mult === 4 ? R.sale.price4xExtraDrama : 0;
       const badScare = (v && v.fortune === 'bad' && v.reading === 'scare') ? R.fortune.badScareSaleDrama : 0;
-      return item.dramaRisk + extra4x + badScare + (fxOf(s).saleExtraDrama || 0);
+      let risk = item.dramaRisk + extra4x + badScare + (fxOf(s).saleExtraDrama || 0);
+      if (zb === 'rahu') risk += 4;
+      if (zb === 'ketu') risk = Math.max(0, risk - 5);
+      return risk;
     }
 
     function sellable(s) {
@@ -603,7 +762,9 @@
         finishVisit(s, 'scam');
       } else {
         s.stats.refused += 1;
-        apply(s, { rep: R.refuse.rep, drama: R.refuse.drama + (fxOf(s).refuseExtraDrama || 0) }, v.deltas);
+        let refuseDrama = R.refuse.drama + (fxOf(s).refuseExtraDrama || 0) + (s.equippedTool === 'candleBowl' && !v.candleRuined ? 2 : 0);
+        if (v.zodiacBuff === 'ketu') refuseDrama = Math.max(0, refuseDrama - 5);
+        apply(s, { rep: R.refuse.rep, drama: refuseDrama }, v.deltas);
         v.expression = 'suspicious';
         finishVisit(s, 'fail');
       }
@@ -744,6 +905,8 @@
       if (s.event === 'temple_fair' && data.genericNews && data.genericNews.eventTempleFair) found.push({ key: 'eventTempleFair' });
       if (s.equippedTool === 'siamsee' && data.genericNews && data.genericNews.toolSiamsee) found.push({ key: 'toolSiamsee' });
       if (s.equippedTool === 'palmistry' && data.genericNews && data.genericNews.toolPalmistry) found.push({ key: 'toolPalmistry' });
+      if (s.equippedTool === 'candleBowl' && data.genericNews && data.genericNews.toolCandleBowl) found.push({ key: 'toolCandleBowl' });
+      if (s.equippedTool === 'zodiacWheel' && data.genericNews && data.genericNews.toolZodiacWheel) found.push({ key: 'toolZodiacWheel' });
       if (rip) found.push({ key: 'dayRip4x', customerId: rip.customerId });
       if (spyDodged) found.push({ key: 'daySpyDodged', customerId: spyDodged.customerId });
       if (all('truth')) found.push({ key: 'dayAllTruth' });
@@ -818,12 +981,12 @@
     }
 
     /** Daily summary of gains/losses for the day-end sheet (tolerant of older saves). */
-    function daySummary(s) {
+    function daySummary(s, oracleEquipped) {
       const log = s.dayLog || [];
       const earned = log.reduce((a, e) => a + Math.max(0, (e.deltas && e.deltas.money) || 0), 0);
       const rent = s.lastRent || 0;
       const start = s.dayStartStats;
-      return {
+      const out = {
         earned,
         rent,
         rentDiscount: s.lastRentDiscount || 0,
@@ -831,6 +994,27 @@
         repDelta: start ? (s.rep - start.rep) : log.reduce((a, e) => a + ((e.deltas && e.deltas.rep) || 0), 0),
         dramaDelta: start ? (s.drama - start.drama) : log.reduce((a, e) => a + ((e.deltas && e.deltas.drama) || 0), 0)
       };
+      // v5.3: optional netizen post teasing the Oracle's look (display only; not stored in s.news).
+      if (oracleEquipped !== undefined) out.banter = oracleBanter(s, oracleEquipped);
+      return out;
+    }
+
+    /**
+     * One netizen post about a non-default piece the Oracle wears, or null.
+     * Deterministic per day + look (no rng draw), so re-renders never flicker
+     * and simulations/balance stay byte-identical.
+     */
+    function oracleBanter(s, eq) {
+      if (!s || !isObj(eq)) return null;
+      const list = ORACLE_SLOTS
+        .map((slot) => { const it = ORACLE_ITEMS[eq[slot]]; return it && it.slot === slot ? it : null; })
+        .filter((it) => it && it.id !== DEFAULT_ORACLE_EQUIPPED[it.slot] && it.netizenBanter);
+      if (!list.length) return null;
+      const chance = C.oracleBanterChance !== undefined ? C.oracleBanterChance : 0.5;
+      const h = hashStr('banter:' + (s.day || 0) + ':' + list.map((it) => it.id).join(','));
+      if ((h % 1000) / 1000 >= chance) return null;
+      const it = list[Math.floor(h / 1000) % list.length];
+      return { key: 'oracleBanter', itemId: it.id, slot: it.slot, text: it.netizenBanter };
     }
 
     // ---------- prep ----------
@@ -939,7 +1123,12 @@
       cx.customersMet = isObj(cx.customersMet) ? cx.customersMet : {};
       cx.highestStage = isObj(cx.highestStage) ? cx.highestStage : {};
       cx.limitedBought = isObj(cx.limitedBought) ? cx.limitedBought : {};
+      cx.epithets = isObj(cx.epithets) ? cx.epithets : {};
       meta.codex = cx;
+      if (s && s.phase === 'ended') {
+        const ep = playstyleEpithet(s);
+        if (ep) cx.epithets[ep] = true;
+      }
       if (s) {
         if (s.visit && s.visit.customerId) {
           const id = s.visit.customerId;
@@ -970,6 +1159,119 @@
         });
       }
       return cx;
+    }
+
+    // ---------- v5.3 Oracle Mirror + Client Codex (pure functions over meta; cosmetic only) ----------
+    const ORACLE_ITEMS = byId(data.oracleItems || []);
+    const LIMITED_ITEMS = data.items.filter((it) => it.limited);
+    const oracleItem = (it) => (typeof it === 'string' ? ORACLE_ITEMS[it] : it) || null;
+    /** Unlock rule of an item: a nested `unlock` object, or the item's own top-level fields. */
+    const unlockOf = (it) => (it && isObj(it.unlock) ? it.unlock : (it || {}));
+    const metaCodex = (meta) => (meta && isObj(meta.codex) ? meta.codex : {});
+
+    function ensureOracleMeta(meta) {
+      if (!meta || typeof meta !== 'object') return null;
+      const o = isObj(meta.oracle) ? meta.oracle : {};
+      o.bought = isObj(o.bought) ? o.bought : {};
+      const eq = isObj(o.equipped) ? o.equipped : {};
+      ORACLE_SLOTS.forEach((slot) => {
+        const it = ORACLE_ITEMS[eq[slot]];
+        if (!it || it.slot !== slot) eq[slot] = DEFAULT_ORACLE_EQUIPPED[slot];
+      });
+      o.equipped = eq;
+      meta.oracle = o;
+      return o;
+    }
+
+    function customersMetCount(meta) {
+      const m = isObj(metaCodex(meta).customersMet) ? metaCodex(meta).customersMet : {};
+      return Object.keys(m).filter((id) => m[id] && CUST[id]).length;
+    }
+    function limitedOwnedCount(meta) {
+      const lb = isObj(metaCodex(meta).limitedBought) ? metaCodex(meta).limitedBought : {};
+      return LIMITED_ITEMS.filter((it) => lb[it.id] > 0).length;
+    }
+    function epithetsOf(meta) {
+      return isObj(metaCodex(meta).epithets) ? metaCodex(meta).epithets : {};
+    }
+
+    /** Every condition present must hold; `anyOf` needs one of its parts; unknown rules stay locked. */
+    function unlockMet(c, meta, id) {
+      if (!isObj(c)) return false;
+      if (c.free === true) return true;
+      let known = false;
+      if (Array.isArray(c.anyOf)) { known = true; if (!c.anyOf.some((x) => unlockMet(x, meta, id))) return false; }
+      if (c.seal !== undefined) { known = true; if (!(meta && isObj(meta.seals) && meta.seals[c.seal])) return false; }
+      if (c.epithet !== undefined) { known = true; if (!epithetsOf(meta)[c.epithet]) return false; }
+      if (c.customersMet !== undefined) { known = true; if (customersMetCount(meta) < c.customersMet) return false; }
+      if (c.limitedAll) {
+        known = true;
+        const need = typeof c.limitedAll === 'number' ? c.limitedAll : LIMITED_ITEMS.length;
+        if (!need || limitedOwnedCount(meta) < need) return false;
+      }
+      if (c.cost !== undefined) {
+        known = true;
+        const bought = meta && isObj(meta.oracle) && isObj(meta.oracle.bought) ? meta.oracle.bought : {};
+        if (!bought[id]) return false;
+      }
+      return known;
+    }
+
+    function isOracleItemUnlocked(item, meta) {
+      const it = oracleItem(item);
+      return !!it && unlockMet(unlockOf(it), meta, it.id);
+    }
+
+    /** Shop price of a buyable look, or null when it is unlocked some other way. */
+    function oracleItemCost(item) {
+      const c = unlockOf(oracleItem(item));
+      return Number.isFinite(c.cost) && c.cost > 0 ? c.cost : null;
+    }
+
+    function oracleUnlockedIds(meta) {
+      return (data.oracleItems || []).filter((it) => isOracleItemUnlocked(it, meta)).map((it) => it.id);
+    }
+
+    function equipOracleItem(meta, itemId) {
+      const o = ensureOracleMeta(meta);
+      const it = oracleItem(itemId);
+      if (!o || !it || ORACLE_SLOTS.indexOf(it.slot) === -1 || !isOracleItemUnlocked(it, meta)) return false;
+      o.equipped[it.slot] = it.id;
+      return true;
+    }
+
+    function canBuyOracleItem(meta, s, itemId) {
+      const it = oracleItem(itemId);
+      const cost = oracleItemCost(it);
+      if (!it || cost === null || !s || s.phase !== 'prep' || !Number.isFinite(s.money) || s.money < cost) return false;
+      const bought = meta && isObj(meta.oracle) && isObj(meta.oracle.bought) ? meta.oracle.bought : {};
+      return !bought[it.id];
+    }
+
+    /** Spend shop cash in Prep on a look; it stays unlocked across runs and is worn at once. */
+    function buyOracleItem(meta, s, itemId) {
+      if (!meta || typeof meta !== 'object' || !canBuyOracleItem(meta, s, itemId)) return false;
+      const it = oracleItem(itemId);
+      const o = ensureOracleMeta(meta);
+      s.money -= oracleItemCost(it);
+      o.bought[it.id] = true;
+      o.equipped[it.slot] = it.id;
+      return true;
+    }
+
+    function codexProgress(meta) {
+      const ep = epithetsOf(meta);
+      const seals = meta && isObj(meta.seals) ? meta.seals : {};
+      const out = {
+        customersMet: customersMetCount(meta), customersTotal: data.customers.length,
+        epithets: Object.keys(data.epithets || {}).filter((k) => ep[k]).length, epithetsTotal: Object.keys(data.epithets || {}).length,
+        seals: ENDINGS.filter((k) => seals[k]).length, sealsTotal: ENDINGS.length,
+        limited: limitedOwnedCount(meta), limitedTotal: LIMITED_ITEMS.length
+      };
+      const got = out.customersMet + out.epithets + out.seals + out.limited;
+      const total = out.customersTotal + out.epithetsTotal + out.sealsTotal + out.limitedTotal;
+      out.percent = total ? Math.floor((got * 100) / total) : 0;
+      return out;
     }
 
     function upgradeStatus(s) {
@@ -1029,12 +1331,14 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
-      tools: TOOLS, buyTool, equipTool, shakeSiamsee, reshakeSiamsee, usePalmistry,
+      tools: TOOLS, buyTool, equipTool, shakeSiamsee, reshakeSiamsee, readPalmLine, usePalmistry, dripCandle, spinZodiac, respinZodiac,
       playstyleEpithet,
       boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
       events: EVENTS, eventData, nextEventData, rollNextEvent, daySummary,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, stockCost, buyStock, rollWholesalerOffer, canBuyWholesaler, buyWholesaler, updateCodex,
+      oracleItems: ORACLE_ITEMS, ensureOracleMeta, isOracleItemUnlocked, oracleItemCost, oracleUnlockedIds,
+      equipOracleItem, canBuyOracleItem, buyOracleItem, codexProgress, oracleBanter,
       upgradeStatus, upgrade, openNextDay,
       continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer,
       isCompatible: (s) => isCompatibleSave(s, data),
@@ -1056,6 +1360,6 @@
 
   return {
     createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, playstyleEpithet,
-    seededRng, FORTUNES, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
+    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION, ORACLE_SLOTS, DEFAULT_ORACLE_EQUIPPED
   };
 });

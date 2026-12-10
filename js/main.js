@@ -35,7 +35,8 @@
     m.codex = {
       customersMet: (cx.customersMet && typeof cx.customersMet === 'object') ? cx.customersMet : {},
       highestStage: (cx.highestStage && typeof cx.highestStage === 'object') ? cx.highestStage : {},
-      limitedBought: (cx.limitedBought && typeof cx.limitedBought === 'object') ? cx.limitedBought : {}
+      limitedBought: (cx.limitedBought && typeof cx.limitedBought === 'object') ? cx.limitedBought : {},
+      epithets: (cx.epithets && typeof cx.epithets === 'object') ? cx.epithets : {}
     };
     return m;
   }
@@ -85,6 +86,13 @@
     }
 
     const meta = loadMeta();
+    eng.ensureOracleMeta(meta); // v5.3: optional meta.oracle (older metas get the default look)
+    // v5.3 sounds arrive in phase 2: call them when present, else a stock paper/bell cue.
+    const sfx = audio;
+    const cue = (name, fallback) => {
+      if (typeof sfx[name] === 'function') sfx[name]?.();
+      else if (fallback) audio.play(fallback);
+    };
     ui.lang = meta.lang === 'en' ? 'en' : 'th';
     ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
@@ -125,33 +133,336 @@
     function newRun() {
       store.del(SAVE_KEY);
       state = eng.newGame();
-      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false;
+      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
     }
     /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
+      const lookBefore = eng.oracleUnlockedIds(meta);
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
       if (state.endless) {
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
       }
       eng.updateCodex(meta, state);
+      announceNewLooks(lookBefore);
       saveMeta();
+    }
+    /** A seal / title / codex milestone opened a Mirror look: chime + toast (bought looks are announced by the shop). */
+    function announceNewLooks(before) {
+      const fresh = eng.oracleUnlockedIds(meta).filter((id) => before.indexOf(id) === -1 && eng.oracleItemCost(id) === null);
+      if (!fresh.length) return;
+      cue('cosmeticUnlock', 'bell');
+      ui.showToast(ui.t('mirrorUnlockToast').replace('{name}', fresh.map((id) => ui.L(eng.oracleItems[id].name)).join(', ')));
     }
     const save = () => { if (state) { store.set(SAVE_KEY, state); finishTutorialIfDone(); track(); } };
     const savePrefs = saveMeta;
 
     function draw() {
-      if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
+      if (onTitle) { stopMinigames(); ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
       const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null, coachStep: tutorialStep() });
       if (r.entered) audio.play('chime');
+      syncMinigames();
       // the puppet slides in / cards settle: re-place the coach marks once they land
       clearTimeout(coachTimer);
       if (tutorialStep()) coachTimer = setTimeout(() => ui.renderCoach(tutorialStep()), 800);
     }
     let coachTimer = null;
+
+    // ---------- 4-table interactive mini-games ----------
+    const isQuick = () => false;
+    const mg = {
+      visitKey: null,
+      siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
+      palmTrace: null,
+      candleRaf: 0, candleT: 0, candleDist: 0, candleLast: 0,
+      zodiacRaf: 0, zodiacActive: false, zodiacBraking: false, zodiacRespin: false,
+      zodiacAngle: 0, zodiacSpeed: 0, zodiacLast: 0, zodiacTickSector: -1, zodiacBrakeStart: 0, zodiacBrakeSpeed: 0
+    };
+
+    function stopMinigames() {
+      if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
+      mg.siamseeActive = false;
+      mg.palmTrace = null;
+      if (mg.candleRaf) { cancelAnimationFrame(mg.candleRaf); mg.candleRaf = 0; }
+      if (mg.zodiacRaf) { cancelAnimationFrame(mg.zodiacRaf); mg.zodiacRaf = 0; }
+      mg.zodiacActive = false; mg.zodiacBraking = false;
+    }
+
+    function syncMinigames() {
+      if (!state || state.phase !== 'consult' || !state.visit || !ui.ritualOpen) {
+        stopMinigames();
+        if (!state || state.phase !== 'consult') mg.visitKey = null;
+        return;
+      }
+      if (mg.visitKey !== ui.visitKey) {
+        stopMinigames();
+        mg.visitKey = ui.visitKey;
+        mg.candleT = 0; mg.candleDist = 0;
+      }
+      const v = state.visit;
+      // Init palm trace dash lengths
+      if (state.equippedTool === 'palmistry') {
+        app.querySelectorAll('#palm-trace-svg .palm-line-g').forEach((g) => {
+          const prog = g.querySelector('.line-progress');
+          if (!prog || !prog.getTotalLength) return;
+          const len = prog.getTotalLength();
+          prog.style.strokeDasharray = String(len);
+          prog.style.strokeDashoffset = g.classList.contains('done') ? '0' : String(len);
+        });
+      }
+      const needCandle = state.equippedTool === 'candleBowl' && !v.candleRuined && (v.candleDrops || 0) < 3 && !isQuick();
+      if (needCandle && !mg.candleRaf) {
+        mg.candleLast = performance.now();
+        const stepCandle = (now) => {
+          if (!ui.ritualOpen || !state || state.phase !== 'consult' || state.equippedTool !== 'candleBowl' || !state.visit || state.visit.candleRuined || (state.visit.candleDrops || 0) >= 3) {
+            mg.candleRaf = 0;
+            return;
+          }
+          const dt = Math.min(0.05, (now - mg.candleLast) / 1000);
+          mg.candleLast = now;
+          const drops = state.visit.candleDrops || 0;
+          const spd = drops === 0 ? 1.8 : (drops === 1 ? 2.7 : 3.7);
+          mg.candleT += dt * spd;
+          const dist = 10 + 66 * (0.5 + 0.5 * Math.sin(mg.candleT));
+          mg.candleDist = dist;
+          const cx = 120 + Math.cos(mg.candleT * 0.85) * dist;
+          const cy = 120 + Math.sin(mg.candleT * 0.85) * dist * 0.85;
+          const tip = app.querySelector('.candle-orbit-tip');
+          if (tip) { tip.setAttribute('cx', cx.toFixed(1)); tip.setAttribute('cy', cy.toFixed(1)); }
+          mg.candleRaf = requestAnimationFrame(stepCandle);
+        };
+        mg.candleRaf = requestAnimationFrame(stepCandle);
+      } else if (!needCandle && mg.candleRaf) {
+        cancelAnimationFrame(mg.candleRaf);
+        mg.candleRaf = 0;
+      }
+    }
+
+    function startPalmTrace(e, g) {
+      if (!state || state.phase !== 'consult' || state.equippedTool !== 'palmistry' || !state.visit) return;
+      const id = g.dataset.line;
+      const picked = state.visit.palmPicked || [];
+      if (picked.indexOf(id) !== -1 || picked.length >= 2) return;
+      if (isQuick()) {
+        const before = snap();
+        const res = eng.readPalmLine(state, id, { quality: 'clean' });
+        if (res) { audio.play('palmOpen'); save(); draw(); feedback(before); }
+        return;
+      }
+      const svg = document.getElementById('palm-trace-svg');
+      const prog = g.querySelector('.line-progress');
+      if (!svg || !prog || !prog.getTotalLength) return;
+      e.preventDefault();
+      audio.unlock();
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      const len = prog.getTotalLength();
+      const pts = [];
+      for (let i = 0; i <= 20; i++) {
+        const pt = prog.getPointAtLength((len * i) / 20);
+        pts.push({ x: pt.x, y: pt.y });
+      }
+      mg.palmTrace = { id, svg, prog, len, pts, maxIdx: 0, offCount: 0, moves: 0 };
+      audio.play('zodiacTick');
+
+      const onMove = (ev) => {
+        if (!mg.palmTrace) return;
+        let px, py;
+        const ctm = mg.palmTrace.svg.getScreenCTM && mg.palmTrace.svg.getScreenCTM();
+        if (ctm && mg.palmTrace.svg.createSVGPoint) {
+          const pt = mg.palmTrace.svg.createSVGPoint();
+          pt.x = ev.clientX; pt.y = ev.clientY;
+          const loc = pt.matrixTransform(ctm.inverse());
+          px = loc.x; py = loc.y;
+        } else {
+          const r = mg.palmTrace.svg.getBoundingClientRect();
+          px = ((ev.clientX - r.left) / r.width) * 260;
+          py = ((ev.clientY - r.top) / r.height) * 280;
+        }
+        mg.palmTrace.moves += 1;
+        let bestIdx = mg.palmTrace.maxIdx;
+        let bestDist = Infinity;
+        for (let i = Math.max(0, mg.palmTrace.maxIdx - 2); i <= Math.min(mg.palmTrace.pts.length - 1, mg.palmTrace.maxIdx + 5); i++) {
+          const d = Math.hypot(px - mg.palmTrace.pts[i].x, py - mg.palmTrace.pts[i].y);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+        if (bestDist <= 30) {
+          if (bestIdx > mg.palmTrace.maxIdx) {
+            mg.palmTrace.maxIdx = bestIdx;
+            const pct = mg.palmTrace.maxIdx / (mg.palmTrace.pts.length - 1);
+            mg.palmTrace.prog.style.strokeDashoffset = String(mg.palmTrace.len * (1 - pct));
+            if (mg.palmTrace.maxIdx >= mg.palmTrace.pts.length - 2) {
+              const clean = mg.palmTrace.offCount <= Math.max(5, mg.palmTrace.moves * 0.35);
+              const lineId = mg.palmTrace.id;
+              cleanup();
+              const before = snap();
+              const res = eng.readPalmLine(state, lineId, { quality: clean ? 'clean' : 'sloppy' });
+              if (res) {
+                audio.play(clean ? 'palmOpen' : 'dramaAlert');
+                if (!clean) ui.showToast(ui.t('palmSloppyToast'), true);
+                save(); draw(); feedback(before);
+              }
+            }
+          }
+        } else {
+          mg.palmTrace.offCount += 1;
+        }
+      };
+      const onEnd = () => {
+        if (mg.palmTrace) mg.palmTrace.prog.style.strokeDashoffset = String(mg.palmTrace.len);
+        cleanup();
+      };
+      const cleanup = () => {
+        mg.palmTrace = null;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd, { once: true });
+      window.addEventListener('pointercancel', onEnd, { once: true });
+    }
+
+    function startSiamseeHold(btn) {
+      if (mg.siamseeActive || !state || state.phase !== 'consult' || state.equippedTool !== 'siamsee' || !state.visit || state.visit.siamseeStick) return;
+      audio.unlock();
+      mg.siamseeActive = true;
+      mg.siamseePower = 0;
+      btn.classList.add('holding');
+      const stage = btn.closest('.siamsee-stage');
+      if (stage) stage.classList.add('holding');
+      let last = performance.now();
+      let lastTick = 0;
+      const tick = (now) => {
+        if (!mg.siamseeActive) return;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        mg.siamseePower = Math.min(100, mg.siamseePower + dt * 78);
+        const fill = app.querySelector('.siamsee-fill');
+        if (fill) fill.style.width = mg.siamseePower.toFixed(1) + '%';
+        if (now - lastTick > 160) { lastTick = now; audio.play('zodiacTick'); }
+        mg.siamseeRaf = requestAnimationFrame(tick);
+      };
+      mg.siamseeRaf = requestAnimationFrame(tick);
+
+      const finish = (cancelled) => {
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        if (!mg.siamseeActive) return;
+        mg.siamseeActive = false;
+        if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
+        btn.classList.remove('holding');
+        if (stage) stage.classList.remove('holding');
+        mg.siamseeJustHeld = true;
+        setTimeout(() => { mg.siamseeJustHeld = false; }, 60);
+        if (cancelled || !state || state.phase !== 'consult') {
+          const fill = app.querySelector('.siamsee-fill');
+          if (fill) fill.style.width = '0%';
+          return;
+        }
+        const before = snap();
+        const res = eng.shakeSiamsee(state, { power: Math.round(mg.siamseePower) });
+        if (!res) return;
+        if (res.outcome === 'light') {
+          const fill = app.querySelector('.siamsee-fill');
+          if (fill) fill.style.width = '0%';
+          ui.showToast(ui.t('siamseeTooLight'), false);
+          return;
+        }
+        ui.local.shook = Date.now();
+        if (res.outcome === 'spill') {
+          audio.play('dramaAlert');
+          ui.showToast(ui.t('siamseeSpillToast'), true);
+        } else {
+          audio.play('siamseeShake');
+          ui.showToast(ui.t('siamseePerfect'), false);
+        }
+        save();
+        draw();
+        feedback(before);
+      };
+      const onUp = () => finish(false);
+      const onCancel = () => finish(true);
+      window.addEventListener('pointerup', onUp, { once: true });
+      window.addEventListener('pointercancel', onCancel, { once: true });
+    }
+
+    function zodiacSectorBuff(angle) {
+      const sector = ((360 - (angle % 360)) + 360) % 360;
+      if (sector < 120) return 'venus';
+      if (sector < 240) return 'rahu';
+      return 'ketu';
+    }
+
+    function startOrStopZodiac(b, isRespin) {
+      if (!state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') return;
+      if (isQuick()) {
+        const buff = isRespin ? eng.respinZodiac(state) : eng.spinZodiac(state);
+        if (buff) { audio.play('zodiacSpin'); ui.local.spun = Date.now(); ui.fx.confettiAt(b); }
+        return;
+      }
+      if (!mg.zodiacActive) {
+        mg.zodiacActive = true;
+        mg.zodiacBraking = false;
+        mg.zodiacRespin = isRespin;
+        mg.zodiacAngle = ui.local.zodiacAngle || 0;
+        mg.zodiacSpeed = isRespin ? 540 : 360;
+        mg.zodiacLast = performance.now();
+        mg.zodiacTickSector = Math.floor(mg.zodiacAngle / 60);
+        b.classList.add('spinning-live');
+        const lbl = b.querySelector('span') || b;
+        lbl.textContent = ui.t(isRespin ? 'zodiacRespinStopBtn' : 'zodiacStopBtn');
+        const stepZodiac = (now) => {
+          if (!mg.zodiacActive || !state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') {
+            mg.zodiacRaf = 0; mg.zodiacActive = false; mg.zodiacBraking = false;
+            return;
+          }
+          const dt = Math.min(0.05, (now - mg.zodiacLast) / 1000);
+          mg.zodiacLast = now;
+          if (mg.zodiacBraking) {
+            const t = Math.min(1, (now - mg.zodiacBrakeStart) / 300);
+            mg.zodiacSpeed = mg.zodiacBrakeSpeed * (1 - t);
+            mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
+            const disc = app.querySelector('.zodiac-disc');
+            if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
+            if (t >= 1) {
+              mg.zodiacRaf = 0; mg.zodiacActive = false; mg.zodiacBraking = false;
+              ui.local.zodiacAngle = mg.zodiacAngle;
+              const buff = zodiacSectorBuff(mg.zodiacAngle);
+              const before = snap();
+              const res = mg.zodiacRespin ? eng.respinZodiac(state, { buff }) : eng.spinZodiac(state, { buff });
+              if (res) {
+                audio.play('zodiacSpin');
+                ui.local.spun = Date.now();
+                save();
+                draw();
+                feedback(before);
+              }
+              return;
+            }
+          } else {
+            mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
+            const sec = Math.floor(mg.zodiacAngle / 60);
+            if (sec !== mg.zodiacTickSector) {
+              mg.zodiacTickSector = sec;
+              audio.play('zodiacTick');
+              const ptr = app.querySelector('.ritual-wheel-pointer');
+              if (ptr) { ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+            }
+            const disc = app.querySelector('.zodiac-disc');
+            if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
+          }
+          mg.zodiacRaf = requestAnimationFrame(stepZodiac);
+        };
+        mg.zodiacRaf = requestAnimationFrame(stepZodiac);
+      } else if (!mg.zodiacBraking) {
+        mg.zodiacBraking = true;
+        mg.zodiacBrakeStart = performance.now();
+        mg.zodiacBrakeSpeed = mg.zodiacSpeed;
+      }
+    }
     // ---------- update notices ----------
     const VERSION = data.config.gameVersion || '';
     // brand-new players have nothing to compare against: start them on this version silently
@@ -201,13 +512,17 @@
     }
 
     const actions = {
-      lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; savePrefs(); },
-      setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; savePrefs(); },
+      lang() { ui.lang = ui.lang === 'th' ? 'en' : 'th'; document.documentElement.lang = ui.lang; stopMinigames(); savePrefs(); },
+      setlang(b) { ui.lang = b.dataset.l; document.documentElement.lang = ui.lang; stopMinigames(); savePrefs(); },
       sound() { ui.muted = !ui.muted; audio.setMuted(ui.muted); savePrefs(); },
       boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
       buytool(b) { if (eng.buyTool(state, b.dataset.id)) audio.play('bell'); },
       equiptool(b) { if (eng.equipTool(state, b.dataset.id)) audio.play('paperFlip'); },
-      shake() { if (eng.shakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
+      shake() {
+        if (mg.siamseeJustHeld) return;
+        const res = eng.shakeSiamsee(state);
+        if (res && res.outcome !== 'light') { audio.play('siamseeShake'); ui.local.shook = Date.now(); }
+      },
       reshake() { if (eng.reshakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
       palmclue(b) {
         const clue = eng.usePalmistry(state);
@@ -224,12 +539,75 @@
           }
         }, 2600);
       },
+      palmline(b) {
+        const res = eng.readPalmLine(state, b.dataset.line);
+        if (!res) return;
+        audio.play('palmOpen');
+        ui.fx.confettiAt(b);
+        if (res.line === 'heart' && res.clue) {
+          clearTimeout(freshTimer);
+          const vk = ui.visitKey;
+          ui.local.fresh = res.clue.id;
+          freshTimer = setTimeout(() => {
+            if (ui.visitKey === vk && ui.local.fresh === res.clue.id) {
+              ui.local.fresh = null;
+              if (!onTitle) draw();
+            }
+          }, 2600);
+        }
+      },
+      openritual() { ui.ritualOpen = true; audio.play('paperFlip'); },
+      closeritual() { ui.ritualOpen = false; stopMinigames(); audio.play('paperFlip'); },
+      dripcandle(b) {
+        const drops = (state && state.visit && state.visit.candleDrops) || 0;
+        let opts = undefined;
+        if (!isQuick()) {
+          const targetR = drops === 0 ? 58 : (drops === 1 ? 40 : 25);
+          const hit = drops === 0 ? true : (mg.candleDist <= targetR);
+          opts = { hit };
+        }
+        const res = eng.dripCandle(state, opts);
+        if (!res) return;
+        ui.local.dripped = Date.now();
+        if (res.ruined) {
+          audio.play('dramaAlert');
+          ui.fx.bumpHud('alarm');
+          ui.showToast(ui.t('candleMissZone'), true);
+        } else {
+          audio.play('candleDrip');
+          ui.fx.confettiAt(b);
+          if (opts && drops > 0) ui.showToast(ui.t('candleHitPerfect'), false);
+        }
+      },
+      spinzodiac(b) { startOrStopZodiac(b, false); },
+      respinzodiac(b) { startOrStopZodiac(b, true); },
       eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
       closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
+      // ---------- v5.3 Client Codex + Oracle Mirror ----------
+      opencodex() { ui.mirrorOpen = false; ui.codexOpen = true; ui.codexTab = ui.codexTab || 'clients'; cue('bookOpen', 'paperFlip'); },
+      closecodex() { ui.codexOpen = false; cue('bookOpen', 'paperFlip'); },
+      codextab(b) { if (ui.codexTab !== b.dataset.tab) { ui.codexTab = b.dataset.tab; cue('pageFlip', 'paperFlip'); } },
+      openmirror() { ui.codexOpen = false; ui.mirrorOpen = true; ui.mirrorTab = ui.mirrorTab || 'hat'; cue('pageFlip', 'paperFlip'); },
+      closemirror() { ui.mirrorOpen = false; cue('pageFlip', 'paperFlip'); },
+      mirrortab(b) { if (ui.mirrorTab !== b.dataset.slot) { ui.mirrorTab = b.dataset.slot; cue('pageFlip', 'paperFlip'); } },
+      mirrorequip(b) {
+        if (!eng.equipOracleItem(meta, b.dataset.id)) return;
+        ui.mirrorLast = b.dataset.id;
+        saveMeta();
+        cue('mirrorEquip', 'paperFlip');
+      },
+      mirrorbuy(b) {
+        const it = eng.oracleItems[b.dataset.id];
+        if (!it || !eng.buyOracleItem(meta, state, it.id)) return;
+        ui.mirrorLast = it.id;
+        saveMeta();
+        cue('cosmeticUnlock', 'coin');
+        ui.showToast(ui.t('mirrorBoughtToast').replace('{name}', ui.L(it.name)));
+      },
       new() { newRun(); },
       continue() {
-        state = loadSave(); onTitle = !state; newSeal = null;
+        state = loadSave(); onTitle = !state; newSeal = null; ui.codexOpen = false; ui.mirrorOpen = false;
         // refreshed mid-intro: show the comic again instead of skipping it
         if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
           state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;
@@ -243,7 +621,7 @@
       reload() { save(); location.reload(); },
       skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
-      flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
+      flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play(state.equippedTool === 'candleBowl' ? 'candleDrip' : 'paperFlip'); },
       clue(b) {
         const id = b.dataset.id;
         if (!eng.findClue(state, id)) return;
@@ -332,6 +710,14 @@
         }, 0);
       }
     };
+
+    app.addEventListener('pointerdown', (e) => {
+      const palmG = e.target.closest('#palm-trace-svg .palm-line-g');
+      if (palmG && !busy) { startPalmTrace(e, palmG); return; }
+      const b = e.target.closest('[data-act="shake"]');
+      if (!b || b.disabled || busy || isQuick()) return;
+      startSiamseeHold(b);
+    });
 
     app.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-act]');

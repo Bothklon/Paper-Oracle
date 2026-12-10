@@ -41,9 +41,10 @@
       "nong_beam",
       "lung_chai"
     ],
-    "gameVersion": "5.1",
+    "gameVersion": "5.3",
     "eventChance": 0.65,
-    "donateQr": "data:image/png;base64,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"
+    "donateQr": "data:image/png;base64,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",
+    "oracleBanterChance": 0.5
   },
   "rules": {
     "reading": {
@@ -5215,8 +5216,8 @@
       "en": "Fortune sticks rattling down the whole alley—sounds like a street band."
     },
     "toolSiamseeReshake": {
-      "th": "ชาวเน็ตจับโป๊ะ! อาจารย์แอบเขย่าเซียมซีซ้ำจนกว่าจะได้ใบดี",
-      "en": "Netizens caught the oracle re-shaking the sticks until a lucky one dropped."
+      "th": "ลูกค้าเขย่าหล่นใบ 13 แต่อาจารย์รีบกวาดใส่กระบอกบอก 'เมื่อกี้ลมพัด เขย่าใหม่!'",
+      "en": "Stick #13 dropped, and the oracle swept it right back in: 'Wind! Shake again!'"
     },
     "toolPalmistry": {
       "th": "อาจารย์ขอดูลายมือแป๊บเดียว แต่จ้องนาฬิกาข้อมือลูกค้าซะนาน",
@@ -5225,6 +5226,50 @@
     "toolPalmistryShock": {
       "th": "ลูกค้าอึ้ง! อาจารย์แค่จับมือก็รู้ทันทีว่ากระเป๋าตังค์แฟบ",
       "en": "Customer stunned: one handshake and the oracle knew their wallet was flat."
+    },
+    "toolCandleBowl": {
+      "th": "อาจารย์หยดเทียนลงขันน้ำมนต์ที ลูกค้ารุมซูมหาเลขเด็ดกันทั้งแถว",
+      "en": "One wax drop in the holy bowl and the whole queue zoomed in for lottery numbers."
+    },
+    "toolZodiacWheel": {
+      "th": "ตำหนักอัปเกรดเอากงล้อจักรราศีมาตั้ง หมุนทีดังแกรกๆ นึกว่าลุ้นพัดลมงานวัด",
+      "en": "The shrine set up a paper zodiac wheel. Spins like a temple-fair raffle."
+    },
+    "toolCandleBowlTip": {
+      "th": "เสียงน้ำตาเทียนหยดติ๋งๆ บวกคำอวยอาจารย์ ลูกค้าเคลิ้มควักทิปเพิ่มแบบไม่รู้ตัว",
+      "en": "Soft wax drips plus smooth flattery. Customers tipped extra before they noticed."
+    },
+    "toolCandleBowlRefuse": {
+      "th": "ลูกค้าไม่ซื้อของขลังแถมบ่น 'น้ำตาเทียนกระเด็นโดนเสื้อ' ชาวเน็ตแคปไวมาก",
+      "en": "Walkout complained wax splashed their shirt. Netizens screenshotted it in seconds."
+    },
+    "toolZodiacWheelRahu": {
+      "th": "กงล้อตกช่องราหูทีไร ยอดขายพุ่งทุกที แต่เพจแฉก็จับตาดูไม่กะพริบ",
+      "en": "Whenever the wheel hits Rahu, sales soar, and the exposé page zooms right in."
+    },
+    "toolZodiacWheelVenus": {
+      "th": "ลูกค้าหมุนได้ดาวศุกร์ ออกมารีวิว 5 ดาว 'อาจารย์พูดหวานจนยอมโอนเอง'",
+      "en": "Customer rolled Venus and left 5 stars: 'So charming I paid without blinking.'"
+    },
+    "toolSiamseeOneShot": {
+      "th": "เซียมซีไม้เดียวจบ! ลูกค้ารีวิวว่าขลังจนขนลุก ไม่ต้องเขย่าซ้ำเลย",
+      "en": "One-shake stick! Customers raved it was so legit they didn't need a redo."
+    },
+    "toolPalmistryWatch": {
+      "th": "อาจารย์ขอดูเส้นทรัพย์แค่ 2 วิ แต่จ้องนาฬิกาข้อมือลูกค้าจนจำรุ่นได้หมด",
+      "en": "The oracle glanced at the wealth line for two seconds, then memorized their watch model."
+    },
+    "toolCandleBowlSplash": {
+      "th": "อาจารย์หยดเทียนเพลินจนน้ำตาเทียนแตกเต็มขัน ชาวเน็ตแซว 'นึกว่าหล่อเทียนพรรษา'",
+      "en": "Oracle dripped way too much wax and ruined the bowl. Netizens: 'Casting a giant candle?'"
+    },
+    "toolZodiacWheelDefy": {
+      "th": "ชาวเน็ตจับภาพได้! อาจารย์แอบหมุนกงล้อจักรราศีฝืนดวงซ้ำตอนลูกค้าก้มหยิบกระเป๋า",
+      "en": "Caught on cam! The oracle re-spun the zodiac wheel while the customer looked away."
+    },
+    "toolZodiacWheelRule": {
+      "th": "วันนี้กงล้อตกพระเกตุ อาจารย์ไม่ยอมขายของขลังสักชิ้น จนลูกค้าสงสัยว่าเปลี่ยนอาชีพแล้ว",
+      "en": "Ketu locked the charm drawer all day. Customers wondered if the oracle went legit."
     }
   },
   "newsHandles": [
@@ -5382,7 +5427,7 @@
       "endQueue": "จบคิวแค่นี้",
       "endQueueSub": "ไม่เสี่ยงโดนแฉ",
       "fortuneTip_good": "ทักตรงได้บารมีเพิ่ม · ขายตรงหมวดง่ายขึ้น",
-      "fortuneTip_neutral": "ไพ่กลางๆ ใช้กติกาปกติ",
+      "fortuneTip_neutral": "ดวงกลางๆ ใช้กติกาปกติ",
       "fortuneTip_bad": "ขู่แล้วขายง่ายขึ้น แต่เสี่ยงแฉเพิ่ม",
       "ribbon_good_truth": "บารมี+",
       "ribbon_bad_scare": "ขายง่าย",
@@ -5451,9 +5496,9 @@
       "cardStatDrama": "โดนแฉ",
       "cardStatSold": "ขายของขลัง",
       "cardStatTruth": "ทักตรง",
-      "studioNewsTitle": "ข่าวอัปเดตจากตำหนัก & โปรเจกต์ถัดไป",
-      "studioNewsRoadmap": "Road Map: v5.2 พิธีกรรมชั้นสูง · v5.3 สมุดลูกค้า + กระจกแต่งตัวอาจารย์",
-      "studioNewsMedia": "โปรเจกต์ใหม่: Media Empire · ปั้นอาณาจักรสื่อ (กำลังพัฒนา)",
+      "studioNewsTitle": "ปิดซีซัน 5 สมบูรณ์ & ก้าวต่อไปของสตูดิโอ",
+      "studioNewsRoadmap": "v5.3 สมุดลูกค้า & กระจกอาจารย์ ปิดฉากซีซัน 5 ครบแล้ว! เจอกันใหม่ใน V6 อีก 1–3 เดือน",
+      "studioNewsMedia": "ทีมกำลังไปลุยโปรเจกต์ใหม่: Media Empire · ปั้นอาณาจักรสื่อ ฝากติดตามด้วยนะครับ",
       "donateBtn": "หยอดค่าตู้ตำหนัก",
       "donateSub": "ไม่มีของขลังแถม · บารมีไม่เพิ่ม 😆",
       "donateTitle": "ตู้ค่าน้ำไฟตำหนัก",
@@ -5482,8 +5527,8 @@
       "toolEquip": "ใช้งาน",
       "toolEquipped": "ใช้อยู่",
       "siamseeTap": "เขย่าเซียมซี",
-      "siamseeHint": "แตะกระบอกเซียมซีเสี่ยงทาย แล้วส่องพิรุธ",
-      "siamseeReshake": "เขย่าใหม่ (+{risk}% แฉ)",
+      "siamseeHint": "กดค้างเขย่าแล้วปล่อยลงโซนทอง คุมให้หล่น 1 ไม้สวยๆ",
+      "siamseeReshake": "เขย่าใหม่ (+{d}% แฉ)",
       "siamseeReshaked": "เขย่าซ้ำแล้ว",
       "palmBtn": "ดูลายมือฟรี",
       "palmUsed": "ดูลายมือแล้ว",
@@ -5496,8 +5541,140 @@
       "cat_fame": "ชื่อเสียง",
       "toolsSub": "ซื้อครั้งเดียวใช้ได้ทั้งรอบ · สลับใช้ได้ทุกเช้า",
       "toolLockTier2": "ปลดล็อกขั้น 2",
-      "siamseeToast": "เขย่าเซียมซีใหม่แล้ว! (โดนแฉ +{risk}%)",
-      "palmToast": "ส่องลายมือเจอพิรุธ: {clue}"
+      "siamseeToast": "เขย่าใหม่ได้ใบที่ {n}! (แฉ +{d}%)",
+      "palmToast": "ส่องลายมือเจอพิรุธ: {clue}",
+      "candlePromptBadge": "ขันน้ำมนต์ · ทิปอวย +20% · ปิดดีล +5%",
+      "zodiacSpinBtn": "หมุนกงล้อจักรราศี",
+      "toolLockTier3": "ปลดล็อกขั้น 3",
+      "toolLockTier4": "ปลดล็อกขั้น 4",
+      "candleBowlBadge": "ขันน้ำมนต์ · ทิปอวย +20% · ปิดดีล +5%",
+      "candleBowlSub": "พลาดแฉ +2%",
+      "candleBowlHint": "หยดเทียนพร้อมแล้ว · แตะไพ่แล้วส่องพิรุธ",
+      "zodiacSpinSub": "เปิดดวง + กติกาดาว",
+      "zodiacSpinHint": "แตะหมุนกงล้อรับบัฟประจำคิว หรือพลิกไพ่เลย",
+      "zodiacSpinning": "กำลังหมุนจักรราศี...",
+      "zodiacResultLabel": "{buff} · {effect}",
+      "zodiacUsed": "หมุนแล้ว: {buff}",
+      "zodiacToast": "จักรราศีชี้ไปที่ {buff}! ({effect})",
+      "siamseeStickNum": "ใบที่ {n}",
+      "siamseeOneShot": "ไม้เดียวจบ · ปิดดีล +5%",
+      "palmPickHint": "เลือกส่อง {n}/2 เส้น",
+      "palmLineFate": "เส้นวาสนา",
+      "palmLineFateSub": "เปิดดวงจริง",
+      "palmLineHeart": "เส้นใจ",
+      "palmLineHeartSub": "เบาะแสฟรี",
+      "palmLineHeartDone": "ส่องแล้ว",
+      "palmLineWealth": "เส้นทรัพย์",
+      "palmLineWealthSub": "ปิดดีล +10%",
+      "palmLineWealthDone": "ปิดดีล +10%",
+      "candleReadyStatus": "แตะหยดเทียนเพื่อเปิดดวง",
+      "candleStatus": "ทิปอวย +{tip}% · ปิดดีล +{close}%",
+      "candleRuinedStatus": "น้ำตาเทียนแตก! ดวงพลิกร้าย · แฉ +6%",
+      "candleDrip1": "หยดเทียน (หยดที่ 1 · ปลอดภัย)",
+      "candleDripNext": "หยดต่อ (เสี่ยง {p}%)",
+      "candleMaxBtn": "หยดครบ 3 หยด",
+      "candleRuinedBtn": "เทียนแตกแล้ว",
+      "zodiacRespinBtn": "หมุนฝืนดวง (+3% แฉ)",
+      "zodiacRespunBtn": "ฝืนดวงแล้ว",
+      "rahuLockTruth": "ราหูห้ามทักตรง",
+      "ketuLockSell": "พระเกตุห้ามขายของ",
+      "siamseeSlipNum": "ใบที่ {n}",
+      "siamseeFirstBonus": "ไม้เดียวจบ · ปิดดีล +5%",
+      "siamseeReshakeMax": "เขย่าครบ 2 ครั้งแล้ว",
+      "palmDoneHint": "ส่องครบ 2 เส้นแล้ว · เลือกคำทักเลย",
+      "palmFateName": "เส้นวาสนา",
+      "palmFateSub": "เปิดดวงจริง",
+      "palmHeartName": "เส้นใจ",
+      "palmHeartSub": "เบาะแสฟรี 1 จุด",
+      "palmWealthName": "เส้นทรัพย์",
+      "palmWealthSub": "ปิดดีล +10%",
+      "palmFateResult": "ดวง: {f}",
+      "palmHeartResult": "พิรุธ: {clue}",
+      "palmHeartNone": "ส่องพิรุธครบแล้ว",
+      "palmWealthResult": "ปิดดีล +10%",
+      "candleHint": "รอปลายเทียนเล็งกลางวงทอง แล้วแตะปล่อยหยดน้ำตาเทียน",
+      "candleDropsCount": "หยดแล้ว {n}/3",
+      "candleMaxDrops": "หยดครบ 3 หยดแล้ว!",
+      "candleBonusLine": "ทิปอวย +{tip}% · ปิดดีล +{deal}%",
+      "candleRuined": "น้ำตาเทียนแตก! ดวงพลิกร้าย · แฉ +6%",
+      "candleRuinedToast": "น้ำตาเทียนแตกกระจาย! ดวงพลิกร้าย (แฉ +6%)",
+      "zodiacRespinUsed": "ฝืนดวงไปแล้ว",
+      "zodiacRahuLock": "ราหูห้ามทักตรง",
+      "zodiacKetuLock": "พระเกตุห้ามขายของ",
+      "zodiacRespinToast": "ฝืนดวงหมุนใหม่ได้ {buff}! (แฉ +3%)",
+      "fortuneSays_siamsee": "เซียมซีบอกว่า{f} จะทักแบบไหนดี?",
+      "fortuneSays_palmistry": "ลายมือบอกว่า{f} จะทักแบบไหนดี?",
+      "fortuneSays_candleBowl": "น้ำตาเทียนบอกว่า{f} จะทักแบบไหนดี?",
+      "fortuneSays_zodiacWheel": "จักรราศีบอกว่า{f} จะทักแบบไหนดี?",
+      "palmHint": "แตะเส้นบนฝ่ามือเลือกส่อง 2 จาก 3 เส้น",
+      "zodiacHint": "กดหมุนกงล้อ แล้วกดเบรกให้ดาวที่เล็งหยุดใต้เข็มชี้",
+      "siamseeHoldBtn": "กดค้างเขย่า",
+      "siamseeTooLight": "เบาไป! ไม้ยังไม่หล่น ลองใหม่",
+      "siamseePerfect": "เป๊ะ! หล่น 1 ไม้สวยๆ",
+      "siamseeSpill": "แรงไป! หล่น 2 ไม้ · อดโบนัส +1% แฉ",
+      "siamseeSpillToast": "เขย่าแรงเกิน! ไม้หล่น 2 อัน อดโบนัสไม้เดียวจบ (แฉ +1%)",
+      "palmPinFate": "วาสนา",
+      "palmPinHeart": "เส้นใจ",
+      "palmPinWealth": "ทรัพย์",
+      "candleDropBtn": "ปล่อยหยดเทียน!",
+      "candleHitPerfect": "หยดเป๊ะลงโซนทอง!",
+      "candleMissZone": "มือสั่น! น้ำตาเทียนแตก",
+      "zodiacStartBtn": "เริ่มหมุนกงล้อ",
+      "zodiacStopBtn": "กดหยุดเล็งดาว!",
+      "zodiacRespinStartBtn": "หมุนฝืนดวง (+3% แฉ)",
+      "zodiacRespinStopBtn": "เบรกฝืนดวง!",
+      "ritualStartSiamsee": "เริ่มเขย่าเซียมซี",
+      "ritualStartPalm": "จับมือลากเส้น",
+      "ritualStartCandle": "หยดเทียนน้ำมนต์",
+      "ritualStartZodiac": "หมุนกงล้อจักรราศี",
+      "ritualAgainBtn": "เขย่าใหม่",
+      "ritualPalmMore": "ส่องต่อ ({n}/2)",
+      "ritualCandleMore": "หยดต่อ",
+      "ritualDoneBtn": "เสร็จพิธี",
+      "ritualQuickOn": "โหมดเร็ว: เปิด",
+      "ritualQuickOff": "โหมดเร็ว: ปิด",
+      "palmTraceHint": "ลากนิ้วตามเส้นทองให้สุดปลาย ({n}/2 เส้น)",
+      "palmSpyYes": "มือสะอาดผิดปกติ · สงสัยสายสืบ!",
+      "palmSpyNo": "เส้นใจปกติ · ลูกค้าตัวจริง",
+      "palmBudgetBadge": "งบ {tier}",
+      "palmSloppyNote": "มือสั่นหลุดเส้น! อดโบนัส · แฉ +1%",
+      "palmSloppyToast": "อาจารย์มือสั่นหรือจั๊กจี้ครับ! ลากเบี้ยวเลย (แฉ +1%)",
+      "palmBudget4x": "งบหนา! ฟัน 4× ไหว",
+      "palmBudget2x": "งบกลาง · 2× กำลังดี",
+      "palmBudget1x": "งบจำกัด · 1× ก็พอ",
+      "codexBtn": "สมุดลูกค้า",
+      "codexTitle": "สมุดลูกค้าตำหนัก",
+      "codexSub": "บันทึกผู้มาเยือน ฉายา และของสะสมข้ามรอบ",
+      "codexTabClients": "ลูกค้า ({n}/{t})",
+      "codexTabSeals": "ฉายา & ตรา",
+      "codexTabLimited": "ของลิมิเต็ด",
+      "codexProgress": "สะสมครบ {p}%",
+      "codexUnknown": "???",
+      "codexUnknownHint": "ยังไม่เคยพบในตำหนัก",
+      "codexStage": "สเตจ {c}/{t}",
+      "codexSealsHead": "ตราฉากจบ ({n}/{t})",
+      "codexEpithetsHead": "ฉายาอาจารย์ ({n}/{t})",
+      "codexLimitedHead": "ของลิมิเต็ดยี่ปั๊ว ({n}/{t})",
+      "codexUnlocked": "ปลดล็อกแล้ว",
+      "codexLocked": "ยังไม่ปลดล็อก",
+      "mirrorBtn": "กระจกอาจารย์",
+      "mirrorTitle": "กระจกแต่งตัวอาจารย์",
+      "mirrorCosmeticNote": "Cosmetic ล้วน · ไม่บวกค่าพลัง · เก็บข้ามรอบ",
+      "mirrorTabHat": "หมวก-ผม",
+      "mirrorTabOutfit": "ชุด",
+      "mirrorTabGlasses": "แว่น-ประดับ",
+      "mirrorTabTrinket": "ของตั้งโต๊ะ",
+      "mirrorEquipped": "สวมใส่อยู่",
+      "mirrorEquip": "สวมใส่",
+      "mirrorBuy": "ซื้อ {cost}฿",
+      "mirrorBuyPrepOnly": "ซื้อได้ตอนเตรียมร้าน",
+      "mirrorNeedMoney": "เงินไม่พอ ({cost}฿)",
+      "mirrorLocked": "ล็อกอยู่",
+      "mirrorBoughtToast": "ถอยลุคใหม่: {name}!",
+      "mirrorEquippedToast": "เปลี่ยนลุค: {name}",
+      "mirrorUnlockToast": "ปลดล็อกลุคใหม่ในกระจก: {name}",
+      "mirrorBanterHandle": "@ส่องลุคอาจารย์",
+      "codexBought": "ซื้อแล้ว x{n}"
     },
     "en": {
       "title": "Karma Clinic",
@@ -5588,7 +5765,7 @@
       "endQueue": "End the Visit",
       "endQueueSub": "No exposure risk",
       "fortuneTip_good": "Truth: merit+ · matching charms sell easier",
-      "fortuneTip_neutral": "Neutral cards: normal rules",
+      "fortuneTip_neutral": "So-so luck: normal rules",
       "fortuneTip_bad": "Scare-selling: easier, but riskier",
       "ribbon_good_truth": "Merit+",
       "ribbon_bad_scare": "Sells+",
@@ -5657,9 +5834,9 @@
       "cardStatDrama": "Exposure",
       "cardStatSold": "Charms Sold",
       "cardStatTruth": "Honest Reads",
-      "studioNewsTitle": "Shrine Road Map & Next Project",
-      "studioNewsRoadmap": "Road Map: v5.2 High Rituals · v5.3 Client Codex + Oracle Mirror",
-      "studioNewsMedia": "Coming Soon: Media Empire · Build Your News & Viral Studio",
+      "studioNewsTitle": "Season 5 Complete & What's Next",
+      "studioNewsRoadmap": "v5.3 Client Codex & Oracle Mirror wraps up Season 5! See you in V6 in 1–3 months",
+      "studioNewsMedia": "Next up from our studio: Media Empire · Build your own media empire, stay tuned!",
       "donateBtn": "Shrine Tip Jar",
       "donateSub": "No charms, no merit, just thanks 😆",
       "donateTitle": "Shrine Tip Jar",
@@ -5687,9 +5864,9 @@
       "toolBuy": "Buy",
       "toolEquip": "Equip",
       "toolEquipped": "Equipped",
-      "siamseeTap": "Shake Sticks",
-      "siamseeHint": "Tap the cup to shake sticks, then spot tells",
-      "siamseeReshake": "Re-shake (+{risk}%)",
+      "siamseeTap": "Shake Stick",
+      "siamseeHint": "Hold to shake, release in gold zone for 1 clean stick",
+      "siamseeReshake": "Re-shake (+{d}% exp)",
       "siamseeReshaked": "Re-shaken",
       "palmBtn": "Free Palm Read",
       "palmUsed": "Palm Read",
@@ -5702,8 +5879,140 @@
       "cat_fame": "Fame",
       "toolsSub": "Buy once per run · swap anytime in prep",
       "toolLockTier2": "Unlocks Tier 2",
-      "siamseeToast": "Re-shook the sticks! (Exposure +{risk}%)",
-      "palmToast": "Palm read spotted: {clue}"
+      "siamseeToast": "Re-shook Stick #{n}! (+{d}% exp)",
+      "palmToast": "Palm read spotted: {clue}",
+      "candlePromptBadge": "Holy Bowl · Tip +20% · Deals +5%",
+      "zodiacSpinBtn": "Spin Zodiac Wheel",
+      "toolLockTier3": "Unlocks Tier 3",
+      "toolLockTier4": "Unlocks Tier 4",
+      "candleBowlBadge": "Holy Bowl · Tip +20% · Deals +5%",
+      "candleBowlSub": "Walkout +2% exp",
+      "candleBowlHint": "Wax ready · flip cards & spot tells",
+      "zodiacSpinSub": "Luck + star rule",
+      "zodiacSpinHint": "Spin for a free star buff, or flip cards",
+      "zodiacSpinning": "Spinning the stars...",
+      "zodiacResultLabel": "{buff} · {effect}",
+      "zodiacUsed": "Spun: {buff}",
+      "zodiacToast": "The wheel landed on {buff}! ({effect})",
+      "siamseeStickNum": "Stick #{n}",
+      "siamseeOneShot": "1-Shot · Close +5%",
+      "palmPickHint": "Read {n}/2 lines",
+      "palmLineFate": "Fate Line",
+      "palmLineFateSub": "Reveal fate",
+      "palmLineHeart": "Heart Line",
+      "palmLineHeartSub": "Free tell",
+      "palmLineHeartDone": "Read",
+      "palmLineWealth": "Wealth Line",
+      "palmLineWealthSub": "Close +10%",
+      "palmLineWealthDone": "Close +10%",
+      "candleReadyStatus": "Drip wax to reveal fate",
+      "candleStatus": "Flatter +{tip}% · Close +{close}%",
+      "candleRuinedStatus": "Wax splashed! Fate bad · Exp +6%",
+      "candleDrip1": "Drip Wax (Drop 1 · Safe)",
+      "candleDripNext": "Drip Again ({p}% risk)",
+      "candleMaxBtn": "Max 3 Drips",
+      "candleRuinedBtn": "Splashed",
+      "zodiacRespinBtn": "Defy Fate (+3% exp)",
+      "zodiacRespunBtn": "Respinned",
+      "rahuLockTruth": "Rahu blocks Truth",
+      "ketuLockSell": "Ketu blocks Sales",
+      "siamseeSlipNum": "Stick #{n}",
+      "siamseeFirstBonus": "One-shake · Deals +5%",
+      "siamseeReshakeMax": "Max 2 re-shakes",
+      "palmDoneHint": "2 lines read · pick your reading",
+      "palmFateName": "Fate Line",
+      "palmFateSub": "Reveal luck",
+      "palmHeartName": "Heart Line",
+      "palmHeartSub": "1 free tell",
+      "palmWealthName": "Wealth Line",
+      "palmWealthSub": "Deals +10%",
+      "palmFateResult": "Luck: {f}",
+      "palmHeartResult": "Tell: {clue}",
+      "palmHeartNone": "All tells found",
+      "palmWealthResult": "Deals +10%",
+      "candleHint": "Wait for the wick over the gold ring, then tap to drip",
+      "candleDropsCount": "Drops {n}/3",
+      "candleMaxDrops": "Max 3 drops!",
+      "candleBonusLine": "Flatter tip +{tip}% · Deals +{deal}%",
+      "candleRuined": "Wax splattered! Bad luck · +6% exp",
+      "candleRuinedToast": "Wax splattered everywhere! Bad luck (+6% exp)",
+      "zodiacRespinUsed": "Fate defied",
+      "zodiacRahuLock": "Rahu blocks Truth",
+      "zodiacKetuLock": "Ketu blocks Sales",
+      "zodiacRespinToast": "Defied fate for {buff}! (+3% exp)",
+      "fortuneSays_siamsee": "The stick says {f}. Your read?",
+      "fortuneSays_palmistry": "The palm says {f}. Your read?",
+      "fortuneSays_candleBowl": "The wax says {f}. Your read?",
+      "fortuneSays_zodiacWheel": "The wheel says {f}. Your read?",
+      "palmHint": "Tap 2 of 3 lines right on the palm",
+      "zodiacHint": "Spin the wheel, then brake to land your star under the pin",
+      "siamseeHoldBtn": "Hold to Shake",
+      "siamseeTooLight": "Too soft! No stick fell. Try again",
+      "siamseePerfect": "Clean drop! 1 temple stick",
+      "siamseeSpill": "Too hard! 2 sticks spilled · no bonus, +1% exp",
+      "siamseeSpillToast": "Shook too hard! 2 sticks spilled, lost bonus (+1% exp)",
+      "palmPinFate": "Fate",
+      "palmPinHeart": "Heart",
+      "palmPinWealth": "Wealth",
+      "candleDropBtn": "Drop Wax!",
+      "candleHitPerfect": "Bullseye wax drop!",
+      "candleMissZone": "Missed gold! Wax splashed",
+      "zodiacStartBtn": "Spin Wheel",
+      "zodiacStopBtn": "Stop Wheel!",
+      "zodiacRespinStartBtn": "Defy Fate (+3% exp)",
+      "zodiacRespinStopBtn": "Brake Now!",
+      "ritualStartSiamsee": "Shake Fortune Cup",
+      "ritualStartPalm": "Trace Palm",
+      "ritualStartCandle": "Drip Holy Wax",
+      "ritualStartZodiac": "Spin Zodiac Wheel",
+      "ritualAgainBtn": "Shake Again",
+      "ritualPalmMore": "Trace More ({n}/2)",
+      "ritualCandleMore": "Drip Again",
+      "ritualDoneBtn": "Finish Ritual",
+      "ritualQuickOn": "Quick: ON",
+      "ritualQuickOff": "Quick: OFF",
+      "palmTraceHint": "Trace gold lines smoothly from dot to end ({n}/2)",
+      "palmSpyYes": "Hands too clean · Likely a spy!",
+      "palmSpyNo": "Normal palm · Regular client",
+      "palmBudgetBadge": "Budget {tier}",
+      "palmSloppyNote": "Shaky trace! No bonus · +1% exp",
+      "palmSloppyToast": "Ticklish or shaky hands, Master? Missed the line! (+1% exp)",
+      "palmBudget4x": "Deep pockets! 4× safe",
+      "palmBudget2x": "Mid budget · 2× sweet spot",
+      "palmBudget1x": "Tight budget · stick to 1×",
+      "codexBtn": "Codex",
+      "codexTitle": "Client Codex",
+      "codexSub": "Visitors, titles & relics saved across runs",
+      "codexTabClients": "Clients ({n}/{t})",
+      "codexTabSeals": "Titles & Seals",
+      "codexTabLimited": "Limited",
+      "codexProgress": "Collection {p}%",
+      "codexUnknown": "???",
+      "codexUnknownHint": "Not yet met at the shrine",
+      "codexStage": "Stage {c}/{t}",
+      "codexSealsHead": "Ending Seals ({n}/{t})",
+      "codexEpithetsHead": "Oracle Titles ({n}/{t})",
+      "codexLimitedHead": "Yipa Limited Relics ({n}/{t})",
+      "codexUnlocked": "Unlocked",
+      "codexLocked": "Locked",
+      "mirrorBtn": "Mirror",
+      "mirrorTitle": "Oracle Mirror",
+      "mirrorCosmeticNote": "Purely cosmetic · No stat boosts · Kept across runs",
+      "mirrorTabHat": "Head",
+      "mirrorTabOutfit": "Outfit",
+      "mirrorTabGlasses": "Accent",
+      "mirrorTabTrinket": "Desk",
+      "mirrorEquipped": "Equipped",
+      "mirrorEquip": "Equip",
+      "mirrorBuy": "Buy {cost}฿",
+      "mirrorBuyPrepOnly": "Buy during Prep",
+      "mirrorNeedMoney": "Need {cost}฿",
+      "mirrorLocked": "Locked",
+      "mirrorBoughtToast": "Bought new look: {name}!",
+      "mirrorEquippedToast": "Equipped: {name}",
+      "mirrorUnlockToast": "New Mirror look unlocked: {name}",
+      "mirrorBanterHandle": "@OracleOOTD",
+      "codexBought": "Bought x{n}"
     }
   },
   "tableTools": [
@@ -5711,23 +6020,22 @@
       "id": "siamsee",
       "minTier": 2,
       "cost": 1200,
-      "dramaCost": 2,
       "icon": "ico-siamsee",
       "name": {
         "th": "กระบอกเซียมซี",
         "en": "Fortune Sticks"
       },
       "desc": {
-        "th": "เขย่าเสี่ยงทายรวดเดียว 3 ไม้ ไม่พอใจเขย่าซ้ำได้ 1 ครั้งต่อคน",
-        "en": "Shake 3 sticks at once. Re-shake once per customer if you dislike the draw."
+        "th": "กดค้างเขย่าคุมแรงลงโซนทองให้หล่น 1 ไม้ (ไม้เดียวจบ +5% ปิดดีล) แรงเกินหล่น 2 ไม้อดโบนัส+แฉ +1%",
+        "en": "Hold to shake into the gold zone for 1 clean stick (+5% deals). Over-shake spills 2 sticks (+1% exp)."
       },
       "effectLine": {
-        "th": "เขย่าซ้ำได้ 1 ครั้ง/คน · แฉ +2%",
-        "en": "Re-shake 1/customer · +2% exp"
+        "th": "กดค้างเขย่าลงโซนทอง · ไม้เดียวจบ +5% · เขย่าซ้ำ 2 ครั้ง",
+        "en": "Hold-shake gold zone · 1-stick +5% · 2 re-shakes"
       },
       "flavor": {
-        "th": "ดวงไม่ดีเหรอ? เขย่าใหม่จนกว่าจะดี เดี๋ยวคนก็เชื่อเอง",
-        "en": "Bad draw? Just keep shaking until fate agrees with you."
+        "th": "เขย่าเบาไปไม้ไม่ออก เขย่าแรงไปหล่นสองอัน หลวงพ่อมองแรง",
+        "en": "Too soft and nothing drops; too hard and two spill out."
       }
     },
     {
@@ -5740,37 +6048,143 @@
         "en": "Palm Chart"
       },
       "desc": {
-        "th": "แตะป้ายหมวดคำถามเพื่อดูลายมือ เปิดเบาะแสฟรีทันที 1 จุด",
-        "en": "Tap the question category to read their palm and reveal 1 tell for free."
+        "th": "ลากนิ้วตาม 2 จาก 3 เส้นบนฝ่ามือ: วาสนา (เปิดดวง), ใจ (จับพิรุธสายสืบ), ทรัพย์ (เช็กเพดานงบ + ปิดดีล +10%)",
+        "en": "Trace 2 of 3 palm lines: Fate (luck), Heart (spot spies), Wealth (budget ceiling +10% deals)."
       },
       "effectLine": {
-        "th": "แตะหมวดคำถาม เปิดเบาะแสฟรี 1 จุด",
-        "en": "Tap category · 1 free tell"
+        "th": "ลาก 2/3 เส้นลายมือ · เปิดดวง · จับสายสืบ · เช็กงบ +10%",
+        "en": "Trace 2/3 lines · Luck · Spy check · Budget +10%"
       },
       "flavor": {
-        "th": "ขอดูเส้นวาสนาหน่อย... จริงๆ แค่แอบดูนาฬิกาที่ข้อมือ",
-        "en": "Let me read your fate line... mostly checking your watch."
+        "th": "มือนิ่งๆ หน่อยโยม... เส้นทรัพย์ชัดแจ๋ว แต่ถ้ามือสะอาดไร้รอยกรำงาน ระวังสายสืบปลอมตัว!",
+        "en": "Hold still... crisp wealth line, though hands this spotless scream undercover cop!"
+      }
+    },
+    {
+      "id": "candleBowl",
+      "minTier": 3,
+      "cost": 2500,
+      "icon": "ico-candle-bowl",
+      "name": {
+        "th": "หยดเทียนขันน้ำมนต์",
+        "en": "Wax-Drop Holy Bowl"
+      },
+      "desc": {
+        "th": "กะจังหวะปล่อยหยดเทียนลงโซนทอง 1–3 หยด: หยดแรกปลอดภัย หยด 2–3 โซนแคบลงแต่โบนัสพุ่งถึง +65% ทิป/+16% ดีล",
+        "en": "Time 1–3 wax drops into the gold zone. Drop 1 is safe; drops 2–3 shrink the zone for up to +65% tip/+16% deal."
+      },
+      "effectLine": {
+        "th": "กะจังหวะหยด 1–3 หยด · สูงสุด +65% ทิป/+16% ดีล",
+        "en": "Timing 1–3 drops · up to +65% tip/+16% deal"
+      },
+      "flavor": {
+        "th": "มือนิ่งก็ได้เลขสวย มือสั่นทีน้ำตาเทียนแตกกระจายทั้งขัน",
+        "en": "Steady hands pour gold; shaky hands splatter wax everywhere."
+      }
+    },
+    {
+      "id": "zodiacWheel",
+      "minTier": 4,
+      "cost": 4500,
+      "icon": "ico-zodiac-wheel",
+      "name": {
+        "th": "กงล้อจักรราศีกระดาษ",
+        "en": "Paper Zodiac Wheel"
+      },
+      "desc": {
+        "th": "กดหมุนแล้วเบรกหยุดเล็งดาวเอง (ศุกร์/ราหู/เกตุ พร้อมกติกาเฉพาะ) และหมุนฝืนดวงแบบไวขึ้นได้ 1 ครั้ง (+3% แฉ)",
+        "en": "Spin and brake manually to aim for Venus, Rahu, or Ketu (each with unique rules), plus 1 faster Defy spin (+3% exp)."
+      },
+      "effectLine": {
+        "th": "หมุนกดเบรกเล็งดาว + กติกาเฉพาะ · ฝืนดวงได้ 1 ครั้ง",
+        "en": "Spin & brake star aim + rules · 1 Defy re-spin"
+      },
+      "flavor": {
+        "th": "เล็งดาวศุกร์ไว้ดิบดี กดเบรกช้าไปเสี้ยววิไหลลงราหูเฉย",
+        "en": "Aimed straight for Venus, braked a split-second late into Rahu."
       }
     }
   ],
+  "zodiacBuffs": {
+    "venus": {
+      "id": "venus",
+      "icon": "ico-zodiac-venus",
+      "name": {
+        "th": "ดาวศุกร์ · เมตตามหานิยม",
+        "en": "Venus · Magnetic Charm"
+      },
+      "badge": {
+        "th": "ดาวศุกร์",
+        "en": "Venus"
+      },
+      "effectLine": {
+        "th": "ค่าครู +30% · บารมี +1 · ปิดดีล +8%",
+        "en": "Fee +30% · Merit +1 · Deals +8%"
+      },
+      "bark": {
+        "th": "ดาวศุกร์ยิ้มหวาน! ค่าครูพุ่ง บารมีขึ้น พูดอะไรก็เคลิ้ม",
+        "en": "Venus smiles bright! Bigger fees, bonus merit, smooth deals."
+      }
+    },
+    "rahu": {
+      "id": "rahu",
+      "icon": "ico-zodiac-rahu",
+      "name": {
+        "th": "ราหู · กลืนกินโชคลาภ",
+        "en": "Rahu · Eclipse Hustle"
+      },
+      "badge": {
+        "th": "ราหู",
+        "en": "Rahu"
+      },
+      "effectLine": {
+        "th": "ปิดดีล +18% · ขายแฉ +4% · ห้ามทักตรง",
+        "en": "Deals +18% · Sale exp +4% · No Truth"
+      },
+      "bark": {
+        "th": "ราหูลงโต๊ะแล้ว! ห้ามพูดตรงนะวันนี้ ปั่นขายให้ยับอย่างเดียว",
+        "en": "Rahu rules the table! No honesty allowed, just hustle hard."
+      }
+    },
+    "ketu": {
+      "id": "ketu",
+      "icon": "ico-zodiac-ketu",
+      "name": {
+        "th": "พระเกตุ · คุ้มครองบารมี",
+        "en": "Ketu · Sacred Shield"
+      },
+      "badge": {
+        "th": "พระเกตุ",
+        "en": "Ketu"
+      },
+      "effectLine": {
+        "th": "ลดแฉ -5% · ทักตรง +3 บารมี · ห้ามขายของ",
+        "en": "Exp -5% · Truth +3 merit · No Sales"
+      },
+      "bark": {
+        "th": "พระเกตุประทับ! เก็บลิ้นชักของขลังไปก่อน เคสนี้เน้นบารมีล้วน",
+        "en": "Ketu's shield is up! Keep the drawer shut and farm pure merit."
+      }
+    }
+  },
   "whatsNew": {
-    "version": "5.1",
+    "version": "5.3",
     "items": [
       {
-        "th": "วิชาอาคมชุดแรก (ขั้น 2): ซื้อ-สลับ กระบอกเซียมซี (เขย่าซ้ำ 1 ครั้ง/คน แลก +2% แฉ) และ แผนผังลายมือ (แตะหมวดเปิดเบาะแสฟรี)",
-        "en": "Table Equipment (Tier 2): buy & swap Fortune Sticks (1 re-shake/customer, +2% exp) and Palm Chart (tap category for 1 free tell)"
+        "th": "สมุดลูกค้า (Client Codex): สะสมลูกค้าครบ 22 คนพร้อมความคืบหน้าสเตจเนื้อเรื่อง, 8 ฉายาอาจารย์, 5 ตราฉากจบ และของลิมิเต็ด 3 ชิ้น เก็บข้ามรอบครบในหน้าเดียว",
+        "en": "Client Codex: track all 22 visitors & story stages, 8 Oracle titles, 5 ending seals, and 3 limited relics across runs"
       },
       {
-        "th": "เปิดบิลสำเพ็ง: ปุ่มซื้อทีละ x5 (ลด 15%) + กล่องยี่ปั๊วสุ่มล็อตพิเศษ และของขลังลิมิเต็ด 3 ชิ้น",
-        "en": "Sampeng Stock-Up: Bulk x5 (15% off) + daily Wholesaler special lots & 3 limited charms"
+        "th": "กระจกแต่งตัวอาจารย์ (Oracle Mirror): สะสมและสวมใส่ชุดกระดาษตัด 20 ชิ้น 4 หมวด (Cosmetic ล้วนไม่บวกค่าพลัง) ปลดล็อกจากความสำเร็จหรือซื้อด้วยเงินสดตอนเตรียมร้าน",
+        "en": "Oracle Mirror: collect & equip 20 paper-cut cosmetics across 4 slots (purely cosmetic, no stat boosts) via unlocks or Prep-phase cash"
       },
       {
-        "th": "แก้ตามฟีดแบ็ก: ฟีดข่าว 5 โพสต์, แตะป้ายวันดูผลได้เสีย + สรุปยอดท้ายวัน, และลดการเจอซ้ำ",
-        "en": "Feedback polish: 5-post feed, tappable daily event effects + day tally, and fewer repeats"
+        "th": "โชว์ลุคอาจารย์ที่แต่งเองบนการ์ดสรุปจบเกม (Result Card) พร้อมโพสต์ชาวเน็ตแซวชุดอาจารย์ในฟีดจบวัน · คงเซฟเดิม v4.3–v5.2 ครบ 100%",
+        "en": "Your custom Oracle look now appears on the Ending Result Card with matching netizen feed banter · 100% v4.3–v5.2 save compatible"
       },
       {
-        "th": "เนื้อเรื่องต่อตอน 2–3 ของป้าสมศรี น้องบีม พี่ต่อ ลุงชัย พร้อมลุคใหม่ + อีเวนต์ใหม่ 3 วัน",
-        "en": "Stage 2–3 story arcs & looks for 4 regulars + 3 new daily events"
+        "th": "ปิดฉากซีซัน 5 สมบูรณ์! ทีมกำลังลุยโปรเจกต์ใหม่ Media Empire และจะกลับมาพบกันใน Paper Oracle V6 อีก 1–3 เดือนครับ",
+        "en": "Season 5 complete! Our team is heading into our next game, Media Empire, and will return for Paper Oracle V6 in 1–3 months"
       }
     ]
   },
@@ -5806,6 +6220,653 @@
     "streetSurvivor": {
       "th": "หมอดูสายประคองตัวรอดครบสิบวัน",
       "en": "Ten-Day Street Survivor"
+    }
+  },
+  "siamseeSlips": {
+    "good": [
+      {
+        "th": "ใบเฮงตัวจริง เงินเข้าเหมือนเปิดก๊อก ระวังนับไม่ทัน",
+        "en": "Top-tier luck! Cash flows like an open tap."
+      },
+      {
+        "th": "บุญเก่ามาส่งถึงหน้าบ้าน ยิ้มรับทรัพย์ได้เลย",
+        "en": "Old merit just delivered. Smile and collect."
+      },
+      {
+        "th": "ดาวโชคหนุนเต็มสูบ จับอะไรก็เป็นเงินเป็นทอง",
+        "en": "Peak fortune! Everything you touch turns lucky."
+      }
+    ],
+    "neutral": [
+      {
+        "th": "ดวงนิ่งเหมือนน้ำในโอ่ง ไม่รวยพุ่งแต่ไม่เจ็บตัว",
+        "en": "Steady as pond water. Not rich, not wrecked."
+      },
+      {
+        "th": "ครึ่งๆ กลางๆ เหมือนหวยเฉียดแต้มเดียว รอลุ้นต่อ",
+        "en": "Fifty-fifty, like missing the lottery by one digit."
+      },
+      {
+        "th": "วันธรรมดาที่พึ่งตัวเองก่อน ค่อยพึ่งสิ่งศักดิ์สิทธิ์",
+        "en": "An ordinary day. Effort first, magic second."
+      }
+    ],
+    "bad": [
+      {
+        "th": "ใบนี้เคราะห์หนักเหมือนเหยียบเปลือกกล้วยหน้าวัด",
+        "en": "Rough luck, like slipping on a banana peel at the gate."
+      },
+      {
+        "th": "เจ้ากรรมนายเวรทักแชตมารัวๆ ระวังเสียทรัพย์",
+        "en": "Bad karma is spamming your inbox. Guard your wallet."
+      },
+      {
+        "th": "ดวงตกหลุมอากาศ อย่าเพิ่งเสี่ยงอะไรใหญ่โตวันนี้",
+        "en": "Turbulence ahead. Skip any big gambles today."
+      }
+    ]
+  },
+  "oracleItems": [
+    {
+      "id": "hat_none",
+      "slot": "hat",
+      "unlock": {
+        "free": true
+      },
+      "name": {
+        "th": "ผมมวยพื้นฐาน",
+        "en": "Classic Topknot"
+      },
+      "desc": {
+        "th": "ทรงผมคู่ใจวันเปิดตำหนัก เรียบง่ายแต่มีสง่า",
+        "en": "Day-one shrine topknot. Simple, tidy, dignified."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตั้งแต่เริ่มเกม",
+        "en": "Unlocked from the start"
+      },
+      "mirrorLine": {
+        "th": "มวยผมตึงเปรี๊ยะ พร้อมรับคิวแรกของวัน",
+        "en": "Topknot neat and tight. Ready for the first client."
+      }
+    },
+    {
+      "id": "hat_brahmin",
+      "slot": "hat",
+      "unlock": {
+        "seal": "trueGuru"
+      },
+      "name": {
+        "th": "ชฎาพราหมณ์กระดาษ",
+        "en": "Paper Brahmin Crown"
+      },
+      "desc": {
+        "th": "ทรงสูงพับกระดาษปิดทอง งานประณีตคู่บารมีสายขาว",
+        "en": "Tall folded-paper gold crown for a true honest sage."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตราฉากจบ 'อาจารย์สายขาวตัวจริง'",
+        "en": "Unlock the 'True Guru' ending seal"
+      },
+      "mirrorLine": {
+        "th": "ระวังประตูต่ำหน่อยนะอาจารย์ ชฎาสูงกว่าบารมีอีก",
+        "en": "Mind the doorway, Master. That crown sits higher than your ego."
+      },
+      "netizenBanter": {
+        "th": "วันนี้แวะตำหนักเห็นอาจารย์ใส่ชฎากระดาษสูงมาก นึกว่าเปิดโขนโรงเล็ก!",
+        "en": "Saw the Oracle wearing a towering paper crown today. Felt like a royal theater!"
+      }
+    },
+    {
+      "id": "hat_goldcrown",
+      "slot": "hat",
+      "unlock": {
+        "anyOf": [
+          {
+            "seal": "richScammer"
+          },
+          {
+            "epithet": "megaTycoon"
+          }
+        ]
+      },
+      "name": {
+        "th": "มงกุฎเจ้าสำนัก",
+        "en": "Grandmaster Gold Crown"
+      },
+      "desc": {
+        "th": "มงกุฎทองเหลืองอร่าม สะท้อนแสงไฟซอยจนลูกค้าแสบตา",
+        "en": "Gleaming gold crown bright enough to dazzle the whole alley."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตรา 'เจ้าสัวตำหนักแก้กรรม' หรือฉายา 'เจ้าพ่อปิดดีลทะลุครึ่งแสน'",
+        "en": "Unlock 'Rich Scammer' seal or 'Fifty-Grand Deal Tycoon' title"
+      },
+      "mirrorLine": {
+        "th": "หนักหัวนิดหน่อย แต่ความรวยมันต้องโชว์ให้เห็น",
+        "en": "A little heavy on the head, but wealth demands witnesses."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์สวมมงกุฎทองรับคิวแล้วจ้า ค่าครูยังไม่ทันบอกแต่รังสีความรวยพุ่งก่อนเลย",
+        "en": "The Oracle is wearing a literal gold crown now. The aura of cash hits before the reading."
+      }
+    },
+    {
+      "id": "hat_bucket",
+      "slot": "hat",
+      "unlock": {
+        "cost": 3000
+      },
+      "name": {
+        "th": "หมวกบักเก็ตสำเพ็ง",
+        "en": "Sampheng Bucket Hat"
+      },
+      "desc": {
+        "th": "ของแท้จากแผงปากซอย ใส่บังแดดตอนออกไปเดินตลาด",
+        "en": "Genuine alley-stall weave. Great for dodging sun and gossip."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (3,000฿)",
+        "en": "Buy during Prep phase (3,000฿)"
+      },
+      "mirrorLine": {
+        "th": "สตรีทแฟชั่นสายมู เดินสำเพ็งไม่มีใครจำได้แน่นอน",
+        "en": "Mystic streetwear. Totally incognito on a Sampheng supply run."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่หมวกบักเก็ตดูดวง เฟี้ยวจัด นึกว่าแร็ปเปอร์มารับแก้กรรม",
+        "en": "Oracle reading fortunes in a bucket hat? Looks like a rapper blessing the block."
+      }
+    },
+    {
+      "id": "hat_tinfoil",
+      "slot": "hat",
+      "unlock": {
+        "anyOf": [
+          {
+            "seal": "exposed"
+          },
+          {
+            "epithet": "scareHustler"
+          }
+        ]
+      },
+      "name": {
+        "th": "หมวกฟอยล์กันคลื่นกรรม",
+        "en": "Karma-Shield Tinfoil Hat"
+      },
+      "desc": {
+        "th": "พับจากฟอยล์ห่อปลาเผา กันทั้งคลื่นแฉและคลื่นดาวราหู",
+        "en": "Folded from grilled-fish foil. Blocks bad karma and viral scandals."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตรา 'โดนแฉ' หรือฉายา 'สายปั่นขู่เก่งประจำซอย'",
+        "en": "Unlock 'Exposed' seal or 'Scare-Sell Hustler' title"
+      },
+      "mirrorLine": {
+        "th": "สัญญาณ 5G เข้าไม่ถึง หมายศาลก็อย่าหวังจะทะลุ!",
+        "en": "Zero 5G interference, and hopefully zero subpoenas!"
+      },
+      "netizenBanter": {
+        "th": "ใครก็ได้บอกที ทำไมอาจารย์เอาฟอยล์ปิ้งปลามาพับใส่หัว บอกว่ากันคลื่นแฉ?!",
+        "en": "Someone explain why the Oracle is wearing BBQ foil to block bad karma?!"
+      }
+    },
+    {
+      "id": "outfit_classic",
+      "slot": "outfit",
+      "unlock": {
+        "free": true
+      },
+      "name": {
+        "th": "เสื้อหมอดูแดงชาด",
+        "en": "Crimson Oracle Tunic"
+      },
+      "desc": {
+        "th": "ผ้าฝ้ายแดงชาดตัดขอบทอง ชุดประจำตำหนักรุ่นบุกเบิก",
+        "en": "Gold-trimmed crimson cotton. The original shrine uniform."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตั้งแต่เริ่มเกม",
+        "en": "Unlocked from the start"
+      },
+      "mirrorLine": {
+        "th": "สีแดงชาดคลาสสิก ใส่แล้วกลิ่นธูปติดเสื้อกำลังดี",
+        "en": "Classic crimson. Holds the scent of incense just right."
+      }
+    },
+    {
+      "id": "outfit_white",
+      "slot": "outfit",
+      "unlock": {
+        "anyOf": [
+          {
+            "epithet": "pureSaint"
+          },
+          {
+            "epithet": "honestSage"
+          }
+        ]
+      },
+      "name": {
+        "th": "ชุดขาวสายบุญ",
+        "en": "Pure White Merit Robe"
+      },
+      "desc": {
+        "th": "ผ้าลินินขาวสะอาดตา แค่เดินผ่านลูกค้ารู้สึกจิตใจสงบ",
+        "en": "Crisp white linen that calms clients before you speak."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกฉายา 'พ่อพระไม่แตะลิ้นชัก' หรือ 'อาจารย์สายขาวปากตรงใจดี'",
+        "en": "Unlock 'Pure Saint' or 'White-Hat Sage' title"
+      },
+      "mirrorLine": {
+        "th": "ขาวจั๊วะจนไม่กล้ากินก๋วยเตี๋ยวเรือใกล้โต๊ะเลย",
+        "en": "So spotless I'm afraid to eat boat noodles anywhere near the desk."
+      },
+      "netizenBanter": {
+        "th": "วันนี้ตำหนักดูสว่างวาบ อาจารย์นุ่งขาวห่มขาวอย่างกับผู้วิเศษมาโปรด",
+        "en": "The shrine was glowing today! The Oracle in all-white looked pure saintly."
+      }
+    },
+    {
+      "id": "outfit_gold",
+      "slot": "outfit",
+      "unlock": {
+        "cost": 5000
+      },
+      "name": {
+        "th": "สูทเจ้าสัวทองคำ",
+        "en": "Golden Tycoon Suit"
+      },
+      "desc": {
+        "th": "สูทผ้าไหมสีทองตัดเนี้ยบ สไตล์ที่ปรึกษาดวงชะตาระดับวีไอพี",
+        "en": "Tailored golden silk suit for VIP destiny consulting."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (5,000฿)",
+        "en": "Buy during Prep phase (5,000฿)"
+      },
+      "mirrorLine": {
+        "th": "ใส่ชุดนี้แล้วเรียกตัวเองว่า 'ที่ปรึกษาพลังงานชีวิต' ได้เลย",
+        "en": "In this suit, I'm officially a 'Life Energy Consultant'."
+      },
+      "netizenBanter": {
+        "th": "ตำหนักนี้ยกระดับแล้วจ้า อาจารย์ใส่สูททองรับแขก นึกว่าประชุมบอร์ด",
+        "en": "Shrine got an upgrade! Oracle in a gold suit looks like a boardroom CEO."
+      }
+    },
+    {
+      "id": "outfit_cyber",
+      "slot": "outfit",
+      "unlock": {
+        "limitedAll": true
+      },
+      "name": {
+        "th": "เสื้อคลุมสายมู 5G",
+        "en": "5G Cyber-Mystic Cloak"
+      },
+      "desc": {
+        "th": "เสื้อคลุมลายยันต์ดิจิทัล จูนดวงตรงถึงดาวเทียมวงโคจรต่ำ",
+        "en": "Digital-yantra cloak tuned straight to low-orbit satellites."
+      },
+      "unlockHint": {
+        "th": "สะสมของลิมิเต็ดยี่ปั๊วให้ครบทั้ง 3 ชิ้น",
+        "en": "Collect all 3 Yipa limited relics"
+      },
+      "mirrorLine": {
+        "th": "ออร่าแรงระดับ 5G ไร้สาย ไม่มีดีเลย์เรื่องดวง",
+        "en": "5G aura with zero-latency karma diagnostics."
+      },
+      "netizenBanter": {
+        "th": "ชุดคลุมอาจารย์วันนี้ล้ำมาก สายมู 5G ของจริง หรือนี่คือหมอดูจากโลกอนาคต?",
+        "en": "That cyber-mystic cloak is wild. Did the Oracle just time-travel from 2099?"
+      }
+    },
+    {
+      "id": "outfit_street",
+      "slot": "outfit",
+      "unlock": {
+        "customersMet": 10
+      },
+      "name": {
+        "th": "เสื้อยืดสำเพ็งลายยันต์",
+        "en": "Sampheng Yantra Tee"
+      },
+      "desc": {
+        "th": "เสื้อยืดคอตตอนสกรีนยันต์มหาเฮง ใส่สบายวันอากาศร้อน",
+        "en": "Comfy cotton tee printed with lucky yantra for humid days."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าไม่ซ้ำหน้าครบ 10 คนในสมุดลูกค้า",
+        "en": "Meet 10 unique clients in the Codex"
+      },
+      "mirrorLine": {
+        "th": "ใส่สบายไม่ต้องรีด ลูกค้าประจำเห็นแล้วรู้สึกเป็นกันเอง",
+        "en": "No ironing needed. Regulars love the chill neighborhood vibe."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่เสื้อยืดลายยันต์นั่งรับคิว ชิลจัด แต่ทักทีขนลุกเหมือนเดิม!",
+        "en": "Oracle chilling in a yantra tee, still reading souls like an open book!"
+      }
+    },
+    {
+      "id": "glasses_none",
+      "slot": "glasses",
+      "unlock": {
+        "free": true
+      },
+      "name": {
+        "th": "ไม่สวมแว่น",
+        "en": "No Eyewear"
+      },
+      "desc": {
+        "th": "มองโลกและมองใจลูกค้าด้วยตาเปล่าแบบธรรมชาติ",
+        "en": "Reading palms and people with sharp, unadorned eyes."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตั้งแต่เริ่มเกม",
+        "en": "Unlocked from the start"
+      },
+      "mirrorLine": {
+        "th": "สายตายังดีอยู่ เห็นพิรุธตั้งแต่ลูกค้าเดินเข้าซอย",
+        "en": "20/20 vision. I spot tells before they cross the street."
+      }
+    },
+    {
+      "id": "glasses_round",
+      "slot": "glasses",
+      "unlock": {
+        "customersMet": 5
+      },
+      "name": {
+        "th": "แว่นกลมอาจารย์",
+        "en": "Round Sage Specs"
+      },
+      "desc": {
+        "th": "กรอบทองทรงกลมวินเทจ ใส่ปุ๊บความน่าเชื่อถือพุ่งทางสายตา",
+        "en": "Vintage gold round frames that radiate scholarly wisdom."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าไม่ซ้ำหน้าครบ 5 คนในสมุดลูกค้า",
+        "en": "Meet 5 unique clients in the Codex"
+      },
+      "mirrorLine": {
+        "th": "แว่นไม่มีค่าสายตาหรอก แต่ใส่แล้วดูอ่านตำราเยอะขึ้นสามเท่า",
+        "en": "Zero prescription, triple the scholarly credibility."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่แว่นกลมแล้วดูภูมิฐานมาก พูดอะไรก็อยากพยักหน้าตาม",
+        "en": "Those round specs make the Oracle look so wise I nodded at everything."
+      }
+    },
+    {
+      "id": "glasses_shades",
+      "slot": "glasses",
+      "unlock": {
+        "epithet": "hushMaster"
+      },
+      "name": {
+        "th": "แว่นดำกันแฉ",
+        "en": "Anti-Drama Shades"
+      },
+      "desc": {
+        "th": "เลนส์ดำสนิทซ่อนแววตา เจอข่าวลือหรือนักข่าวก็ยังนิ่งสนิท",
+        "en": "Pitch-black lenses that keep your poker face airtight."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกฉายา 'เจ้าพ่อปิดข่าวเปย์ครึ่งพอร์ต'",
+        "en": "Unlock 'Hush-Money Cover-Up Boss' title"
+      },
+      "mirrorLine": {
+        "th": "ในตำหนักก็มืดอยู่แล้ว ใส่แว่นดำเพิ่มยิ่งลึกลับคูณสอง",
+        "en": "Shrine's already dim, so shades double the mystery."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่แว่นดำในร่มทำไมครับเนี่ย ฟีลมาเฟียฮ่องกงมากแต่แม่นเฉย",
+        "en": "Why is the Oracle wearing shades indoors? Total Hong Kong boss energy."
+      }
+    },
+    {
+      "id": "glasses_monocle",
+      "slot": "glasses",
+      "unlock": {
+        "cost": 2500
+      },
+      "name": {
+        "th": "แว่นตาเดียวส่องงบ",
+        "en": "Budget-Spotting Monocle"
+      },
+      "desc": {
+        "th": "แว่นข้างเดียวสไตล์ผู้ดี ส่องนาฬิกาและกระเป๋าลูกค้าคมกริบ",
+        "en": "Dapper brass monocle for appraising watches and wallets."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (2,500฿)",
+        "en": "Buy during Prep phase (2,500฿)"
+      },
+      "mirrorLine": {
+        "th": "ส่องข้างเดียวพอ อีกข้างเก็บไว้กะจังหวะเปิดบิล",
+        "en": "One eye on destiny, the other on the price tag."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์หนีบแว่นตาเดียวส่องหน้าผม เหมือนกำลังประเมินราคาพระเครื่องเลยครับ",
+        "en": "The Oracle peered at me through a monocle like I was a rare antique."
+      }
+    },
+    {
+      "id": "glasses_amulet",
+      "slot": "glasses",
+      "unlock": {
+        "customersMet": 22
+      },
+      "name": {
+        "th": "สร้อยประคำทอง",
+        "en": "Golden Prayer Beads"
+      },
+      "desc": {
+        "th": "ประคำเม็ดทองคล้องคอ ของที่ระลึกสำหรับผู้พบลูกค้าครบทั้ง 22 คน",
+        "en": "Lustrous gold beads honoring a master who met all 22 clients."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าครบทั้ง 22 คนในสมุดลูกค้า",
+        "en": "Meet all 22 clients in the Codex"
+      },
+      "mirrorLine": {
+        "th": "ผ่านมาร้อยเอ็ดเจ็ดย่านน้ำ ประคำเส้นนี้คือความทรงจำของทุกคิว",
+        "en": "Every bead holds a story from all 22 visitors."
+      },
+      "netizenBanter": {
+        "th": "ประคำทองเส้นใหญ่มาก! สมชื่อตำหนักระดับตำนานที่คนทั้งเมืองรู้จัก",
+        "en": "Those golden beads are iconic! True legend of the whole city."
+      }
+    },
+    {
+      "id": "trinket_none",
+      "slot": "trinket",
+      "unlock": {
+        "free": true
+      },
+      "name": {
+        "th": "โต๊ะโล่ง",
+        "en": "Clear Desk"
+      },
+      "desc": {
+        "th": "โต๊ะไม้สะอาดโล่ง เหลือพื้นที่วางไพ่และอุปกรณ์พิธีเต็มที่",
+        "en": "Minimal wooden desk with plenty of room for rituals."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตั้งแต่เริ่มเกม",
+        "en": "Unlocked from the start"
+      },
+      "mirrorLine": {
+        "th": "โต๊ะโล่งใจโล่ง เก็บกวาดง่ายดีตอนปิดร้าน",
+        "en": "Clear desk, clear mind, easy sweep at closing time."
+      }
+    },
+    {
+      "id": "trinket_cat",
+      "slot": "trinket",
+      "unlock": {
+        "cost": 2000
+      },
+      "name": {
+        "th": "แมวกวักกระดาษ",
+        "en": "Paper Beckoning Cat"
+      },
+      "desc": {
+        "th": "แมวกวักเปเปอร์มาเช่ยิ้มแฉ่ง ช่วยสร้างบรรยากาศอบอุ่นหน้าโต๊ะ",
+        "en": "Cheerful paper-craft lucky cat waving hello at the counter."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (2,000฿)",
+        "en": "Buy during Prep phase (2,000฿)"
+      },
+      "mirrorLine": {
+        "th": "กวักไม่หยุดทั้งวัน ขยันกว่าอาจารย์อีกนะเจ้าเหมียว",
+        "en": "Waving nonstop all day. Harder worker than I am."
+      },
+      "netizenBanter": {
+        "th": "แมวกวักกระดาษบนโต๊ะอาจารย์น่ารักมาก ว่าจะเดินผ่านเฉยๆ ดันแวะดูดวงซะงั้น",
+        "en": "That paper lucky cat on the desk is adorable. Walked in just to see it!"
+      }
+    },
+    {
+      "id": "trinket_incense",
+      "slot": "trinket",
+      "unlock": {
+        "seal": "normal"
+      },
+      "name": {
+        "th": "กระถางธูปควันม้วน",
+        "en": "Swirl Incense Burner"
+      },
+      "desc": {
+        "th": "กระถางทองเหลืองควันหอมลอยเอื่อย เพิ่มฟีลขลังแบบอบอุ่น",
+        "en": "Brass burner curling cozy aromatic smoke across the desk."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตราฉากจบ 'เปิดตำหนักต่อได้'",
+        "en": "Unlock the 'Business as Usual' ending seal"
+      },
+      "mirrorLine": {
+        "th": "กลิ่นไม้จันทน์หอมกรุ่น ลูกค้านั่งรอคิวไม่บ่นสักคำ",
+        "en": "Warm sandalwood curls keep the waiting line calm and cozy."
+      },
+      "netizenBanter": {
+        "th": "กลิ่นธูปตำหนักนี้หอมละมุนมาก นั่งดูดวงเพลินจนเกือบหลับคาเก้าอี้",
+        "en": "The shrine's incense smells so soothing I almost napped during my reading."
+      }
+    },
+    {
+      "id": "trinket_phone",
+      "slot": "trinket",
+      "unlock": {
+        "epithet": "sweetTalker"
+      },
+      "name": {
+        "th": "ขาตั้งไลฟ์สด",
+        "en": "Livestream Tripod"
+      },
+      "desc": {
+        "th": "ขาตั้งมือถือพร้อมไฟวงแหวน เอาไว้ทักอวยแฟนคลับออนไลน์",
+        "en": "Phone rig with ring light for flattering fans live online."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกฉายา 'หมอดูปากหวานสายรับทิป'",
+        "en": "Unlock 'Sweet-Talking Tip Collector' title"
+      },
+      "mirrorLine": {
+        "th": "สวัสดีคนดูทางบ้านครับ อย่าลืมเคาะใจส่งกุหลาบให้อาจารย์นะ!",
+        "en": "Hey chat! Tap the heart and drop a rose for good vibes!"
+      },
+      "netizenBanter": {
+        "th": "เปิดไลฟ์เจอตำหนักอาจารย์พอดี ปากหวานจัดจนมือลั่นกดส่งของขวัญรัวๆ!",
+        "en": "Caught the Oracle's livestream! So sweet-talking my thumb auto-sent gifts."
+      }
+    },
+    {
+      "id": "trinket_catgold",
+      "slot": "trinket",
+      "unlock": {
+        "epithet": "endlessLegend"
+      },
+      "name": {
+        "th": "แมวกวักทองคำ",
+        "en": "Solid-Gold Lucky Cat"
+      },
+      "desc": {
+        "th": "แมวกวักสีทองอร่าม เครื่องหมายของตำนานผู้เฝ้าตำหนักไม่หลับไม่นอน",
+        "en": "Gilded lucky cat forged for a sleepless endless-mode legend."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกฉายา 'ตำนานเปิดตำหนักไม่หลับไม่นอน' (โหมดไม่รู้จบถึงวันที่ 15)",
+        "en": "Unlock 'Sleepless Endless Legend' title (Day 15+ in Endless)"
+      },
+      "mirrorLine": {
+        "th": "ทองแท้ระดับตำนาน กวักข้ามวันข้ามคืนไม่มีแบตหมด",
+        "en": "Legendary solid gold. Waving past midnight without ever tiring."
+      },
+      "netizenBanter": {
+        "th": "ตำหนักนี้เปิดดึกแค่ไหนก็ยังเห็นแมวกวักทองคำตั้งตระหง่าน ตำนานของซอยจริงๆ!",
+        "en": "No matter how late I pass by, that golden lucky cat is shining. True alley legend!"
+      }
+    }
+  ],
+  "epithetHints": {
+    "pureSaint": {
+      "th": "จบเกมโดยไม่ขายของแก้กรรมเลย และทักตรงอย่างน้อย 10 ครั้ง",
+      "en": "Finish a run with 0 items sold and at least 10 Truth readings"
+    },
+    "honestSage": {
+      "th": "จบเกมด้วยฉากจบ 'อาจารย์สายขาวตัวจริง'",
+      "en": "Reach the 'True Guru' ending"
+    },
+    "megaTycoon": {
+      "th": "จบเกมด้วยฉากจบ 'เจ้าสัวตำหนักแก้กรรม' หรือมีเงินสดทะลุ 50,000฿",
+      "en": "Reach the 'Rich Scammer' ending or hold 50,000฿+"
+    },
+    "hushMaster": {
+      "th": "จบเกมในรอบที่เคยจ่ายเงินปิดข่าวเมื่อโดนแฉ",
+      "en": "Finish a run after paying hush money to cover a scandal"
+    },
+    "scareHustler": {
+      "th": "จบเกมโดยทักขู่มากกว่าวิธีอื่นอย่างน้อย 6 ครั้ง",
+      "en": "Finish a run using Scare more than other reads (6+ times)"
+    },
+    "sweetTalker": {
+      "th": "จบเกมโดยทักอวยมากกว่าวิธีอื่นอย่างน้อย 6 ครั้ง",
+      "en": "Finish a run using Flatter more than other reads (6+ times)"
+    },
+    "streetSurvivor": {
+      "th": "ประคองตำหนักให้อยู่รอดครบ 10 วันแบบสายสมดุล",
+      "en": "Survive all 10 days with a balanced playstyle"
+    },
+    "endlessLegend": {
+      "th": "เล่นโหมดไม่รู้จบ (Endless) ให้อยู่รอดถึงวันที่ 15 ขึ้นไป",
+      "en": "Reach Day 15 or beyond in Endless Mode"
+    }
+  },
+  "sealHints": {
+    "trueGuru": {
+      "th": "อยู่ครบ 10 วัน โดยอัปตำหนักระดับ 3+, บารมี 80+, และแฉไม่เกิน 15%",
+      "en": "Finish Day 10 at Shrine Tier 3+, 80+ Rep, and 15% or less Exposure"
+    },
+    "richScammer": {
+      "th": "อยู่ครบ 10 วัน พร้อมเงินสดในมืออย่างน้อย 50,000฿",
+      "en": "Finish Day 10 with at least 50,000฿ in cash"
+    },
+    "normal": {
+      "th": "ประคองตำหนักให้อยู่รอดครบ 10 วัน (ไม่เจ๊งและไม่โดนแฉ)",
+      "en": "Survive all 10 days without going bankrupt or getting exposed"
+    },
+    "exposed": {
+      "th": "ค่าแฉพุ่งเต็ม 100% จนตำหนักเป็นข่าวดัง",
+      "en": "Let Exposure hit 100% and go viral for the wrong reasons"
+    },
+    "bankrupt": {
+      "th": "เงินสดหมดจนจ่ายค่าเช่าตำหนักประจำวันไม่ไหว",
+      "en": "Run out of cash when daily shrine rent is due"
     }
   }
 }
