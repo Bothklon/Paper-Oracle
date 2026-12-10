@@ -49,9 +49,12 @@ Facebook angle: late-game and Endless content, built quickly on top of 5.1
 ## v5.3 สมุดลูกค้า & season finale
 - **Client Codex:** profiles of all 22 customers + story stages reached (kept in meta, survives new runs)
 - Collection of the 8 run titles + record of limited charms bought
+- **Oracle Mirror / แต่งตัวอาจารย์ (Death and Taxes style):** cosmetic-only paper-cut dress-up room (hat/hair, outfit, glasses/accessories, desk trinkets) reusing the layered puppet SVG system, stored in `meta` (`SAVE_VERSION = 2`)
+  - Unlock pieces via run titles / endings / codex milestones (plus optional cash buys for late-game money sink); no gameplay buffs so balance stays with v5.1–5.2 table equipment
+  - Show the customized oracle on the Result Card and trigger reactive netizen feed / customer banter lines
 - Balance and bug fixes from v5.0–5.2 feedback
 
-Facebook angle: collectors come back to chase 100%, a clean season close
+Facebook angle: collectors come back to chase 100%, shareable customized oracle Result Cards, a clean season close
 
 ## 💡 Idea bank (not scheduled)
 - Gather 1–2 days of feedback after each post before starting the next round

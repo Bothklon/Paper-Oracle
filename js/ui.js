@@ -280,6 +280,68 @@
         '</g>';
       case 'gachaphone': return '<g transform="rotate(10 150 194)"><rect x="138" y="176" width="22" height="34" rx="3" fill="#231A14"/><rect x="141" y="180" width="16" height="26" fill="#7FB8D6"/><path d="M149 185 L151 191 L156 193 L151 195 L149 201 L147 195 L142 193 L147 191 Z" fill="#F2D16B"/></g>';
       case 'flashlight': return '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D" transform="rotate(-20 155 201)"/><path d="M170 186 L196 166 L198 186 L174 198 Z" fill="#F2D16B" opacity=".35"/>';
+      case 'incense_powder': return '<g transform="rotate(-10 50 198)">' +
+        '<rect x="38" y="182" width="20" height="30" rx="3" fill="' + CREAM + '"/>' +
+        '<rect x="38" y="191" width="20" height="11" fill="#4A6B5D"/>' +
+        '<rect x="42" y="176" width="12" height="6" rx="1" fill="#C99A3B"/>' +
+        '<circle cx="43" cy="171" r="2.2" fill="#FBF7EE"/><circle cx="51" cy="168" r="1.8" fill="#FBF7EE"/>' +
+        '<path d="M58 206 L65 178" stroke="#8B2626" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<circle cx="65" cy="178" r="2" fill="#E07B39"/>' +
+        '</g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 37, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'lottery_fan': return '<g>' +
+        '<rect x="24" y="180" width="34" height="18" fill="#E0BE6A" transform="rotate(-38 50 204)"/>' +
+        '<rect x="26" y="182" width="34" height="18" fill="#F0E2B6" transform="rotate(-22 50 204)"/>' +
+        '<rect x="28" y="184" width="34" height="18" fill="#F2D16B" transform="rotate(-6 50 204)"/>' +
+        '<path d="M32 190 H56 M32 195 H50" stroke="#8B2626" stroke-width="1.5" transform="rotate(-6 50 204)"/>' +
+        '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 39, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'yantra_laptop': return '<g>' +
+        '<path d="M26 190 L70 182 L74 214 L30 222 Z" fill="#9A9690"/>' +
+        '<path d="M26 190 L30 222 L34 221 L30 189 Z" fill="#7A7670"/>' +
+        '<g transform="rotate(-10 50 202)">' +
+        '<rect x="42" y="191" width="16" height="20" fill="#F0E2B6" stroke="#8A6424" stroke-width="1"/>' +
+        '<path d="M50 194 L55 201 L50 208 L45 201 Z" fill="none" stroke="#8B2626" stroke-width="1.6"/>' +
+        '<circle cx="50" cy="201" r="1.4" fill="#8B2626"/>' +
+        '</g></g>';
+      case 'office_kit': return '<g>' +
+        '<g transform="rotate(-10 48 202)"><rect x="30" y="186" width="34" height="26" rx="2" fill="#C9A66B"/>' +
+        '<path d="M30 190 L64 190 L64 196 L30 196 Z" fill="#DFC394"/>' +
+        '<circle cx="47" cy="200" r="4" fill="#8B2626"/></g>' +
+        '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 41, 0.2) + '" fill="' + a.skin + '"/>' +
+        '<path d="M150 166 L152 178" stroke="#4A6B5D" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M140 180 L160 180 L157 206 L143 206 Z" fill="' + CREAM + '"/>' +
+        '<rect x="138" y="176" width="24" height="5" fill="#8A6E4B"/>' +
+        '<rect x="141" y="190" width="18" height="7" fill="#4A6B5D"/>' +
+        '</g>';
+      case 'chat_phone': return '<g>' +
+        '<rect x="140" y="178" width="18" height="30" rx="2" fill="' + INK + '"/>' +
+        '<rect x="142" y="181" width="14" height="23" fill="#FBF7EE"/>' +
+        '<rect x="144" y="184" width="9" height="4" rx="1" fill="#E67E9F"/>' +
+        '<rect x="145" y="190" width="9" height="4" rx="1" fill="#9FC3C9"/>' +
+        '<rect x="144" y="196" width="8" height="4" rx="1" fill="#E67E9F"/>' +
+        '<circle cx="159" cy="179" r="5.5" fill="#C0504D"/>' +
+        '<text x="159" y="182" font-size="8" text-anchor="middle" fill="' + CREAM + '" font-family="Mitr,sans-serif">3</text>' +
+        '</g>';
+      case 'bouquet': return '<g transform="rotate(-14 50 198)">' +
+        '<path d="M40 186 L62 186 L54 218 L48 218 Z" fill="#C9A66B"/>' +
+        '<path d="M51 186 L62 186 L54 218 L51 218 Z" fill="#A6834D"/>' +
+        '<path d="M42 186 Q34 176 46 174 Z M60 186 Q68 176 56 174 Z" fill="#4A6B5D"/>' +
+        '<circle cx="44" cy="180" r="6.5" fill="#C2456B"/><circle cx="44" cy="180" r="3" fill="#D9879F"/>' +
+        '<circle cx="57" cy="180" r="6.5" fill="#E07B39"/><circle cx="57" cy="180" r="3" fill="#F2D16B"/>' +
+        '<circle cx="51" cy="173" r="7" fill="#D9879F"/><circle cx="51" cy="173" r="3.2" fill="#C2456B"/>' +
+        '<path d="M45 202 L57 202 L56 206 L46 206 Z" fill="#8B2626"/>' +
+        '</g>' + '<path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 43, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'blessed_flashlight': return '<g>' +
+        '<path d="M170 186 L198 164 L200 188 L174 198 Z" fill="#F2D16B" opacity=".42"/>' +
+        '<g transform="rotate(-20 155 201)">' +
+        '<rect x="138" y="196" width="34" height="11" fill="#3E4A3D"/>' +
+        '<rect x="166" y="194" width="6" height="15" fill="#C99A3B"/>' +
+        '<path d="M146 196 L150 207 M153 196 L157 207 M160 196 L164 207" stroke="' + CREAM + '" stroke-width="2.2"/>' +
+        '</g>' +
+        '<g transform="rotate(8 160 212)">' +
+        '<rect x="155" y="204" width="9" height="13" fill="#F0E2B6" stroke="#8A6424" stroke-width="1"/>' +
+        '<path d="M159.5 207 V214 M157 210.5 H162" stroke="#8B2626" stroke-width="1.4"/>' +
+        '</g></g>';
       default: return '';
     }
   }
@@ -477,8 +539,9 @@
     const ui = { lang: 'th', muted: false, help: false, backTier: 0, visitKey: null, local: {}, lastFlip: -1 };
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
-    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal');
+    const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal'), eventEl = layer('event-modal');
     ui.donate = false;
+    ui.eventModal = false;
     ui.whatsNew = false;
     ui.comic = 0; // 0 = closed, 1..4 = panels revealed
     // Paper grain: bake one 128px tile once instead of a live full-screen SVG turbulence filter.
@@ -514,7 +577,8 @@
       buffTag.textContent = buffs.join(' · ');
       const ev = s ? eng.eventData(s) : null;
       eventTag.hidden = !ev;
-      eventTag.innerHTML = ev ? use(ev.icon, 'ev-ico') + '<span>' + esc(L(ev.name)) + '</span>' : '';
+      eventTag.innerHTML = ev ? use(ev.icon, 'ev-ico') + '<span class="ev-nm">' + esc(L(ev.name)) + '</span><span class="ev-pill">' + esc(t('eventTapHint')) + '</span>' : '';
+      if (ev) eventTag.setAttribute('aria-label', L(ev.name) + ' — ' + t('eventTapHint'));
       const mode = s ? 'game' : 'title';
       if (hud.dataset.mode === mode && hud.dataset.lang === ui.lang && hud.firstChild) { updateHUD(s); return; }
       hud.dataset.mode = mode;
@@ -630,23 +694,34 @@
       tagList.innerHTML = tags;
     }
 
-    function say(who, text) {
+    function say(who, text, extraHtml) {
       if (!text) { bubble.hidden = true; ui.lastSay = null; return; }
-      const sig = who + '|' + text;
+      const sig = who + '|' + text + '|' + (extraHtml || '');
       if (ui.lastSay === sig && !bubble.hidden) return;
       ui.lastSay = sig;
       bubble.hidden = false;
       bubble.className = 'bubble';
       void bubble.offsetWidth;
       bubble.className = 'bubble say';
-      bubble.innerHTML = '<div class="inner">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) + '</div><span class="tail"></span>';
+      bubble.innerHTML = '<div class="inner">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) + (extraHtml || '') + '</div><span class="tail"></span>';
     }
 
     function renderBubble(s) {
       if (!s.visit || ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
       const cust = eng.current(s);
       const name = L(cust.name);
-      if (s.phase === 'consult') return say(name, L(eng.visitIntro(s)));
+      if (s.phase === 'consult') {
+        let extra = '';
+        if (s.equippedTool === 'palmistry') {
+          const used = !!s.visit.palmUsed;
+          const unfound = eng.visitClues(s).some((c) => s.visit.cluesFound.indexOf(c.id) === -1);
+          const catName = t('cat_' + cust.category) || cust.category;
+          const label = used ? t('palmUsed') : (unfound ? t('palmBtn') : t('palmNone'));
+          extra = '<button type="button" class="btn palm-btn' + (used || !unfound ? ' used' : '') + '" data-act="palmclue"' + (used || !unfound ? ' disabled' : '') + '>' +
+            use('ico-palm-mini', 'palm-ico') + '<span class="palm-txt"><b>' + esc(catName) + '</b><small>' + esc(label) + '</small></span></button>';
+        }
+        return say(name, L(eng.visitIntro(s)), extra);
+      }
       // Right after a reading (and while the drawer is still empty) the customer
       // answers in their own words; once a price is on the tray, their mood shows.
       const ph = s.phase === 'bribe' ? s.bribeReturn : s.phase;
@@ -698,7 +773,7 @@
     function fortuneLine(s) {
       const v = s.visit;
       if (v.flipped.every(Boolean)) return t('fortuneSays').replace('{f}', t('fortune_' + v.fortune));
-      return t('flipHint');
+      return s.equippedTool === 'siamsee' ? t('siamseeHint') : t('flipHint');
     }
     function fortuneHint(s) {
       const v = s.visit;
@@ -715,7 +790,30 @@
 
     function tableConsult(s) {
       const v = s.visit;
-      const key = 'consult:' + ui.visitKey;
+      const tool = s.equippedTool || 'cards';
+      const all = v.flipped.every(Boolean);
+      const rb = (type, sub) => '<button class="btn" data-act="read" data-type="' + type + '">' + t(type) + '<small>' + t(sub) + '</small>' + ribbonFor(s, type) + '</button>';
+      if (tool === 'siamsee') {
+        const key = 'consult:siamsee:' + ui.visitKey + ':' + (all ? '1' : '0') + ':' + (v.rerolled ? '1' : '0') + ':' + (ui.local.shook || 0);
+        if (table.dataset.key === key) return;
+        table.dataset.key = key;
+        const hint = fortuneHint(s);
+        let mid = '';
+        if (!all) {
+          mid = '<div class="cards siamsee-row"><button type="button" class="btn gold siamsee-btn" data-act="shake">' +
+            use('siamsee-cup', 'siamsee-svg') + '<span>' + esc(t('siamseeTap')) + '</span></button></div>';
+        } else {
+          const dramaCost = (eng.tools && eng.tools.siamsee && eng.tools.siamsee.dramaCost) || 2;
+          const sticks = v.cards.map((f) => '<div class="stick-res ' + f + (ui.local.shook ? ' shaking' : '') + '">' + use('stick-' + f, 'stick-svg') + '<span class="stick-cap">' + esc(t('fortune_' + f)) + '</span></div>').join('');
+          const reshakeLbl = v.rerolled ? t('siamseeReshaked') : t('siamseeReshake').replace('{risk}', dramaCost);
+          mid = '<div class="cards siamsee-row done"><div class="sticks-wrap">' + sticks + '</div>' +
+            '<button type="button" class="btn reshake-btn" data-act="reshake"' + (v.rerolled ? ' disabled' : '') + '>' + esc(reshakeLbl) + '</button></div>';
+        }
+        table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
+          '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
+        return;
+      }
+      const key = 'consult:' + tool + ':' + ui.visitKey;
       if (table.dataset.key === key) {
         table.querySelectorAll('.card').forEach((c, i) => {
           if (v.flipped[i] && !c.classList.contains('flipped')) c.classList.add('flipped', 'just');
@@ -723,7 +821,7 @@
         const hint = table.querySelector('.hint');
         const html = fortuneHint(s);
         if (hint.dataset.h !== html) {
-          hint.dataset.h = html; hint.innerHTML = html; hint.classList.toggle('ready', v.flipped.every(Boolean));
+          hint.dataset.h = html; hint.innerHTML = html; hint.classList.toggle('ready', all);
           table.querySelectorAll('[data-act=read]').forEach((b) => {
             if (!b.querySelector('.ribbon')) b.insertAdjacentHTML('beforeend', ribbonFor(s, b.dataset.type));
           });
@@ -737,9 +835,7 @@
           '<span class="face back">' + use('card-back') + '</span>' +
           '<span class="face front">' + use('card-' + f) + '<span class="cap">' + t('fortune_' + f) + '</span></span></span></span></button>';
       });
-      const all = v.flipped.every(Boolean);
       const hint = fortuneHint(s);
-      const rb = (type, sub) => '<button class="btn" data-act="read" data-type="' + type + '">' + t(type) + '<small>' + t(sub) + '</small>' + ribbonFor(s, type) + '</button>';
       table.innerHTML = '<div class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div><div class="cards">' + cards + '</div>' +
         '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
     }
@@ -773,7 +869,7 @@
       table.dataset.key = 'upsell';
       let drawer = '';
       inStock.forEach((it) => {
-        drawer += '<button class="charm' + (loc.item === it.id ? ' sel' : '') + '" data-act="pick" data-id="' + it.id + '">' + use('ico-' + it.id) + '<span class="nm">' + esc(L(it.name)) + '</span><span class="qty">' + s.stock[it.id] + '</span></button>';
+        drawer += '<button class="charm' + (loc.item === it.id ? ' sel' : '') + (it.limited ? ' limited' : '') + '" data-act="pick" data-id="' + it.id + '">' + use('ico-' + it.id) + '<span class="nm">' + esc(L(it.name)) + '</span>' + (it.limited ? '<span class="ltd-tag">' + esc(t('limitedBadge')) + '</span>' : '') + '<span class="qty">' + s.stock[it.id] + '</span></button>';
       });
       let mood = '';
       if (loc.item && loc.mult) {
@@ -873,7 +969,7 @@
         return '<div class="av plain roast">' + use(ico) + '</div>';
       }
       if (cust) return '<div class="av">' + puppetSVG(cust, n.key === 'fail' ? 'suspicious' : n.key === 'released' ? 'shocked' : 'happy', '46 18 108 108') + '</div>';
-      return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : 'ico-lotus') + '</div>';
+      return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : (n.key === 'wholesalerLot' ? 'ico-wholesaler' : 'ico-lotus')) + '</div>';
     }
 
     function overlayDayEnd(s) {
@@ -883,14 +979,75 @@
       list.forEach((n, i) => {
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
-      return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2>' + posts +
-        '<div class="rentline"><span>' + t('rentPaid') + (s.lastRentDiscount > 0 ? ' (' + t('rentDiscountTag') + ')' : '') + '</span><span class="down">-' + fmt(s.lastRent) + '</span></div>' +
+      const sum = eng.daySummary(s);
+      const netCls = sum.netMoney >= 0 ? 'up' : 'down';
+      const repCls = sum.repDelta > 0 ? 'up' : (sum.repDelta < 0 ? 'down' : '');
+      const dramaCls = sum.dramaDelta < 0 ? 'up' : (sum.dramaDelta > 0 ? 'down' : '');
+      const summaryHtml = '<div class="day-summary">' +
+        '<div class="sum-head">' + esc(t('daySummaryTitle')) + '</div>' +
+        '<div class="sum-row"><span>' + esc(t('dayEarned')) + '</span><span class="up">+' + t('money') + fmt(sum.earned) + '</span></div>' +
+        '<div class="sum-row"><span>' + esc(t('rentPaid')) + (sum.rentDiscount > 0 ? ' (' + esc(t('rentDiscountTag')) + ')' : '') + '</span><span class="down">-' + t('money') + fmt(sum.rent) + '</span></div>' +
+        '<div class="sum-row net"><span>' + esc(t('dayNet')) + '</span><span class="' + netCls + '">' + (sum.netMoney >= 0 ? '+' : '') + t('money') + fmt(sum.netMoney) + '</span></div>' +
+        '<div class="sum-chips">' +
+        '<span class="sum-chip ' + repCls + '">' + esc(t('rep')) + ' ' + (sum.repDelta > 0 ? '+' : '') + sum.repDelta + '</span>' +
+        '<span class="sum-chip ' + dramaCls + '">' + esc(t('drama')) + ' ' + (sum.dramaDelta > 0 ? '+' : '') + sum.dramaDelta + '%</span>' +
+        '</div></div>';
+      return sheet('<h2>' + t('newsTitle') + '<small>' + t('day') + ' ' + s.day + '</small></h2><div class="posts-list">' + posts + '</div>' +
+        summaryHtml +
         '<button class="btn wood" data-act="dayok">' + t('closeShop') + '</button>', 'newspaper');
+    }
+
+    function eventEffectsHtml(ev) {
+      let out = '';
+      if (ev.shortGain) out += '<div class="ev-fx ev-gain"><b>' + esc(t('eventGainLabel')) + ':</b> ' + esc(L(ev.shortGain)) + '</div>';
+      if (ev.shortLoss) out += '<div class="ev-fx ev-loss"><b>' + esc(t('eventLossLabel')) + ':</b> ' + esc(L(ev.shortLoss)) + '</div>';
+      return out ? '<div class="ev-effects">' + out + '</div>' : '';
     }
 
     function eventCard(ev, head) {
       return '<div class="event-card">' + use(ev.icon, 'ev-ico') +
-        '<div><small>' + esc(head) + '</small><b>' + esc(L(ev.name)) + '</b><p>' + esc(L(ev.desc)) + '</p></div></div>';
+        '<div><small>' + esc(head) + '</small><b>' + esc(L(ev.name)) + '</b><p>' + esc(L(ev.desc)) + '</p>' + eventEffectsHtml(ev) + '</div></div>';
+    }
+
+    function renderEventModal(s) {
+      const ev = s && (s.phase === 'prep' ? eng.nextEventData(s) : eng.eventData(s));
+      if (!ui.eventModal || !ev) {
+        if (!eventEl.hidden || eventEl.innerHTML) { eventEl.hidden = true; eventEl.innerHTML = ''; }
+        return;
+      }
+      const head = s.phase === 'prep' ? t('forecastTitle') : t('eventToday');
+      eventEl.hidden = false;
+      eventEl.innerHTML = '<div class="card-box event-modal-box">' +
+        '<div class="ev-modal-head">' + use(ev.icon, 'ev-ico') + '<div><small>' + esc(head) + '</small><h2>' + esc(L(ev.name)) + '</h2></div></div>' +
+        '<p class="ev-modal-desc">' + esc(L(ev.desc)) + '</p>' +
+        eventEffectsHtml(ev) +
+        '<div class="card-btns"><button class="btn wood" data-act="closeevent">' + esc(t('close')) + '</button></div></div>';
+    }
+
+    function wholesalerHtml(s) {
+      const wo = s.wholesalerOffer;
+      if (!wo) return '';
+      const isLim = wo.type === 'limited';
+      const ok = eng.canBuyWholesaler(s);
+      const savePct = !isLim && wo.normalCost > 0 ? Math.round((1 - wo.cost / wo.normalCost) * 100) : 0;
+      let chips = '';
+      wo.items.forEach((x) => {
+        const it = eng.items[x.id];
+        if (!it) return;
+        chips += '<span class="wo-item">' + use('ico-' + it.id, 'wo-ico') + '<span>' + esc(L(it.name)) + ' ×' + x.qty + '</span></span>';
+      });
+      let badges = '';
+      if (isLim) badges += '<span class="wo-badge lim">' + esc(t('limitedBadge')) + '</span>';
+      if (savePct > 0) badges += '<span class="wo-badge save">' + esc(t('wholesalerSave').replace('{pct}', savePct)) + '</span>';
+      if (wo.dramaRisk > 0) badges += '<span class="wo-badge risk">' + esc(t('wholesalerRisk').replace('{risk}', wo.dramaRisk)) + '</span>';
+      return '<div class="wholesaler-box' + (isLim ? ' is-limited' : '') + (wo.bought ? ' bought' : '') + '">' +
+        '<div class="wo-head">' + use('ico-wholesaler', 'wo-main-ico') +
+        '<div><div class="wo-title">' + esc(t('wholesalerTitle')) + ' · <b>' + esc(t(isLim ? 'wholesalerLimited' : 'wholesalerClearance')) + '</b></div>' +
+        '<small>' + esc(t('wholesalerOnce')) + '</small></div></div>' +
+        '<div class="wo-items">' + chips + '</div>' +
+        (badges ? '<div class="wo-badges">' + badges + '</div>' : '') +
+        '<button class="btn' + (ok ? ' gold' : '') + '" data-act="buywholesaler"' + (ok ? '' : ' disabled') + '>' +
+        (wo.bought ? esc(t('wholesalerBought')) : esc(t('wholesalerBuy')) + ' · ' + t('money') + fmt(wo.cost)) + '</button></div>';
     }
 
     function overlayPrep(s) {
@@ -903,6 +1060,7 @@
         if (st.reason === 'rep') up += '<div class="need">' + t('needRep') + ' ' + st.next.minRep + '</div>';
       }
       up += '</div>';
+      const woBox = wholesalerHtml(s);
       let boosts = '';
       (data.boosts || []).forEach((b) => {
         const used = !!(s.prepUsed && s.prepUsed[b.id]);
@@ -912,16 +1070,47 @@
           '<button class="btn' + (ok ? ' gold' : '') + '" data-act="boost" data-id="' + b.id + '"' + (ok ? '' : ' disabled') + '>' + t(used ? 'boostDone' : 'boostBuy') + '</button></div>';
       });
       if (boosts) boosts = '<div class="section-title">' + t('boostsTitle') + '</div>' + boosts;
+      let toolsHtml = '';
+      const owned = Array.isArray(s.ownedTools) ? s.ownedTools : [];
+      if ((data.tableTools || []).length) {
+        if (owned.length) {
+          const isBase = !s.equippedTool;
+          toolsHtml += '<div class="prep-row tool-row">' + use('card-back') +
+            '<div class="nm">' + esc(t('toolBaseCards')) + '<small>' + esc(t('toolBaseCardsDesc')) + '</small></div>' +
+            '<button class="btn' + (isBase ? ' equipped' : '') + '" data-act="equiptool" data-id="none"' + (isBase ? ' disabled' : '') + '>' + esc(t(isBase ? 'toolEquipped' : 'toolEquip')) + '</button></div>';
+        }
+        data.tableTools.forEach((tl) => {
+          const locked = tl.minTier > s.tier;
+          const has = owned.indexOf(tl.id) !== -1;
+          const eq = s.equippedTool === tl.id;
+          let actBtn = '';
+          if (locked) {
+            actBtn = '<span class="lock-stamp">' + t('tierLabel') + ' ' + tl.minTier + '</span>';
+          } else if (has) {
+            actBtn = '<button class="btn' + (eq ? ' equipped' : ' gold') + '" data-act="equiptool" data-id="' + tl.id + '"' + (eq ? ' disabled' : '') + '>' + esc(t(eq ? 'toolEquipped' : 'toolEquip')) + '</button>';
+          } else {
+            actBtn = '<button class="btn' + (s.money >= tl.cost ? ' gold' : '') + '" data-act="buytool" data-id="' + tl.id + '"' + (s.money >= tl.cost ? '' : ' disabled') + '>' + esc(t('toolBuy')) + '<small>' + t('money') + fmt(tl.cost) + '</small></button>';
+          }
+          toolsHtml += '<div class="prep-row tool-row' + (locked ? ' locked' : '') + '">' + use(tl.icon) +
+            '<div class="nm">' + esc(L(tl.name)) + '<small>' + esc(L(tl.desc)) + '</small></div>' + actBtn + '</div>';
+        });
+        toolsHtml = '<div class="section-title">' + esc(t('toolsTitle')) + '</div>' + toolsHtml;
+      }
       let rows = '';
-      data.items.forEach((it) => {
+      data.items.filter((it) => !it.limited).forEach((it) => {
         const locked = it.minTier > s.tier;
+        const cost1 = eng.stockCost(it.id, 1);
+        const cost5 = eng.stockCost(it.id, 5);
         rows += '<div class="prep-row' + (locked ? ' locked' : '') + '">' + use('ico-' + it.id) +
           '<div class="nm">' + esc(L(it.name)) + '<small>' + t('cost') + ' ' + fmt(it.cost) + ' · ' + esc(t('prepRisk').replace('{risk}', it.dramaRisk)) + ' · ' + t('owned') + ' ' + (s.stock[it.id] || 0) + '</small></div>' +
-          (locked ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>' : '<button class="btn" data-act="buy" data-id="' + it.id + '"' + (s.money >= it.cost ? '' : ' disabled') + '>+1</button>') +
+          (locked
+            ? '<span class="lock-stamp">' + t('tierLabel') + ' ' + it.minTier + '</span>'
+            : '<div class="prep-btns"><button class="btn" data-act="buy" data-id="' + it.id + '" data-qty="1"' + (s.money >= cost1 ? '' : ' disabled') + '>+1</button>' +
+              '<button class="btn bulk5" data-act="buy" data-id="' + it.id + '" data-qty="5"' + (s.money >= cost5 ? '' : ' disabled') + '>x5<small>' + t('money') + fmt(cost5) + '</small></button></div>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + boosts +
-        '<div class="section-title">' + t('restock') + '</div>' + rows +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + woBox + toolsHtml + boosts +
+        '<div class="section-title">' + t('restock') + ' <small>(' + esc(t('bulk5Btn')) + ' ' + esc(t('bulk5Off')) + ')</small></div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }
 
@@ -964,14 +1153,14 @@
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
         '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
-        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' + donateBtn() +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
-        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + promoLink(), 'ending ' + e.kind);
+        '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + studioNewsBox() + donateBtn(), 'ending ' + e.kind);
     }
 
     function donateBtn() {
       if (!data.config.donateQr) return '';
-      return '<button class="btn donate-btn" data-act="donate"><b>' + esc(t('donateBtn')) + '</b><small>' + esc(t('donateSub')) + '</small></button>';
+      return '<button class="btn donate-btn" data-act="donate">' + esc(t('donateBtn')) + '</button>';
     }
 
     /** Tip jar: the QR shows only after a tap, so shared screenshots never carry it. */
@@ -989,10 +1178,10 @@
         '<div class="card-btns"><button class="btn wood" data-act="closedonate">' + esc(t('close')) + '</button></div></div>';
     }
 
-    function promoLink() {
-      if (!data.config.crossPromoUrl) return '';
-      return '<a class="promo-link" href="' + esc(data.config.crossPromoUrl) + '" target="_blank" rel="noopener noreferrer">' +
-        '<small>' + esc(t('crossPromoLabel')) + '</small><b>' + esc(t('crossPromoName')) + ' ↗</b></a>';
+    function studioNewsBox() {
+      return '<div class="studio-news"><div class="sn-title">' + esc(t('studioNewsTitle')) + '</div>' +
+        '<p class="sn-line">' + esc(t('studioNewsRoadmap')) + '</p>' +
+        '<p class="sn-line sn-media">' + esc(t('studioNewsMedia')) + '</p></div>';
     }
 
     /** Result-card preview: a real <img> so long-press "save image" works in in-app browsers. */
@@ -1021,7 +1210,7 @@
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
-        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + donateBtn() + promoLink(), 'title');
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + studioNewsBox() + donateBtn(), 'title');
     }
 
     function overlayHelp(s) {
@@ -1156,6 +1345,7 @@
       ui.renderedLang = ui.lang;
       renderTable(s);
       renderOverlay(s, opts);
+      renderEventModal(s);
       renderCardModal(s);
       renderDonate();
       renderComic();
