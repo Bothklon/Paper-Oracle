@@ -25,6 +25,15 @@
   const ENDINGS = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
   const SAVE_VERSION = 2;
   const PHASES = ['consult', 'pitch', 'upsell', 'outcome', 'bribe', 'dayEnd', 'prep', 'ended'];
+  // v5.3 Oracle Mirror: pure cosmetics kept in meta.oracle (never in the run save, never in any odds).
+  const ORACLE_SLOTS = ['hat', 'outfit', 'glasses', 'trinket'];
+  const DEFAULT_ORACLE_EQUIPPED = Object.freeze({ hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' });
+  /** Small stable string hash (FNV-1a) for deterministic, flicker-free picks on re-render. */
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function byId(list) { const m = {}; list.forEach((x) => { m[x.id] = x; }); return m; }
@@ -972,12 +981,12 @@
     }
 
     /** Daily summary of gains/losses for the day-end sheet (tolerant of older saves). */
-    function daySummary(s) {
+    function daySummary(s, oracleEquipped) {
       const log = s.dayLog || [];
       const earned = log.reduce((a, e) => a + Math.max(0, (e.deltas && e.deltas.money) || 0), 0);
       const rent = s.lastRent || 0;
       const start = s.dayStartStats;
-      return {
+      const out = {
         earned,
         rent,
         rentDiscount: s.lastRentDiscount || 0,
@@ -985,6 +994,27 @@
         repDelta: start ? (s.rep - start.rep) : log.reduce((a, e) => a + ((e.deltas && e.deltas.rep) || 0), 0),
         dramaDelta: start ? (s.drama - start.drama) : log.reduce((a, e) => a + ((e.deltas && e.deltas.drama) || 0), 0)
       };
+      // v5.3: optional netizen post teasing the Oracle's look (display only; not stored in s.news).
+      if (oracleEquipped !== undefined) out.banter = oracleBanter(s, oracleEquipped);
+      return out;
+    }
+
+    /**
+     * One netizen post about a non-default piece the Oracle wears, or null.
+     * Deterministic per day + look (no rng draw), so re-renders never flicker
+     * and simulations/balance stay byte-identical.
+     */
+    function oracleBanter(s, eq) {
+      if (!s || !isObj(eq)) return null;
+      const list = ORACLE_SLOTS
+        .map((slot) => { const it = ORACLE_ITEMS[eq[slot]]; return it && it.slot === slot ? it : null; })
+        .filter((it) => it && it.id !== DEFAULT_ORACLE_EQUIPPED[it.slot] && it.netizenBanter);
+      if (!list.length) return null;
+      const chance = C.oracleBanterChance !== undefined ? C.oracleBanterChance : 0.5;
+      const h = hashStr('banter:' + (s.day || 0) + ':' + list.map((it) => it.id).join(','));
+      if ((h % 1000) / 1000 >= chance) return null;
+      const it = list[Math.floor(h / 1000) % list.length];
+      return { key: 'oracleBanter', itemId: it.id, slot: it.slot, text: it.netizenBanter };
     }
 
     // ---------- prep ----------
@@ -1093,7 +1123,12 @@
       cx.customersMet = isObj(cx.customersMet) ? cx.customersMet : {};
       cx.highestStage = isObj(cx.highestStage) ? cx.highestStage : {};
       cx.limitedBought = isObj(cx.limitedBought) ? cx.limitedBought : {};
+      cx.epithets = isObj(cx.epithets) ? cx.epithets : {};
       meta.codex = cx;
+      if (s && s.phase === 'ended') {
+        const ep = playstyleEpithet(s);
+        if (ep) cx.epithets[ep] = true;
+      }
       if (s) {
         if (s.visit && s.visit.customerId) {
           const id = s.visit.customerId;
@@ -1124,6 +1159,119 @@
         });
       }
       return cx;
+    }
+
+    // ---------- v5.3 Oracle Mirror + Client Codex (pure functions over meta; cosmetic only) ----------
+    const ORACLE_ITEMS = byId(data.oracleItems || []);
+    const LIMITED_ITEMS = data.items.filter((it) => it.limited);
+    const oracleItem = (it) => (typeof it === 'string' ? ORACLE_ITEMS[it] : it) || null;
+    /** Unlock rule of an item: a nested `unlock` object, or the item's own top-level fields. */
+    const unlockOf = (it) => (it && isObj(it.unlock) ? it.unlock : (it || {}));
+    const metaCodex = (meta) => (meta && isObj(meta.codex) ? meta.codex : {});
+
+    function ensureOracleMeta(meta) {
+      if (!meta || typeof meta !== 'object') return null;
+      const o = isObj(meta.oracle) ? meta.oracle : {};
+      o.bought = isObj(o.bought) ? o.bought : {};
+      const eq = isObj(o.equipped) ? o.equipped : {};
+      ORACLE_SLOTS.forEach((slot) => {
+        const it = ORACLE_ITEMS[eq[slot]];
+        if (!it || it.slot !== slot) eq[slot] = DEFAULT_ORACLE_EQUIPPED[slot];
+      });
+      o.equipped = eq;
+      meta.oracle = o;
+      return o;
+    }
+
+    function customersMetCount(meta) {
+      const m = isObj(metaCodex(meta).customersMet) ? metaCodex(meta).customersMet : {};
+      return Object.keys(m).filter((id) => m[id] && CUST[id]).length;
+    }
+    function limitedOwnedCount(meta) {
+      const lb = isObj(metaCodex(meta).limitedBought) ? metaCodex(meta).limitedBought : {};
+      return LIMITED_ITEMS.filter((it) => lb[it.id] > 0).length;
+    }
+    function epithetsOf(meta) {
+      return isObj(metaCodex(meta).epithets) ? metaCodex(meta).epithets : {};
+    }
+
+    /** Every condition present must hold; `anyOf` needs one of its parts; unknown rules stay locked. */
+    function unlockMet(c, meta, id) {
+      if (!isObj(c)) return false;
+      if (c.free === true) return true;
+      let known = false;
+      if (Array.isArray(c.anyOf)) { known = true; if (!c.anyOf.some((x) => unlockMet(x, meta, id))) return false; }
+      if (c.seal !== undefined) { known = true; if (!(meta && isObj(meta.seals) && meta.seals[c.seal])) return false; }
+      if (c.epithet !== undefined) { known = true; if (!epithetsOf(meta)[c.epithet]) return false; }
+      if (c.customersMet !== undefined) { known = true; if (customersMetCount(meta) < c.customersMet) return false; }
+      if (c.limitedAll) {
+        known = true;
+        const need = typeof c.limitedAll === 'number' ? c.limitedAll : LIMITED_ITEMS.length;
+        if (!need || limitedOwnedCount(meta) < need) return false;
+      }
+      if (c.cost !== undefined) {
+        known = true;
+        const bought = meta && isObj(meta.oracle) && isObj(meta.oracle.bought) ? meta.oracle.bought : {};
+        if (!bought[id]) return false;
+      }
+      return known;
+    }
+
+    function isOracleItemUnlocked(item, meta) {
+      const it = oracleItem(item);
+      return !!it && unlockMet(unlockOf(it), meta, it.id);
+    }
+
+    /** Shop price of a buyable look, or null when it is unlocked some other way. */
+    function oracleItemCost(item) {
+      const c = unlockOf(oracleItem(item));
+      return Number.isFinite(c.cost) && c.cost > 0 ? c.cost : null;
+    }
+
+    function oracleUnlockedIds(meta) {
+      return (data.oracleItems || []).filter((it) => isOracleItemUnlocked(it, meta)).map((it) => it.id);
+    }
+
+    function equipOracleItem(meta, itemId) {
+      const o = ensureOracleMeta(meta);
+      const it = oracleItem(itemId);
+      if (!o || !it || ORACLE_SLOTS.indexOf(it.slot) === -1 || !isOracleItemUnlocked(it, meta)) return false;
+      o.equipped[it.slot] = it.id;
+      return true;
+    }
+
+    function canBuyOracleItem(meta, s, itemId) {
+      const it = oracleItem(itemId);
+      const cost = oracleItemCost(it);
+      if (!it || cost === null || !s || s.phase !== 'prep' || !Number.isFinite(s.money) || s.money < cost) return false;
+      const bought = meta && isObj(meta.oracle) && isObj(meta.oracle.bought) ? meta.oracle.bought : {};
+      return !bought[it.id];
+    }
+
+    /** Spend shop cash in Prep on a look; it stays unlocked across runs and is worn at once. */
+    function buyOracleItem(meta, s, itemId) {
+      if (!meta || typeof meta !== 'object' || !canBuyOracleItem(meta, s, itemId)) return false;
+      const it = oracleItem(itemId);
+      const o = ensureOracleMeta(meta);
+      s.money -= oracleItemCost(it);
+      o.bought[it.id] = true;
+      o.equipped[it.slot] = it.id;
+      return true;
+    }
+
+    function codexProgress(meta) {
+      const ep = epithetsOf(meta);
+      const seals = meta && isObj(meta.seals) ? meta.seals : {};
+      const out = {
+        customersMet: customersMetCount(meta), customersTotal: data.customers.length,
+        epithets: Object.keys(data.epithets || {}).filter((k) => ep[k]).length, epithetsTotal: Object.keys(data.epithets || {}).length,
+        seals: ENDINGS.filter((k) => seals[k]).length, sealsTotal: ENDINGS.length,
+        limited: limitedOwnedCount(meta), limitedTotal: LIMITED_ITEMS.length
+      };
+      const got = out.customersMet + out.epithets + out.seals + out.limited;
+      const total = out.customersTotal + out.epithetsTotal + out.sealsTotal + out.limitedTotal;
+      out.percent = total ? Math.floor((got * 100) / total) : 0;
+      return out;
     }
 
     function upgradeStatus(s) {
@@ -1189,6 +1337,8 @@
       events: EVENTS, eventData, nextEventData, rollNextEvent, daySummary,
       openDrawer, chanceFor, saleDramaRisk, bribeCost, canPayBribe, sellable, closeDeal, skipSale, payBribe, declineBribe,
       next, acknowledgeDayEnd, stockCost, buyStock, rollWholesalerOffer, canBuyWholesaler, buyWholesaler, updateCodex,
+      oracleItems: ORACLE_ITEMS, ensureOracleMeta, isOracleItemUnlocked, oracleItemCost, oracleUnlockedIds,
+      equipOracleItem, canBuyOracleItem, buyOracleItem, codexProgress, oracleBanter,
       upgradeStatus, upgrade, openNextDay,
       continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer,
       isCompatible: (s) => isCompatibleSave(s, data),
@@ -1210,6 +1360,6 @@
 
   return {
     createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, playstyleEpithet,
-    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
+    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION, ORACLE_SLOTS, DEFAULT_ORACLE_EQUIPPED
   };
 });

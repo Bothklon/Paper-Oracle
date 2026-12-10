@@ -47,18 +47,19 @@ Facebook angle: the table looks and sounds clearly different; easy short clips o
 
 Facebook angle: late-game and Endless content + tactile 4-table ritual mini-games
 
-## 🔜 v5.3 สมุดลูกค้า & season finale
-- **Client Codex:** profiles of all 22 customers + story stages reached (kept in meta, survives new runs)
-- Collection of the 8 run titles + record of limited charms bought
-- **Oracle Mirror / แต่งตัวอาจารย์ (Death and Taxes style):** cosmetic-only paper-cut dress-up room (hat/hair, outfit, glasses/accessories, desk trinkets) reusing the layered puppet SVG system, stored in `meta` (`SAVE_VERSION = 2`)
-  - Unlock pieces via run titles / endings / codex milestones (plus optional cash buys for late-game money sink); no gameplay buffs so balance stays with v5.1–5.2 table equipment
-  - Show the customized oracle on the Result Card and trigger reactive netizen feed / customer banter lines
-- Balance and bug fixes from v5.0–5.2 feedback
+## ✅ v5.3 สมุดลูกค้า & กระจกแต่งตัวอาจารย์ (Season 5 Finale) — Done
+- **Client Codex (สมุดลูกค้า):** profiles of all 22 customers + story stages reached (kept in `meta`, survives new runs)
+- Collection of the 8 run titles + 5 ending seals + record of the 3 limited charms bought, with overall `%` tracker
+- **Oracle Mirror / แต่งตัวอาจารย์ (Death and Taxes style):** cosmetic-only paper-cut dress-up room (20 pieces across 4 slots: hat/hair, outfit, glasses/accessories, desk trinkets) using self-contained paper-cut SVG, stored in `meta.oracle` (`SAVE_VERSION = 2`)
+  - Unlock pieces via run titles / endings / codex milestones + Prep-phase cash buys; zero gameplay buffs so balance stays locked with v5.1–5.2
+  - Show the customized oracle on the Result Card and trigger reactive netizen feed banter lines + custom Cozy Web Audio SFX
+- Season 5 complete! Next studio focus: **Media Empire** (returning for Paper Oracle **V6** in 1–3 months)
 
-Facebook angle: collectors come back to chase 100%, shareable customized oracle Result Cards, a clean season close
+Facebook angle: collectors come back to chase 100%, shareable customized oracle Result Cards, a clean Season 5 finale
 
-## 💡 Idea bank (not scheduled)
-- Gather 1–2 days of feedback after each post before starting the next round
+## 💡 V6 Idea bank (returning in 1–3 months after Media Empire)
+- Gather player feedback from Season 5 Finale (v5.0–v5.3) before scoping V6
+- Optional Stage 2–3 story continuations for the remaining 5 customers (น้องฟ้า, เสี่ยเป้ง, ดาราสาวขาลง, แม่ชีปลอม, ชายชุดขาวคิวสุดท้าย)
 
 ## Release checklist
 1. `node tools/test-rules.js`: 0 failed

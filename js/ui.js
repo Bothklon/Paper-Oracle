@@ -369,6 +369,200 @@
     return s;
   }
 
+  // ---------- v5.3 Oracle Mirror puppet (PHASE-1 PLACEHOLDER: same signature as the phase-2 art) ----------
+  const ORACLE_DEFAULT = { hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' };
+  /**
+   * Paper-cut Oracle bust behind a desk, viewBox 0 0 200 240. Layers: mirror -> outfit -> head ->
+   * glasses/necklace -> hat/hair -> desk + trinket. `standalone` adds xmlns + size and uses no
+   * external <use>/filters, so the string can be drawn onto the result-card canvas.
+   */
+  function oraclePuppetSVG(equipped, viewBox, standalone) {
+    const eq = Object.assign({}, ORACLE_DEFAULT, equipped || {});
+    const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg" width="200" height="240"' : '';
+    const vb = viewBox || '0 0 200 240';
+
+    const bgLayer = '<g class="po-layer-bg">' +
+      '<path d="M12 232 L12 68 Q12 12 100 12 Q188 12 188 68 L188 232 Z" fill="#C99A3B"/>' +
+      '<path d="M100 12 Q188 12 188 68 L188 232 L100 232 Z" fill="#B0832F" opacity="0.45"/>' +
+      '<path d="M22 224 L22 72 Q22 22 100 22 Q178 22 178 72 L178 224 Z" fill="#F4ECD8"/>' +
+      '<path d="M36 168 L126 30 L146 36 L52 182 Z" fill="#FFFDF6" opacity="0.55"/>' +
+      '<path d="M64 186 L154 48 L162 54 L72 192 Z" fill="#FFFDF6" opacity="0.35"/>' +
+      '<path d="M22 72 Q22 24 72 22 L46 66 Q30 78 22 96 Z" fill="#8B2626"/>' +
+      '<path d="M178 72 Q178 24 128 22 L154 66 Q170 78 178 96 Z" fill="#6E1D1D"/>' +
+      '<path d="M100 4 L106 16 L100 24 L94 16 Z" fill="#E0BE6A"/>' +
+      '<path d="M100 22 L88 14 L86 22 L96 25 Z M100 22 L112 14 L114 22 L104 25 Z" fill="#C99A3B"/>' +
+      '</g>';
+
+    const OUTFITS = {
+      outfit_classic: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#8B2626"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#6E1D1D" opacity="0.55"/>' +
+        '<path d="M84 134 L100 152 L116 134 L122 140 L100 162 L78 140 Z" fill="#C99A3B"/>' +
+        '<path d="M100 160 L124 176 L120 198 L100 198 Z" fill="#5A1515" opacity="0.35"/>' +
+        '<rect x="97" y="164" width="12" height="3" rx="1.5" fill="#E0BE6A"/>' +
+        '<rect x="97" y="176" width="12" height="3" rx="1.5" fill="#E0BE6A"/>',
+      outfit_white: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#F4ECD8"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#E5DEC9"/>' +
+        '<path d="M62 138 L140 198 L112 198 L48 152 Z" fill="#FFFDF6"/>' +
+        '<path d="M62 138 L140 198 L134 198 L58 141 Z" fill="#C99A3B" opacity="0.65"/>' +
+        '<path d="M84 134 Q100 148 116 134 L112 139 Q100 151 88 139 Z" fill="#D5CCB6"/>',
+      outfit_gold: '<path d="M42 198 L52 144 Q68 134 100 134 Q132 134 148 144 L158 198 Z" fill="#C99A3B"/>' +
+        '<path d="M100 134 Q132 134 148 144 L158 198 L100 198 Z" fill="#A67B28" opacity="0.55"/>' +
+        '<path d="M84 134 L100 176 L116 134 Z" fill="#F4ECD8"/>' +
+        '<path d="M96 142 L104 142 L106 176 L100 184 L94 176 Z" fill="#8B2626"/>' +
+        '<path d="M84 134 L72 152 L82 156 L78 166 L100 178 Z" fill="#E0BE6A"/>' +
+        '<path d="M116 134 L128 152 L118 156 L122 166 L100 178 Z" fill="#B0832F"/>' +
+        '<path d="M122 164 L136 164 L132 156 L126 160 Z" fill="#8B2626"/>',
+      outfit_cyber: '<path d="M42 198 L50 144 Q68 134 100 134 Q132 134 150 144 L158 198 Z" fill="#3E5C63"/>' +
+        '<path d="M100 134 Q132 134 150 144 L158 198 L100 198 Z" fill="#2A4248" opacity="0.6"/>' +
+        '<path d="M74 134 L82 122 L92 142 Z M126 134 L118 122 L108 142 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 146 L112 162 L100 178 L88 162 Z" fill="#C99A3B"/>' +
+        '<path d="M100 152 L106 162 L100 172 L94 162 Z" fill="#3E5C63"/>' +
+        '<rect x="66" y="160" width="16" height="3" fill="#E0BE6A"/>' +
+        '<rect x="118" y="160" width="16" height="3" fill="#E0BE6A"/>' +
+        '<circle cx="64" cy="161.5" r="3" fill="#E0BE6A"/>' +
+        '<circle cx="136" cy="161.5" r="3" fill="#E0BE6A"/>',
+      outfit_street: '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#1C1311" opacity="0.5"/>' +
+        '<path d="M82 134 Q100 148 118 134 L115 140 Q100 154 85 140 Z" fill="#E5DEC9"/>' +
+        '<rect x="82" y="152" width="36" height="34" fill="#8B2626"/>' +
+        '<path d="M100 156 L112 169 L100 182 L88 169 Z" fill="#E0BE6A"/>' +
+        '<circle cx="100" cy="169" r="4" fill="#2A1E1B"/>'
+    };
+    const outfitLayer = '<g class="po-layer-outfit">' + (OUTFITS[eq.outfit] || OUTFITS.outfit_classic) + '</g>';
+
+    const headLayer = '<g class="po-layer-head">' +
+      '<rect x="88" y="118" width="24" height="22" rx="6" fill="#E5C7A3"/>' +
+      '<path d="M88 124 Q100 134 112 124 L112 132 Q100 139 88 132 Z" fill="#C9A67E"/>' +
+      '<ellipse cx="66" cy="94" rx="7" ry="10" fill="#E5C7A3"/>' +
+      '<ellipse cx="134" cy="94" rx="7" ry="10" fill="#D4B28C"/>' +
+      '<path d="M68 86 Q68 54 100 54 Q132 54 132 86 Q132 126 100 128 Q68 126 68 86 Z" fill="#F0D5B3"/>' +
+      '<path d="M100 54 Q132 54 132 86 Q132 126 100 128 Z" fill="#DFBE97" opacity="0.5"/>' +
+      '<ellipse cx="79" cy="102" rx="6.5" ry="3.5" fill="#C97A6D" opacity="0.28"/>' +
+      '<ellipse cx="121" cy="102" rx="6.5" ry="3.5" fill="#C97A6D" opacity="0.28"/>' +
+      '<path d="M77 82 Q85 78 92 81 L91 84 Q85 82 78 85 Z" fill="#2A1E1B"/>' +
+      '<path d="M108 81 Q115 78 123 82 L122 85 Q115 82 109 84 Z" fill="#2A1E1B"/>' +
+      '<ellipse cx="85" cy="91" rx="3.4" ry="4" fill="#2A1E1B"/>' +
+      '<ellipse cx="115" cy="91" rx="3.4" ry="4" fill="#2A1E1B"/>' +
+      '<circle cx="86" cy="89.5" r="1.1" fill="#F4ECD8"/>' +
+      '<circle cx="116" cy="89.5" r="1.1" fill="#F4ECD8"/>' +
+      '<path d="M100 88 L104 101 L97 102 Z" fill="#D4B28C"/>' +
+      '<path d="M91 111 Q100 116 109 111 L107 114 Q100 118 93 114 Z" fill="#8B2626"/>' +
+      '</g>';
+
+    const GLASSES = {
+      glasses_none: '',
+      glasses_round: '<circle cx="85" cy="91" r="11" fill="#F4ECD8" opacity="0.24"/>' +
+        '<circle cx="115" cy="91" r="11" fill="#F4ECD8" opacity="0.24"/>' +
+        '<circle cx="85" cy="91" r="11" fill="none" stroke="#C99A3B" stroke-width="2.6"/>' +
+        '<circle cx="115" cy="91" r="11" fill="none" stroke="#C99A3B" stroke-width="2.6"/>' +
+        '<path d="M96 91 Q100 88 104 91" fill="none" stroke="#C99A3B" stroke-width="2.4"/>' +
+        '<path d="M68 89 L74 90 M126 90 L132 89" stroke="#B0832F" stroke-width="2.2"/>',
+      glasses_shades: '<path d="M70 84 L96 84 L94 98 Q83 102 72 97 Z" fill="#2A1E1B"/>' +
+        '<path d="M104 84 L130 84 L128 97 Q117 102 106 98 Z" fill="#2A1E1B"/>' +
+        '<rect x="94" y="86" width="12" height="3.5" fill="#C99A3B"/>' +
+        '<path d="M74 86 L82 86 L76 96 L72 96 Z" fill="#F4ECD8" opacity="0.32"/>' +
+        '<path d="M108 86 L116 86 L110 96 L106 96 Z" fill="#F4ECD8" opacity="0.32"/>',
+      glasses_monocle: '<circle cx="115" cy="91" r="11.5" fill="#E0BE6A" opacity="0.22"/>' +
+        '<circle cx="115" cy="91" r="11.5" fill="none" stroke="#C99A3B" stroke-width="2.8"/>' +
+        '<path d="M126 95 Q134 114 126 142" fill="none" stroke="#C99A3B" stroke-width="1.8" stroke-dasharray="3 2"/>',
+      glasses_amulet: '<g fill="#C99A3B">' +
+        '<circle cx="80" cy="134" r="4.2"/><circle cx="84" cy="143" r="4.4"/><circle cx="91" cy="150" r="4.6"/>' +
+        '<circle cx="100" cy="153" r="5.2" fill="#E0BE6A"/>' +
+        '<circle cx="109" cy="150" r="4.6"/><circle cx="116" cy="143" r="4.4"/><circle cx="120" cy="134" r="4.2"/>' +
+        '</g><path d="M100 157 L106 167 L100 175 L94 167 Z" fill="#8B2626"/><circle cx="100" cy="166" r="2.2" fill="#E0BE6A"/>'
+    };
+    const glassesLayer = '<g class="po-layer-glasses">' + (GLASSES[eq.glasses] || '') + '</g>';
+
+    const HATS = {
+      hat_none: '<circle cx="100" cy="44" r="14" fill="#2A1E1B"/>' +
+        '<path d="M100 30 A14 14 0 0 1 100 58 Z" fill="#1C1311" opacity="0.5"/>' +
+        '<rect x="78" y="42" width="44" height="3.2" rx="1.6" fill="#C99A3B"/>' +
+        '<circle cx="122" cy="43.6" r="4" fill="#8B2626"/>' +
+        '<path d="M66 86 Q66 50 100 50 Q134 50 134 86 Q128 66 100 66 Q72 66 66 86 Z" fill="#2A1E1B"/>',
+      hat_brahmin: '<path d="M66 84 Q68 62 100 62 Q132 62 134 84 L128 74 Q100 68 72 74 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 14 L112 46 L88 46 Z" fill="#E0BE6A"/>' +
+        '<path d="M100 14 L112 46 L100 46 Z" fill="#C99A3B"/>' +
+        '<path d="M74 62 L82 42 L118 42 L126 62 Z" fill="#F4ECD8"/>' +
+        '<path d="M100 42 L118 42 L126 62 L100 62 Z" fill="#E5DEC9"/>' +
+        '<path d="M68 68 L74 56 L126 56 L132 68 Q100 62 68 68 Z" fill="#8B2626"/>' +
+        '<path d="M100 52 L106 62 L100 68 L94 62 Z" fill="#E0BE6A"/>',
+      hat_goldcrown: '<path d="M66 84 Q68 60 100 60 Q132 60 134 84 L128 72 Q100 66 72 72 Z" fill="#2A1E1B"/>' +
+        '<path d="M68 68 L64 38 L82 52 L100 26 L118 52 L136 38 L132 68 Z" fill="#E0BE6A"/>' +
+        '<path d="M100 26 L118 52 L136 38 L132 68 L100 68 Z" fill="#C99A3B" opacity="0.65"/>' +
+        '<rect x="68" y="60" width="64" height="9" fill="#8B2626"/>' +
+        '<circle cx="100" cy="64.5" r="4" fill="#F4ECD8"/>' +
+        '<circle cx="82" cy="64.5" r="2.8" fill="#4A6B5D"/>' +
+        '<circle cx="118" cy="64.5" r="2.8" fill="#4A6B5D"/>',
+      hat_bucket: '<path d="M68 82 Q70 64 100 64 Q130 64 132 82 Z" fill="#2A1E1B"/>' +
+        '<path d="M72 64 L78 40 L122 40 L128 64 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 40 L122 40 L128 64 L100 64 Z" fill="#365246" opacity="0.6"/>' +
+        '<rect x="74" y="55" width="52" height="6" fill="#C99A3B"/>' +
+        '<path d="M56 72 Q100 60 144 72 L138 78 Q100 68 62 78 Z" fill="#4A6B5D"/>' +
+        '<path d="M100 63 Q122 65 144 72 L138 78 Q119 71 100 70 Z" fill="#365246" opacity="0.5"/>',
+      hat_tinfoil: '<path d="M68 84 Q70 64 100 64 Q130 64 132 84 Z" fill="#2A1E1B"/>' +
+        '<path d="M100 18 L134 68 L66 68 Z" fill="#D7DDD9"/>' +
+        '<path d="M100 18 L134 68 L100 68 Z" fill="#AEB8B4"/>' +
+        '<path d="M100 18 L86 68 L108 68 Z" fill="#EDF2EF" opacity="0.75"/>' +
+        '<path d="M62 66 L76 62 L92 67 L110 62 L126 67 L138 65 L134 74 L66 74 Z" fill="#9AA5A1"/>' +
+        '<circle cx="100" cy="17" r="4" fill="#C99A3B"/>'
+    };
+    const hatLayer = '<g class="po-layer-hat">' + (HATS[eq.hat] || HATS.hat_none) + '</g>';
+
+    const TRINKETS = {
+      trinket_none: '',
+      trinket_cat: '<g transform="translate(132, 166)">' +
+        '<path d="M10 38 Q6 18 14 12 L16 4 L22 10 L30 10 L36 4 L38 12 Q46 18 42 38 Z" fill="#F4ECD8"/>' +
+        '<path d="M26 10 L36 4 L38 12 Q46 18 42 38 L26 38 Z" fill="#E5DEC9"/>' +
+        '<path d="M6 22 Q2 12 10 10 Q15 12 14 24 Z" fill="#F4ECD8"/>' +
+        '<rect x="13" y="21" width="26" height="4" fill="#8B2626"/>' +
+        '<circle cx="26" cy="25" r="3" fill="#C99A3B"/>' +
+        '<circle cx="20" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<circle cx="32" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<path d="M24 18 L28 18 L26 20 Z" fill="#8B2626"/></g>',
+      trinket_incense: '<g transform="translate(22, 162)">' +
+        '<path d="M18 18 Q12 10 18 4 Q24 -2 18 -8" fill="none" stroke="#E5DEC9" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M26 16 Q32 8 26 2" fill="none" stroke="#E5DEC9" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>' +
+        '<rect x="15" y="14" width="2.2" height="16" fill="#C99A3B"/>' +
+        '<rect x="21" y="12" width="2.2" height="18" fill="#C99A3B"/>' +
+        '<rect x="27" y="15" width="2.2" height="15" fill="#C99A3B"/>' +
+        '<circle cx="16.1" cy="14" r="1.6" fill="#8B2626"/>' +
+        '<circle cx="22.1" cy="12" r="1.6" fill="#8B2626"/>' +
+        '<circle cx="28.1" cy="15" r="1.6" fill="#8B2626"/>' +
+        '<path d="M8 28 L36 28 L33 42 L11 42 Z" fill="#C99A3B"/>' +
+        '<path d="M22 28 L36 28 L33 42 L22 42 Z" fill="#A67B28" opacity="0.55"/>' +
+        '<rect x="6" y="25" width="32" height="4" fill="#E0BE6A"/></g>',
+      trinket_phone: '<g transform="translate(136, 152)">' +
+        '<circle cx="22" cy="16" r="14" fill="none" stroke="#F4ECD8" stroke-width="4"/>' +
+        '<circle cx="22" cy="16" r="14" fill="none" stroke="#C99A3B" stroke-width="1.2" opacity="0.6"/>' +
+        '<rect x="15" y="7" width="14" height="22" rx="2" fill="#2A1E1B"/>' +
+        '<rect x="17" y="10" width="10" height="16" fill="#3E5C63"/>' +
+        '<circle cx="22" cy="14" r="2.2" fill="#8B2626"/>' +
+        '<rect x="20.5" y="30" width="3" height="20" fill="#2A1E1B"/>' +
+        '<path d="M22 44 L10 54 L14 54 L22 48 L30 54 L34 54 Z" fill="#2A1E1B"/></g>',
+      trinket_catgold: '<g transform="translate(132, 166)">' +
+        '<path d="M10 38 Q6 18 14 12 L16 4 L22 10 L30 10 L36 4 L38 12 Q46 18 42 38 Z" fill="#E0BE6A"/>' +
+        '<path d="M26 10 L36 4 L38 12 Q46 18 42 38 L26 38 Z" fill="#C99A3B"/>' +
+        '<path d="M6 22 Q2 12 10 10 Q15 12 14 24 Z" fill="#E0BE6A"/>' +
+        '<rect x="13" y="21" width="26" height="4" fill="#8B2626"/>' +
+        '<rect x="19" y="27" width="14" height="9" rx="2" fill="#F4ECD8"/>' +
+        '<path d="M26 28.5 L29 31.5 L26 34.5 L23 31.5 Z" fill="#8B2626"/>' +
+        '<circle cx="20" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<circle cx="32" cy="16" r="1.6" fill="#2A1E1B"/>' +
+        '<path d="M24 18 L28 18 L26 20 Z" fill="#8B2626"/></g>'
+    };
+
+    const deskLayer = '<g class="po-layer-desk">' +
+      '<rect x="8" y="196" width="184" height="38" fill="#8B2626"/>' +
+      '<rect x="100" y="196" width="92" height="38" fill="#6E1D1D" opacity="0.45"/>' +
+      '<rect x="8" y="196" width="184" height="5" fill="#C99A3B"/>' +
+      '<rect x="8" y="201" width="184" height="3" fill="#2A1E1B" opacity="0.22"/>' +
+      '<path d="M20 234 L32 222 L44 234 M156 234 L168 222 L180 234" fill="#C99A3B" opacity="0.5"/>' +
+      (TRINKETS[eq.trinket] || '') + '</g>';
+
+    return '<svg' + ns + ' viewBox="' + vb + '" class="oracle-puppet-svg" aria-hidden="true">' +
+      bgLayer + outfitLayer + headLayer + glassesLayer + hatLayer + deskLayer + '</svg>';
+  }
+
   // ---------- backdrops (viewBox 0 0 360 300) ----------
   const CUT = 'filter="url(#paper-cutout-sm)"';
   const BACKDROPS = {
@@ -540,6 +734,9 @@
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
     const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal'), eventEl = layer('event-modal');
+    const codexEl = layer('codex-modal'), mirrorEl = layer('mirror-modal');
+    ui.codexOpen = false; ui.codexTab = 'clients';
+    ui.mirrorOpen = false; ui.mirrorTab = 'hat'; ui.mirrorLast = null;
     ui.donate = false;
     ui.eventModal = false;
     ui.whatsNew = false;
@@ -1074,14 +1271,20 @@
       return '<div class="av plain">' + use(n.key === 'bribe' ? 'ico-coin' : (n.key === 'wholesalerLot' ? 'ico-wholesaler' : 'ico-lotus')) + '</div>';
     }
 
-    function overlayDayEnd(s) {
+    function overlayDayEnd(s, opts) {
       let posts = '';
       const handles = data.newsHandles;
       const list = s.news.length ? s.news : [{ key: 'quiet', generic: true }];
       list.forEach((n, i) => {
         posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
-      const sum = eng.daySummary(s);
+      const eqLook = opts && opts.meta && opts.meta.oracle && opts.meta.oracle.equipped;
+      const sum = eng.daySummary(s, eqLook || null);
+      if (sum.banter) {
+        // v5.3: one netizen post roasting the Oracle's look (display only, never stored in s.news)
+        posts += '<div class="post banter"><div class="av mirror">' + oraclePuppetSVG(eqLook, '50 40 100 100') + '</div><div><div class="h">' +
+          esc(t('mirrorBanterHandle')) + '</div><div class="t">' + esc(L(sum.banter.text)) + '</div></div></div>';
+      }
       const netCls = sum.netMoney >= 0 ? 'up' : 'down';
       const repCls = sum.repDelta > 0 ? 'up' : (sum.repDelta < 0 ? 'down' : '');
       const dramaCls = sum.dramaDelta < 0 ? 'up' : (sum.dramaDelta > 0 ? 'down' : '');
@@ -1211,7 +1414,7 @@
               '<button class="btn bulk5" data-act="buy" data-id="' + it.id + '" data-qty="5"' + (s.money >= cost5 ? '' : ' disabled') + '>x5<small>' + t('money') + fmt(cost5) + '</small></button></div>') +
           '</div>';
       });
-      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + woBox + toolsHtml + boosts +
+      return sheet('<h2>' + t('prepTitle') + '<small>' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '</small></h2>' + metaRow() + (nxt ? eventCard(nxt, t('forecastTitle')) : '') + up + woBox + toolsHtml + boosts +
         '<div class="section-title">' + t('restock') + ' <small>(' + esc(t('bulk5Btn')) + ' ' + esc(t('bulk5Off')) + ')</small></div>' + rows +
         '<button class="btn wood" data-act="openday">' + t('openDay') + '</button>');
     }
@@ -1255,9 +1458,133 @@
         '<div class="stats">' + t('day') + ' ' + s.day + ' · ' + t('money') + ' ' + fmt(s.money) + ' · ' + t('rep') + ' ' + s.rep + '<br>' + esc(stats) + '</div>' +
         sealRow(opts && opts.meta, opts && opts.newSeal) +
         '<div class="share-row"><button class="btn share" data-act="savecard">' + use('ico-lotus', 'ico') + '<span>' + t('saveCardBtn') + '</span></button>' +
-        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' +
+        '<button class="btn" data-act="share"><span>' + t('copyTextBtn') + '</span></button></div>' + metaRow() +
         (day10 ? '<button class="btn gold" data-act="endless">' + t('endless') + '</button>' : '') +
         '<button class="btn wood" data-act="restart">' + t('restart') + '</button>' + studioNewsBox() + donateBtn(), 'ending ' + e.kind);
+    }
+
+    // ---------- v5.3 Client Codex + Oracle Mirror ----------
+    /** Icon from index.html when the phase-2 art symbol exists, else nothing (text-only button). */
+    const artIcon = (id) => (document.getElementById(id) ? use(id, 'meta-ico') : '');
+    /** Two buttons in one row (Title / Prep / Ended only; never on the consult table). */
+    function metaRow() {
+      return '<div class="meta-row">' +
+        '<button class="btn meta-btn" data-act="opencodex">' + artIcon('art-icon-codex') + '<span>' + esc(t('codexBtn')) + '</span></button>' +
+        '<button class="btn meta-btn" data-act="openmirror">' + artIcon('art-icon-mirror') + '<span>' + esc(t('mirrorBtn')) + '</span></button></div>';
+    }
+
+    const fill = (str, map) => Object.keys(map).reduce((a, k) => a.split('{' + k + '}').join(String(map[k])), String(str));
+
+    /** Re-render a modal layer but keep its list scroll when the same view is re-drawn. */
+    function paintModal(el, key, html) {
+      const body = el.querySelector('.cx-body');
+      const sc = el.dataset.key === key && body ? body.scrollTop : 0;
+      el.innerHTML = html;
+      el.hidden = false;
+      const nb = el.querySelector('.cx-body');
+      if (nb && sc) nb.scrollTop = sc;
+      if (el.dataset.key === key) { const box = el.querySelector('.cx-box'); if (box) box.classList.add('static'); }
+      el.dataset.key = key;
+    }
+    function closeModal(el) {
+      if (!el.hidden || el.innerHTML) { el.hidden = true; el.innerHTML = ''; el.dataset.key = ''; }
+    }
+    const modalHead = (title, sub, closeAct) => '<div class="cx-head"><div><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' +
+      '<button type="button" class="btn cx-close" data-act="' + closeAct + '" aria-label="' + esc(t('close')) + '">✕</button></div>';
+
+    function renderCodexModal(meta) {
+      if (!ui.codexOpen || !meta) { closeModal(codexEl); return; }
+      const prog = eng.codexProgress(meta);
+      const cx = meta.codex || {};
+      const met = cx.customersMet || {}, hi = cx.highestStage || {}, eps = cx.epithets || {}, lb = cx.limitedBought || {};
+      const seals = meta.seals || {};
+      const tab = ['clients', 'titles', 'limited'].indexOf(ui.codexTab) !== -1 ? ui.codexTab : 'clients';
+      const tabBtn = (id, label) => '<button type="button" class="btn cx-tab' + (tab === id ? ' sel' : '') + '" data-act="codextab" data-tab="' + id + '" role="tab" aria-selected="' + (tab === id) + '">' + esc(label) + '</button>';
+      let body = '';
+      if (tab === 'clients') {
+        body += '<div class="cx-grid">';
+        data.customers.forEach((c) => {
+          const known = !!met[c.id];
+          const total = 1 + (c.stages ? c.stages.length : 0);
+          const st = Math.min(total, Math.max(1, hi[c.id] || 1));
+          body += '<div class="cx-card' + (known ? '' : ' unknown') + '" title="' + esc(known ? L(c.name) : t('codexUnknownHint')) + '">' +
+            '<div class="av">' + puppetSVG(c, 'happy', '46 18 108 108') + '</div>' +
+            '<div class="nm">' + esc(known ? L(c.name) : t('codexUnknown')) + '</div>' +
+            '<div class="stg">' + (known ? esc(fill(t('codexStage'), { c: st, t: total })) : '&nbsp;') + '</div></div>';
+        });
+        body += '</div>';
+      } else if (tab === 'titles') {
+        const hints = data.epithetHints || {}, sHints = data.sealHints || {};
+        body += '<div class="cx-sec">' + esc(fill(t('codexEpithetsHead'), { n: prog.epithets, t: prog.epithetsTotal })) + '</div>';
+        Object.keys(data.epithets || {}).forEach((k) => {
+          const got = !!eps[k];
+          body += '<div class="cx-row' + (got ? '' : ' locked') + '"><div class="ic">' + (got ? use('ico-lotus') : '<span class="empty"></span>') + '</div>' +
+            '<div class="nm">' + esc(got ? L(data.epithets[k]) : t('codexUnknown')) + (hints[k] ? '<small>' + esc(L(hints[k])) + '</small>' : '') + '</div>' +
+            '<span class="cx-chip' + (got ? '' : ' off') + '">' + esc(t(got ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+        body += '<div class="cx-sec">' + esc(fill(t('codexSealsHead'), { n: prog.seals, t: prog.sealsTotal })) + '</div>';
+        root.KarmaEngine.ENDINGS.forEach((k) => {
+          const got = !!seals[k];
+          body += '<div class="cx-row' + (got ? '' : ' locked') + '"><div class="ic">' + (got ? use('seal-' + k) : '<span class="empty"></span>') + '</div>' +
+            '<div class="nm">' + esc(L(data.endings[k].title)) + (sHints[k] ? '<small>' + esc(L(sHints[k])) + '</small>' : '') + '</div>' +
+            '<span class="cx-chip' + (got ? '' : ' off') + '">' + esc(t(got ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+      } else {
+        body += '<div class="cx-sec">' + esc(fill(t('codexLimitedHead'), { n: prog.limited, t: prog.limitedTotal })) + '</div>';
+        data.items.filter((it) => it.limited).forEach((it) => {
+          const n = lb[it.id] || 0;
+          body += '<div class="cx-row' + (n > 0 ? '' : ' locked') + '"><div class="ic">' + use('ico-' + it.id) + '</div>' +
+            '<div class="nm">' + esc(n > 0 ? L(it.name) : t('codexUnknown')) + '<small>' + esc(n > 0 ? fill(t('codexBought'), { n }) : t('codexLocked')) + '</small></div>' +
+            '<span class="cx-chip' + (n > 0 ? '' : ' off') + '">' + esc(t(n > 0 ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
+        });
+      }
+      paintModal(codexEl, 'codex:' + tab + ':' + ui.lang, '<div class="cx-box codex-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t('codexTitle')) + '">' +
+        modalHead(t('codexTitle'), t('codexSub'), 'closecodex') +
+        '<div class="cx-progress"><div class="cx-bar"><span style="width:' + prog.percent + '%"></span></div><span class="cx-pct">' + esc(fill(t('codexProgress'), { p: prog.percent })) + '</span></div>' +
+        '<div class="cx-tabs" role="tablist">' + tabBtn('clients', fill(t('codexTabClients'), { n: prog.customersMet, t: prog.customersTotal })) +
+        tabBtn('titles', t('codexTabSeals')) + tabBtn('limited', t('codexTabLimited')) + '</div>' +
+        '<div class="cx-body">' + body + '</div></div>');
+    }
+
+    /** Crop of the 200x240 Oracle that frames one slot (used for the try-on swatches). */
+    const SLOT_CROP = { hat: '50 6 100 100', outfit: '30 140 140 100', glasses: '66 80 68 68', trinket: '120 130 80 110' };
+    const SLOT_TABS = [['hat', 'mirrorTabHat'], ['outfit', 'mirrorTabOutfit'], ['glasses', 'mirrorTabGlasses'], ['trinket', 'mirrorTabTrinket']];
+
+    function renderMirrorModal(s, meta) {
+      if (!ui.mirrorOpen || !meta) { closeModal(mirrorEl); return; }
+      const o = eng.ensureOracleMeta(meta);
+      const eq = o.equipped;
+      const slot = SLOT_TABS.some((x) => x[0] === ui.mirrorTab) ? ui.mirrorTab : 'hat';
+      const items = (data.oracleItems || []).filter((it) => it.slot === slot);
+      const inPrep = !!(s && s.phase === 'prep');
+      const lastIt = ui.mirrorLast && eng.oracleItems[ui.mirrorLast];
+      const lineIt = (lastIt && eq[lastIt.slot] === lastIt.id) ? lastIt : eng.oracleItems[eq[slot]];
+      let rows = '';
+      items.forEach((it) => {
+        const on = eq[slot] === it.id;
+        const unlocked = eng.isOracleItemUnlocked(it, meta);
+        const cost = eng.oracleItemCost(it);
+        let act;
+        if (on) act = '<button type="button" class="btn equipped" disabled>' + esc(t('mirrorEquipped')) + '</button>';
+        else if (unlocked) act = '<button type="button" class="btn gold" data-act="mirrorequip" data-id="' + it.id + '">' + esc(t('mirrorEquip')) + '</button>';
+        else if (cost !== null && inPrep && eng.canBuyOracleItem(meta, s, it.id)) act = '<button type="button" class="btn gold" data-act="mirrorbuy" data-id="' + it.id + '">' + esc(fill(t('mirrorBuy'), { cost: fmt(cost) })) + '</button>';
+        else if (cost !== null) act = '<button type="button" class="btn" disabled>' + esc(inPrep ? fill(t('mirrorNeedMoney'), { cost: fmt(cost) }) : t('mirrorBuyPrepOnly')) + '</button>';
+        else act = '<span class="lock-stamp">' + esc(t('mirrorLocked')) + '</span>';
+        const tryOn = Object.assign({}, eq); tryOn[slot] = it.id;
+        rows += '<div class="cx-row mr-row' + (on ? ' on' : '') + (unlocked ? '' : ' locked') + '">' +
+          '<div class="sw">' + oraclePuppetSVG(tryOn, SLOT_CROP[slot]) + '</div>' +
+          '<div class="nm">' + esc(L(it.name)) + '<small>' + esc(L(unlocked || cost !== null ? it.desc : it.unlockHint)) + '</small>' +
+          (!unlocked && cost === null ? '' : (!unlocked ? '<small class="hint">' + esc(L(it.unlockHint)) + '</small>' : '')) + '</div>' + act + '</div>';
+      });
+      const tabs = SLOT_TABS.map((x) => '<button type="button" class="btn cx-tab' + (slot === x[0] ? ' sel' : '') + '" data-act="mirrortab" data-slot="' + x[0] + '" role="tab" aria-selected="' + (slot === x[0]) + '">' + esc(t(x[1])) + '</button>').join('');
+      paintModal(mirrorEl, 'mirror:' + slot + ':' + ui.lang, '<div class="cx-box mirror-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t('mirrorTitle')) + '">' +
+        modalHead(t('mirrorTitle'), '', 'closemirror') +
+        '<div class="mr-top"><div class="mr-preview">' + oraclePuppetSVG(eq) + '</div><div class="mr-side">' +
+        (lineIt && lineIt.mirrorLine ? '<p class="mr-line">' + esc(L(lineIt.mirrorLine)) + '</p>' : '') +
+        '<small class="mr-note">' + esc(t('mirrorCosmeticNote')) + '</small>' +
+        (inPrep ? '<small class="mr-cash">' + t('money') + ' ' + fmt(s.money) + '</small>' : '') + '</div></div>' +
+        '<div class="cx-tabs" role="tablist">' + tabs + '</div>' +
+        '<div class="cx-body">' + rows + '</div></div>');
     }
 
     function donateBtn() {
@@ -1310,7 +1637,7 @@
         '<div class="logo">' + data.ui.th.title + '</div><div class="logo-en">' + data.ui.en.title + '</div><p>' + t('subtitle') + '</p></div>' +
         sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
-        '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' +
+        '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' + metaRow() +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
         '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + studioNewsBox() + donateBtn(), 'title');
     }
@@ -1498,7 +1825,7 @@
       else if (ui.whatsNew && data.whatsNew) { html = overlayWhatsNew(); key = 'whatsnew'; }
       else if (opts && opts.title) { html = overlayTitle(opts.hasSave, opts.meta); key = 'title'; }
       else if (s && s.phase === 'bribe') { html = overlayBribe(s); key = 'bribe'; }
-      else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s); key = 'dayEnd'; }
+      else if (s && s.phase === 'dayEnd') { html = overlayDayEnd(s, opts); key = 'dayEnd'; }
       else if (s && s.phase === 'prep') { html = overlayPrep(s); key = 'prep'; }
       else if (s && s.phase === 'ended') { html = overlayEnded(s, opts); key = 'ended'; }
       if (!html) { overlay.hidden = true; overlay.innerHTML = ''; overlay.dataset.key = ''; return; }
@@ -1600,6 +1927,8 @@
       renderEventModal(s);
       renderRitualModal(s, opts);
       renderCardModal(s);
+      renderCodexModal(opts && opts.meta);
+      renderMirrorModal(s, opts && opts.meta);
       renderDonate();
       renderComic();
       if (!updateEl.hidden) showUpdateBar(true);
@@ -1710,6 +2039,36 @@
       ctx.restore();
     }
 
+    /** SVG string -> loaded Image via a data URL (no network, no canvas taint); null on error/timeout. */
+    function svgToImage(svg, timeoutMs) {
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        try {
+          const img = new Image();
+          img.onload = () => finish(img.naturalWidth || img.width ? img : null);
+          img.onerror = () => finish(null);
+          setTimeout(() => finish(null), timeoutMs || 900);
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        } catch (e) { finish(null); }
+      });
+    }
+    async function drawOracleOnCard(ctx, meta, x, y, w, h) {
+      const o = eng.ensureOracleMeta(meta);
+      const eq = (o && o.equipped) || ORACLE_DEFAULT;
+      const img = await svgToImage(oraclePuppetSVG(eq, null, true), 900);
+      if (img) {
+        try { ctx.drawImage(img, x, y, w, h); return true; } catch (e) { /* fall through to the silhouette */ }
+      }
+      ctx.save();
+      ctx.fillStyle = '#C99A3B'; ctx.fillRect(x + 6, y + 10, w - 12, h - 10);
+      ctx.fillStyle = '#3E5C63'; ctx.fillRect(x + 14, y + 18, w - 28, h - 18);
+      ctx.fillStyle = '#8B2626'; ctx.beginPath(); ctx.moveTo(x + 30, y + h); ctx.quadraticCurveTo(x + w / 2, y + h * 0.55, x + w - 30, y + h); ctx.fill();
+      ctx.fillStyle = '#E0B48A'; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * 0.46, w * 0.15, h * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return false;
+    }
+
     async function generateResultCard(s, meta) {
       try {
         if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]);
@@ -1755,11 +2114,16 @@
       ctx.fillStyle = '#8A6424'; fitFont(ctx, tierLine, 400, 24, MITR, 560); ctx.fillText(tierLine, W / 2, 150);
       ctx.fillStyle = '#231A14'; ctx.fillRect(px + 40, 168, pw - 80, 3); ctx.fillRect(px + 40, 175, pw - 80, 1.5);
 
-      // wax seal
-      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 360, 291, 84); ctx.fill();
-      ctx.fillStyle = sealCol; sealShape(ctx, 360, 285, 84); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(360, 285, 60, 0, Math.PI * 2); ctx.stroke();
-      sealSymbol(ctx, s.ending, 360, 285, 1.5);
+      // wax seal (left) + Oracle Mirror portrait (right), balanced pair
+      ctx.fillStyle = 'rgba(20,12,8,0.35)'; sealShape(ctx, 248, 291, 82); ctx.fill();
+      ctx.fillStyle = sealCol; sealShape(ctx, 248, 285, 82); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(248, 285, 58, 0, Math.PI * 2); ctx.stroke();
+      sealSymbol(ctx, s.ending, 248, 285, 1.45);
+      // v5.3: paper mat + the player's own Oracle look (falls back to a paper silhouette)
+      ctx.fillStyle = 'rgba(20,12,8,0.24)'; ctx.fillRect(390, 196, 162, 190);
+      ctx.fillStyle = '#E9DEC2'; ctx.fillRect(386, 190, 162, 190);
+      ctx.strokeStyle = '#C99A3B'; ctx.lineWidth = 3; ctx.strokeRect(388, 192, 158, 186);
+      await drawOracleOnCard(ctx, meta, 392, 195, 150, 180);
 
       // ending title, epithet ribbon, text, cause
       ctx.textAlign = 'center';
@@ -1818,6 +2182,7 @@
       return cv.toDataURL('image/png');
     }
     ui.generateResultCard = generateResultCard;
+    ui.renderResultCard = generateResultCard;
     ui.cardUrl = null;
 
     /** Brag text for the ending sheet (copied by the share button). */
@@ -1835,8 +2200,9 @@
     ui.showToast = showToast;
     ui.newsText = newsText;
     ui.puppetSVG = puppetSVG;
+    ui.oraclePuppetSVG = oraclePuppetSVG;
     return ui;
   }
 
-  root.KarmaUI = { createUI, puppetSVG, blob };
+  root.KarmaUI = { createUI, puppetSVG, oraclePuppetSVG, blob };
 })(typeof self !== 'undefined' ? self : this);

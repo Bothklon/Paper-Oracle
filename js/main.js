@@ -35,7 +35,8 @@
     m.codex = {
       customersMet: (cx.customersMet && typeof cx.customersMet === 'object') ? cx.customersMet : {},
       highestStage: (cx.highestStage && typeof cx.highestStage === 'object') ? cx.highestStage : {},
-      limitedBought: (cx.limitedBought && typeof cx.limitedBought === 'object') ? cx.limitedBought : {}
+      limitedBought: (cx.limitedBought && typeof cx.limitedBought === 'object') ? cx.limitedBought : {},
+      epithets: (cx.epithets && typeof cx.epithets === 'object') ? cx.epithets : {}
     };
     return m;
   }
@@ -85,6 +86,13 @@
     }
 
     const meta = loadMeta();
+    eng.ensureOracleMeta(meta); // v5.3: optional meta.oracle (older metas get the default look)
+    // v5.3 sounds arrive in phase 2: call them when present, else a stock paper/bell cue.
+    const sfx = audio;
+    const cue = (name, fallback) => {
+      if (typeof sfx[name] === 'function') sfx[name]?.();
+      else if (fallback) audio.play(fallback);
+    };
     ui.lang = meta.lang === 'en' ? 'en' : 'th';
     ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
@@ -125,20 +133,29 @@
     function newRun() {
       store.del(SAVE_KEY);
       state = eng.newGame();
-      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false;
+      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
     }
     /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
+      const lookBefore = eng.oracleUnlockedIds(meta);
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
       if (state.endless) {
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
       }
       eng.updateCodex(meta, state);
+      announceNewLooks(lookBefore);
       saveMeta();
+    }
+    /** A seal / title / codex milestone opened a Mirror look: chime + toast (bought looks are announced by the shop). */
+    function announceNewLooks(before) {
+      const fresh = eng.oracleUnlockedIds(meta).filter((id) => before.indexOf(id) === -1 && eng.oracleItemCost(id) === null);
+      if (!fresh.length) return;
+      cue('cosmeticUnlock', 'bell');
+      ui.showToast(ui.t('mirrorUnlockToast').replace('{name}', fresh.map((id) => ui.L(eng.oracleItems[id].name)).join(', ')));
     }
     const save = () => { if (state) { store.set(SAVE_KEY, state); finishTutorialIfDone(); track(); } };
     const savePrefs = saveMeta;
@@ -567,9 +584,30 @@
       eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
       closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
+      // ---------- v5.3 Client Codex + Oracle Mirror ----------
+      opencodex() { ui.mirrorOpen = false; ui.codexOpen = true; ui.codexTab = ui.codexTab || 'clients'; cue('bookOpen', 'paperFlip'); },
+      closecodex() { ui.codexOpen = false; cue('bookOpen', 'paperFlip'); },
+      codextab(b) { if (ui.codexTab !== b.dataset.tab) { ui.codexTab = b.dataset.tab; cue('pageFlip', 'paperFlip'); } },
+      openmirror() { ui.codexOpen = false; ui.mirrorOpen = true; ui.mirrorTab = ui.mirrorTab || 'hat'; cue('pageFlip', 'paperFlip'); },
+      closemirror() { ui.mirrorOpen = false; cue('pageFlip', 'paperFlip'); },
+      mirrortab(b) { if (ui.mirrorTab !== b.dataset.slot) { ui.mirrorTab = b.dataset.slot; cue('pageFlip', 'paperFlip'); } },
+      mirrorequip(b) {
+        if (!eng.equipOracleItem(meta, b.dataset.id)) return;
+        ui.mirrorLast = b.dataset.id;
+        saveMeta();
+        cue('mirrorEquip', 'paperFlip');
+      },
+      mirrorbuy(b) {
+        const it = eng.oracleItems[b.dataset.id];
+        if (!it || !eng.buyOracleItem(meta, state, it.id)) return;
+        ui.mirrorLast = it.id;
+        saveMeta();
+        cue('cosmeticUnlock', 'coin');
+        ui.showToast(ui.t('mirrorBoughtToast').replace('{name}', ui.L(it.name)));
+      },
       new() { newRun(); },
       continue() {
-        state = loadSave(); onTitle = !state; newSeal = null;
+        state = loadSave(); onTitle = !state; newSeal = null; ui.codexOpen = false; ui.mirrorOpen = false;
         // refreshed mid-intro: show the comic again instead of skipping it
         if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
           state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;

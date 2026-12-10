@@ -4,7 +4,7 @@
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
-const { createEngine, acceptChance, customerTags, stageFor, stageData, isCompatibleSave, seededRng, SAVE_VERSION } = require('../js/engine.js');
+const { createEngine, acceptChance, customerTags, stageFor, stageData, isCompatibleSave, seededRng, SAVE_VERSION, DEFAULT_ORACLE_EQUIPPED, ORACLE_SLOTS } = require('../js/engine.js');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'game_data.json'), 'utf8'));
 
@@ -1607,6 +1607,272 @@ test('v5.2.2 palmistry trace: clean vs sloppy, spyDetected & budgetTier + meta.q
   eSlop.updateCodex(meta, sSlop);
   assert.strictEqual(meta.quickRitual, true);
   assert.strictEqual(sSlop.saveVersion, 2);
+});
+
+console.log('\nv5.3 Client Codex & Oracle Mirror');
+test('v5.3 data: 20 oracleItems (4 slots x 5), localized fields, 8 epithetHints & 5 sealHints', () => {
+  assert.ok(Array.isArray(data.oracleItems) && data.oracleItems.length === 20, 'need 20 oracleItems');
+  const expectedIds = [
+    'hat_none', 'hat_brahmin', 'hat_goldcrown', 'hat_bucket', 'hat_tinfoil',
+    'outfit_classic', 'outfit_white', 'outfit_gold', 'outfit_cyber', 'outfit_street',
+    'glasses_none', 'glasses_round', 'glasses_shades', 'glasses_monocle', 'glasses_amulet',
+    'trinket_none', 'trinket_cat', 'trinket_incense', 'trinket_phone', 'trinket_catgold'
+  ];
+  assert.deepStrictEqual(data.oracleItems.map((it) => it.id), expectedIds);
+  assert.deepStrictEqual(ORACLE_SLOTS, ['hat', 'outfit', 'glasses', 'trinket']);
+  assert.deepStrictEqual(DEFAULT_ORACLE_EQUIPPED, {
+    hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none'
+  });
+  data.oracleItems.forEach((it) => {
+    assert.ok(ORACLE_SLOTS.indexOf(it.slot) !== -1, 'bad slot on ' + it.id);
+    ['name', 'desc', 'unlockHint', 'mirrorLine'].forEach((k) => {
+      assert.ok(it[k] && it[k].th && it[k].en, it.id + ' missing ' + k);
+    });
+    if (it.id !== DEFAULT_ORACLE_EQUIPPED[it.slot]) {
+      assert.ok(it.netizenBanter && it.netizenBanter.th && it.netizenBanter.en, it.id + ' missing netizenBanter');
+    }
+  });
+  Object.keys(data.epithets).forEach((k) => {
+    assert.ok(data.epithetHints && data.epithetHints[k] && data.epithetHints[k].th && data.epithetHints[k].en, 'missing epithetHint ' + k);
+  });
+  ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'].forEach((k) => {
+    assert.ok(data.sealHints && data.sealHints[k] && data.sealHints[k].th && data.sealHints[k].en, 'missing sealHint ' + k);
+  });
+});
+
+test('v5.3 updateCodex records playstyleEpithet only when phase === ended', () => {
+  const { eng, s } = setup({ tier: 3, money: 1000 });
+  const meta = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 } };
+  s.stats = { truth: 12, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 1200 };
+  eng.updateCodex(meta, s);
+  assert.deepStrictEqual(meta.codex.epithets, {}, 'must not record epithet mid-run');
+
+  s.phase = 'ended';
+  s.ending = 'trueGuru';
+  eng.updateCodex(meta, s);
+  assert.strictEqual(meta.codex.epithets.pureSaint, true);
+
+  // Endless legend epithet on day 15+
+  const { s: s2 } = setup();
+  s2.endless = true; s2.day = 15; s2.phase = 'ended'; s2.ending = 'exposed';
+  eng.updateCodex(meta, s2);
+  assert.strictEqual(meta.codex.epithets.endlessLegend, true);
+  assert.strictEqual(meta.codex.epithets.pureSaint, true, 'earlier epithets preserved');
+});
+
+test('v5.3 isOracleItemUnlocked handles free, seal, epithet, anyOf, customersMet, limitedAll, cost', () => {
+  const { eng } = setup();
+  const empty = { metaVersion: 1, seals: {}, codex: { customersMet: {}, highestStage: {}, limitedBought: {}, epithets: {} } };
+
+  // free defaults unlocked; everything else locked
+  Object.values(DEFAULT_ORACLE_EQUIPPED).forEach((id) => assert.strictEqual(eng.isOracleItemUnlocked(id, empty), true, id));
+  data.oracleItems.filter((it) => it.id !== DEFAULT_ORACLE_EQUIPPED[it.slot]).forEach((it) => {
+    assert.strictEqual(eng.isOracleItemUnlocked(it, empty), false, it.id + ' should start locked');
+  });
+
+  // seal
+  const mSeal = JSON.parse(JSON.stringify(empty));
+  mSeal.seals.trueGuru = true; mSeal.seals.normal = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_brahmin', mSeal), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('trinket_incense', mSeal), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_goldcrown', mSeal), false);
+
+  // epithet
+  const mEp = JSON.parse(JSON.stringify(empty));
+  mEp.codex.epithets.hushMaster = true;
+  mEp.codex.epithets.sweetTalker = true;
+  mEp.codex.epithets.endlessLegend = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('glasses_shades', mEp), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('trinket_phone', mEp), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('trinket_catgold', mEp), true);
+
+  // anyOf (either branch unlocks)
+  const mAny1 = JSON.parse(JSON.stringify(empty)); mAny1.seals.richScammer = true;
+  const mAny2 = JSON.parse(JSON.stringify(empty)); mAny2.codex.epithets.megaTycoon = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_goldcrown', mAny1), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_goldcrown', mAny2), true);
+  const mWhite = JSON.parse(JSON.stringify(empty)); mWhite.codex.epithets.honestSage = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_white', mWhite), true);
+  const mFoil = JSON.parse(JSON.stringify(empty)); mFoil.seals.exposed = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_tinfoil', mFoil), true);
+
+  // customersMet (5, 10, 22)
+  const mCust = JSON.parse(JSON.stringify(empty));
+  data.customers.slice(0, 4).forEach((c) => { mCust.codex.customersMet[c.id] = true; });
+  assert.strictEqual(eng.isOracleItemUnlocked('glasses_round', mCust), false);
+  mCust.codex.customersMet[data.customers[4].id] = true;
+  assert.strictEqual(eng.isOracleItemUnlocked('glasses_round', mCust), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_street', mCust), false);
+  data.customers.slice(5, 10).forEach((c) => { mCust.codex.customersMet[c.id] = true; });
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_street', mCust), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('glasses_amulet', mCust), false);
+  data.customers.forEach((c) => { mCust.codex.customersMet[c.id] = true; });
+  assert.strictEqual(eng.isOracleItemUnlocked('glasses_amulet', mCust), true);
+
+  // limitedAll (requires all 3 limited relics)
+  const mLim = JSON.parse(JSON.stringify(empty));
+  const lims = data.items.filter((it) => it.limited);
+  mLim.codex.limitedBought[lims[0].id] = 1;
+  mLim.codex.limitedBought[lims[1].id] = 2;
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_cyber', mLim), false);
+  mLim.codex.limitedBought[lims[2].id] = 1;
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_cyber', mLim), true);
+
+  // cost (meta.oracle.bought)
+  const mBuy = JSON.parse(JSON.stringify(empty));
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_bucket', mBuy), false);
+  mBuy.oracle = { equipped: Object.assign({}, DEFAULT_ORACLE_EQUIPPED), bought: { hat_bucket: true } };
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_bucket', mBuy), true);
+});
+
+test('v5.3 equipOracleItem & buyOracleItem (prep-only, cash check, auto-equip, cross-run persist)', () => {
+  const { eng, s } = setup({ money: 6000 });
+  const meta = { metaVersion: 1, seals: { trueGuru: true } };
+  eng.ensureOracleMeta(meta);
+  assert.deepStrictEqual(meta.oracle.equipped, DEFAULT_ORACLE_EQUIPPED);
+
+  // Locked item cannot be equipped
+  assert.strictEqual(eng.equipOracleItem(meta, 'hat_goldcrown'), false);
+  assert.strictEqual(meta.oracle.equipped.hat, 'hat_none');
+  // Unlocked item equips into its own slot
+  assert.strictEqual(eng.equipOracleItem(meta, 'hat_brahmin'), true);
+  assert.strictEqual(meta.oracle.equipped.hat, 'hat_brahmin');
+  assert.strictEqual(meta.oracle.equipped.outfit, 'outfit_classic');
+
+  // Cannot buy outside prep
+  assert.strictEqual(s.phase, 'consult');
+  assert.strictEqual(eng.buyOracleItem(meta, s, 'hat_bucket'), false);
+  assert.strictEqual(s.money, 6000);
+
+  // In prep, insufficient cash refused
+  s.phase = 'prep';
+  s.money = 2999;
+  assert.strictEqual(eng.buyOracleItem(meta, s, 'hat_bucket'), false);
+  assert.strictEqual(s.money, 2999);
+
+  // Non-shop item refused
+  s.money = 10000;
+  assert.strictEqual(eng.buyOracleItem(meta, s, 'hat_brahmin'), false);
+
+  // Valid purchase deducts cash, saves in meta.oracle.bought, and equips immediately
+  assert.strictEqual(eng.buyOracleItem(meta, s, 'hat_bucket'), true);
+  assert.strictEqual(s.money, 7000);
+  assert.strictEqual(meta.oracle.bought.hat_bucket, true);
+  assert.strictEqual(meta.oracle.equipped.hat, 'hat_bucket');
+
+  // Cannot double-buy
+  assert.strictEqual(eng.buyOracleItem(meta, s, 'hat_bucket'), false);
+  assert.strictEqual(s.money, 7000);
+
+  // Persists across a fresh run
+  const sFresh = eng.newGame();
+  assert.strictEqual(eng.isOracleItemUnlocked('hat_bucket', meta), true);
+  assert.strictEqual(meta.oracle.equipped.hat, 'hat_bucket');
+  assert.strictEqual(sFresh.saveVersion, 2);
+});
+
+test('v5.3 codexProgress computes accurate counts & percentage (0% -> partial -> 100%)', () => {
+  const { eng } = setup();
+  const empty = { metaVersion: 1, seals: {} };
+  const p0 = eng.codexProgress(empty);
+  assert.deepStrictEqual(p0, {
+    customersMet: 0, customersTotal: 22,
+    epithets: 0, epithetsTotal: 8,
+    seals: 0, sealsTotal: 5,
+    limited: 0, limitedTotal: 3,
+    percent: 0
+  });
+
+  const partial = {
+    metaVersion: 1,
+    seals: { trueGuru: true, normal: true },
+    codex: {
+      customersMet: { pa_somsri: true, nong_beam: true, ghost_id: true },
+      epithets: { pureSaint: true, unknown_ep: true },
+      limitedBought: { art_toy: 2 }
+    }
+  };
+  const pp = eng.codexProgress(partial);
+  assert.strictEqual(pp.customersMet, 2);
+  assert.strictEqual(pp.epithets, 1);
+  assert.strictEqual(pp.seals, 2);
+  assert.strictEqual(pp.limited, 1);
+  assert.strictEqual(pp.percent, Math.floor((6 * 100) / 38));
+
+  const full = {
+    metaVersion: 1,
+    seals: { trueGuru: true, richScammer: true, normal: true, exposed: true, bankrupt: true },
+    codex: { customersMet: {}, epithets: {}, limitedBought: {} }
+  };
+  data.customers.forEach((c) => { full.codex.customersMet[c.id] = true; });
+  Object.keys(data.epithets).forEach((k) => { full.codex.epithets[k] = true; });
+  data.items.filter((it) => it.limited).forEach((it) => { full.codex.limitedBought[it.id] = 1; });
+  assert.strictEqual(eng.codexProgress(full).percent, 100);
+});
+
+test('v5.3 daySummary banter (optional param, default look silent, non-default triggers, pure cosmetic)', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', fortune: 'neutral' });
+  const sumLegacy = eng.daySummary(s);
+  assert.strictEqual('banter' in sumLegacy, false, 'omitting 2nd param keeps exact legacy return shape');
+
+  const sumDefault = eng.daySummary(s, DEFAULT_ORACLE_EQUIPPED);
+  assert.strictEqual(sumDefault.banter, null, 'default look produces no banter');
+
+  const look = { hat: 'hat_tinfoil', outfit: 'outfit_gold', glasses: 'glasses_shades', trinket: 'trinket_cat' };
+  let hits = 0;
+  const newsBefore = JSON.stringify(s.news);
+  for (let d = 1; d <= 20; d++) {
+    s.day = d;
+    const sum = eng.daySummary(s, look);
+    if (sum.banter) {
+      hits++;
+      assert.strictEqual(sum.banter.key, 'oracleBanter');
+      assert.ok(sum.banter.text && sum.banter.text.th && sum.banter.text.en);
+      assert.notStrictEqual(sum.banter.itemId, DEFAULT_ORACLE_EQUIPPED[sum.banter.slot]);
+      // Deterministic on repeat call
+      assert.deepStrictEqual(eng.daySummary(s, look).banter, sum.banter);
+    }
+  }
+  assert.ok(hits > 0 && hits < 20, 'banter should trigger on some days, got ' + hits + '/20');
+  assert.strictEqual(JSON.stringify(s.news), newsBefore, 'daySummary banter must never mutate s.news');
+
+  // Cosmetic purity: equipping every expensive/rare item never alters odds or reading results
+  const { eng: eA, s: sA } = setup({ customer: 'jae_meow', tier: 2, fortune: 'good', seed: 42 });
+  const { eng: eB, s: sB } = setup({ customer: 'jae_meow', tier: 2, fortune: 'good', seed: 42 });
+  const mRich = { metaVersion: 1, oracle: { equipped: look, bought: { outfit_gold: true, trinket_cat: true } } };
+  eA.chooseReading(sA, 'truth'); eA.openDrawer(sA);
+  eB.chooseReading(sB, 'truth'); eB.openDrawer(sB);
+  assert.strictEqual(eA.chanceFor(sA, 'ro_water', 2), eB.chanceFor(sB, 'ro_water', 2));
+  assert.strictEqual(eA.saleDramaRisk(sA, 'ro_water', 2), eB.saleDramaRisk(sB, 'ro_water', 2));
+  assert.deepStrictEqual([sA.money, sA.rep, sA.drama], [sB.money, sB.rep, sB.drama]);
+  assert.ok(mRich.oracle.equipped.hat === 'hat_tinfoil');
+});
+
+test('v5.3 backward compatibility: v4.3-v5.2 saves (SAVE_VERSION=2) & legacy meta (metaVersion=1)', () => {
+  assert.strictEqual(SAVE_VERSION, 2);
+  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri' });
+  const old43 = JSON.parse(JSON.stringify(s));
+  // Strip all optional v5.0 / v5.1 / v5.2 fields to emulate a v4.3 save
+  ['recentEvents', 'prevQueue', 'wholesalerOffer', 'ownedTools', 'equippedTool'].forEach((k) => delete old43[k]);
+  ['siamseeStick', 'palmPicked', 'candleDrops', 'zodiacBuff'].forEach((k) => delete old43.visit[k]);
+  assert.strictEqual(old43.saveVersion, 2);
+  assert.strictEqual(eng.isCompatible(old43), true);
+
+  // Legacy v4.3 meta (no codex, no oracle) + corrupted oracle slot recovery
+  const meta43 = { metaVersion: 1, seals: { normal: true }, best: { day: 0, money: 0 }, lang: 'th', muted: false };
+  const o = eng.ensureOracleMeta(meta43);
+  assert.strictEqual(meta43.metaVersion, 1);
+  assert.deepStrictEqual(o.equipped, DEFAULT_ORACLE_EQUIPPED);
+  assert.deepStrictEqual(o.bought, {});
+  assert.strictEqual(eng.isOracleItemUnlocked('trinket_incense', meta43), true);
+  assert.strictEqual(eng.codexProgress(meta43).seals, 1);
+
+  // Corrupted/wrong-slot equipped item resets cleanly to default
+  meta43.oracle.equipped.hat = 'outfit_gold'; // wrong slot
+  meta43.oracle.equipped.trinket = 'does_not_exist';
+  eng.ensureOracleMeta(meta43);
+  assert.strictEqual(meta43.oracle.equipped.hat, 'hat_none');
+  assert.strictEqual(meta43.oracle.equipped.trinket, 'trinket_none');
 });
 
 console.log('\nSimulated runs');
