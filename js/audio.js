@@ -5,7 +5,7 @@
  */
 (function (root) {
   'use strict';
-  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen', 'candleDrip', 'zodiacSpin'];
+  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen', 'candleDrip', 'zodiacSpin', 'zodiacTick'];
   const MASTER = 0.5;
   let ctx = null, master = null, noiseBuf = null, primed = false;
   let muted = false;
@@ -157,6 +157,10 @@
       });
       tone(880, t + 0.34, 0.28, { type: 'triangle', gain: 0.11, attack: 0.004 });
       tone(1320, t + 0.38, 0.36, { type: 'sine', gain: 0.09, attack: 0.006 });
+    },
+    // Soft single wooden click for wheel ticks / cup rattle.
+    zodiacTick(t) {
+      noise(t, 0.02, { freq: 1850 + Math.random() * 250, q: 2.6, gain: 0.14 });
     }
   };
 

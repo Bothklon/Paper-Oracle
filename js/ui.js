@@ -819,21 +819,29 @@
       if (tool === 'siamsee') {
         const stick = v.siamseeStick;
         const reshakes = v.siamseeReshakes || 0;
-        const key = 'consult:siamsee:' + ui.visitKey + ':' + (stick ? stick.num + ':' + stick.fortune : '0') + ':' + reshakes + ':' + (ui.local.shook || 0);
+        const spilled = !!v.siamseeSpilled;
+        const key = 'consult:siamsee:' + ui.visitKey + ':' + (stick ? stick.num + ':' + stick.fortune : '0') + ':' + reshakes + ':' + (spilled ? '1' : '0') + ':' + (ui.local.shook || 0);
         if (table.dataset.key === key) return;
         table.dataset.key = key;
         const hint = fortuneHint(s);
         let mid = '';
         if (!stick) {
-          mid = '<div class="cards siamsee-row"><button type="button" class="btn gold siamsee-btn" data-act="shake">' +
-            use('siamsee-cup', 'siamsee-svg') + '<span>' + esc(t('siamseeTap')) + '</span></button></div>';
+          mid = '<div class="cards siamsee-row">' +
+            '<div class="siamsee-hold-wrap">' +
+            '<button type="button" class="btn gold siamsee-btn siamsee-hold-btn" data-act="shake">' +
+            use('siamsee-cup', 'siamsee-svg') + '<span>' + esc(t('siamseeHoldBtn')) + '</span></button>' +
+            '<div class="siamsee-meter" aria-hidden="true">' +
+            '<span class="siamsee-zone-gold"></span><span class="siamsee-zone-red"></span>' +
+            '<span class="siamsee-fill" style="width:0%"></span></div></div></div>';
         } else {
           const nextCost = reshakes === 0 ? 2 : 5;
           const canReshake = reshakes < 2;
           const reshakeLbl = canReshake ? t('siamseeReshake').replace('{d}', nextCost).replace('{risk}', nextCost) : t('siamseeReshaked');
-          const oneShot = reshakes === 0 ? '<span class="stick-bonus">' + esc(t('siamseeOneShot')) + '</span>' : '';
-          mid = '<div class="cards siamsee-row done"><div class="stick-single ' + stick.fortune + (ui.local.shook ? ' shaking' : '') + '">' +
-            use('art-siamsee-single', 'stick-single-svg') +
+          const oneShot = (reshakes === 0 && !spilled)
+            ? '<span class="stick-bonus">' + esc(t('siamseeOneShot')) + '</span>'
+            : (spilled && reshakes === 0 ? '<span class="stick-spill-note">' + esc(t('siamseeSpill')) + '</span>' : '');
+          mid = '<div class="cards siamsee-row done"><div class="stick-single ' + stick.fortune + (spilled ? ' spilled' : '') + (ui.local.shook ? ' shaking' : '') + '">' +
+            use(spilled && reshakes === 0 ? 'art-siamsee-spill' : 'art-siamsee-single', 'stick-single-svg') +
             '<div class="stick-single-info"><b>' + esc(t('siamseeStickNum').replace('{n}', stick.num)) + ' · ' + esc(t('fortune_' + stick.fortune)) + '</b>' + oneShot + '</div></div>' +
             '<button type="button" class="btn reshake-btn" data-act="reshake"' + (canReshake ? '' : ' disabled') + '>' + esc(reshakeLbl) + '</button></div>';
         }
@@ -849,18 +857,18 @@
         table.dataset.key = key;
         const prompt = all ? fortuneHint(s) : '<b>' + esc(t('palmPickHint').replace('{n}', picked.length)) + '</b>';
         const lines = [
-          { id: 'fate', ico: 'ico-palm-fate', name: t('palmLineFate'), sub: picked.indexOf('fate') !== -1 ? t('fortune_' + v.fortune) : t('palmLineFateSub') },
-          { id: 'heart', ico: 'ico-palm-heart', name: t('palmLineHeart'), sub: picked.indexOf('heart') !== -1 ? t('palmLineHeartDone') : t('palmLineHeartSub') },
-          { id: 'wealth', ico: 'ico-palm-wealth', name: t('palmLineWealth'), sub: picked.indexOf('wealth') !== -1 ? t('palmLineWealthDone') : t('palmLineWealthSub') }
+          { id: 'fate', ico: 'ico-palm-fate', pin: t('palmPinFate'), sub: picked.indexOf('fate') !== -1 ? t('fortune_' + v.fortune) : t('palmLineFateSub') },
+          { id: 'heart', ico: 'ico-palm-heart', pin: t('palmPinHeart'), sub: picked.indexOf('heart') !== -1 ? t('palmLineHeartDone') : t('palmLineHeartSub') },
+          { id: 'wealth', ico: 'ico-palm-wealth', pin: t('palmPinWealth'), sub: picked.indexOf('wealth') !== -1 ? t('palmLineWealthDone') : t('palmLineWealthSub') }
         ];
         const btns = lines.map((ln) => {
           const isPicked = picked.indexOf(ln.id) !== -1;
           const dis = isPicked || picked.length >= 2;
-          return '<button type="button" class="btn palm-line-btn' + (isPicked ? ' picked' : '') + '" data-act="palmline" data-line="' + ln.id + '"' + (dis ? ' disabled' : '') + '>' +
-            use(ln.ico, 'palm-line-ico') + '<span class="palm-line-txt"><b>' + esc(ln.name) + '</b><small>' + esc(ln.sub) + '</small></span></button>';
+          return '<button type="button" class="btn palm-line-btn palm-pin-' + ln.id + (isPicked ? ' picked' : '') + '" data-act="palmline" data-line="' + ln.id + '"' + (dis ? ' disabled' : '') + '>' +
+            use(ln.ico, 'palm-line-ico') + '<span class="palm-line-txt"><b>' + esc(ln.pin) + '</b><small>' + esc(ln.sub) + '</small></span></button>';
         }).join('');
         table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(prompt) + '">' + prompt + '</div>' +
-          '<div class="cards palm-row">' + btns + '</div>' +
+          '<div class="cards palm-row palm-board">' + use('art-palm-hand', 'palm-hand-bg') + btns + '</div>' +
           '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
         return;
       }
@@ -874,15 +882,22 @@
         const hint = fortuneHint(s);
         const canDrip = !ruined && drops < 3;
         const nextRisk = drops === 1 ? 20 : (drops === 2 ? 45 : 0);
-        const btnLbl = ruined ? t('candleRuinedBtn') : (drops === 0 ? t('candleDrip1') : (drops < 3 ? t('candleDripNext').replace('{p}', nextRisk) : t('candleMaxBtn')));
+        const btnLbl = ruined ? t('candleRuinedBtn') : (drops >= 3 ? t('candleMaxBtn') : (drops === 0 ? t('candleDropBtn') : t('candleDripNext').replace('{p}', nextRisk)));
         const tipPct = drops === 1 ? 20 : (drops === 2 ? 40 : (drops >= 3 ? 65 : 0));
         const closePct = drops === 1 ? 5 : (drops === 2 ? 10 : (drops >= 3 ? 16 : 0));
         const statusTxt = ruined
           ? t('candleRuinedStatus')
           : (drops > 0 ? t('candleStatus').replace('{n}', drops).replace('{tip}', tipPct).replace('{close}', closePct) : t('candleReadyStatus'));
+        const zLeft = drops === 0 ? 0 : (drops === 1 ? 22 : 32);
+        const zWidth = drops === 0 ? 100 : (drops === 1 ? 56 : 36);
+        const meter = canDrip
+          ? '<div class="candle-meter" data-drops="' + drops + '" aria-hidden="true">' +
+            '<span class="candle-zone-gold" style="left:' + zLeft + '%;width:' + zWidth + '%"></span>' +
+            '<span class="candle-needle" style="left:50%"></span></div>'
+          : '';
         const mid = '<div class="cards candle-row' + (ruined ? ' ruined' : '') + '">' +
           '<div class="candle-bowl-card">' + use(ruined ? 'art-candle-splash' : 'ico-candle-bowl', 'candle-bowl-svg') +
-          '<div class="candle-bowl-info"><b>' + esc(drops + '/3') + '</b><small>' + esc(statusTxt) + '</small></div></div>' +
+          '<div class="candle-bowl-info"><b>' + esc(drops + '/3') + '</b><small>' + esc(statusTxt) + '</small>' + meter + '</div></div>' +
           '<button type="button" class="btn' + (canDrip ? ' gold' : '') + ' candle-drip-btn" data-act="dripcandle"' + (canDrip ? '' : ' disabled') + '>' + esc(btnLbl) + '</button></div>';
         table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
           '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';
@@ -896,18 +911,24 @@
         if (table.dataset.key === key) return;
         table.dataset.key = key;
         const hint = fortuneHint(s);
+        const ang = ui.local.zodiacAngle || 0;
+        const discHtml = '<div class="zodiac-disc-wrap">' +
+          use('ico-zodiac-pointer', 'zodiac-pointer') +
+          '<div class="zodiac-disc" style="transform:rotate(' + ang.toFixed(1) + 'deg)">' +
+          use('art-zodiac-disc', 'zodiac-disc-svg') + '</div></div>';
         let mid = '';
         if (!zbId) {
-          mid = '<div class="cards zodiac-row"><button type="button" class="btn gold zodiac-spin-btn" data-act="spinzodiac">' +
-            use('ico-zodiac-wheel', 'zodiac-wheel-svg') + '<span>' + esc(t('zodiacSpinBtn')) + '</span></button></div>';
+          mid = '<div class="cards zodiac-row">' + discHtml +
+            '<button type="button" class="btn gold zodiac-spin-btn" data-act="spinzodiac">' +
+            '<span>' + esc(t('zodiacStartBtn')) + '</span></button></div>';
         } else {
           const zMap = data.zodiacBuffs || {};
           const zb = zMap[zbId] || { icon: 'ico-zodiac-' + zbId, name: { th: zbId, en: zbId }, effectLine: { th: '', en: '' } };
           const canRespin = respins < 1;
-          mid = '<div class="cards zodiac-row done"><div class="zodiac-badge ' + esc(zbId) + (ui.local.spun ? ' spinning' : '') + '">' +
-            use(zb.icon || ('ico-zodiac-' + zbId), 'zodiac-ico') +
+          mid = '<div class="cards zodiac-row done">' + discHtml +
+            '<div class="zodiac-side"><div class="zodiac-badge ' + esc(zbId) + (ui.local.spun ? ' spinning' : '') + '">' +
             '<span class="zodiac-txt"><b>' + esc(L(zb.name)) + '</b><small>' + esc(L(zb.effectLine)) + '</small></span></div>' +
-            '<button type="button" class="btn zodiac-respin-btn" data-act="respinzodiac"' + (canRespin ? '' : ' disabled') + '>' + esc(canRespin ? t('zodiacRespinBtn') : t('zodiacRespunBtn')) + '</button></div>';
+            '<button type="button" class="btn zodiac-respin-btn" data-act="respinzodiac"' + (canRespin ? '' : ' disabled') + '>' + esc(canRespin ? t('zodiacRespinStartBtn') : t('zodiacRespunBtn')) + '</button></div></div>';
         }
         table.innerHTML = '<div id="fortune-prompt" class="hint' + (all ? ' ready' : '') + '" data-h="' + esc(hint) + '">' + hint + '</div>' + mid +
           '<div class="readings">' + rb('truth', 'truthSub') + rb('flatter', 'flatterSub') + rb('scare', 'scareSub') + '</div>';

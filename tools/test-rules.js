@@ -1517,6 +1517,64 @@ test('v5.2 news feed keys & v5.1 save backward-compat without overhaul fields', 
   assert.ok(data.zodiacBuffs && data.zodiacBuffs.venus && data.zodiacBuffs.rahu && data.zodiacBuffs.ketu);
 });
 
+test('v5.2.1 minigame: siamsee power zones (light / clean / spill)', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri' });
+  s.equippedTool = 'siamsee';
+  const rLight = eng.shakeSiamsee(s, { power: 20 });
+  assert.strictEqual(rLight.outcome, 'light');
+  assert.strictEqual(s.visit.siamseeStick, null);
+  assert.strictEqual(s.visit.flipped.some(Boolean), false);
+  assert.strictEqual(s.drama, 0);
+
+  const rClean = eng.shakeSiamsee(s, { power: 55 });
+  assert.strictEqual(rClean.outcome, 'clean');
+  assert.ok(rClean.stick && rClean.stick.num >= 1 && rClean.stick.num <= 28);
+  assert.strictEqual(s.visit.siamseeSpilled, false);
+  const cClean = eng.chanceFor(s, 'ro_water', 1);
+
+  const { eng: e2, s: s2 } = setup({ tier: 2, customer: 'pa_somsri' });
+  s2.equippedTool = 'siamsee';
+  s2.drama = 99;
+  const rSpill = e2.shakeSiamsee(s2, { power: 90 });
+  assert.strictEqual(rSpill.outcome, 'spill');
+  assert.strictEqual(s2.visit.siamseeSpilled, true);
+  assert.strictEqual(s2.drama, 100);
+  assert.strictEqual(s2.phase, 'bribe');
+  s2.phase = 'consult';
+  s2.visit.fortune = s.visit.fortune;
+  const cSpill = e2.chanceFor(s2, 'ro_water', 1);
+  assert.strictEqual(cClean - cSpill, 5);
+});
+
+test('v5.2.1 minigame: candleBowl hit true/false override', () => {
+  const { eng, s } = setup({ tier: 3, customer: 'pa_somsri' });
+  s.equippedTool = 'candleBowl';
+  // Drop 1 is always safe even if hit: false
+  const d1 = eng.dripCandle(s, { hit: false });
+  assert.strictEqual(d1.drops, 1);
+  assert.strictEqual(d1.ruined, false);
+  // Drop 2 with hit: true always survives
+  const d2 = eng.dripCandle(s, { hit: true });
+  assert.strictEqual(d2.drops, 2);
+  assert.strictEqual(d2.ruined, false);
+  // Drop 3 with hit: false immediately ruins
+  const d3 = eng.dripCandle(s, { hit: false });
+  assert.strictEqual(d3.drops, 3);
+  assert.strictEqual(d3.ruined, true);
+  assert.strictEqual(s.visit.fortune, 'bad');
+  assert.strictEqual(s.drama, 6);
+});
+
+test('v5.2.1 minigame: zodiacWheel explicit buff selection on spin & respin', () => {
+  const { eng, s } = setup({ tier: 4, customer: 'pa_somsri' });
+  s.equippedTool = 'zodiacWheel';
+  assert.strictEqual(eng.spinZodiac(s, { buff: 'venus' }), 'venus');
+  assert.strictEqual(s.visit.zodiacBuff, 'venus');
+  assert.strictEqual(eng.respinZodiac(s, { buff: 'ketu' }), 'ketu');
+  assert.strictEqual(s.visit.zodiacBuff, 'ketu');
+  assert.strictEqual(s.drama, 3);
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {

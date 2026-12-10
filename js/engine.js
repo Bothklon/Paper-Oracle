@@ -399,6 +399,7 @@
         siamseeStick: null,
         siamseeShakes: 0,
         siamseeReshakes: 0,
+        siamseeSpilled: false,
         palmUsed: false,
         palmPicked: [],
         palmWealth: false,
@@ -482,10 +483,12 @@
       return true;
     }
 
-    function shakeSiamsee(s) {
+    function shakeSiamsee(s, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
       const v = s.visit;
       if (v.siamseeStick) return false;
+      const power = (opts && typeof opts.power === 'number' && !isNaN(opts.power)) ? clamp(opts.power, 0, 100) : 55;
+      if (power < 30) return { outcome: 'light' };
       const rolled = rollCards(current(s));
       const num = 1 + Math.floor(rng() * 28);
       v.cards = rolled.cards;
@@ -494,7 +497,14 @@
       v.siamseeStick = { num, fortune: rolled.fortune };
       v.siamseeShakes = 1;
       v.siamseeReshakes = 0;
-      return v.siamseeStick;
+      if (power > 78) {
+        v.siamseeSpilled = true;
+        apply(s, { drama: 1 }, v.deltas);
+        checkDrama(s, 'consult', 'siamsee');
+        return { outcome: 'spill', stick: v.siamseeStick, num, fortune: rolled.fortune };
+      }
+      v.siamseeSpilled = false;
+      return { outcome: 'clean', stick: v.siamseeStick, num, fortune: rolled.fortune };
     }
 
     function reshakeSiamsee(s) {
@@ -544,7 +554,7 @@
       return res ? res.clue : null;
     }
 
-    function dripCandle(s) {
+    function dripCandle(s, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'candleBowl') return null;
       const v = s.visit;
       const drops = v.candleDrops || 0;
@@ -553,7 +563,9 @@
       v.candleDrops = next;
       v.flipped = [true, true, true];
       const risk = next === 2 ? 0.20 : (next === 3 ? 0.45 : 0);
-      if (risk > 0 && rng() < risk) {
+      const hasHit = opts && typeof opts.hit === 'boolean';
+      const failed = next > 1 && (hasHit ? !opts.hit : (risk > 0 && rng() < risk));
+      if (failed) {
         v.candleRuined = true;
         v.fortune = 'bad';
         apply(s, { drama: 6 }, v.deltas);
@@ -563,11 +575,11 @@
       return { drops: next, ruined: false, fortune: v.fortune };
     }
 
-    function spinZodiac(s) {
+    function spinZodiac(s, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
       const v = s.visit;
       if (v.zodiacBuff) return null;
-      const buff = pick(ZODIAC_BUFFS);
+      const buff = (opts && ZODIAC_BUFFS.indexOf(opts.buff) !== -1) ? opts.buff : pick(ZODIAC_BUFFS);
       v.zodiacBuff = buff;
       v.zodiacSpins = 1;
       v.zodiacRespins = 0;
@@ -575,12 +587,12 @@
       return buff;
     }
 
-    function respinZodiac(s) {
+    function respinZodiac(s, opts) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
       const v = s.visit;
       if (!v.zodiacBuff || (v.zodiacRespins || 0) >= 1) return null;
       const others = ZODIAC_BUFFS.filter((b) => b !== v.zodiacBuff);
-      const nextBuff = pick(others);
+      const nextBuff = (opts && ZODIAC_BUFFS.indexOf(opts.buff) !== -1) ? opts.buff : pick(others);
       v.zodiacBuff = nextBuff;
       v.zodiacRespins = 1;
       apply(s, { drama: 3 }, v.deltas);
@@ -661,7 +673,7 @@
       const v = s.visit;
       const zb = (v && v.zodiacBuff) || null;
       let toolBonus = 0;
-      if (s.equippedTool === 'siamsee' && v && v.siamseeShakes === 1 && !(v.siamseeReshakes > 0)) toolBonus += 5;
+      if (s.equippedTool === 'siamsee' && v && v.siamseeShakes === 1 && !(v.siamseeReshakes > 0) && !v.siamseeSpilled) toolBonus += 5;
       if (v && v.palmWealth) toolBonus += 10;
       if (s.equippedTool === 'candleBowl' && v && !v.candleRuined) {
         const drops = v.candleDrops || 0;

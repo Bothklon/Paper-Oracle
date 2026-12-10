@@ -144,14 +144,202 @@
     const savePrefs = saveMeta;
 
     function draw() {
-      if (onTitle) { ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
+      if (onTitle) { stopMinigames(); ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
       const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null, coachStep: tutorialStep() });
       if (r.entered) audio.play('chime');
+      syncMinigames();
       // the puppet slides in / cards settle: re-place the coach marks once they land
       clearTimeout(coachTimer);
       if (tutorialStep()) coachTimer = setTimeout(() => ui.renderCoach(tutorialStep()), 800);
     }
     let coachTimer = null;
+
+    // ---------- 4-table interactive mini-games ----------
+    const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const mg = {
+      visitKey: null,
+      siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
+      candleRaf: 0, candlePos: 50, candleDir: 1, candleLast: 0,
+      zodiacRaf: 0, zodiacActive: false, zodiacBraking: false, zodiacRespin: false,
+      zodiacAngle: 0, zodiacSpeed: 0, zodiacLast: 0, zodiacTickSector: -1, zodiacBrakeStart: 0, zodiacBrakeSpeed: 0
+    };
+
+    function stopMinigames() {
+      if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
+      mg.siamseeActive = false;
+      if (mg.candleRaf) { cancelAnimationFrame(mg.candleRaf); mg.candleRaf = 0; }
+      if (mg.zodiacRaf) { cancelAnimationFrame(mg.zodiacRaf); mg.zodiacRaf = 0; }
+      mg.zodiacActive = false; mg.zodiacBraking = false;
+    }
+
+    function syncMinigames() {
+      if (!state || state.phase !== 'consult' || !state.visit) {
+        stopMinigames();
+        mg.visitKey = null;
+        return;
+      }
+      if (mg.visitKey !== ui.visitKey) {
+        stopMinigames();
+        mg.visitKey = ui.visitKey;
+        mg.candlePos = 50; mg.candleDir = 1;
+      }
+      const v = state.visit;
+      const needCandle = state.equippedTool === 'candleBowl' && !v.candleRuined && (v.candleDrops || 0) < 3 && !reducedMotion();
+      if (needCandle && !mg.candleRaf) {
+        mg.candleLast = performance.now();
+        const stepCandle = (now) => {
+          if (!state || state.phase !== 'consult' || state.equippedTool !== 'candleBowl' || !state.visit || state.visit.candleRuined || (state.visit.candleDrops || 0) >= 3) {
+            mg.candleRaf = 0;
+            return;
+          }
+          const dt = Math.min(0.05, (now - mg.candleLast) / 1000);
+          mg.candleLast = now;
+          const drops = state.visit.candleDrops || 0;
+          const spd = drops === 0 ? 55 : (drops === 1 ? 95 : 140);
+          mg.candlePos += mg.candleDir * spd * dt;
+          if (mg.candlePos >= 98) { mg.candlePos = 98; mg.candleDir = -1; }
+          else if (mg.candlePos <= 2) { mg.candlePos = 2; mg.candleDir = 1; }
+          const needle = app.querySelector('.candle-needle');
+          if (needle) needle.style.left = mg.candlePos.toFixed(1) + '%';
+          mg.candleRaf = requestAnimationFrame(stepCandle);
+        };
+        mg.candleRaf = requestAnimationFrame(stepCandle);
+      } else if (!needCandle && mg.candleRaf) {
+        cancelAnimationFrame(mg.candleRaf);
+        mg.candleRaf = 0;
+      }
+    }
+
+    function startSiamseeHold(btn) {
+      if (mg.siamseeActive || !state || state.phase !== 'consult' || state.equippedTool !== 'siamsee' || !state.visit || state.visit.siamseeStick) return;
+      audio.unlock();
+      mg.siamseeActive = true;
+      mg.siamseePower = 0;
+      btn.classList.add('holding');
+      let last = performance.now();
+      let lastTick = 0;
+      const tick = (now) => {
+        if (!mg.siamseeActive) return;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        mg.siamseePower = Math.min(100, mg.siamseePower + dt * 78);
+        const fill = app.querySelector('.siamsee-fill');
+        if (fill) fill.style.width = mg.siamseePower.toFixed(1) + '%';
+        if (now - lastTick > 160) { lastTick = now; audio.play('zodiacTick'); }
+        mg.siamseeRaf = requestAnimationFrame(tick);
+      };
+      mg.siamseeRaf = requestAnimationFrame(tick);
+
+      const finish = (cancelled) => {
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onCancel);
+        if (!mg.siamseeActive) return;
+        mg.siamseeActive = false;
+        if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
+        btn.classList.remove('holding');
+        mg.siamseeJustHeld = true;
+        setTimeout(() => { mg.siamseeJustHeld = false; }, 60);
+        if (cancelled || !state || state.phase !== 'consult') {
+          const fill = app.querySelector('.siamsee-fill');
+          if (fill) fill.style.width = '0%';
+          return;
+        }
+        const before = snap();
+        const res = eng.shakeSiamsee(state, { power: Math.round(mg.siamseePower) });
+        if (!res) return;
+        if (res.outcome === 'light') {
+          const fill = app.querySelector('.siamsee-fill');
+          if (fill) fill.style.width = '0%';
+          ui.showToast(ui.t('siamseeTooLight'), false);
+          return;
+        }
+        ui.local.shook = Date.now();
+        if (res.outcome === 'spill') {
+          audio.play('dramaAlert');
+          ui.showToast(ui.t('siamseeSpillToast'), true);
+        } else {
+          audio.play('siamseeShake');
+          ui.showToast(ui.t('siamseePerfect'), false);
+        }
+        save();
+        draw();
+        feedback(before);
+      };
+      const onUp = () => finish(false);
+      const onCancel = () => finish(true);
+      window.addEventListener('pointerup', onUp, { once: true });
+      window.addEventListener('pointercancel', onCancel, { once: true });
+    }
+
+    function zodiacSectorBuff(angle) {
+      const sector = ((360 - (angle % 360)) + 360) % 360;
+      if (sector < 120) return 'venus';
+      if (sector < 240) return 'rahu';
+      return 'ketu';
+    }
+
+    function startOrStopZodiac(b, isRespin) {
+      if (!state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') return;
+      if (reducedMotion()) {
+        const buff = isRespin ? eng.respinZodiac(state) : eng.spinZodiac(state);
+        if (buff) { audio.play('zodiacSpin'); ui.local.spun = Date.now(); ui.fx.confettiAt(b); }
+        return;
+      }
+      if (!mg.zodiacActive) {
+        mg.zodiacActive = true;
+        mg.zodiacBraking = false;
+        mg.zodiacRespin = isRespin;
+        mg.zodiacAngle = ui.local.zodiacAngle || 0;
+        mg.zodiacSpeed = isRespin ? 540 : 360;
+        mg.zodiacLast = performance.now();
+        mg.zodiacTickSector = Math.floor(mg.zodiacAngle / 60);
+        b.classList.add('spinning-live');
+        const lbl = b.querySelector('span') || b;
+        lbl.textContent = ui.t(isRespin ? 'zodiacRespinStopBtn' : 'zodiacStopBtn');
+        const stepZodiac = (now) => {
+          if (!mg.zodiacActive || !state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') {
+            mg.zodiacRaf = 0; mg.zodiacActive = false; mg.zodiacBraking = false;
+            return;
+          }
+          const dt = Math.min(0.05, (now - mg.zodiacLast) / 1000);
+          mg.zodiacLast = now;
+          if (mg.zodiacBraking) {
+            const t = Math.min(1, (now - mg.zodiacBrakeStart) / 300);
+            mg.zodiacSpeed = mg.zodiacBrakeSpeed * (1 - t);
+            mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
+            const disc = app.querySelector('.zodiac-disc');
+            if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
+            if (t >= 1) {
+              mg.zodiacRaf = 0; mg.zodiacActive = false; mg.zodiacBraking = false;
+              ui.local.zodiacAngle = mg.zodiacAngle;
+              const buff = zodiacSectorBuff(mg.zodiacAngle);
+              const before = snap();
+              const res = mg.zodiacRespin ? eng.respinZodiac(state, { buff }) : eng.spinZodiac(state, { buff });
+              if (res) {
+                audio.play('zodiacSpin');
+                ui.local.spun = Date.now();
+                save();
+                draw();
+                feedback(before);
+              }
+              return;
+            }
+          } else {
+            mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
+            const sec = Math.floor(mg.zodiacAngle / 60);
+            if (sec !== mg.zodiacTickSector) { mg.zodiacTickSector = sec; audio.play('zodiacTick'); }
+            const disc = app.querySelector('.zodiac-disc');
+            if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
+          }
+          mg.zodiacRaf = requestAnimationFrame(stepZodiac);
+        };
+        mg.zodiacRaf = requestAnimationFrame(stepZodiac);
+      } else if (!mg.zodiacBraking) {
+        mg.zodiacBraking = true;
+        mg.zodiacBrakeStart = performance.now();
+        mg.zodiacBrakeSpeed = mg.zodiacSpeed;
+      }
+    }
     // ---------- update notices ----------
     const VERSION = data.config.gameVersion || '';
     // brand-new players have nothing to compare against: start them on this version silently
@@ -207,7 +395,11 @@
       boost(b) { if (eng.buyBoost(state, b.dataset.id)) audio.play(b.dataset.id === 'charity' ? 'bell' : 'paperFlip'); },
       buytool(b) { if (eng.buyTool(state, b.dataset.id)) audio.play('bell'); },
       equiptool(b) { if (eng.equipTool(state, b.dataset.id)) audio.play('paperFlip'); },
-      shake() { if (eng.shakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
+      shake() {
+        if (mg.siamseeJustHeld) return;
+        const res = eng.shakeSiamsee(state);
+        if (res && res.outcome !== 'light') { audio.play('siamseeShake'); ui.local.shook = Date.now(); }
+      },
       reshake() { if (eng.reshakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
       palmclue(b) {
         const clue = eng.usePalmistry(state);
@@ -242,31 +434,27 @@
         }
       },
       dripcandle(b) {
-        const res = eng.dripCandle(state);
+        const drops = (state && state.visit && state.visit.candleDrops) || 0;
+        let opts = undefined;
+        if (!reducedMotion()) {
+          const hit = drops === 0 ? true : (drops === 1 ? (mg.candlePos >= 22 && mg.candlePos <= 78) : (mg.candlePos >= 32 && mg.candlePos <= 68));
+          opts = { hit };
+        }
+        const res = eng.dripCandle(state, opts);
         if (!res) return;
         ui.local.dripped = Date.now();
         if (res.ruined) {
           audio.play('dramaAlert');
           ui.fx.bumpHud('alarm');
+          ui.showToast(ui.t('candleMissZone'), true);
         } else {
           audio.play('candleDrip');
           ui.fx.confettiAt(b);
+          if (opts && drops > 0) ui.showToast(ui.t('candleHitPerfect'), false);
         }
       },
-      spinzodiac(b) {
-        const buff = eng.spinZodiac(state);
-        if (!buff) return;
-        audio.play('zodiacSpin');
-        ui.local.spun = Date.now();
-        ui.fx.confettiAt(b);
-      },
-      respinzodiac(b) {
-        const buff = eng.respinZodiac(state);
-        if (!buff) return;
-        audio.play('zodiacSpin');
-        ui.local.spun = Date.now();
-        ui.fx.confettiAt(b);
-      },
+      spinzodiac(b) { startOrStopZodiac(b, false); },
+      respinzodiac(b) { startOrStopZodiac(b, true); },
       eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
       closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
@@ -375,6 +563,12 @@
         }, 0);
       }
     };
+
+    app.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-act="shake"]');
+      if (!b || b.disabled || busy || reducedMotion()) return;
+      startSiamseeHold(b);
+    });
 
     app.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-act]');

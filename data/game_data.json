@@ -5526,7 +5526,7 @@
       "toolEquip": "ใช้งาน",
       "toolEquipped": "ใช้อยู่",
       "siamseeTap": "เขย่าเซียมซี",
-      "siamseeHint": "แตะกระบอกเขย่า 1 ไม้เหมือนวัดจริง",
+      "siamseeHint": "กดค้างเขย่าแล้วปล่อยลงโซนทอง คุมให้หล่น 1 ไม้สวยๆ",
       "siamseeReshake": "เขย่าใหม่ (+{d}% แฉ)",
       "siamseeReshaked": "เขย่าซ้ำแล้ว",
       "palmBtn": "ดูลายมือฟรี",
@@ -5591,7 +5591,7 @@
       "palmHeartResult": "พิรุธ: {clue}",
       "palmHeartNone": "ส่องพิรุธครบแล้ว",
       "palmWealthResult": "ปิดดีล +10%",
-      "candleHint": "แตะหยดเทียนเปิดดวง ยิ่งหยดยิ่งแรงแต่เสี่ยงแตก",
+      "candleHint": "เล็งตัวชี้เข้าโซนทองแล้วกดปล่อยหยดเทียน",
       "candleDropsCount": "หยดแล้ว {n}/3",
       "candleMaxDrops": "หยดครบ 3 หยดแล้ว!",
       "candleBonusLine": "ทิปอวย +{tip}% · ปิดดีล +{deal}%",
@@ -5605,8 +5605,23 @@
       "fortuneSays_palmistry": "ลายมือบอกว่า{f} จะทักแบบไหนดี?",
       "fortuneSays_candleBowl": "น้ำตาเทียนบอกว่า{f} จะทักแบบไหนดี?",
       "fortuneSays_zodiacWheel": "จักรราศีบอกว่า{f} จะทักแบบไหนดี?",
-      "palmHint": "เลือกส่อง 2 จาก 3 เส้นลายมือ แล้วส่องพิรุธ",
-      "zodiacHint": "แตะหมุนกงล้อเปิดดวงและรับกติกาดาว"
+      "palmHint": "แตะเส้นบนฝ่ามือเลือกส่อง 2 จาก 3 เส้น",
+      "zodiacHint": "กดหมุนกงล้อแล้วกดเบรกหยุดเล็งดาวที่ต้องการ",
+      "siamseeHoldBtn": "กดค้างเขย่า",
+      "siamseeTooLight": "เบาไป! ไม้ยังไม่หล่น ลองใหม่",
+      "siamseePerfect": "เป๊ะ! หล่น 1 ไม้สวยๆ",
+      "siamseeSpill": "แรงไป! หล่น 2 ไม้ · อดโบนัส +1% แฉ",
+      "siamseeSpillToast": "เขย่าแรงเกิน! ไม้หล่น 2 อัน อดโบนัสไม้เดียวจบ (แฉ +1%)",
+      "palmPinFate": "วาสนา",
+      "palmPinHeart": "เส้นใจ",
+      "palmPinWealth": "ทรัพย์",
+      "candleDropBtn": "ปล่อยหยดเทียน!",
+      "candleHitPerfect": "หยดเป๊ะลงโซนทอง!",
+      "candleMissZone": "มือสั่น! น้ำตาเทียนแตก",
+      "zodiacStartBtn": "เริ่มหมุนกงล้อ",
+      "zodiacStopBtn": "กดหยุดเล็งดาว!",
+      "zodiacRespinStartBtn": "หมุนฝืนดวง (+3% แฉ)",
+      "zodiacRespinStopBtn": "เบรกฝืนดวง!"
     },
     "en": {
       "title": "Karma Clinic",
@@ -5797,7 +5812,7 @@
       "toolEquip": "Equip",
       "toolEquipped": "Equipped",
       "siamseeTap": "Shake Stick",
-      "siamseeHint": "Tap cup to shake 1 temple stick",
+      "siamseeHint": "Hold to shake, release in gold zone for 1 clean stick",
       "siamseeReshake": "Re-shake (+{d}% exp)",
       "siamseeReshaked": "Re-shaken",
       "palmBtn": "Free Palm Read",
@@ -5862,7 +5877,7 @@
       "palmHeartResult": "Tell: {clue}",
       "palmHeartNone": "All tells found",
       "palmWealthResult": "Deals +10%",
-      "candleHint": "Drip wax to read luck. More drops, more risk",
+      "candleHint": "Time the pointer in the gold zone and drop wax",
       "candleDropsCount": "Drops {n}/3",
       "candleMaxDrops": "Max 3 drops!",
       "candleBonusLine": "Flatter tip +{tip}% · Deals +{deal}%",
@@ -5876,8 +5891,23 @@
       "fortuneSays_palmistry": "The palm says {f}. Your read?",
       "fortuneSays_candleBowl": "The wax says {f}. Your read?",
       "fortuneSays_zodiacWheel": "The wheel says {f}. Your read?",
-      "palmHint": "Pick 2 of 3 palm lines, spot the tells",
-      "zodiacHint": "Spin the wheel to read luck & star rule"
+      "palmHint": "Tap 2 of 3 lines right on the palm",
+      "zodiacHint": "Spin the wheel, then brake to land on your star",
+      "siamseeHoldBtn": "Hold to Shake",
+      "siamseeTooLight": "Too soft! No stick fell. Try again",
+      "siamseePerfect": "Clean drop! 1 temple stick",
+      "siamseeSpill": "Too hard! 2 sticks spilled · no bonus, +1% exp",
+      "siamseeSpillToast": "Shook too hard! 2 sticks spilled, lost bonus (+1% exp)",
+      "palmPinFate": "Fate",
+      "palmPinHeart": "Heart",
+      "palmPinWealth": "Wealth",
+      "candleDropBtn": "Drop Wax!",
+      "candleHitPerfect": "Bullseye wax drop!",
+      "candleMissZone": "Missed gold! Wax splashed",
+      "zodiacStartBtn": "Spin Wheel",
+      "zodiacStopBtn": "Stop Wheel!",
+      "zodiacRespinStartBtn": "Defy Fate (+3% exp)",
+      "zodiacRespinStopBtn": "Brake Now!"
     }
   },
   "tableTools": [
@@ -5891,16 +5921,16 @@
         "en": "Fortune Sticks"
       },
       "desc": {
-        "th": "เขย่าหล่น 1 ไม้เหมือนวัดจริง เก็บไม้แรกได้ปิดดีล +5% หรือเขย่าใหม่ได้ 2 ครั้ง (แฉ +2% → +5%)",
-        "en": "Shake 1 temple stick. Keep the first for +5% deals, or re-shake up to twice (+2% → +5% exp)."
+        "th": "กดค้างเขย่าคุมแรงลงโซนทองให้หล่น 1 ไม้ (ไม้เดียวจบ +5% ปิดดีล) แรงเกินหล่น 2 ไม้อดโบนัส+แฉ +1%",
+        "en": "Hold to shake into the gold zone for 1 clean stick (+5% deals). Over-shake spills 2 sticks (+1% exp)."
       },
       "effectLine": {
-        "th": "1 ไม้ · ไม้เดียวจบ +5% · เขย่าซ้ำ 2 ครั้ง",
-        "en": "1 stick · 1st-keep +5% · 2 re-shakes"
+        "th": "กดค้างเขย่าลงโซนทอง · ไม้เดียวจบ +5% · เขย่าซ้ำ 2 ครั้ง",
+        "en": "Hold-shake gold zone · 1-stick +5% · 2 re-shakes"
       },
       "flavor": {
-        "th": "หล่นใบไม่ดีเหรอ? ยัดใส่กระบอกแล้วบอกลูกค้าว่าเมื่อกี้ลมพัด",
-        "en": "Bad stick? Shove it back in and blame a sudden gust of wind."
+        "th": "เขย่าเบาไปไม้ไม่ออก เขย่าแรงไปหล่นสองอัน หลวงพ่อมองแรง",
+        "en": "Too soft and nothing drops; too hard and two spill out."
       }
     },
     {
@@ -5913,12 +5943,12 @@
         "en": "Palm Chart"
       },
       "desc": {
-        "th": "เลือกส่อง 2 จาก 3 เส้นบนฝ่ามือ: วาสนา (เปิดดวง), ใจ (เบาะแสฟรี), ทรัพย์ (ปิดดีล +10%)",
-        "en": "Read 2 of 3 palm lines: Fate (luck), Heart (free tell), Wealth (+10% deals)."
+        "th": "แตะส่อง 2 จาก 3 เส้นบนฝ่ามือกระดาษตัดจริง: วาสนา (เปิดดวง), ใจ (เบาะแสฟรี), ทรัพย์ (ปิดดีล +10%)",
+        "en": "Tap 2 of 3 lines on the paper palm: Fate (luck), Heart (free tell), Wealth (+10% deals)."
       },
       "effectLine": {
-        "th": "ส่อง 2/3 เส้น · วาสนา · ใจ · ทรัพย์ +10%",
-        "en": "Read 2/3 lines · Fate · Heart · Wealth +10%"
+        "th": "จิ้มส่อง 2/3 เส้นบนฝ่ามือ · วาสนา · ใจ · ทรัพย์ +10%",
+        "en": "Tap 2/3 palm lines · Fate · Heart · Wealth +10%"
       },
       "flavor": {
         "th": "ขอดูเส้นทรัพย์หน่อย... จริงๆ แอบส่องนาฬิกาข้อมือกับรอยกระเป๋าตังค์",
@@ -5935,16 +5965,16 @@
         "en": "Wax-Drop Holy Bowl"
       },
       "desc": {
-        "th": "หยดเทียนวัดใจ 1–3 หยด: หยดแรกปลอดภัย (+20% ทิป/+5% ดีล) หยด 2–3 แรงถึง +65%/+16% แต่เสี่ยงแตก 20%/45%",
-        "en": "Drip 1–3 wax drops. Drop 1 is safe (+20% tip/+5% deal); drops 2–3 boost to +65%/+16% with 20%/45% splatter risk."
+        "th": "กะจังหวะปล่อยหยดเทียนลงโซนทอง 1–3 หยด: หยดแรกปลอดภัย หยด 2–3 โซนแคบลงแต่โบนัสพุ่งถึง +65% ทิป/+16% ดีล",
+        "en": "Time 1–3 wax drops into the gold zone. Drop 1 is safe; drops 2–3 shrink the zone for up to +65% tip/+16% deal."
       },
       "effectLine": {
-        "th": "วัดใจ 1–3 หยด · สูงสุด +65% ทิป/+16% ดีล",
-        "en": "1–3 drops · up to +65% tip/+16% deal"
+        "th": "กะจังหวะหยด 1–3 หยด · สูงสุด +65% ทิป/+16% ดีล",
+        "en": "Timing 1–3 drops · up to +65% tip/+16% deal"
       },
       "flavor": {
-        "th": "อีกหยดเดียวเดี๋ยวก็ออกเลขสวย... ระวังเทียนล้นขันก็พอ",
-        "en": "One more drop for a lucky shape... just don't ruin the bowl."
+        "th": "มือนิ่งก็ได้เลขสวย มือสั่นทีน้ำตาเทียนแตกกระจายทั้งขัน",
+        "en": "Steady hands pour gold; shaky hands splatter wax everywhere."
       }
     },
     {
@@ -5957,16 +5987,16 @@
         "en": "Paper Zodiac Wheel"
       },
       "desc": {
-        "th": "หมุนรับดวงพร้อมกติกาเฉพาะดาว (ศุกร์/ราหู/เกตุ) และหมุนฝืนดวงเปลี่ยนดาวได้ 1 ครั้ง (+3% แฉ)",
-        "en": "Spin for luck plus a star rule (Venus/Rahu/Ketu). Defy fate once to re-spin (+3% exp)."
+        "th": "กดหมุนแล้วเบรกหยุดเล็งดาวเอง (ศุกร์/ราหู/เกตุ พร้อมกติกาเฉพาะ) และหมุนฝืนดวงแบบไวขึ้นได้ 1 ครั้ง (+3% แฉ)",
+        "en": "Spin and brake manually to aim for Venus, Rahu, or Ketu (each with unique rules), plus 1 faster Defy spin (+3% exp)."
       },
       "effectLine": {
-        "th": "สุ่มดาว + กติกาเฉพาะ · ฝืนดวงได้ 1 ครั้ง (+3% แฉ)",
-        "en": "Star buff + rule · 1 defy spin (+3% exp)"
+        "th": "หมุนกดเบรกเล็งดาว + กติกาเฉพาะ · ฝืนดวงได้ 1 ครั้ง",
+        "en": "Spin & brake star aim + rules · 1 Defy re-spin"
       },
       "flavor": {
-        "th": "กงล้อกระดาษลังติดหมุดทองเหลือง หมุนทีดาวทั้งฟ้ายังต้องเกรงใจ",
-        "en": "Cardboard wheel on a brass pin. Even the planets nervously obey."
+        "th": "เล็งดาวศุกร์ไว้ดิบดี กดเบรกช้าไปเสี้ยววิไหลลงราหูเฉย",
+        "en": "Aimed straight for Venus, braked a split-second late into Rahu."
       }
     }
   ],
@@ -6036,20 +6066,20 @@
     "version": "5.2",
     "items": [
       {
-        "th": "ปรับเกมเพลย์ครบ 4 โต๊ะแทนไพ่ 3 ใบ: แต่ละอุปกรณ์มีวิธีดูดวงและข้อแลกเปลี่ยนเฉพาะตัว ไม่ใช่แค่ป้ายบัฟอีกต่อไป",
-        "en": "4-Tool Gameplay Overhaul: every table tool replaces the 3 cards with its own distinct ritual and risk-reward loop"
+        "th": "มินิเกมเปิดดวงลงมือเล่นเองครบ 4 โต๊ะ (3–5 วิ/คิว): ไม่ใช่แค่กดปุ่มสุ่ม แต่ได้คุมแรง จิ้มฝ่ามือ กะจังหวะ และกดเบรกเองจริง",
+        "en": "4 Hands-On Ritual Minigames (3–5s each): control shake power, tap the palm, time wax drops, and brake the wheel yourself"
       },
       {
-        "th": "เซียมซีวัดจริง 1 ไม้ (เก็บไม้แรกปิดดีล +5%, เขย่าใหม่ได้ 2 ครั้ง +2%→+5% แฉ) และ ลายมือเลือกส่อง 2/3 เส้น (วาสนา · ใจ · ทรัพย์)",
-        "en": "1-Stick Fortune Cup (keep 1st for +5% deals, up to 2 re-shakes) & Palm Chart (pick 2 of 3 lines: Fate, Heart, Wealth)"
+        "th": "เซียมซีกดค้างเขย่าลงโซนทอง (แรงเกินหล่น 2 ไม้อดโบนัส!) และ ฝ่ามือกระดาษตัดจิ้มเลือกส่อง 2/3 เส้น (วาสนา · ใจ · ทรัพย์)",
+        "en": "Hold-to-Shake Fortune Cup (over-shaking spills 2 sticks!) & interactive paper Palm Chart (tap 2 of 3 lines)"
       },
       {
-        "th": "ขันน้ำมนต์วัดใจ 1–3 หยด (ขั้น 3): ยิ่งหยดทิปและปิดดีลยิ่งพุ่งถึง +65%/+16% แต่ระวังน้ำตาเทียนแตก!",
-        "en": "Wax-Drop Bowl (Tier 3): press your luck for 1–3 drops up to +65% tip/+16% deal, or risk wax splatter!"
+        "th": "ขันน้ำมนต์กะจังหวะหยดลงโซนทอง 1–3 หยด (หยด 2–3 โซนแคบและไวขึ้น ลุ้นโบนัสสูงสุด +65% ทิป / +16% ปิดดีล)",
+        "en": "Timing-Zone Wax Bowl (1–3 drops): tighter, faster gold zone on drops 2–3 for up to +65% tip / +16% deals"
       },
       {
-        "th": "กงล้อจักรราศี (ขั้น 4): สุ่มดาวพร้อมกติกาเฉพาะ (ราหูห้ามทักตรง / พระเกตุห้ามขายของ) + หมุนฝืนดวงได้ 1 ครั้ง (+3% แฉ) · คงเซฟเก่า v4.3–v5.1",
-        "en": "Paper Zodiac Wheel (Tier 4): star rules (Rahu blocks Truth, Ketu blocks Sales) + 1 Defy Fate re-spin · full v4.3–v5.1 save support"
+        "th": "กงล้อจักรราศีหมุนจริงกดเบรกเล็งดาวเอง (ศุกร์ / ราหูห้ามทักตรง / พระเกตุห้ามขายของ) + เบรกฝืนดวงไวขึ้น 1.5× · คงเซฟเดิม v4.3–v5.1",
+        "en": "Manual-Brake Zodiac Wheel (Venus / Rahu blocks Truth / Ketu blocks Sales) + 1.5x Defy spin · full v4.3–v5.1 save support"
       }
     ]
   },

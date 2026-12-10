@@ -996,3 +996,76 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .stick-single-drop, .candle-splash-shake, .palm-line-pick { animation: none; }
 }
+
+/* ---------- v5.2.1: 4-Table Interactive Mini-games ---------- */
+.siamsee-hold-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 240px;
+}
+.siamsee-hold-btn { width: 100%; min-height: 46px; touch-action: none; user-select: none; }
+.siamsee-hold-btn.holding .siamsee-svg { animation: candle-splash-shake 220ms linear infinite; }
+.siamsee-meter {
+  position: relative; width: 100%; height: 10px; border-radius: 999px;
+  background: rgba(20, 14, 12, 0.45); overflow: hidden; border: 1px solid rgba(255,255,255,.22);
+}
+.siamsee-zone-gold {
+  position: absolute; top: 0; bottom: 0; left: 30%; width: 48%;
+  background: rgba(212, 168, 72, 0.52);
+}
+.siamsee-zone-red {
+  position: absolute; top: 0; bottom: 0; left: 78%; width: 22%;
+  background: rgba(168, 44, 44, 0.55);
+}
+.siamsee-fill {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  background: #FFF6DD; border-radius: 999px;
+}
+.stick-spill-note { font-size: 0.7em; color: #8B2626; font-family: 'Mitr', sans-serif; }
+
+.palm-board {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqw; align-items: center; padding: 4px 6px; min-height: 64px;
+}
+.palm-hand-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; opacity: 0.92; pointer-events: none; z-index: 0;
+}
+.palm-board .palm-line-btn {
+  position: relative; z-index: 1; min-width: 44px; min-height: 48px;
+  background: rgba(244, 236, 216, 0.92);
+}
+.palm-board .palm-line-btn.picked { background: rgba(223, 236, 227, 0.96); }
+
+.candle-meter {
+  position: relative; width: 100%; min-width: 110px; height: 9px; margin-top: 4px;
+  border-radius: 999px; background: rgba(139, 38, 38, 0.25); overflow: hidden;
+  border: 1px solid rgba(44, 31, 26, 0.25);
+}
+.candle-zone-gold {
+  position: absolute; top: 0; bottom: 0; background: #D4A848;
+}
+.candle-needle {
+  position: absolute; top: -1px; bottom: -1px; width: 4px; margin-left: -2px;
+  background: #2C1F1A; border-radius: 2px;
+}
+
+.zodiac-disc-wrap {
+  position: relative; width: 64px; height: 64px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.zodiac-pointer {
+  position: absolute; top: -5px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 16px; z-index: 2; pointer-events: none;
+}
+.zodiac-disc {
+  width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;
+  will-change: transform;
+}
+.zodiac-disc-svg { width: 60px; height: 60px; display: block; }
+.zodiac-side { display: flex; align-items: center; gap: 1.8cqw; flex: 1; min-width: 0; }
+.zodiac-spin-btn.spinning-live, .zodiac-respin-btn.spinning-live {
+  background: #8B2626; color: #FFF8E7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .siamsee-hold-btn.holding .siamsee-svg { animation: none; }
+  .siamsee-meter, .candle-meter { display: none; }
+}
