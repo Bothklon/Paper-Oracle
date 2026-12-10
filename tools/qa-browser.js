@@ -188,6 +188,9 @@ async function playThrough(page, where, seed) {
 
 /** Comic panels / buttons inside the stage, no scrolling needed. */
 async function auditComic(page, where) {
+  await page.waitForFunction(() => {
+    return [...document.querySelectorAll('#comic .panel')].every((p) => p.getAnimations().every((x) => x.playState !== 'running'));
+  }, null, { timeout: 2000 }).catch(() => {});
   const r = await page.evaluate(() => {
     const a = document.getElementById('app').getBoundingClientRect();
     const pg = document.querySelector('#comic .comic-page');
@@ -438,8 +441,8 @@ async function forceState(page, mutate) {
       await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 1; s.money = 5000; s.ownedTools = []; s.equippedTool = null;');
       {
         const lockedCnt = await page.$$eval('#overlay .tool-row.locked', (rs) => rs.length);
-        if (lockedCnt !== 2) report(where, 'v5.1 prep tier 1 expected 2 locked tools, got ' + lockedCnt);
-        if (await page.$('#overlay [data-act=buytool]')) report(where, 'v5.1 prep tier 1 should not show buytool button');
+        if (lockedCnt !== 4) report(where, 'v5.2 prep tier 1 expected 4 locked tools, got ' + lockedCnt);
+        if (await page.$('#overlay [data-act=buytool]')) report(where, 'v5.2 prep tier 1 should not show buytool button');
       }
       await audit(page, where + ' prep-v51-tier1');
       await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 5000; s.ownedTools = []; s.equippedTool = null;');
@@ -471,105 +474,149 @@ async function forceState(page, mutate) {
       }
       await audit(page, where + ' prep-v51-owned');
       await page.screenshot({ path: path.join(OUT, where + '_prep_v51.png') });
-      // v5.1 consult checks: siamsee (shake, reshake once, no extra row, drama=98 -> bribe)
-      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.bribeUsed = false; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [false,false,false]; s.visit.rerolled = false; s.visit.reading = null; s.visit.sale = null;');
+      // v5.2 overhaul consult checks: siamsee (1 stick + 1-shot bonus + 2 reshakes +2% -> +5%, drama=95 -> bribe)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.bribeUsed = false; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [false,false,false]; s.visit.rerolled = false; s.visit.siamseeStick = null; s.visit.siamseeShakes = 0; s.visit.siamseeReshakes = 0; s.visit.reading = null; s.visit.sale = null;');
       {
         const info = await page.evaluate(() => ({
           shake: !!document.querySelector('#table .cards.siamsee-row [data-act=shake]'),
           cardsRow: document.querySelectorAll('#table .cards').length,
           flips: document.querySelectorAll('#table [data-act=flip]').length
         }));
-        if (!info.shake || info.cardsRow !== 1 || info.flips !== 0) report(where, 'v5.1 siamsee pre-shake DOM wrong: ' + JSON.stringify(info));
+        if (!info.shake || info.cardsRow !== 1 || info.flips !== 0) report(where, 'v5.2 siamsee pre-shake DOM wrong: ' + JSON.stringify(info));
       }
-      await audit(page, where + ' v51-siamsee-pre');
+      await audit(page, where + ' v52-siamsee-pre');
       await page.click('[data-act=shake]');
       await page.waitForTimeout(120);
+      let firstStickNum = 0;
       {
         const info = await page.evaluate(() => {
-          const sticks = document.querySelectorAll('#table .stick-res').length;
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const sticks = document.querySelectorAll('#table .stick-single').length;
+          const svg = !!document.querySelector('#table .stick-single use[href="#art-siamsee-single"]');
+          const bonus = !!document.querySelector('#table .stick-single .stick-bonus');
           const reshake = document.querySelector('#table [data-act=reshake]');
           const tbl = document.getElementById('table').getBoundingClientRect();
           const row = document.querySelector('#table .siamsee-row') && document.querySelector('#table .siamsee-row').getBoundingClientRect();
           const rds = document.querySelector('#table .readings') && document.querySelector('#table .readings').getBoundingClientRect();
           const overlap = row && rds && (row.bottom > rds.top + 2);
           const off = rds && (rds.bottom > tbl.bottom + 1);
-          return { sticks, hasReshake: !!reshake, disabled: !!(reshake && reshake.disabled), overlap, off };
+          return {
+            num: st.visit && st.visit.siamseeStick ? st.visit.siamseeStick.num : 0,
+            sticks, svg, bonus,
+            hasReshake: !!reshake,
+            disabled: !!(reshake && reshake.disabled),
+            reshakeTxt: reshake ? reshake.textContent : '',
+            overlap, off
+          };
         });
-        if (info.sticks !== 3 || !info.hasReshake || info.disabled || info.overlap || info.off) {
-          report(where, 'v5.1 siamsee post-shake wrong: ' + JSON.stringify(info));
+        firstStickNum = info.num;
+        if (info.sticks !== 1 || !info.svg || !info.bonus || !info.hasReshake || info.disabled || !/\+2%/.test(info.reshakeTxt) || info.overlap || info.off) {
+          report(where, 'v5.2 siamsee post-shake wrong: ' + JSON.stringify(info));
         }
       }
-      await audit(page, where + ' v51-siamsee-post');
+      await audit(page, where + ' v52-siamsee-post');
       await page.screenshot({ path: path.join(OUT, where + '_siamsee.png') });
+      await page.click('[data-act=reshake]');
+      await page.waitForTimeout(120);
+      {
+        const info = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const reshake = document.querySelector('#table [data-act=reshake]');
+          return {
+            drama: st.drama,
+            reshakes: st.visit.siamseeReshakes,
+            num: st.visit.siamseeStick && st.visit.siamseeStick.num,
+            bonus: !!document.querySelector('#table .stick-single .stick-bonus'),
+            dis: !!(reshake && reshake.disabled),
+            txt: reshake ? reshake.textContent : ''
+          };
+        });
+        if (info.drama !== 22 || info.reshakes !== 1 || info.num === firstStickNum || info.bonus || info.dis || !/\+5%/.test(info.txt)) {
+          report(where, 'v5.2 siamsee reshake #1 wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v52-siamsee-reshake1');
       await page.click('[data-act=reshake]');
       await page.waitForTimeout(120);
       {
         const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
         const dis = !!(await page.$('[data-act=reshake][disabled]'));
-        if (st.drama !== 22 || !st.visit.rerolled || !dis) {
-          report(where, 'v5.1 siamsee reshake wrong: ' + JSON.stringify({ drama: st.drama, rerolled: st.visit.rerolled, dis }));
+        if (st.drama !== 27 || st.visit.siamseeReshakes !== 2 || !dis) {
+          report(where, 'v5.2 siamsee reshake #2 wrong: ' + JSON.stringify({ drama: st.drama, reshakes: st.visit.siamseeReshakes, dis }));
         }
       }
-      await audit(page, where + ' v51-siamsee-reshaked');
-      // drama = 98 reshake -> enters bribe phase
-      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 98; s.bribeUsed = false; s.money = 3000; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.rerolled = false; s.visit.reading = null; s.visit.sale = null;');
+      await audit(page, where + ' v52-siamsee-reshake2');
+      // drama = 95 on 2nd reshake (+5%) -> enters bribe phase
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 95; s.bribeUsed = false; s.money = 3000; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.siamseeStick = { num: 7, fortune: "neutral" }; s.visit.siamseeShakes = 1; s.visit.siamseeReshakes = 1; s.visit.reading = null; s.visit.sale = null;');
       await page.click('[data-act=reshake]');
       await page.waitForTimeout(150);
       {
         const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
         if (st.phase !== 'bribe' || st.bribeReturn !== 'consult') {
-          report(where, 'v5.1 siamsee drama=98 did not enter bribe: ' + JSON.stringify({ phase: st.phase, bribeReturn: st.bribeReturn, drama: st.drama }));
+          report(where, 'v5.2 siamsee drama=95 reshake #2 did not enter bribe: ' + JSON.stringify({ phase: st.phase, bribeReturn: st.bribeReturn, drama: st.drama }));
         }
       }
-      await audit(page, where + ' v51-siamsee-bribe');
-      // v5.1 consult checks: palmistry (free clue, >= 44px, no overlap with tagchip/clue/bubble, th & en)
-      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmUsed = false; s.visit.cluesFound = []; s.visit.reading = null; s.visit.sale = null;');
+      await audit(page, where + ' v52-siamsee-bribe');
+      // v5.2 overhaul consult checks: palmistry (3 line buttons in .cards >= 44px, pick 2/3, old [data-act=palmclue] gone)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmUsed = false; s.visit.palmPicked = []; s.visit.palmWealth = false; s.visit.cluesFound = []; s.visit.reading = null; s.visit.sale = null;');
       {
-        const info = await page.evaluate(() => ({
-          cards: document.querySelectorAll('#table [data-act=flip]').length,
-          palm: !!document.querySelector('[data-act=palmclue]:not([disabled])')
-        }));
-        if (info.cards !== 3 || !info.palm) report(where, 'v5.1 palmistry pre-tap wrong: ' + JSON.stringify(info));
+        const info = await page.evaluate(() => {
+          const btns = [...document.querySelectorAll('#table .cards.palm-row [data-act=palmline]')];
+          const minDim = btns.reduce((m, b) => { const r = b.getBoundingClientRect(); return Math.min(m, r.width, r.height); }, 999);
+          return {
+            oldPalm: !!document.querySelector('[data-act=palmclue]'),
+            flips: document.querySelectorAll('#table [data-act=flip]').length,
+            lines: btns.map((b) => b.dataset.line),
+            minDim: Math.round(minDim)
+          };
+        });
+        if (info.oldPalm || info.flips !== 0 || info.lines.join(',') !== 'fate,heart,wealth' || info.minDim < 44) {
+          report(where, 'v5.2 palmistry pre-pick wrong: ' + JSON.stringify(info));
+        }
       }
-      await audit(page, where + ' v51-palmistry-pre');
-      await page.click('[data-act=palmclue]');
+      await audit(page, where + ' v52-palmistry-pre');
+      await page.click('[data-act=palmline][data-line=fate]');
+      await page.waitForTimeout(100);
+      await page.click('[data-act=palmline][data-line=heart]');
       await page.waitForTimeout(120);
       {
         const res = await page.evaluate(() => {
           const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
-          const btn = document.querySelector('[data-act=palmclue]');
-          const br = btn && btn.getBoundingClientRect();
-          const bub = document.querySelector('#bubble .inner') && document.querySelector('#bubble .inner').getBoundingClientRect();
-          const outBub = br && bub && (br.left < bub.left - 1 || br.right > bub.right + 1 || br.bottom > bub.bottom + 1);
-          let clash = '';
-          if (br) {
-            document.querySelectorAll('.tagchip, .clue').forEach((el) => {
-              const r = el.getBoundingClientRect();
-              const ox = Math.min(r.right, br.right) - Math.max(r.left, br.left);
-              const oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
-              if (ox > 4 && oy > 4) clash = 'palmclue overlaps ' + el.className;
-            });
-          }
+          const wBtn = document.querySelector('[data-act=palmline][data-line=wealth]');
           return {
+            picked: st.visit.palmPicked,
+            allFlipped: st.visit.flipped.every(Boolean),
             clues: st.visit.cluesFound.length,
-            palmUsed: st.visit.palmUsed,
-            drama: st.drama,
             chips: document.querySelectorAll('.tagchip').length,
-            disabled: !!(btn && btn.disabled),
-            outBub,
-            clash
+            wealthDisabled: !!(wBtn && wBtn.disabled),
+            oldPalm: !!document.querySelector('[data-act=palmclue]')
           };
         });
-        if (res.clues !== 1 || !res.palmUsed || res.drama !== 20 || res.chips !== 1 || !res.disabled || res.outBub || res.clash) {
-          report(where, 'v5.1 palmistry post-tap wrong: ' + JSON.stringify(res));
+        if ((res.picked || []).length !== 2 || !res.allFlipped || res.clues !== 1 || res.chips !== 1 || !res.wealthDisabled || res.oldPalm) {
+          report(where, 'v5.2 palmistry post-pick wrong: ' + JSON.stringify(res));
         }
       }
-      await audit(page, where + ' v51-palmistry-post');
+      await audit(page, where + ' v52-palmistry-post');
       await page.screenshot({ path: path.join(OUT, where + '_palmistry.png') });
       // switch language mid-palmistry and back
       await page.click('[data-act=lang]'); await page.waitForTimeout(120);
-      await audit(page, where + ' v51-palmistry-lang');
+      await audit(page, where + ' v52-palmistry-lang');
       await page.click('[data-act=lang]'); await page.waitForTimeout(120);
+      // pick heart + wealth (without fate) -> still allows reading
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmPicked = []; s.visit.palmWealth = false; s.visit.cluesFound = []; s.visit.reading = null; s.visit.sale = null;');
+      await page.click('[data-act=palmline][data-line=heart]');
+      await page.waitForTimeout(80);
+      await page.click('[data-act=palmline][data-line=wealth]');
+      await page.waitForTimeout(100);
+      {
+        const ok = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const rd = document.querySelector('[data-act=read][data-type=truth]');
+          return !!(st.visit.palmWealth && rd && !rd.disabled);
+        });
+        if (!ok) report(where, 'v5.2 palmistry heart+wealth did not enable wealth/reading');
+      }
+      await audit(page, where + ' v52-palmistry-hw');
       // old v4.3/v5.0 save without ownedTools/equippedTool/rerolled/palmUsed loads cleanly
       await forceState(page, 's.phase = "consult"; s.ending = null; delete s.ownedTools; delete s.equippedTool; delete s.visit.rerolled; delete s.visit.palmUsed; s.visit.flipped = [false,false,false];');
       if ((await page.$$eval('#table [data-act=flip]', (bs) => bs.length)) !== 3) report(where, 'v5.1 old save did not fall back to 3 cards');
@@ -577,6 +624,199 @@ async function forceState(page, mutate) {
       // v5.1 dayEnd news keys check
       await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.day = 5; s.lastRent = 350; s.lastRentDiscount = 0; s.dayStartStats = { money: 2000, rep: 50, drama: 20 }; s.money = 3200; s.rep = 55; s.drama = 22; s.dayLog = []; s.news = [{ key: "toolSiamsee", generic: true }, { key: "toolSiamseeReshake", generic: true }, { key: "toolPalmistry", generic: true }, { key: "toolPalmistryShock", generic: true }];');
       await audit(page, where + ' v51-news');
+      // v5.2 prep checks: tier 3 unlocks candleBowl (1 locked), tier 4 unlocks zodiacWheel (0 locked)
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 3; s.money = 6000; s.ownedTools = ["siamsee", "palmistry"]; s.equippedTool = null;');
+      {
+        const lockedCnt = await page.$$eval('#overlay .tool-row.locked', (rs) => rs.length);
+        if (lockedCnt !== 1) report(where, 'v5.2 prep tier 3 expected 1 locked tool, got ' + lockedCnt);
+      }
+      await page.$eval('[data-act=buytool][data-id=candleBowl]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buytool][data-id=candleBowl]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.money !== 3500 || !(st.ownedTools || []).includes('candleBowl') || st.equippedTool !== 'candleBowl') {
+          report(where, 'v5.2 buy candleBowl failed: ' + JSON.stringify({ money: st.money, owned: st.ownedTools, eq: st.equippedTool }));
+        }
+      }
+      await audit(page, where + ' prep-v52-tier3');
+      await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 4; s.money = 10000; s.ownedTools = ["siamsee", "palmistry", "candleBowl"]; s.equippedTool = "candleBowl";');
+      {
+        const lockedCnt = await page.$$eval('#overlay .tool-row.locked', (rs) => rs.length);
+        if (lockedCnt !== 0) report(where, 'v5.2 prep tier 4 expected 0 locked tools, got ' + lockedCnt);
+      }
+      await page.$eval('[data-act=buytool][data-id=zodiacWheel]', (x) => x.scrollIntoView({ block: 'center' }));
+      await page.click('[data-act=buytool][data-id=zodiacWheel]');
+      await page.waitForTimeout(120);
+      {
+        const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
+        if (st.money !== 5500 || !(st.ownedTools || []).includes('zodiacWheel') || st.equippedTool !== 'zodiacWheel') {
+          report(where, 'v5.2 buy zodiacWheel failed: ' + JSON.stringify({ money: st.money, owned: st.ownedTools, eq: st.equippedTool }));
+        }
+      }
+      await audit(page, where + ' prep-v52-tier4');
+      // v5.2 overhaul consult check: candleBowl (drip 1-3 in .cards >= 44px + ruined wax splash state)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 3; s.drama = 20; s.ownedTools = ["candleBowl"]; s.equippedTool = "candleBowl"; s.visit.flipped = [false,false,false]; s.visit.candleDrops = 0; s.visit.candleRuined = false; s.visit.reading = null; s.visit.sale = null; delete s.visit.zodiacBuff;');
+      {
+        const info = await page.evaluate(() => {
+          const btn = document.querySelector('#table .cards.candle-row [data-act=dripcandle]');
+          const br = btn && btn.getBoundingClientRect();
+          const row = document.querySelector('#table .candle-row') && document.querySelector('#table .candle-row').getBoundingClientRect();
+          const rr = document.querySelector('#table .readings') && document.querySelector('#table .readings').getBoundingClientRect();
+          const tbl = document.getElementById('table').getBoundingClientRect();
+          return {
+            hasBtn: !!btn,
+            w: br ? Math.round(br.width) : 0,
+            h: br ? Math.round(br.height) : 0,
+            flips: document.querySelectorAll('#table [data-act=flip]').length,
+            overlapReads: !!(row && rr && row.bottom > rr.top + 2),
+            offTable: !!(rr && rr.bottom > tbl.bottom + 1)
+          };
+        });
+        if (!info.hasBtn || info.w < 44 || info.h < 44 || info.flips !== 0 || info.overlapReads || info.offTable) {
+          report(where, 'v5.2 candleBowl pre-drip wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v52-candlebowl-pre');
+      await page.click('[data-act=dripcandle]');
+      await page.waitForTimeout(120);
+      {
+        const info = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const btn = document.querySelector('#table [data-act=dripcandle]');
+          return {
+            drops: st.visit.candleDrops,
+            ruined: !!st.visit.candleRuined,
+            allFlipped: st.visit.flipped.every(Boolean),
+            txt: btn ? btn.textContent : '',
+            dis: !!(btn && btn.disabled)
+          };
+        });
+        if (info.drops !== 1 || info.ruined || !info.allFlipped || info.dis || !/20%/.test(info.txt)) {
+          report(where, 'v5.2 candleBowl drop 1 wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v52-candlebowl-drop1');
+      await page.screenshot({ path: path.join(OUT, where + '_candlebowl.png') });
+      // ruined wax splash state
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 3; s.drama = 26; s.ownedTools = ["candleBowl"]; s.equippedTool = "candleBowl"; s.visit.flipped = [true,true,true]; s.visit.fortune = "bad"; s.visit.candleDrops = 2; s.visit.candleRuined = true; s.visit.reading = null; s.visit.sale = null;');
+      {
+        const info = await page.evaluate(() => ({
+          splash: !!document.querySelector('#table .candle-row.ruined use[href="#art-candle-splash"]'),
+          dis: !!document.querySelector('#table [data-act=dripcandle][disabled]')
+        }));
+        if (!info.splash || !info.dis) report(where, 'v5.2 candleBowl ruined DOM wrong: ' + JSON.stringify(info));
+      }
+      await audit(page, where + ' v52-candlebowl-ruined');
+      // v5.2 overhaul consult check: zodiacWheel (spin + respin >= 44px, rahu locks truth, ketu locks pitch)
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.drama = 20; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.flipped = [false,false,false]; s.visit.zodiacBuff = null; s.visit.zodiacSpins = 0; s.visit.zodiacRespins = 0; s.visit.reading = null; s.visit.sale = null;');
+      {
+        const info = await page.evaluate(() => {
+          const btn = document.querySelector('#table .cards.zodiac-row [data-act=spinzodiac]');
+          const br = btn && btn.getBoundingClientRect();
+          const row = document.querySelector('#table .zodiac-row') && document.querySelector('#table .zodiac-row').getBoundingClientRect();
+          const rr = document.querySelector('#table .readings') && document.querySelector('#table .readings').getBoundingClientRect();
+          const tbl = document.getElementById('table').getBoundingClientRect();
+          return {
+            hasBtn: !!btn,
+            flips: document.querySelectorAll('#table [data-act=flip]').length,
+            w: br ? Math.round(br.width) : 0,
+            h: br ? Math.round(br.height) : 0,
+            overlapReads: !!(row && rr && row.bottom > rr.top + 2),
+            offTable: !!(rr && rr.bottom > tbl.bottom + 1)
+          };
+        });
+        if (!info.hasBtn || info.flips !== 0 || info.h < 44 || info.w < 44 || info.overlapReads || info.offTable) {
+          report(where, 'v5.2 zodiacWheel pre-spin wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v52-zodiac-pre');
+      await page.click('[data-act=spinzodiac]');
+      await page.waitForTimeout(120);
+      let firstBuff = null;
+      {
+        const info = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const badge = document.querySelector('#table .cards.zodiac-row .zodiac-badge');
+          const respin = document.querySelector('#table .cards.zodiac-row [data-act=respinzodiac]');
+          const rr = document.querySelector('#table .readings') && document.querySelector('#table .readings').getBoundingClientRect();
+          const row = document.querySelector('#table .zodiac-row') && document.querySelector('#table .zodiac-row').getBoundingClientRect();
+          const tbl = document.getElementById('table').getBoundingClientRect();
+          const rb = respin && respin.getBoundingClientRect();
+          return {
+            buff: st.visit && st.visit.zodiacBuff,
+            drama: st.drama,
+            hasBadge: !!badge,
+            hasSpin: !!document.querySelector('[data-act=spinzodiac]'),
+            hasRespin: !!respin,
+            respinDis: !!(respin && respin.disabled),
+            respinW: rb ? Math.round(rb.width) : 0,
+            respinH: rb ? Math.round(rb.height) : 0,
+            overlapReads: !!(row && rr && row.bottom > rr.top + 2),
+            offTable: !!(rr && rr.bottom > tbl.bottom + 1)
+          };
+        });
+        firstBuff = info.buff;
+        if (!['venus', 'rahu', 'ketu'].includes(info.buff) || info.drama !== 20 || !info.hasBadge || info.hasSpin || !info.hasRespin || info.respinDis || info.respinW < 44 || info.respinH < 44 || info.overlapReads || info.offTable) {
+          report(where, 'v5.2 zodiacWheel post-spin wrong: ' + JSON.stringify(info));
+        }
+      }
+      await audit(page, where + ' v52-zodiac-post');
+      await page.screenshot({ path: path.join(OUT, where + '_zodiac.png') });
+      await page.click('[data-act=respinzodiac]');
+      await page.waitForTimeout(120);
+      {
+        const info = await page.evaluate(() => {
+          const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          return {
+            buff: st.visit && st.visit.zodiacBuff,
+            drama: st.drama,
+            respins: st.visit && st.visit.zodiacRespins,
+            dis: !!document.querySelector('[data-act=respinzodiac][disabled]')
+          };
+        });
+        if (!['venus', 'rahu', 'ketu'].includes(info.buff) || info.buff === firstBuff || info.drama !== 23 || info.respins !== 1 || !info.dis) {
+          report(where, 'v5.2 zodiacWheel respin wrong: ' + JSON.stringify({ firstBuff, info }));
+        }
+      }
+      await audit(page, where + ' v52-zodiac-respun');
+      for (const zb of ['venus', 'rahu', 'ketu']) {
+        await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.drama = 20; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.zodiacBuff = "' + zb + '"; s.visit.zodiacSpins = 1; s.visit.zodiacRespins = 0; s.visit.flipped = [true,true,true]; s.visit.reading = null; s.visit.sale = null;');
+        if (zb === 'rahu') {
+          const lockOk = await page.evaluate(() => {
+            const btn = document.querySelector('[data-act=read][data-type=truth]');
+            return !!(btn && btn.disabled && btn.querySelector('use[href="#ico-lock-mini"]'));
+          });
+          if (!lockOk) report(where, 'v5.2 rahu did not lock truth button with lock icon');
+        }
+        await audit(page, where + ' v52-zodiac-' + zb);
+      }
+      // ketu locks pitch sell button with lock icon
+      await forceState(page, 's.phase = "pitch"; s.ending = null; s.tier = 4; s.drama = 20; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.reading = "truth"; s.visit.fortune = "neutral"; s.visit.zodiacBuff = "ketu"; s.stock = { ro_water: 3 };');
+      {
+        const lockOk = await page.evaluate(() => {
+          const btn = document.querySelector('[data-act=pitch]');
+          return !!(btn && btn.disabled && btn.querySelector('use[href="#ico-lock-mini"]'));
+        });
+        if (!lockOk) report(where, 'v5.2 ketu did not lock pitch button with lock icon');
+      }
+      await audit(page, where + ' v52-zodiac-ketu-pitch');
+      // v5.2 upsell risk preview with ketu (-5, floor 0)
+      await forceState(page, 's.phase = "upsell"; s.ending = null; s.event = null; s.tier = 4; s.drama = 20; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.reading = "truth"; s.visit.fortune = "neutral"; s.visit.zodiacBuff = "ketu"; s.stock = { ro_water: 3 };');
+      await page.click('[data-act=pick][data-id=ro_water]');
+      await page.click('[data-act=price][data-m="1"]');
+      await page.waitForTimeout(120);
+      {
+        const txt = await page.$eval('#table .mood', (m) => m.textContent);
+        if (/-\d+%/.test(txt)) report(where, 'v5.2 ketu risk preview showed negative drama: ' + txt);
+      }
+      await audit(page, where + ' v52-ketu-upsell');
+      // v5.2 save backward-compat: v5.1 save (has ownedTools/rerolled/palmUsed, no overhaul fields) loads cleanly
+      await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; delete s.visit.siamseeStick; delete s.visit.siamseeShakes; delete s.visit.siamseeReshakes; delete s.visit.palmPicked; delete s.visit.palmWealth; delete s.visit.candleDrops; delete s.visit.candleRuined; delete s.visit.zodiacBuff; delete s.visit.zodiacSpins; delete s.visit.zodiacRespins; s.visit.flipped = [false,false,false];');
+      await audit(page, where + ' v52-compat-v51');
+      // v5.2 dayEnd news keys check (also reset equippedTool to null for subsequent card checks)
+      await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.equippedTool = null; s.day = 5; s.lastRent = 900; s.lastRentDiscount = 0; s.dayStartStats = { money: 4000, rep: 60, drama: 20 }; s.money = 6500; s.rep = 65; s.drama = 22; s.dayLog = []; s.news = [{ key: "toolCandleBowl", generic: true, satire: true }, { key: "toolCandleBowlTip", generic: true }, { key: "toolCandleBowlRefuse", generic: true }, { key: "toolZodiacWheel", generic: true, satire: true }, { key: "toolZodiacWheelRahu", generic: true }];');
+      await audit(page, where + ' v52-news');
       // v5.0 day-end checks: 5-post feed + daily summary, close button reachable on 390x660
       await forceState(page, 's.phase = "dayEnd"; s.ending = null; s.day = 5; s.lastRent = 350; s.lastRentDiscount = 0; s.dayStartStats = { money: 2000, rep: 50, drama: 20 }; s.money = 3650; s.rep = 58; s.drama = 25; s.dayLog = [{ customerId: "pa_somsri", stage: 2, reading: "truth", outcome: "truth", deltas: { money: 200, rep: 3, drama: -3 } }]; s.news = [{ key: "dayBigMoney", generic: true, satire: true }, { key: "wholesalerLot", generic: true }, { key: "truth", customerId: "pa_somsri", stage: 2 }, { key: "scam", customerId: "nong_beam", stage: 3 }, { key: "flatter", customerId: "pee_tor", stage: 2 }];');
       {
@@ -810,11 +1050,20 @@ async function forceState(page, mutate) {
       await audit(page, where + ' ' + ph);
       await page.screenshot({ path: path.join(OUT, where + '_' + ph + '.png') });
     }
-    // v5.1 narrow phone spot check: siamsee + palmistry on 360x640
-    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.rerolled = false;');
-    await audit(page, where + ' v51-siamsee');
-    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmUsed = false; s.visit.cluesFound = [];');
-    await audit(page, where + ' v51-palmistry');
+    // v5.2 overhaul narrow phone spot check: all 4 tools on 360x640
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["siamsee"]; s.equippedTool = "siamsee"; s.visit.flipped = [true,true,true]; s.visit.siamseeStick = { num: 18, fortune: "good" }; s.visit.siamseeShakes = 1; s.visit.siamseeReshakes = 0;');
+    await audit(page, where + ' v52-siamsee');
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmPicked = ["fate"]; s.visit.cluesFound = [];');
+    await audit(page, where + ' v52-palmistry');
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 3; s.ownedTools = ["candleBowl"]; s.equippedTool = "candleBowl"; s.visit.flipped = [true,true,true]; s.visit.candleDrops = 1; s.visit.candleRuined = false; delete s.visit.zodiacBuff;');
+    await audit(page, where + ' v52-candlebowl');
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 3; s.ownedTools = ["candleBowl"]; s.equippedTool = "candleBowl"; s.visit.flipped = [true,true,true]; s.visit.fortune = "bad"; s.visit.candleDrops = 2; s.visit.candleRuined = true;');
+    await audit(page, where + ' v52-candlebowl-ruined');
+    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.flipped = [false,false,false]; s.visit.zodiacBuff = null; s.visit.zodiacSpins = 0; s.visit.zodiacRespins = 0;');
+    await audit(page, where + ' v52-zodiac-pre');
+    await page.click('[data-act=spinzodiac]');
+    await page.waitForTimeout(120);
+    await audit(page, where + ' v52-zodiac-post');
     await ctx.close();
     process.stderr.write('[qa] done ' + where + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)\n');
   }));

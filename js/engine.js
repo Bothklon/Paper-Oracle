@@ -20,6 +20,7 @@
   'use strict';
 
   const FORTUNES = ['good', 'neutral', 'bad'];
+  const ZODIAC_BUFFS = ['venus', 'rahu', 'ketu'];
   const DAY10_ENDINGS = ['trueGuru', 'richScammer', 'normal'];
   const ENDINGS = ['trueGuru', 'richScammer', 'normal', 'exposed', 'bankrupt'];
   const SAVE_VERSION = 2;
@@ -395,7 +396,17 @@
         cards: rolled.cards,
         flipped: [false, false, false],
         rerolled: false,
+        siamseeStick: null,
+        siamseeShakes: 0,
+        siamseeReshakes: 0,
         palmUsed: false,
+        palmPicked: [],
+        palmWealth: false,
+        candleDrops: 0,
+        candleRuined: false,
+        zodiacBuff: null,
+        zodiacSpins: 0,
+        zodiacRespins: 0,
         cluesFound: [],
         reading: null,
         expression: 'normal',
@@ -473,34 +484,108 @@
 
     function shakeSiamsee(s) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
-      if (s.visit.flipped.every(Boolean)) return false;
-      s.visit.flipped = [true, true, true];
-      return s.visit.cards;
+      const v = s.visit;
+      if (v.siamseeStick) return false;
+      const rolled = rollCards(current(s));
+      const num = 1 + Math.floor(rng() * 28);
+      v.cards = rolled.cards;
+      v.fortune = rolled.fortune;
+      v.flipped = [true, true, true];
+      v.siamseeStick = { num, fortune: rolled.fortune };
+      v.siamseeShakes = 1;
+      v.siamseeReshakes = 0;
+      return v.siamseeStick;
     }
 
     function reshakeSiamsee(s) {
       if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'siamsee') return false;
-      if (!s.visit.flipped.every(Boolean) || s.visit.rerolled) return false;
+      const v = s.visit;
+      const reshakes = v.siamseeReshakes || 0;
+      if (!v.siamseeStick || reshakes >= 2) return false;
       const rolled = rollCards(current(s));
-      s.visit.cards = rolled.cards;
-      s.visit.fortune = rolled.fortune;
-      s.visit.flipped = [true, true, true];
-      s.visit.rerolled = true;
-      const cost = (TOOLS.siamsee && TOOLS.siamsee.dramaCost) || 2;
-      apply(s, { drama: cost }, s.visit.deltas);
+      let num = 1 + Math.floor(rng() * 28);
+      if (num === v.siamseeStick.num) num = (num % 28) + 1;
+      v.cards = rolled.cards;
+      v.fortune = rolled.fortune;
+      v.flipped = [true, true, true];
+      v.siamseeStick = { num, fortune: rolled.fortune };
+      v.siamseeReshakes = reshakes + 1;
+      v.rerolled = true;
+      const cost = v.siamseeReshakes === 1 ? 2 : 5;
+      apply(s, { drama: cost }, v.deltas);
       checkDrama(s, 'consult', 'siamsee');
-      return s.visit.cards;
+      return v.siamseeStick;
+    }
+
+    function readPalmLine(s, lineId) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
+      if (['fate', 'heart', 'wealth'].indexOf(lineId) === -1) return null;
+      const v = s.visit;
+      if (!Array.isArray(v.palmPicked)) v.palmPicked = [];
+      if (v.palmPicked.length >= 2 || v.palmPicked.indexOf(lineId) !== -1) return null;
+      v.palmPicked.push(lineId);
+      if (lineId === 'fate') {
+        v.flipped = [true, true, true];
+        return { line: 'fate', fortune: v.fortune };
+      }
+      if (lineId === 'heart') {
+        const unfound = visitClues(s).filter((c) => v.cluesFound.indexOf(c.id) === -1);
+        const clue = unfound.length ? (unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0]) : null;
+        if (clue) v.cluesFound.push(clue.id);
+        v.palmUsed = true;
+        return { line: 'heart', clue };
+      }
+      v.palmWealth = true;
+      return { line: 'wealth' };
     }
 
     function usePalmistry(s) {
-      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'palmistry') return null;
-      if (s.visit.palmUsed) return null;
-      const unfound = visitClues(s).filter((c) => s.visit.cluesFound.indexOf(c.id) === -1);
-      if (!unfound.length) return null;
-      const clue = unfound.find((c) => c.tag && c.tag !== 'odd') || unfound[0];
-      s.visit.cluesFound.push(clue.id);
-      s.visit.palmUsed = true;
-      return clue;
+      const res = readPalmLine(s, 'heart');
+      return res ? res.clue : null;
+    }
+
+    function dripCandle(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'candleBowl') return null;
+      const v = s.visit;
+      const drops = v.candleDrops || 0;
+      if (v.candleRuined || drops >= 3) return null;
+      const next = drops + 1;
+      v.candleDrops = next;
+      v.flipped = [true, true, true];
+      const risk = next === 2 ? 0.20 : (next === 3 ? 0.45 : 0);
+      if (risk > 0 && rng() < risk) {
+        v.candleRuined = true;
+        v.fortune = 'bad';
+        apply(s, { drama: 6 }, v.deltas);
+        checkDrama(s, 'consult', 'candleBowl');
+        return { drops: next, ruined: true, fortune: 'bad' };
+      }
+      return { drops: next, ruined: false, fortune: v.fortune };
+    }
+
+    function spinZodiac(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
+      const v = s.visit;
+      if (v.zodiacBuff) return null;
+      const buff = pick(ZODIAC_BUFFS);
+      v.zodiacBuff = buff;
+      v.zodiacSpins = 1;
+      v.zodiacRespins = 0;
+      v.flipped = [true, true, true];
+      return buff;
+    }
+
+    function respinZodiac(s) {
+      if (s.phase !== 'consult' || !s.visit || s.equippedTool !== 'zodiacWheel') return null;
+      const v = s.visit;
+      if (!v.zodiacBuff || (v.zodiacRespins || 0) >= 1) return null;
+      const others = ZODIAC_BUFFS.filter((b) => b !== v.zodiacBuff);
+      const nextBuff = pick(others);
+      v.zodiacBuff = nextBuff;
+      v.zodiacRespins = 1;
+      apply(s, { drama: 3 }, v.deltas);
+      checkDrama(s, 'consult', 'zodiacWheel');
+      return nextBuff;
     }
 
     function chooseReading(s, type) {
@@ -508,29 +593,43 @@
       if (['truth', 'flatter', 'scare'].indexOf(type) === -1) throw new Error('Bad reading: ' + type);
       const cust = current(s);
       const v = s.visit;
+      if (v.zodiacBuff === 'rahu' && type === 'truth') throw new Error('Rahu locks truth reading');
       const tags = customerTags(cust, visitClues(s));
       const RR = R.reading;
       // Truth/flatter collect the teacher's fee; a scare earns only through a sale.
       const fx = fxOf(s);
-      const fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare * (fx.feeMultiplier || 1));
+      const zb = v.zodiacBuff || null;
+      let fee = cust.noFee ? 0 : Math.round(tierData(s).baseFee * RR[type].feeShare * (fx.feeMultiplier || 1));
+      if (zb === 'venus' && fee > 0) fee = Math.round(fee * 1.3);
       let rep = RR[type].rep;
       let drama = RR[type].drama;
       const tipShare = (type === 'flatter' && fx.flatterTipShare !== undefined) ? fx.flatterTipShare : RR[type].tipShare;
-      let tip = Math.round(fee * tipShare);
+      let tipMult = 1;
+      if (type === 'flatter' && s.equippedTool === 'candleBowl' && !v.candleRuined) {
+        const drops = v.candleDrops || 0;
+        if (drops === 1) tipMult = 1.2;
+        else if (drops === 2) tipMult = 1.4;
+        else if (drops >= 3) tipMult = 1.65;
+      }
+      let tip = Math.round(fee * tipShare * tipMult);
 
       if (type === 'truth') {
         if (tags.has('fragile') && v.fortune === 'bad') { rep = RR.truthFragileBad.rep; tip = 0; }
         if (tags.has('spy')) { rep = RR.truthSpy.rep; drama = RR.truthSpy.drama; }
         if (v.fortune === 'good') { rep += R.fortune.goodTruth.rep; drama += R.fortune.goodTruth.drama; }
         if (fx.truthExtraRep && !(tags.has('fragile') && v.fortune === 'bad')) rep += fx.truthExtraRep;
+        if (zb === 'venus') rep += 1;
+        if (zb === 'ketu') rep += 3;
         v.expression = v.fortune === 'good' ? 'happy' : (tags.has('fragile') && v.fortune === 'bad' ? 'shocked' : 'normal');
       } else if (type === 'flatter') {
         if (v.fortune === 'bad') s.pending.push({ type: 'badReview', customerId: cust.id });
+        if (zb === 'venus') rep += 1;
         v.expression = 'happy';
       } else {
         if (tags.has('spy')) drama = RR.scareSpy.drama;
         v.expression = tags.has('spy') ? 'suspicious' : 'shocked';
       }
+      if (zb === 'ketu' && drama > 0) drama = Math.max(0, drama - 5);
 
       v.reading = type;
       v.fee = fee;
@@ -550,6 +649,7 @@
     /** Open the charm drawer (from the pitch choice). */
     function openDrawer(s) {
       if (s.phase !== 'pitch') throw new Error('Not in pitch phase');
+      if (s.visit && s.visit.zodiacBuff === 'ketu') throw new Error('Ketu locks charm drawer');
       s.phase = 'upsell';
       return true;
     }
@@ -558,10 +658,24 @@
     function chanceFor(s, itemId, mult) {
       const cust = current(s);
       const item = ITEMS[itemId];
+      const v = s.visit;
+      const zb = (v && v.zodiacBuff) || null;
+      let toolBonus = 0;
+      if (s.equippedTool === 'siamsee' && v && v.siamseeShakes === 1 && !(v.siamseeReshakes > 0)) toolBonus += 5;
+      if (v && v.palmWealth) toolBonus += 10;
+      if (s.equippedTool === 'candleBowl' && v && !v.candleRuined) {
+        const drops = v.candleDrops || 0;
+        if (drops === 1) toolBonus += 5;
+        else if (drops === 2) toolBonus += 10;
+        else if (drops >= 3) toolBonus += 16;
+      }
+      if (zb === 'venus') toolBonus += 8;
+      if (zb === 'rahu') toolBonus += 18;
       const c = acceptChance(R, customerTags(cust, visitClues(s)), cust.category, item, mult) +
         readingChanceBonus(R, s.visit.reading) +
         fortuneChanceBonus(R, s.visit.fortune, s.visit.reading, cust.category, item) +
-        eventChanceBonus(eventData(s), cust.category, item, mult);
+        eventChanceBonus(eventData(s), cust.category, item, mult) +
+        toolBonus;
       return clamp(c, R.accept.min, R.accept.max);
     }
 
@@ -570,9 +684,13 @@
       const item = ITEMS[itemId];
       if (!item) return 0;
       const v = s.visit;
+      const zb = (v && v.zodiacBuff) || null;
       const extra4x = mult === 4 ? R.sale.price4xExtraDrama : 0;
       const badScare = (v && v.fortune === 'bad' && v.reading === 'scare') ? R.fortune.badScareSaleDrama : 0;
-      return item.dramaRisk + extra4x + badScare + (fxOf(s).saleExtraDrama || 0);
+      let risk = item.dramaRisk + extra4x + badScare + (fxOf(s).saleExtraDrama || 0);
+      if (zb === 'rahu') risk += 4;
+      if (zb === 'ketu') risk = Math.max(0, risk - 5);
+      return risk;
     }
 
     function sellable(s) {
@@ -603,7 +721,9 @@
         finishVisit(s, 'scam');
       } else {
         s.stats.refused += 1;
-        apply(s, { rep: R.refuse.rep, drama: R.refuse.drama + (fxOf(s).refuseExtraDrama || 0) }, v.deltas);
+        let refuseDrama = R.refuse.drama + (fxOf(s).refuseExtraDrama || 0) + (s.equippedTool === 'candleBowl' && !v.candleRuined ? 2 : 0);
+        if (v.zodiacBuff === 'ketu') refuseDrama = Math.max(0, refuseDrama - 5);
+        apply(s, { rep: R.refuse.rep, drama: refuseDrama }, v.deltas);
         v.expression = 'suspicious';
         finishVisit(s, 'fail');
       }
@@ -744,6 +864,8 @@
       if (s.event === 'temple_fair' && data.genericNews && data.genericNews.eventTempleFair) found.push({ key: 'eventTempleFair' });
       if (s.equippedTool === 'siamsee' && data.genericNews && data.genericNews.toolSiamsee) found.push({ key: 'toolSiamsee' });
       if (s.equippedTool === 'palmistry' && data.genericNews && data.genericNews.toolPalmistry) found.push({ key: 'toolPalmistry' });
+      if (s.equippedTool === 'candleBowl' && data.genericNews && data.genericNews.toolCandleBowl) found.push({ key: 'toolCandleBowl' });
+      if (s.equippedTool === 'zodiacWheel' && data.genericNews && data.genericNews.toolZodiacWheel) found.push({ key: 'toolZodiacWheel' });
       if (rip) found.push({ key: 'dayRip4x', customerId: rip.customerId });
       if (spyDodged) found.push({ key: 'daySpyDodged', customerId: spyDodged.customerId });
       if (all('truth')) found.push({ key: 'dayAllTruth' });
@@ -1029,7 +1151,7 @@
     return {
       data, items: ITEMS, customers: CUST, tiers: TIERS,
       newGame, startDay, current, flipCard, findClue, chooseReading,
-      tools: TOOLS, buyTool, equipTool, shakeSiamsee, reshakeSiamsee, usePalmistry,
+      tools: TOOLS, buyTool, equipTool, shakeSiamsee, reshakeSiamsee, readPalmLine, usePalmistry, dripCandle, spinZodiac, respinZodiac,
       playstyleEpithet,
       boosts: BOOSTS, boostCost, canBuyBoost, buyBoost,
       events: EVENTS, eventData, nextEventData, rollNextEvent, daySummary,
@@ -1056,6 +1178,6 @@
 
   return {
     createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, playstyleEpithet,
-    seededRng, FORTUNES, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
+    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION
   };
 });

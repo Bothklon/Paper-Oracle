@@ -845,3 +845,154 @@ button { font: inherit; color: inherit; }
 
 .tool-row .btn small { display: block; font-size: 0.76em; }
 .tool-row .btn.equipped { background: #DFECE3; color: #2E5443; box-shadow: 0 3px 0 #9BB8A7; }
+
+/* ---------- v5.2 High Rituals (Candle Bowl & Zodiac Wheel) ---------- */
+.hint.candle-prompt {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.4cqw;
+}
+.candle-pill {
+  display: inline-flex; align-items: center; gap: 1cqw;
+  background: rgba(242, 209, 107, 0.22); border: 1px solid rgba(201, 154, 59, 0.65);
+  color: #F4ECD8; border-radius: 999px; padding: 0.15cqh 2cqw;
+  font-family: 'Mitr', sans-serif; font-size: 0.78em; line-height: 1.2; white-space: nowrap;
+}
+.candle-ico { width: 4.5cqw; height: 4.5cqw; max-width: 18px; max-height: 18px; flex-shrink: 0; display: block; }
+
+.hint.zodiac-prompt { padding: 0; display: flex; justify-content: center; align-items: center; }
+.zodiac-spin-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2cqw;
+  min-height: 44px; padding: 0.4cqh 4cqw; font-size: 0.9em; line-height: 1.15;
+}
+.zodiac-badge {
+  display: inline-flex; align-items: center; gap: 1.8cqw;
+  min-height: 44px; padding: 0.35cqh 3cqw; border-radius: 3px;
+  background: var(--paper); color: var(--ink);
+  box-shadow: 0 3px 0 var(--paper-edge), 0 4px 3px rgba(0,0,0,.28);
+  border-left: 4px solid var(--gold);
+}
+.zodiac-badge.venus { border-left-color: #C2456B; }
+.zodiac-badge.rahu { border-left-color: #3E244D; }
+.zodiac-badge.ketu { border-left-color: #3E6278; }
+.zodiac-ico { width: 6.5cqw; height: 6.5cqw; max-width: 26px; max-height: 26px; flex-shrink: 0; display: block; }
+.zodiac-txt { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+.zodiac-txt b { font-family: 'Mitr', sans-serif; font-size: 0.84em; color: var(--cloth); }
+.zodiac-txt small { font-size: 0.74em; color: var(--ink-soft); }
+.zodiac-badge.spinning .zodiac-ico { animation: zodiacSpinPop 420ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes zodiacSpinPop {
+  0% { transform: rotate(-180deg) scale(0.8); opacity: 0.3; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+@keyframes candle-drip {
+  0%   { opacity: 0; transform: translateY(-2px) scale(0.85); }
+  20%  { opacity: 1; transform: translateY(0) scale(1); }
+  75%  { opacity: 1; transform: translateY(6px) scale(0.95); }
+  100% { opacity: 0; transform: translateY(8px) scale(0.7); }
+}
+@keyframes water-ripple {
+  0%   { opacity: 0; transform: scale(0.65); }
+  35%  { opacity: 0.75; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes zodiac-spin {
+  0%   { transform: rotate(0deg); }
+  85%  { transform: rotate(732deg); }
+  100% { transform: rotate(720deg); }
+}
+.candle-drip {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: candle-drip 1.5s ease-in infinite;
+}
+.water-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-ripple 1.5s ease-out infinite;
+  animation-delay: 0.45s;
+}
+.zodiac-spinning,
+.zodiac-spinning .zodiac-wheel-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zodiac-spin 720ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zodiac-badge.spinning .zodiac-ico,
+  .candle-drip,
+  .water-ripple,
+  .zodiac-spinning,
+  .zodiac-spinning .zodiac-wheel-rotor { animation: none; }
+}
+
+/* ---------- v5.2 Overhaul: 4-Table Mechanics ---------- */
+.stick-single {
+  display: inline-flex; align-items: center; gap: 2.2cqw;
+  background: var(--paper); color: var(--ink);
+  padding: 0.5cqh 2.6cqw; min-height: 48px; border-radius: 3px;
+  box-shadow: 0 4px 0 var(--paper-edge), 0 5px 3px rgba(0,0,0,.35);
+  border-left: 4px solid var(--gold);
+}
+.stick-single.good { border-left-color: #4A6B5D; }
+.stick-single.bad { border-left-color: #8B2626; }
+.stick-single.neutral { border-left-color: #7C8FA6; }
+.stick-single-svg { width: 7.5cqw; height: 9cqw; max-height: 44px; flex-shrink: 0; display: block; }
+.stick-single-info { display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
+.stick-single-info b { font-family: 'Mitr', sans-serif; font-size: 0.86em; }
+.stick-bonus { font-size: 0.72em; color: #2E5443; font-family: 'Mitr', sans-serif; }
+
+.palm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8cqw; align-items: stretch; }
+.palm-line-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3cqh;
+  min-height: 52px; padding: 0.5cqh 1.4cqw; text-align: center;
+  background: #F4ECD8; color: var(--ink);
+}
+.palm-line-btn.picked { background: #DFECE3; color: #2E5443; box-shadow: 0 3px 0 #9BB8A7; }
+.palm-line-ico { width: 6.5cqw; height: 6.5cqw; max-width: 26px; max-height: 26px; display: block; }
+.palm-line-txt { display: flex; flex-direction: column; line-height: 1.15; }
+.palm-line-txt b { font-size: 0.8em; }
+.palm-line-txt small { font-size: 0.7em; color: var(--ink-soft); }
+
+.candle-row { gap: 2.2cqw; align-items: center; }
+.candle-bowl-card {
+  display: inline-flex; align-items: center; gap: 2cqw;
+  background: var(--paper); color: var(--ink);
+  padding: 0.45cqh 2.4cqw; min-height: 48px; border-radius: 3px;
+  box-shadow: 0 4px 0 var(--paper-edge), 0 5px 3px rgba(0,0,0,.32);
+  border-left: 4px solid var(--gold);
+}
+.candle-row.ruined .candle-bowl-card { border-left-color: #8B2626; background: #F5E0DE; }
+.candle-bowl-svg { width: 8.5cqw; height: 8.5cqw; max-width: 34px; max-height: 34px; flex-shrink: 0; display: block; }
+.candle-bowl-info { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+.candle-bowl-info b { font-family: 'Mitr', sans-serif; font-size: 0.84em; color: var(--cloth); }
+.candle-bowl-info small { font-size: 0.72em; color: var(--ink-soft); }
+.candle-drip-btn { min-height: 48px; height: auto; align-self: center; padding: 0.6cqh 2.8cqw; font-size: 0.82em; white-space: nowrap; }
+
+.zodiac-row { gap: 2cqw; align-items: center; }
+.zodiac-wheel-svg { width: 9cqw; height: 9cqw; max-width: 36px; max-height: 36px; flex-shrink: 0; display: block; }
+.zodiac-respin-btn { min-height: 48px; height: auto; align-self: center; padding: 0.6cqh 2.4cqw; font-size: 0.78em; white-space: nowrap; }
+.lock-ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; display: inline-block; }
+.locked-btn { opacity: 0.68; }
+
+@keyframes stick-single-drop {
+  0%   { opacity: 0; transform: translateY(-22px) rotate(-10deg) scale(0.9); }
+  65%  { opacity: 1; transform: translateY(3px) rotate(3deg) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+}
+@keyframes candle-splash-shake {
+  0%   { transform: translateX(0) rotate(0deg); }
+  18%  { transform: translateX(-5px) rotate(-5deg); }
+  38%  { transform: translateX(5px) rotate(5deg); }
+  58%  { transform: translateX(-4px) rotate(-3deg); }
+  78%  { transform: translateX(3px) rotate(2deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+@keyframes palm-line-pick {
+  0%   { transform: scale(0.94); }
+  55%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.stick-single-drop { transform-origin: center bottom; animation: stick-single-drop 380ms cubic-bezier(.22, 1, .36, 1) both; }
+.candle-splash-shake { transform-origin: 50% 75%; animation: candle-splash-shake 420ms cubic-bezier(.36, .07, .19, .97) both; }
+.palm-line-pick { animation: palm-line-pick 260ms cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .stick-single-drop, .candle-splash-shake, .palm-line-pick { animation: none; }
+}

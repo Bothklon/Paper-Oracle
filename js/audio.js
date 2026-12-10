@@ -5,7 +5,7 @@
  */
 (function (root) {
   'use strict';
-  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen'];
+  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen', 'candleDrip', 'zodiacSpin'];
   const MASTER = 0.5;
   let ctx = null, master = null, noiseBuf = null, primed = false;
   let muted = false;
@@ -143,6 +143,20 @@
       noise(t, 0.11, { freq: 1800, sweepTo: 4200, q: 0.8, gain: 0.26 });
       tone(1046, t + 0.06, 0.22, { type: 'triangle', gain: 0.1 });
       tone(1568, t + 0.13, 0.32, { type: 'sine', gain: 0.09 });
+    },
+    // Soft wax droplet hitting holy water in a brass bowl.
+    candleDrip(t) {
+      tone(620, t, 0.12, { type: 'sine', slideTo: 1180, gain: 0.11, attack: 0.004 });
+      tone(1480, t + 0.06, 0.22, { type: 'sine', gain: 0.05, attack: 0.008 });
+    },
+    // Paper zodiac wheel spinning with soft clicks then a chime on land.
+    zodiacSpin(t) {
+      const ticks = [0, 0.045, 0.095, 0.155, 0.225, 0.31];
+      ticks.forEach((dt, i) => {
+        noise(t + dt, 0.025, { freq: 1600 + i * 180, q: 2.2, gain: 0.18 - i * 0.015 });
+      });
+      tone(880, t + 0.34, 0.28, { type: 'triangle', gain: 0.11, attack: 0.004 });
+      tone(1320, t + 0.38, 0.36, { type: 'sine', gain: 0.09, attack: 0.006 });
     }
   };
 

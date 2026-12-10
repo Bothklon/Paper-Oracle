@@ -224,6 +224,49 @@
           }
         }, 2600);
       },
+      palmline(b) {
+        const res = eng.readPalmLine(state, b.dataset.line);
+        if (!res) return;
+        audio.play('palmOpen');
+        ui.fx.confettiAt(b);
+        if (res.line === 'heart' && res.clue) {
+          clearTimeout(freshTimer);
+          const vk = ui.visitKey;
+          ui.local.fresh = res.clue.id;
+          freshTimer = setTimeout(() => {
+            if (ui.visitKey === vk && ui.local.fresh === res.clue.id) {
+              ui.local.fresh = null;
+              if (!onTitle) draw();
+            }
+          }, 2600);
+        }
+      },
+      dripcandle(b) {
+        const res = eng.dripCandle(state);
+        if (!res) return;
+        ui.local.dripped = Date.now();
+        if (res.ruined) {
+          audio.play('dramaAlert');
+          ui.fx.bumpHud('alarm');
+        } else {
+          audio.play('candleDrip');
+          ui.fx.confettiAt(b);
+        }
+      },
+      spinzodiac(b) {
+        const buff = eng.spinZodiac(state);
+        if (!buff) return;
+        audio.play('zodiacSpin');
+        ui.local.spun = Date.now();
+        ui.fx.confettiAt(b);
+      },
+      respinzodiac(b) {
+        const buff = eng.respinZodiac(state);
+        if (!buff) return;
+        audio.play('zodiacSpin');
+        ui.local.spun = Date.now();
+        ui.fx.confettiAt(b);
+      },
       eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
       closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
@@ -243,7 +286,7 @@
       reload() { save(); location.reload(); },
       skiptut() { meta.hasCompletedTutorial = true; saveMeta(); },
 
-      flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play('paperFlip'); },
+      flip(b) { if (eng.flipCard(state, +b.dataset.i)) audio.play(state.equippedTool === 'candleBowl' ? 'candleDrip' : 'paperFlip'); },
       clue(b) {
         const id = b.dataset.id;
         if (!eng.findClue(state, id)) return;

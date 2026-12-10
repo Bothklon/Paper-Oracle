@@ -1328,43 +1328,60 @@ test('buyTool & equipTool: tier/cash checks, auto-equip, swap to null/owned', ()
   assert.strictEqual(eng.equipTool(s, 'none'), true);
   assert.strictEqual(s.equippedTool, null);
 });
-test('siamsee: shake opens all 3, reshake once (+2% drama), blocks 2nd reshake, triggers bribe at 100%', () => {
-  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri', drama: 10 });
+test('siamsee: 1 stick + 1-shot +5% bonus, 2 reshakes (+2% -> +5% drama, distinct num), bribe at 100%', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'nong_beam', drama: 10 });
   s.ownedTools = ['siamsee'];
   s.equippedTool = 'siamsee';
   s.visit.flipped = [false, false, false];
-  s.visit.rerolled = false;
+  s.visit.siamseeStick = null;
   assert.strictEqual(eng.reshakeSiamsee(s), false); // cannot reshake before shaking
-  assert.ok(Array.isArray(eng.shakeSiamsee(s)));
+  const st1 = eng.shakeSiamsee(s);
+  assert.ok(st1 && st1.num >= 1 && st1.num <= 28);
   assert.deepStrictEqual(s.visit.flipped, [true, true, true]);
+  assert.strictEqual(s.visit.siamseeShakes, 1);
+  assert.strictEqual(s.visit.siamseeReshakes, 0);
   assert.strictEqual(eng.shakeSiamsee(s), false); // already shaken
-  assert.ok(Array.isArray(eng.reshakeSiamsee(s)));
-  assert.strictEqual(s.visit.rerolled, true);
-  assert.strictEqual(s.drama, 12);
-  assert.strictEqual(eng.reshakeSiamsee(s), false); // max 1 reshake per customer
+
+  // 1-shot bonus (+5% chanceFor)
+  const c1 = eng.chanceFor(s, 'ro_water', 1);
+  const st2 = eng.reshakeSiamsee(s);
+  assert.ok(st2 && st2.num !== st1.num);
+  assert.strictEqual(s.visit.siamseeReshakes, 1);
+  assert.strictEqual(s.drama, 12); // +2% on 1st reshake
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), c1 - 5); // lost 1-shot bonus
+
+  const st3 = eng.reshakeSiamsee(s);
+  assert.ok(st3 && st3.num !== st2.num);
+  assert.strictEqual(s.visit.siamseeReshakes, 2);
+  assert.strictEqual(s.drama, 17); // +5% on 2nd reshake
+  assert.strictEqual(eng.reshakeSiamsee(s), false); // max 2 reshakes
 
   // Bribe trigger at 100% drama during consult
   const { eng: e2, s: s2 } = setup({ tier: 2, customer: 'pa_somsri', drama: 99, money: 500 });
   s2.ownedTools = ['siamsee']; s2.equippedTool = 'siamsee';
-  s2.visit.flipped = [true, true, true]; s2.visit.rerolled = false;
+  e2.shakeSiamsee(s2);
   e2.reshakeSiamsee(s2);
   assert.strictEqual(s2.phase, 'bribe');
   assert.strictEqual(s2.bribeReturn, 'consult');
   assert.strictEqual(s2.lastDramaCause, 'siamsee');
   assert.ok(e2.isCompatible(JSON.parse(JSON.stringify(s2))));
 });
-test('palmistry: reveals 1 free clue (real tag first), blocks 2nd use on same customer', () => {
-  const { eng, s } = setup({ tier: 2, customer: 'pa_somsri' });
+test('palmistry: pick 2 of 3 lines (fate/heart/wealth), blocks duplicates & 3rd pick', () => {
+  const { eng, s } = setup({ tier: 2, customer: 'nong_beam' });
   s.ownedTools = ['palmistry'];
   s.equippedTool = 'palmistry';
+  s.visit.flipped = [false, false, false];
   s.visit.cluesFound = [];
-  s.visit.palmUsed = false;
-  const clue = eng.usePalmistry(s);
-  assert.ok(clue && clue.id);
-  assert.notStrictEqual(clue.tag, 'odd');
-  assert.strictEqual(s.visit.palmUsed, true);
-  assert.ok(s.visit.cluesFound.indexOf(clue.id) !== -1);
-  assert.strictEqual(eng.usePalmistry(s), null); // max 1 per customer
+  s.visit.palmPicked = [];
+  const r1 = eng.readPalmLine(s, 'heart');
+  assert.ok(r1 && r1.line === 'heart' && r1.clue && r1.clue.tag !== 'odd');
+  assert.strictEqual(eng.readPalmLine(s, 'heart'), null); // no duplicate
+  const cBefore = eng.chanceFor(s, 'ro_water', 1);
+  const r2 = eng.readPalmLine(s, 'wealth');
+  assert.ok(r2 && r2.line === 'wealth');
+  assert.strictEqual(s.visit.palmWealth, true);
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), cBefore + 10);
+  assert.strictEqual(eng.readPalmLine(s, 'fate'), null); // max 2 lines
 });
 test('old v4.3/v5.0 save without ownedTools/equippedTool passes isCompatibleSave', () => {
   const { eng, s } = setup({ tier: 2, money: 2000 });
@@ -1378,6 +1395,126 @@ test('old v4.3/v5.0 save without ownedTools/equippedTool passes isCompatibleSave
   old.phase = 'prep';
   assert.strictEqual(eng.buyTool(old, 'siamsee'), true);
   assert.strictEqual(old.equippedTool, 'siamsee');
+});
+
+console.log('\nv5.2 High Rituals (Candle Bowl & Zodiac Wheel)');
+test('candleBowl: 1-3 drips (+20/40/65% tip, +5/10/16% close), wax splash ruin (bad +6% drama)', () => {
+  const { eng, s } = setup({ tier: 2, money: 5000 });
+  s.phase = 'prep';
+  assert.strictEqual(eng.buyTool(s, 'candleBowl'), false); // locked at tier 2
+  s.tier = 3; s.money = 2499;
+  assert.strictEqual(eng.buyTool(s, 'candleBowl'), false);
+  s.money = 3000;
+  assert.strictEqual(eng.buyTool(s, 'candleBowl'), true);
+  assert.strictEqual(s.money, 500);
+
+  // Safe 3 drips (rng 0.99 never triggers 20%/45% splash)
+  const eSafe = createEngine(data, { rng: scriptedRng([0.99, 0.99, 0.99]) });
+  const s2 = eSafe.newGame();
+  s2.tier = 3; s2.ownedTools = ['candleBowl']; s2.equippedTool = 'candleBowl';
+  s2.visit.customerId = 'nong_beam'; s2.visit.fortune = 'neutral'; s2.visit.flipped = [false, false, false];
+  const d1 = eSafe.dripCandle(s2);
+  assert.strictEqual(d1.drops, 1); assert.strictEqual(d1.ruined, false);
+  assert.deepStrictEqual(s2.visit.flipped, [true, true, true]);
+  const d2 = eSafe.dripCandle(s2);
+  assert.strictEqual(d2.drops, 2); assert.strictEqual(d2.ruined, false);
+  const d3 = eSafe.dripCandle(s2);
+  assert.strictEqual(d3.drops, 3); assert.strictEqual(d3.ruined, false);
+  assert.strictEqual(eSafe.dripCandle(s2), null); // max 3 drips
+  eSafe.chooseReading(s2, 'flatter');
+  assert.strictEqual(s2.visit.tip, Math.round(s2.visit.fee * data.rules.reading.flatter.tipShare * 1.65));
+  eSafe.openDrawer(s2);
+  const cWith3 = eSafe.chanceFor(s2, 'ro_water', 1);
+  s2.equippedTool = null;
+  assert.strictEqual(cWith3, eSafe.chanceFor(s2, 'ro_water', 1) + 16);
+
+  // Wax splash ruin on drip 2 (rng 0.05 < 0.20)
+  const eRuin = createEngine(data, { rng: scriptedRng([0.05]) });
+  const s3 = eRuin.newGame();
+  s3.tier = 3; s3.ownedTools = ['candleBowl']; s3.equippedTool = 'candleBowl';
+  s3.visit.customerId = 'nong_beam'; s3.visit.fortune = 'good'; s3.drama = 10;
+  eRuin.dripCandle(s3); // drop 1 always safe
+  const r2 = eRuin.dripCandle(s3); // drop 2 ruins
+  assert.strictEqual(r2.ruined, true);
+  assert.strictEqual(s3.visit.candleRuined, true);
+  assert.strictEqual(s3.visit.fortune, 'bad');
+  assert.strictEqual(s3.drama, 16); // +6% drama
+  assert.strictEqual(eRuin.dripCandle(s3), null); // cannot drip after ruin
+});
+
+test('zodiacWheel: spin + respin (+3% drama, distinct star), rahu locks truth, ketu locks openDrawer', () => {
+  const { eng, s } = setup({ tier: 3, money: 5000 });
+  s.phase = 'prep';
+  assert.strictEqual(eng.buyTool(s, 'zodiacWheel'), false);
+  s.tier = 4; s.money = 4500;
+  assert.strictEqual(eng.buyTool(s, 'zodiacWheel'), true);
+
+  // Spin -> venus, respin -> not venus, +3% drama, max 1 respin
+  const e2 = createEngine(data, { rng: scriptedRng([0.0, 0.0]) });
+  const s2 = e2.newGame();
+  s2.tier = 4; s2.ownedTools = ['zodiacWheel']; s2.equippedTool = 'zodiacWheel';
+  s2.visit.flipped = [false, false, false]; s2.drama = 10;
+  const b1 = e2.spinZodiac(s2);
+  assert.ok(['venus', 'rahu', 'ketu'].indexOf(b1) !== -1);
+  assert.deepStrictEqual(s2.visit.flipped, [true, true, true]);
+  assert.strictEqual(s2.drama, 10);
+  const b2 = e2.respinZodiac(s2);
+  assert.notStrictEqual(b2, b1);
+  assert.strictEqual(s2.drama, 13);
+  assert.strictEqual(e2.respinZodiac(s2), null); // max 1 respin
+
+  // Venus: fee +30%, truth/flatter rep +1, chanceFor +8
+  const { eng: ev1, s: sv } = setup({ tier: 4, customer: 'nong_beam', fortune: 'neutral', rep: 30 });
+  sv.ownedTools = ['zodiacWheel']; sv.equippedTool = 'zodiacWheel';
+  sv.event = 'payday_rush';
+  sv.visit.zodiacBuff = 'venus';
+  const fxPay = (data.events.find((e) => e.id === 'payday_rush') || {}).effects || {};
+  const expectedBaseFee = Math.round(data.shrineTiers[3].baseFee * data.rules.reading.flatter.feeShare * (fxPay.feeMultiplier || 1));
+  ev1.chooseReading(sv, 'flatter');
+  assert.strictEqual(sv.visit.fee, Math.round(expectedBaseFee * 1.3));
+  assert.strictEqual(sv.rep, 30 + data.rules.reading.flatter.rep + 1);
+
+  // Rahu: locks truth, chanceFor +18, saleDramaRisk +4
+  const { eng: er, s: sr } = setup({ tier: 4, customer: 'nong_beam', fortune: 'neutral' });
+  sr.ownedTools = ['zodiacWheel']; sr.equippedTool = 'zodiacWheel';
+  sr.visit.zodiacBuff = 'rahu';
+  assert.throws(() => er.chooseReading(sr, 'truth'), /Rahu/);
+  er.chooseReading(sr, 'flatter'); er.openDrawer(sr);
+  const cRahu = er.chanceFor(sr, 'ro_water', 1);
+  const rRahu = er.saleDramaRisk(sr, 'ro_water', 1);
+  sr.visit.zodiacBuff = null;
+  assert.strictEqual(cRahu, Math.min(data.rules.accept.max, er.chanceFor(sr, 'ro_water', 1) + 18));
+  assert.strictEqual(rRahu, er.saleDramaRisk(sr, 'ro_water', 1) + 4);
+
+  // Ketu: truth rep +3, drama -5 (min 0), locks openDrawer
+  const { eng: ek, s: sk } = setup({ tier: 4, customer: 'nong_beam', fortune: 'neutral', rep: 30, drama: 10 });
+  sk.ownedTools = ['zodiacWheel']; sk.equippedTool = 'zodiacWheel';
+  sk.visit.zodiacBuff = 'ketu';
+  ek.chooseReading(sk, 'truth');
+  assert.strictEqual(sk.rep, 30 + data.rules.reading.truth.rep + 3);
+  assert.throws(() => ek.openDrawer(sk), /Ketu/);
+
+  // Ketu on scare reading: scare drama 6 - 5 = 1
+  const { eng: ek2, s: sk2 } = setup({ tier: 4, customer: 'nong_beam', fortune: 'neutral', drama: 10 });
+  sk2.ownedTools = ['zodiacWheel']; sk2.equippedTool = 'zodiacWheel';
+  sk2.visit.zodiacBuff = 'ketu';
+  ek2.chooseReading(sk2, 'scare');
+  assert.strictEqual(sk2.drama, 10 + Math.max(0, data.rules.reading.scare.drama - 5));
+});
+
+test('v5.2 news feed keys & v5.1 save backward-compat without overhaul fields', () => {
+  const { eng, s } = setup({ tier: 4, customer: 'pa_somsri' });
+  delete s.visit.siamseeStick;
+  delete s.visit.palmPicked;
+  delete s.visit.candleDrops;
+  delete s.visit.zodiacBuff;
+  const old51 = JSON.parse(JSON.stringify(s));
+  assert.strictEqual(old51.saveVersion, 2);
+  assert.ok(eng.isCompatible(old51));
+
+  assert.ok(data.genericNews.toolCandleBowl && data.genericNews.toolCandleBowl.th && data.genericNews.toolCandleBowl.en);
+  assert.ok(data.genericNews.toolZodiacWheel && data.genericNews.toolZodiacWheel.th && data.genericNews.toolZodiacWheel.en);
+  assert.ok(data.zodiacBuffs && data.zodiacBuffs.venus && data.zodiacBuffs.rahu && data.zodiacBuffs.ketu);
 });
 
 console.log('\nSimulated runs');
