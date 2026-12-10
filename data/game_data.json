@@ -5496,9 +5496,9 @@
       "cardStatDrama": "โดนแฉ",
       "cardStatSold": "ขายของขลัง",
       "cardStatTruth": "ทักตรง",
-      "studioNewsTitle": "ปิดซีซัน 5 สมบูรณ์ & ก้าวต่อไปของสตูดิโอ",
-      "studioNewsRoadmap": "v5.3 สมุดลูกค้า & กระจกอาจารย์ ปิดฉากซีซัน 5 ครบแล้ว! เจอกันใหม่ใน V6 อีก 1–3 เดือน",
-      "studioNewsMedia": "ทีมกำลังไปลุยโปรเจกต์ใหม่: Media Empire · ปั้นอาณาจักรสื่อ ฝากติดตามด้วยนะครับ",
+      "studioNewsTitle": "ปิดซีซัน 5 สมบูรณ์",
+      "studioNewsRoadmap": "v5.3 สมุดลูกค้า & กระจกอาจารย์ ปิดฉากซีซัน 5 ครบแล้ว! แล้วจะกลับมาพบกันใหม่ใน V6 ครับ",
+      "studioNewsMedia": "",
       "donateBtn": "หยอดค่าตู้ตำหนัก",
       "donateSub": "ไม่มีของขลังแถม · บารมีไม่เพิ่ม 😆",
       "donateTitle": "ตู้ค่าน้ำไฟตำหนัก",
@@ -5834,9 +5834,9 @@
       "cardStatDrama": "Exposure",
       "cardStatSold": "Charms Sold",
       "cardStatTruth": "Honest Reads",
-      "studioNewsTitle": "Season 5 Complete & What's Next",
-      "studioNewsRoadmap": "v5.3 Client Codex & Oracle Mirror wraps up Season 5! See you in V6 in 1–3 months",
-      "studioNewsMedia": "Next up from our studio: Media Empire · Build your own media empire, stay tuned!",
+      "studioNewsTitle": "Season 5 Complete",
+      "studioNewsRoadmap": "v5.3 Client Codex & Oracle Mirror wraps up Season 5! We'll be back in V6.",
+      "studioNewsMedia": "",
       "donateBtn": "Shrine Tip Jar",
       "donateSub": "No charms, no merit, just thanks 😆",
       "donateTitle": "Shrine Tip Jar",
@@ -6183,8 +6183,8 @@
         "en": "Your custom Oracle look now appears on the Ending Result Card with matching netizen feed banter · 100% v4.3–v5.2 save compatible"
       },
       {
-        "th": "ปิดฉากซีซัน 5 สมบูรณ์! ทีมกำลังลุยโปรเจกต์ใหม่ Media Empire และจะกลับมาพบกันใน Paper Oracle V6 อีก 1–3 เดือนครับ",
-        "en": "Season 5 complete! Our team is heading into our next game, Media Empire, and will return for Paper Oracle V6 in 1–3 months"
+        "th": "ปิดฉากซีซัน 5 สมบูรณ์! แล้วจะกลับมาพบกันใหม่ใน Paper Oracle V6 ครับ",
+        "en": "Season 5 complete! We'll be back in Paper Oracle V6."
       }
     ]
   },

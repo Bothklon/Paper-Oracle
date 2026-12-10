@@ -1100,7 +1100,7 @@ test('epithets have th + en; studio news texts present (no GATE CORP)', () => {
   assert.strictEqual(Object.keys(data.epithets).length, 8);
   Object.keys(data.epithets).forEach((k) => assert.ok(data.epithets[k].th && data.epithets[k].en, k));
   assert.strictEqual(data.config.crossPromoUrl, undefined);
-  ['studioNewsTitle', 'studioNewsRoadmap', 'studioNewsMedia'].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
+  ['studioNewsTitle', 'studioNewsRoadmap'].forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
 });
 test('playstyleEpithet picks the right title', () => {
   const { playstyleEpithet } = require('../js/engine.js');
