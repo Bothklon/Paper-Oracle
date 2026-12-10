@@ -456,6 +456,17 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  #ritual-modal .ritual-sheet { animation-duration: 220ms !important; }
+  #ritual-modal .siamsee-stage.holding .ritual-art-svg { animation-duration: 180ms !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .siamsee-stage.done .ritual-art-svg { animation-duration: 420ms !important; }
+  #ritual-modal .ritual-result-box { animation-duration: 260ms !important; }
+  #ritual-modal .ritual-res-pill { animation-duration: 280ms !important; }
+  #ritual-modal .palm-trace-svg .palm-line-g:not(.done) .line-dash { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .palm-trace-svg .palm-line-g:not(.done) .start-dot { animation-duration: 1.3s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .candle-target-ring { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .candle-wax-fresh { animation-duration: 360ms !important; }
+  #ritual-modal .candle-ripple { animation-duration: 620ms !important; }
+  #ritual-modal .ritual-wheel-pointer.tick { animation-duration: 110ms !important; }
 }
 
 /* ---------- Round 2: effects & polish ---------- */
@@ -1065,10 +1076,7 @@ button { font: inherit; color: inherit; }
 .zodiac-spin-btn.spinning-live, .zodiac-respin-btn.spinning-live {
   background: #8B2626; color: #FFF8E7;
 }
-@media (prefers-reduced-motion: reduce) {
-  .siamsee-hold-btn.holding .siamsee-svg { animation: none; }
-  .siamsee-meter, .candle-meter { display: none; }
-}
+/* Ritual minigame animations stay active even when Windows Best Performance sets prefers-reduced-motion */
 
 /* ---------- v5.2.2: Full-Screen Ritual Stage Modal ---------- */
 .ritual-open-btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.5cqh 3.2cqw; }
@@ -1086,9 +1094,11 @@ button { font: inherit; color: inherit; }
 .ritual-overlay[hidden] { display: none; }
 .ritual-sheet {
   width: 100%; max-width: 360px; max-height: 94%; overflow-y: auto;
-  background: var(--paper); color: var(--ink); border-radius: 10px; padding: 12px;
+  background: var(--paper); color: var(--ink); border-radius: 3px; padding: 12px;
+  border: 2px solid #8A6424; border-top: 5px solid var(--cloth);
   box-shadow: 0 6px 0 var(--paper-edge), 0 14px 30px rgba(0,0,0,.55);
   display: flex; flex-direction: column; gap: 10px;
+  animation: pop2 220ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .ritual-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1098,11 +1108,11 @@ button { font: inherit; color: inherit; }
 .ritual-head-btns { display: flex; align-items: center; gap: 6px; }
 .ritual-quick-btn { min-height: 44px; padding: 0 10px; font-size: 0.78em; background: #E6DAC0; color: var(--ink); }
 .ritual-quick-btn.on { background: #3A6B56; color: #FFF8E7; }
-.ritual-close-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 1em; background: #E6DAC0; color: var(--ink); }
+.ritual-close-btn { min-width: 48px; min-height: 48px; padding: 0; font-size: 1em; background: #E6DAC0; color: var(--ink); }
 .ritual-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .ritual-hint { margin: 0; font-size: 0.84em; color: var(--ink-soft); line-height: 1.35; }
 .ritual-art-box { width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
-.ritual-art-svg { width: 140px; height: 140px; display: block; }
+.ritual-art-svg { width: 140px; height: 140px; display: block; filter: drop-shadow(0 4px 0 rgba(35,26,20,.16)); }
 .ritual-meter { max-width: 260px; height: 14px; }
 .ritual-main-btn, .ritual-sub-btn, .ritual-done-btn { min-height: 46px; padding: 8px 16px; flex: 1; }
 .ritual-btn-row { display: flex; gap: 8px; width: 100%; }
@@ -1129,8 +1139,74 @@ button { font: inherit; color: inherit; }
   background: #FFF9EB; border-left: 4px solid #3A6B56; padding: 6px 8px; border-radius: 5px;
 }
 .ritual-res-pill.bad { border-left-color: #8B2626; background: #FBEAE8; }
-.candle-stage-svg { width: auto; max-width: 210px; max-height: 210px; height: auto; display: block; margin: 0 auto; }
+.candle-stage-svg { width: auto; max-width: 210px; max-height: 210px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 4px 0 rgba(35,26,20,.16)); }
 .ritual-wheel-wrap { position: relative; width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; }
-.ritual-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; z-index: 2; }
+.ritual-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; z-index: 2; filter: drop-shadow(0 2px 0 rgba(35,26,20,.25)); transform-origin: 50% 15%; }
+.ritual-wheel-pointer.tick { animation: zodiacPtrTick 110ms ease-out; }
 .ritual-wheel-disc { width: 168px; height: 168px; }
-.ritual-wheel-svg { width: 168px; height: 168px; display: block; }
+.ritual-wheel-svg { width: 168px; height: 168px; display: block; filter: drop-shadow(0 4px 0 rgba(35,26,20,.18)); }
+
+/* ---------- v5.2.2 Ritual Stage Animations ---------- */
+.siamsee-stage.holding .ritual-art-svg {
+  transform-origin: 50% 80%;
+  animation: siamseeHoldShake 180ms linear infinite;
+}
+.siamsee-stage.done .ritual-art-svg {
+  transform-origin: 50% 85%;
+  animation: stick-single-drop 420ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.ritual-result-box { animation: pop2 260ms cubic-bezier(.22, 1, .36, 1) both; }
+.ritual-res-pill { animation: palm-line-pick 280ms cubic-bezier(.22, 1, .36, 1) both; }
+.palm-trace-svg .palm-line-g:not(.done) .line-dash {
+  animation: palmDashFlow 1.2s linear infinite;
+}
+.palm-trace-svg .palm-line-g:not(.done) .start-dot {
+  transform-box: fill-box; transform-origin: center;
+  animation: palmDotPulse 1.3s ease-in-out infinite;
+}
+.candle-target-ring {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleRingPulse 1.6s ease-in-out infinite;
+}
+.candle-wax-fresh {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleDropPop 360ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.candle-ripple {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleRippleOut 620ms ease-out forwards;
+}
+@keyframes siamseeHoldShake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  20%  { transform: translate(-5px, -3px) rotate(-8deg); }
+  50%  { transform: translate(5px, 2px) rotate(8deg); }
+  80%  { transform: translate(-4px, -2px) rotate(-6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes palmDashFlow {
+  from { stroke-dashoffset: 26; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes palmDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.22); opacity: 0.82; }
+}
+@keyframes candleRingPulse {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.03); }
+}
+@keyframes candleDropPop {
+  0%   { transform: scale(0.2); opacity: 0; }
+  65%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes candleRippleOut {
+  0%   { transform: scale(0.35); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes zodiacPtrTick {
+  0%   { transform: translateX(-50%) rotate(0deg); }
+  45%  { transform: translateX(-50%) rotate(-18deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+/* Keep ritual stage animations running regardless of OS visual-effects performance mode */

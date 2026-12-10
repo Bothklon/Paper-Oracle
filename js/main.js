@@ -155,8 +155,7 @@
     let coachTimer = null;
 
     // ---------- 4-table interactive mini-games ----------
-    const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const isQuick = () => !!(meta.quickRitual || reducedMotion());
+    const isQuick = () => false;
     const mg = {
       visitKey: null,
       siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
@@ -315,6 +314,8 @@
       mg.siamseeActive = true;
       mg.siamseePower = 0;
       btn.classList.add('holding');
+      const stage = btn.closest('.siamsee-stage');
+      if (stage) stage.classList.add('holding');
       let last = performance.now();
       let lastTick = 0;
       const tick = (now) => {
@@ -336,6 +337,7 @@
         mg.siamseeActive = false;
         if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
         btn.classList.remove('holding');
+        if (stage) stage.classList.remove('holding');
         mg.siamseeJustHeld = true;
         setTimeout(() => { mg.siamseeJustHeld = false; }, 60);
         if (cancelled || !state || state.phase !== 'consult') {
@@ -426,7 +428,12 @@
           } else {
             mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
             const sec = Math.floor(mg.zodiacAngle / 60);
-            if (sec !== mg.zodiacTickSector) { mg.zodiacTickSector = sec; audio.play('zodiacTick'); }
+            if (sec !== mg.zodiacTickSector) {
+              mg.zodiacTickSector = sec;
+              audio.play('zodiacTick');
+              const ptr = app.querySelector('.ritual-wheel-pointer');
+              if (ptr) { ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+            }
             const disc = app.querySelector('.zodiac-disc');
             if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
           }
@@ -534,7 +541,6 @@
       },
       openritual() { ui.ritualOpen = true; audio.play('paperFlip'); },
       closeritual() { ui.ritualOpen = false; stopMinigames(); audio.play('paperFlip'); },
-      togglequick() { meta.quickRitual = !meta.quickRitual; saveMeta(); stopMinigames(); audio.play('paperFlip'); },
       dripcandle(b) {
         const drops = (state && state.visit && state.visit.candleDrops) || 0;
         let opts = undefined;

@@ -9,7 +9,7 @@ Every round keeps saves at `SAVE_VERSION = 2` (new fields are optional), ships T
 - 9 charms in a 2-row swipe drawer, plus shop boosts (charity, page ads, alley lookout)
 - Result card with run titles, GATE CORP. link, tip jar (PromptPay QR) **(done; no more work planned)**
 
-## 🔜 v5.0 เปิดบิลสำเพ็ง (stock up)
+## ✅ v5.0 เปิดบิลสำเพ็ง (stock up) — Done
 Source: Facebook comment: "อยากให้มีเปิดบิลซื้อของมาขายเพิ่มในตำหนัก พวกเครื่องราง"
 - **"เปิดบิล x5" button** next to +1 in prep: 5 at once, 15% off cost
 - **"ยี่ปั๊วเข้าตำหนัก" box** in prep: one random lot offer per day, good that day only
@@ -30,7 +30,7 @@ Source: Facebook comment: "อยากให้มีเปิดบิลซ�
 
 Facebook angle: answers players' requests directly, faster restocks, new toys for charm sellers
 
-## v5.1 วิชาอาคม (first set)
+## ✅ v5.1 วิชาอาคม (first set) — Done
 - System for buying and swapping table equipment in prep (bought once, owned for good)
 - **กระบอกเซียมซี (tier 2):** one re-shake per customer, costs +2% exposure
 - **แผนผังลายมือ (tier 2):** tap the category to reveal 1 tell for free
@@ -39,14 +39,15 @@ Facebook angle: answers players' requests directly, faster restocks, new toys fo
 
 Facebook angle: the table looks and sounds clearly different; easy short clips of the fortune-stick shake
 
-## v5.2 พิธีกรรมชั้นสูง
-- **หยดเทียนขันน้ำมนต์ (tier 3):** flatter-style buff (flatter tip +20%, close +5%, walkout exposure +2%)
-- **กงล้อจักรราศีกระดาษ (tier 4):** spin for a one-customer buff (ดาวศุกร์ / ราหู / พระเกตุ)
-- ⚠️ Riskiest round for balance: simulate buffs stacking with daily events
+## ✅ v5.2 พิธีกรรมชั้นสูง & มินิเกมเต็มตา — Ready in PR #6
+- **หยดเทียนขันน้ำมนต์ (tier 3):** มินิเกมหยดน้ำตาเทียนมุมมองบนลงวงทอง (flatter tip +20/40/65%, close +5/10/16%, พลาดขอบแตก +6% exposure)
+- **กงล้อจักรราศีกระดาษ (tier 4):** มินิเกมหมุนกงล้อ 12 หมุด + กดเบรกเล็งดาว (ดาวศุกร์ / ราหู / พระเกตุ) พร้อมฝืนดวง 1.5×
+- **หน้าต่างมินิเกมพิธีกรรมเต็มตาครบ 4 โต๊ะ (Paper-Cut Ritual Stage Modal):** อัปเกรดเซียมซี (กดค้างเขย่าลงโซนทอง) และลายมือ (ลากนิ้วตามเส้น 2/3 เส้น · เปิดดวง / จับสายสืบ / เช็กเพดานงบ) พร้อมแอนิเมชันสไตล์ Cozy กระดาษตัดเต็มรูปแบบ
+- ⚠️ Riskiest round for balance: simulated buffs stacking with daily events (all strategies verified)
 
-Facebook angle: late-game and Endless content, built quickly on top of 5.1
+Facebook angle: late-game and Endless content + tactile 4-table ritual mini-games
 
-## v5.3 สมุดลูกค้า & season finale
+## 🔜 v5.3 สมุดลูกค้า & season finale
 - **Client Codex:** profiles of all 22 customers + story stages reached (kept in meta, survives new runs)
 - Collection of the 8 run titles + record of limited charms bought
 - **Oracle Mirror / แต่งตัวอาจารย์ (Death and Taxes style):** cosmetic-only paper-cut dress-up room (hat/hair, outfit, glasses/accessories, desk trinkets) reusing the layered puppet SVG system, stored in `meta` (`SAVE_VERSION = 2`)

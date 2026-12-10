@@ -468,6 +468,17 @@ button { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  #ritual-modal .ritual-sheet { animation-duration: 220ms !important; }
+  #ritual-modal .siamsee-stage.holding .ritual-art-svg { animation-duration: 180ms !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .siamsee-stage.done .ritual-art-svg { animation-duration: 420ms !important; }
+  #ritual-modal .ritual-result-box { animation-duration: 260ms !important; }
+  #ritual-modal .ritual-res-pill { animation-duration: 280ms !important; }
+  #ritual-modal .palm-trace-svg .palm-line-g:not(.done) .line-dash { animation-duration: 1.2s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .palm-trace-svg .palm-line-g:not(.done) .start-dot { animation-duration: 1.3s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .candle-target-ring { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+  #ritual-modal .candle-wax-fresh { animation-duration: 360ms !important; }
+  #ritual-modal .candle-ripple { animation-duration: 620ms !important; }
+  #ritual-modal .ritual-wheel-pointer.tick { animation-duration: 110ms !important; }
 }
 
 /* ---------- Round 2: effects & polish ---------- */
@@ -1077,10 +1088,7 @@ button { font: inherit; color: inherit; }
 .zodiac-spin-btn.spinning-live, .zodiac-respin-btn.spinning-live {
   background: #8B2626; color: #FFF8E7;
 }
-@media (prefers-reduced-motion: reduce) {
-  .siamsee-hold-btn.holding .siamsee-svg { animation: none; }
-  .siamsee-meter, .candle-meter { display: none; }
-}
+/* Ritual minigame animations stay active even when Windows Best Performance sets prefers-reduced-motion */
 
 /* ---------- v5.2.2: Full-Screen Ritual Stage Modal ---------- */
 .ritual-open-btn { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.5cqh 3.2cqw; }
@@ -1098,9 +1106,11 @@ button { font: inherit; color: inherit; }
 .ritual-overlay[hidden] { display: none; }
 .ritual-sheet {
   width: 100%; max-width: 360px; max-height: 94%; overflow-y: auto;
-  background: var(--paper); color: var(--ink); border-radius: 10px; padding: 12px;
+  background: var(--paper); color: var(--ink); border-radius: 3px; padding: 12px;
+  border: 2px solid #8A6424; border-top: 5px solid var(--cloth);
   box-shadow: 0 6px 0 var(--paper-edge), 0 14px 30px rgba(0,0,0,.55);
   display: flex; flex-direction: column; gap: 10px;
+  animation: pop2 220ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .ritual-head {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1110,11 +1120,11 @@ button { font: inherit; color: inherit; }
 .ritual-head-btns { display: flex; align-items: center; gap: 6px; }
 .ritual-quick-btn { min-height: 44px; padding: 0 10px; font-size: 0.78em; background: #E6DAC0; color: var(--ink); }
 .ritual-quick-btn.on { background: #3A6B56; color: #FFF8E7; }
-.ritual-close-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 1em; background: #E6DAC0; color: var(--ink); }
+.ritual-close-btn { min-width: 48px; min-height: 48px; padding: 0; font-size: 1em; background: #E6DAC0; color: var(--ink); }
 .ritual-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .ritual-hint { margin: 0; font-size: 0.84em; color: var(--ink-soft); line-height: 1.35; }
 .ritual-art-box { width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
-.ritual-art-svg { width: 140px; height: 140px; display: block; }
+.ritual-art-svg { width: 140px; height: 140px; display: block; filter: drop-shadow(0 4px 0 rgba(35,26,20,.16)); }
 .ritual-meter { max-width: 260px; height: 14px; }
 .ritual-main-btn, .ritual-sub-btn, .ritual-done-btn { min-height: 46px; padding: 8px 16px; flex: 1; }
 .ritual-btn-row { display: flex; gap: 8px; width: 100%; }
@@ -1141,11 +1151,77 @@ button { font: inherit; color: inherit; }
   background: #FFF9EB; border-left: 4px solid #3A6B56; padding: 6px 8px; border-radius: 5px;
 }
 .ritual-res-pill.bad { border-left-color: #8B2626; background: #FBEAE8; }
-.candle-stage-svg { width: auto; max-width: 210px; max-height: 210px; height: auto; display: block; margin: 0 auto; }
+.candle-stage-svg { width: auto; max-width: 210px; max-height: 210px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 4px 0 rgba(35,26,20,.16)); }
 .ritual-wheel-wrap { position: relative; width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; }
-.ritual-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; z-index: 2; }
+.ritual-wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; z-index: 2; filter: drop-shadow(0 2px 0 rgba(35,26,20,.25)); transform-origin: 50% 15%; }
+.ritual-wheel-pointer.tick { animation: zodiacPtrTick 110ms ease-out; }
 .ritual-wheel-disc { width: 168px; height: 168px; }
-.ritual-wheel-svg { width: 168px; height: 168px; display: block; }
+.ritual-wheel-svg { width: 168px; height: 168px; display: block; filter: drop-shadow(0 4px 0 rgba(35,26,20,.18)); }
+
+/* ---------- v5.2.2 Ritual Stage Animations ---------- */
+.siamsee-stage.holding .ritual-art-svg {
+  transform-origin: 50% 80%;
+  animation: siamseeHoldShake 180ms linear infinite;
+}
+.siamsee-stage.done .ritual-art-svg {
+  transform-origin: 50% 85%;
+  animation: stick-single-drop 420ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.ritual-result-box { animation: pop2 260ms cubic-bezier(.22, 1, .36, 1) both; }
+.ritual-res-pill { animation: palm-line-pick 280ms cubic-bezier(.22, 1, .36, 1) both; }
+.palm-trace-svg .palm-line-g:not(.done) .line-dash {
+  animation: palmDashFlow 1.2s linear infinite;
+}
+.palm-trace-svg .palm-line-g:not(.done) .start-dot {
+  transform-box: fill-box; transform-origin: center;
+  animation: palmDotPulse 1.3s ease-in-out infinite;
+}
+.candle-target-ring {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleRingPulse 1.6s ease-in-out infinite;
+}
+.candle-wax-fresh {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleDropPop 360ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.candle-ripple {
+  transform-box: fill-box; transform-origin: center;
+  animation: candleRippleOut 620ms ease-out forwards;
+}
+@keyframes siamseeHoldShake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  20%  { transform: translate(-5px, -3px) rotate(-8deg); }
+  50%  { transform: translate(5px, 2px) rotate(8deg); }
+  80%  { transform: translate(-4px, -2px) rotate(-6deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes palmDashFlow {
+  from { stroke-dashoffset: 26; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes palmDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.22); opacity: 0.82; }
+}
+@keyframes candleRingPulse {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.03); }
+}
+@keyframes candleDropPop {
+  0%   { transform: scale(0.2); opacity: 0; }
+  65%  { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes candleRippleOut {
+  0%   { transform: scale(0.35); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes zodiacPtrTick {
+  0%   { transform: translateX(-50%) rotate(0deg); }
+  45%  { transform: translateX(-50%) rotate(-18deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+/* Keep ritual stage animations running regardless of OS visual-effects performance mode */
 
 </style>
 </head>
@@ -1733,95 +1809,129 @@ button { font: inherit; color: inherit; }
         <circle cx="15" cy="30" r="2.2" fill="#E07B39"/>
         <circle cx="65" cy="28" r="2.2" fill="#E07B39"/>
       </symbol>
-      <!-- v5.2.2 Full-Stage Ritual Modal Art (Paper-Cut Layered SVG) -->
+      <!-- v5.2.2 Full-Stage Ritual Modal Art (Paper-Cut Layered SVG — lineless matte paper) -->
       <symbol id="art-ritual-siamsee" viewBox="0 0 240 240">
-        <ellipse cx="122" cy="222" rx="60" ry="9" fill="#2A1E1B" opacity="0.16"/>
-        <g class="siamsee-mouth">
-          <ellipse cx="120" cy="76" rx="56" ry="15" fill="#D49B35" stroke="#2A1E1B" stroke-width="2.4"/>
-          <ellipse cx="120" cy="77" rx="48" ry="11" fill="#2A1E1B"/>
-          <ellipse cx="120" cy="79" rx="42" ry="8" fill="#4A1612"/>
+        <!-- Soft paper ground shadow -->
+        <ellipse cx="122" cy="222" rx="58" ry="8" fill="#231A14" opacity="0.14"/>
+        <!-- Fan of cut-paper bamboo sticks poking out of the cup -->
+        <g>
+          <rect x="74" y="28" width="12" height="58" fill="#DFC394" transform="rotate(-16 80 57)"/>
+          <rect x="74" y="28" width="12" height="13" fill="#8B2626" transform="rotate(-16 80 57)"/>
+          <rect x="92" y="20" width="12" height="62" fill="#F0E2B6" transform="rotate(-7 98 51)"/>
+          <rect x="92" y="20" width="12" height="13" fill="#C0504D" transform="rotate(-7 98 51)"/>
+          <rect x="114" y="14" width="13" height="68" fill="#F4ECD8"/>
+          <rect x="114" y="14" width="13" height="14" fill="#C99A3B"/>
+          <rect x="136" y="21" width="12" height="61" fill="#F0E2B6" transform="rotate(8 142 51)"/>
+          <rect x="136" y="21" width="12" height="13" fill="#8B2626" transform="rotate(8 142 51)"/>
+          <rect x="154" y="29" width="12" height="57" fill="#DFC394" transform="rotate(17 160 57)"/>
+          <rect x="154" y="29" width="12" height="13" fill="#C0504D" transform="rotate(17 160 57)"/>
         </g>
-        <path d="M64 76 L176 76 L166 212 Q120 222 74 212 Z" fill="#C43E2F" stroke="#2A1E1B" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M126 76 L176 76 L166 212 Q144 217 124 217 Z" fill="#9B2C20"/>
-        <path d="M74 82 L88 82 L94 208 L81 206 Z" fill="#D95948" opacity="0.5"/>
-        <path d="M61 74 Q120 88 179 74 L177 92 Q120 106 63 92 Z" fill="#D49B35" stroke="#2A1E1B" stroke-width="2"/>
-        <path d="M62 75 Q120 88 178 75 L177.5 81 Q120 94 62.5 81 Z" fill="#E8C26B"/>
-        <path d="M126 83 Q154 81 179 74 L177 92 Q152 99 125 100 Z" fill="#A87720" opacity="0.55"/>
-        <path d="M72 194 Q120 205 168 194 L166 212 Q120 222 74 212 Z" fill="#D49B35" stroke="#2A1E1B" stroke-width="2"/>
-        <path d="M125 199 Q148 198 168 194 L166 212 Q146 216 124 217 Z" fill="#A87720" opacity="0.6"/>
-        <path d="M120 108 L156 144 L120 180 L84 144 Z" fill="#2A1E1B" opacity="0.18" transform="translate(3 4)"/>
-        <path d="M120 108 L156 144 L120 180 L84 144 Z" fill="#F7F1E3" stroke="#D49B35" stroke-width="3"/>
-        <path d="M120 116 L148 144 L120 172 L92 144 Z" fill="none" stroke="#C43E2F" stroke-width="1.8"/>
-        <path d="M120 122 L126 138 L142 144 L126 150 L120 166 L114 150 L98 144 L114 138 Z" fill="#C43E2F"/>
-        <path d="M120 132 L124 140 L132 144 L124 148 L120 156 L116 148 L108 144 L116 140 Z" fill="#D49B35"/>
-        <circle cx="120" cy="144" r="4.5" fill="#F7F1E3"/>
-        <circle cx="80" cy="144" r="3" fill="#E8C26B"/>
-        <circle cx="160" cy="144" r="3" fill="#A87720"/>
+        <!-- Cup mouth inner dark hollow -->
+        <g class="siamsee-mouth">
+          <ellipse cx="120" cy="80" rx="55" ry="13" fill="#4A1212"/>
+        </g>
+        <!-- Main crimson lacquer bamboo body + right paper fold shadow + left highlight -->
+        <path d="M65 80 L175 80 L165 212 Q120 220 75 212 Z" fill="#8B2626"/>
+        <path d="M126 80 L175 80 L165 212 Q144 216 124 216 Z" fill="#6E1D1D"/>
+        <path d="M74 86 L87 86 L93 206 L81 205 Z" fill="#A63A3A" opacity="0.5"/>
+        <!-- Top & bottom matte brass bands -->
+        <path d="M61 75 Q120 88 179 75 L177 92 Q120 105 63 92 Z" fill="#C99A3B"/>
+        <path d="M62 76 Q120 88 178 76 L177.5 82 Q120 94 62.5 82 Z" fill="#E0BE6A"/>
+        <path d="M126 83 Q154 81 179 75 L177 92 Q152 98 125 99 Z" fill="#8A6424" opacity="0.45"/>
+        <path d="M73 194 Q120 204 167 194 L165 212 Q120 220 75 212 Z" fill="#C99A3B"/>
+        <path d="M125 199 Q148 198 167 194 L165 212 Q146 215 124 216 Z" fill="#8A6424" opacity="0.55"/>
+        <!-- Cut-paper diamond seal -->
+        <path d="M120 110 L154 146 L120 182 L86 146 Z" fill="#4A1212" opacity="0.22" transform="translate(3 4)"/>
+        <path d="M120 110 L154 146 L120 182 L86 146 Z" fill="#F4ECD8"/>
+        <path d="M120 117 L147 146 L120 175 L93 146 Z" fill="none" stroke="#C99A3B" stroke-width="2.2"/>
+        <path d="M120 124 L126 140 L142 146 L126 152 L120 168 L114 152 L98 146 L114 140 Z" fill="#8B2626"/>
+        <circle cx="120" cy="146" r="5" fill="#C99A3B"/>
       </symbol>
       <symbol id="art-ritual-hand" viewBox="0 0 260 280">
-        <path d="M84 268 L82 222 Q56 196 42 162 L24 134 Q18 122 28 115 Q38 109 48 121 L68 148 L72 118 L70 52 Q70 38 83 38 Q96 38 96 52 L98 108 L106 32 Q107 18 121 18 Q134 18 134 32 L134 106 L146 38 Q148 25 161 26 Q173 27 172 41 L166 112 L182 64 Q186 52 198 55 Q209 58 205 72 L192 144 Q190 194 176 226 L176 268 Z" fill="#2A1E1B" opacity="0.15" transform="translate(5 6)"/>
-        <path d="M84 268 L82 222 Q56 196 42 162 L24 134 Q18 122 28 115 Q38 109 48 121 L68 148 L72 118 L70 52 Q70 38 83 38 Q96 38 96 52 L98 108 L106 32 Q107 18 121 18 Q134 18 134 32 L134 106 L146 38 Q148 25 161 26 Q173 27 172 41 L166 112 L182 64 Q186 52 198 55 Q209 58 205 72 L192 144 Q190 194 176 226 L176 268 Z" fill="#F7F1E3" stroke="#2A1E1B" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M174 114 L192 64 Q198 54 204 58 Q208 62 204 72 L191 144 Q189 194 175 226 L175 267 L160 267 L162 222 Q174 190 176 144 Z" fill="#E8DFCA"/>
-        <path d="M75 68 H91 M76 92 H92 M111 52 H129 M111 80 H129 M150 58 H167 M148 86 H165 M182 86 L197 89 M38 136 L49 128" fill="none" stroke="#D4C7AE" stroke-width="2" stroke-linecap="round"/>
-        <rect x="78" y="242" width="104" height="26" rx="3" fill="#C43E2F" stroke="#2A1E1B" stroke-width="2"/>
-        <rect x="78" y="242" width="104" height="7" fill="#D49B35"/>
-        <path d="M130 250 L136 258 L130 266 L124 258 Z" fill="#F7F1E3"/>
-        <circle cx="98" cy="258" r="2.5" fill="#F7F1E3"/>
-        <circle cx="162" cy="258" r="2.5" fill="#F7F1E3"/>
+        <!-- Layered paper drop shadow (lineless cut-paper silhouette) -->
+        <path d="M84 268 L82 222 Q56 196 42 162 L24 134 Q18 122 28 115 Q38 109 48 121 L68 148 L72 118 L70 52 Q70 38 83 38 Q96 38 96 52 L98 108 L106 32 Q107 18 121 18 Q134 18 134 32 L134 106 L146 38 Q148 25 161 26 Q173 27 172 41 L166 112 L182 64 Q186 52 198 55 Q209 58 205 72 L192 144 Q190 194 176 226 L176 268 Z" fill="#8A6E4B" opacity="0.28" transform="translate(5 6)"/>
+        <!-- Main warm paper cut-out hand (no black outline) -->
+        <path d="M84 268 L82 222 Q56 196 42 162 L24 134 Q18 122 28 115 Q38 109 48 121 L68 148 L72 118 L70 52 Q70 38 83 38 Q96 38 96 52 L98 108 L106 32 Q107 18 121 18 Q134 18 134 32 L134 106 L146 38 Q148 25 161 26 Q173 27 172 41 L166 112 L182 64 Q186 52 198 55 Q209 58 205 72 L192 144 Q190 194 176 226 L176 268 Z" fill="#F4ECD8"/>
+        <!-- Right-side paper fold shadow -->
+        <path d="M174 114 L192 64 Q198 54 204 58 Q208 62 204 72 L191 144 Q189 194 175 226 L175 267 L158 267 L160 222 Q173 190 175 144 Z" fill="#E5DEC9"/>
+        <!-- Subtle embossed knuckle creases -->
+        <path d="M75 68 H91 M76 92 H92 M111 52 H129 M111 80 H129 M150 58 H167 M148 86 H165 M182 86 L197 89 M38 136 L49 128" fill="none" stroke="#DFC394" stroke-width="2" stroke-linecap="round"/>
+        <!-- Crimson & gold wrist ribbon -->
+        <rect x="78" y="242" width="104" height="26" fill="#8B2626"/>
+        <rect x="132" y="242" width="50" height="26" fill="#6E1D1D"/>
+        <rect x="78" y="242" width="104" height="6" fill="#C99A3B"/>
+        <path d="M130 250 L136 258 L130 266 L124 258 Z" fill="#F4ECD8"/>
+        <circle cx="98" cy="258" r="2.5" fill="#E0BE6A"/>
+        <circle cx="162" cy="258" r="2.5" fill="#E0BE6A"/>
       </symbol>
       <symbol id="art-ritual-bowl" viewBox="0 0 240 240">
-        <circle cx="124" cy="126" r="108" fill="#2A1E1B" opacity="0.18"/>
-        <circle cx="120" cy="120" r="108" fill="#D49B35" stroke="#2A1E1B" stroke-width="2.6"/>
-        <path d="M120 12 A108 108 0 0 1 120 228 A108 108 0 0 1 44 196 L196 44 A108 108 0 0 0 120 12 Z" fill="#B57E22" opacity="0.45"/>
-        <circle cx="120" cy="120" r="98" fill="none" stroke="#F7F1E3" stroke-width="2" stroke-dasharray="10 8" opacity="0.65"/>
-        <circle cx="120" cy="120" r="91" fill="#A8741E" stroke="#2A1E1B" stroke-width="1.8"/>
-        <circle cx="120" cy="120" r="85" fill="#1B3A4B"/>
-        <circle cx="120" cy="120" r="71" fill="#142C3A"/>
-        <circle cx="120" cy="120" r="78" fill="none" stroke="#366278" stroke-width="1.6" stroke-dasharray="18 14" opacity="0.7"/>
-        <circle cx="120" cy="120" r="64" fill="none" stroke="#2B5266" stroke-width="1.2" stroke-dasharray="12 16" opacity="0.6"/>
-        <g fill="#F7F1E3" opacity="0.9">
+        <!-- Layered paper shadow -->
+        <circle cx="124" cy="126" r="106" fill="#231A14" opacity="0.16"/>
+        <!-- Outer matte brass rim + right-bottom fold shadow (no black outline) -->
+        <circle cx="120" cy="120" r="106" fill="#C99A3B"/>
+        <path d="M120 14 A106 106 0 0 1 120 226 A106 106 0 0 1 45 195 L195 45 A106 106 0 0 0 120 14 Z" fill="#A87B28" opacity="0.5"/>
+        <!-- Subtle cream paper rim pattern -->
+        <circle cx="120" cy="120" r="97" fill="none" stroke="#E0BE6A" stroke-width="2.2" stroke-dasharray="10 8"/>
+        <circle cx="120" cy="120" r="90" fill="#8A6424"/>
+        <!-- Muted indigo-teal holy water matching ico-ro_water palette -->
+        <circle cx="120" cy="120" r="84" fill="#3E5C63"/>
+        <circle cx="120" cy="120" r="70" fill="#2F4950"/>
+        <circle cx="120" cy="120" r="77" fill="none" stroke="#6F9EA6" stroke-width="1.6" stroke-dasharray="18 14" opacity="0.6"/>
+        <circle cx="120" cy="120" r="63" fill="none" stroke="#6F9EA6" stroke-width="1.2" stroke-dasharray="12 16" opacity="0.45"/>
+        <!-- Cut-paper jasmine petals near rim -->
+        <g fill="#F4ECD8" opacity="0.92">
           <path d="M56 84 Q62 76 66 86 Q60 92 56 84 Z"/>
           <path d="M62 76 Q70 74 68 83 Q61 84 62 76 Z"/>
-          <circle cx="62" cy="83" r="1.8" fill="#D49B35"/>
+          <circle cx="62" cy="83" r="1.8" fill="#C99A3B"/>
           <path d="M178 88 Q186 84 184 94 Q176 96 178 88 Z"/>
           <path d="M185 92 Q192 98 182 100 Q178 94 185 92 Z"/>
-          <circle cx="182" cy="93" r="1.8" fill="#D49B35"/>
+          <circle cx="182" cy="93" r="1.8" fill="#C99A3B"/>
           <path d="M68 168 Q76 164 74 174 Q66 176 68 168 Z"/>
-          <circle cx="71" cy="171" r="1.6" fill="#D49B35"/>
+          <circle cx="71" cy="171" r="1.6" fill="#C99A3B"/>
           <path d="M168 166 Q176 162 174 172 Q166 174 168 166 Z"/>
-          <circle cx="171" cy="169" r="1.6" fill="#D49B35"/>
+          <circle cx="171" cy="169" r="1.6" fill="#C99A3B"/>
         </g>
       </symbol>
       <symbol id="art-ritual-wheel" viewBox="0 0 260 260">
-        <circle cx="130" cy="130" r="123" fill="#D49B35" stroke="#2A1E1B" stroke-width="2.8"/>
-        <circle cx="130" cy="130" r="110" fill="#2A1E1B"/>
-        <path d="M130 130 L130 22 A108 108 0 0 1 223.53 184 Z" fill="#E6A3A8"/>
-        <path d="M130 130 L130 34 A96 96 0 0 1 213.14 178 Z" fill="#F2C2C5" opacity="0.55"/>
-        <path d="M130 130 L223.53 184 A108 108 0 0 1 36.47 184 Z" fill="#2A1E1B"/>
-        <path d="M130 130 L213.14 178 A96 96 0 0 1 46.86 178 Z" fill="#C43E2F" opacity="0.32"/>
-        <path d="M130 130 L36.47 184 A108 108 0 0 1 130 22 Z" fill="#1B3A4B"/>
-        <path d="M130 130 L46.86 178 A96 96 0 0 1 130 34 Z" fill="#285268" opacity="0.55"/>
-        <circle cx="130" cy="130" r="108" fill="none" stroke="#D49B35" stroke-width="3"/>
-        <path d="M130 130 L130 22 M130 130 L223.53 184 M130 130 L36.47 184" stroke="#D49B35" stroke-width="3.6"/>
+        <!-- Outer matte brass rim (no harsh black stroke) -->
+        <circle cx="130" cy="130" r="122" fill="#C99A3B"/>
+        <path d="M130 8 A122 122 0 0 1 130 252 Z" fill="#A87B28" opacity="0.4"/>
+        <circle cx="130" cy="130" r="110" fill="#8A6424"/>
+        <!-- Sector 1: 0°–120° Venus (rose-gold matching ico-zodiac-venus) -->
+        <path d="M130 130 L130 22 A108 108 0 0 1 223.53 184 Z" fill="#C2456B"/>
+        <path d="M130 130 L130 34 A96 96 0 0 1 213.14 178 Z" fill="#D86675" opacity="0.4"/>
+        <!-- Sector 2: 120°–240° Rahu (deep plum matching ico-zodiac-rahu) -->
+        <path d="M130 130 L223.53 184 A108 108 0 0 1 36.47 184 Z" fill="#3E244D"/>
+        <path d="M130 130 L213.14 178 A96 96 0 0 1 46.86 178 Z" fill="#2A1636" opacity="0.5"/>
+        <!-- Sector 3: 240°–360° Ketu (jade green matching game palette) -->
+        <path d="M130 130 L36.47 184 A108 108 0 0 1 130 22 Z" fill="#4A6B5D"/>
+        <path d="M130 130 L46.86 178 A96 96 0 0 1 130 34 Z" fill="#3A574B" opacity="0.45"/>
+        <!-- Gold divider spokes -->
+        <circle cx="130" cy="130" r="108" fill="none" stroke="#E0BE6A" stroke-width="2.6"/>
+        <path d="M130 130 L130 22 M130 130 L223.53 184 M130 130 L36.47 184" stroke="#E0BE6A" stroke-width="3.2"/>
+        <!-- Emblem 1 (60°): Venus -->
         <g transform="translate(186 98)">
-          <circle cx="0" cy="-6" r="13" fill="none" stroke="#C43E2F" stroke-width="4.2"/>
-          <circle cx="0" cy="-6" r="5" fill="#D49B35"/>
-          <path d="M0 7 V22 M-9 15 H9" stroke="#C43E2F" stroke-width="4.2" stroke-linecap="round"/>
-          <circle cx="-17" cy="-14" r="2.6" fill="#F7F1E3"/>
-          <circle cx="17" cy="-14" r="2.6" fill="#F7F1E3"/>
+          <circle cx="0" cy="-6" r="13" fill="none" stroke="#F4ECD8" stroke-width="4.2"/>
+          <circle cx="0" cy="-6" r="5" fill="#F2D16B"/>
+          <path d="M0 7 V22 M-9 15 H9" stroke="#F4ECD8" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="-17" cy="-14" r="2.4" fill="#F2D16B"/>
+          <circle cx="17" cy="-14" r="2.4" fill="#F2D16B"/>
         </g>
+        <!-- Emblem 2 (180°): Rahu -->
         <g transform="translate(130 196)">
-          <circle cx="4" cy="0" r="18" fill="#D49B35"/>
-          <path d="M-16 3 Q-4 -10 10 2 L4 8 L11 13 Q-1 22 -15 15 Z" fill="#2A1E1B"/>
-          <path d="M-2 0 L1 6 L4 1 Z M-3 13 L1 7 L4 12 Z" fill="#F7F1E3"/>
-          <path d="M-11 0 L-5 2.5 L-10 4.5 Z" fill="#C43E2F"/>
+          <circle cx="4" cy="0" r="18" fill="#E0BE6A"/>
+          <path d="M-16 3 Q-4 -10 10 2 L4 8 L11 13 Q-1 22 -15 15 Z" fill="#231A14"/>
+          <path d="M-2 0 L1 6 L4 1 Z M-3 13 L1 7 L4 12 Z" fill="#F4ECD8"/>
+          <path d="M-11 0 L-5 2.5 L-10 4.5 Z" fill="#F2D16B"/>
         </g>
+        <!-- Emblem 3 (300°): Ketu -->
         <g transform="translate(74 98)">
-          <path d="M0 -21 Q13 -7 8 7 Q16 5 12 16 L-12 16 Q-16 5 -8 7 Q-13 -7 0 -21 Z" fill="#F7F1E3"/>
-          <path d="M0 -12 Q6 -2 3 7 L-3 7 Q-6 -2 0 -12 Z" fill="#D49B35"/>
-          <path d="M-14 19 L14 19 L10 24 L-10 24 Z" fill="#D49B35"/>
+          <path d="M0 -21 Q13 -7 8 7 Q16 5 12 16 L-12 16 Q-16 5 -8 7 Q-13 -7 0 -21 Z" fill="#F4ECD8"/>
+          <path d="M0 -12 Q6 -2 3 7 L-3 7 Q-6 -2 0 -12 Z" fill="#F2D16B"/>
+          <path d="M-14 19 L14 19 L10 24 L-10 24 Z" fill="#E0BE6A"/>
         </g>
-        <g fill="#F7F1E3" stroke="#2A1E1B" stroke-width="1.6">
+        <!-- 12 Rim Pegs (cut-paper cream dots) -->
+        <g fill="#F4ECD8">
           <circle cx="130" cy="14" r="4"/>
           <circle cx="188" cy="29.5" r="4"/>
           <circle cx="230.5" cy="72" r="4"/>
@@ -1835,8 +1945,9 @@ button { font: inherit; color: inherit; }
           <circle cx="29.5" cy="72" r="4"/>
           <circle cx="72" cy="29.5" r="4"/>
         </g>
-        <circle cx="130" cy="130" r="26" fill="#C43E2F" stroke="#D49B35" stroke-width="3.2"/>
-        <g fill="#F7F1E3">
+        <!-- Center Lotus Hub -->
+        <circle cx="130" cy="130" r="26" fill="#8B2626" stroke="#E0BE6A" stroke-width="3"/>
+        <g fill="#F4ECD8">
           <path d="M130 110 Q135 120 130 126 Q125 120 130 110 Z"/>
           <path d="M130 150 Q135 140 130 134 Q125 140 130 150 Z"/>
           <path d="M110 130 Q120 135 126 130 Q120 125 110 130 Z"/>
@@ -1846,8 +1957,8 @@ button { font: inherit; color: inherit; }
           <path d="M116 144 Q125 139 127 133 Q121 135 116 144 Z"/>
           <path d="M144 144 Q135 139 133 133 Q139 135 144 144 Z"/>
         </g>
-        <circle cx="130" cy="130" r="7.5" fill="#D49B35" stroke="#2A1E1B" stroke-width="1.5"/>
-        <circle cx="130" cy="130" r="3" fill="#F7F1E3"/>
+        <circle cx="130" cy="130" r="7" fill="#C99A3B"/>
+        <circle cx="130" cy="130" r="3" fill="#F4ECD8"/>
       </symbol>
     </defs>
   </svg>
@@ -4680,12 +4791,10 @@ button { font: inherit; color: inherit; }
         return;
       }
       const v = s.visit;
-      const quick = !!(opts && opts.meta && opts.meta.quickRitual);
-      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      const quickMode = quick || reduced;
+      const quickMode = false;
       const tInfo = (data.tableTools || []).find((x) => x.id === tool);
       const titleTxt = tInfo ? L(tInfo.name) : tool;
-      const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' + (quick ? 'Q' : 'F') + (reduced ? 'R' : 'M') + ':' +
+      const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' +
         (v.siamseeStick ? v.siamseeStick.num + ':' + v.siamseeReshakes + ':' + (v.siamseeSpilled ? 1 : 0) : '0') + ':' +
         (v.palmPicked || []).join(',') + ':' + (v.candleDrops || 0) + ':' + (v.candleRuined ? 1 : 0) + ':' +
         (v.zodiacBuff || '') + ':' + (v.zodiacRespins || 0);
@@ -4728,14 +4837,7 @@ button { font: inherit; color: inherit; }
           const bLbl = t(bKey) !== bKey ? t(bKey) : t('palmBudgetBadge').replace('{tier}', bt);
           resItems.push('<div class="ritual-res-pill ' + (v.palmWealth ? 'good' : 'bad') + '"><b>' + esc(t('palmPinWealth')) + '</b><span>' + esc(bLbl + (v.palmWealth ? ' · +10%' : '')) + '</span></div>');
         }
-        const quickBtns = (quick || picked.length < 2)
-          ? '<div class="palm-quick-row' + (quick ? ' show' : '') + '">' +
-            ['fate', 'heart', 'wealth'].map((id) => {
-              const dis = isDone(id) || picked.length >= 2;
-              const lbl = id === 'fate' ? t('palmPinFate') : (id === 'heart' ? t('palmPinHeart') : t('palmPinWealth'));
-              return '<button type="button" class="btn palm-q-btn' + (isDone(id) ? ' picked' : '') + '" data-act="palmline" data-line="' + id + '"' + (dis ? ' disabled' : '') + '>' + esc(lbl) + '</button>';
-            }).join('') + '</div>'
-          : '';
+        const quickBtns = '';
         body = '<div class="ritual-stage palm-stage">' +
           '<p class="ritual-hint">' + esc(t('palmTraceHint').replace('{n}', picked.length)) + '</p>' +
           '<div class="palm-trace-wrap">' +
@@ -4774,14 +4876,17 @@ button { font: inherit; color: inherit; }
         const tipPct = drops === 1 ? 20 : (drops === 2 ? 40 : (drops >= 3 ? 65 : 0));
         const closePct = drops === 1 ? 5 : (drops === 2 ? 10 : (drops >= 3 ? 16 : 0));
         const statusTxt = ruined ? t('candleRuinedStatus') : (drops > 0 ? t('candleStatus').replace('{n}', drops).replace('{tip}', tipPct).replace('{close}', closePct) : t('candleReadyStatus'));
+        const freshDrip = !quickMode && (Date.now() - (ui.local.dripped || 0) < 700);
         let waxDots = '';
         for (let i = 0; i < drops && !ruined; i++) {
           const cx = 120 + (i - 1) * 14, cy = 120 + (i % 2 ? 10 : -8);
-          waxDots += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#F2D16B" stroke="#8A6424" stroke-width="1.5"/>';
+          const isLast = freshDrip && i === drops - 1;
+          if (isLast) waxDots += '<circle class="candle-ripple" cx="' + cx + '" cy="' + cy + '" r="22" fill="none" stroke="#F4ECD8" stroke-width="2.5"/>';
+          waxDots += '<circle' + (isLast ? ' class="candle-wax-fresh"' : '') + ' cx="' + cx + '" cy="' + cy + '" r="8" fill="#F2D16B" stroke="#8A6424" stroke-width="1.5"/>';
         }
         body = '<div class="ritual-stage candle-stage' + (ruined ? ' ruined' : '') + '">' +
           '<p class="ritual-hint">' + esc(t('candleHint')) + '</p>' +
-          '<svg id="candle-stage-svg" class="candle-stage-svg" viewBox="0 0 240 240" aria-label="candle bowl">' +
+          '<svg id="candle-stage-svg" class="candle-stage-svg' + (ruined && freshDrip ? ' candle-splash-shake' : '') + '" viewBox="0 0 240 240" aria-label="candle bowl">' +
           use(ruined ? 'art-candle-splash' : 'art-ritual-bowl', 'ritual-bowl-bg') +
           (canDrip ? '<circle class="candle-target-ring" cx="120" cy="120" r="' + targetR + '" fill="rgba(212,168,72,0.22)" stroke="#D4A848" stroke-width="3" stroke-dasharray="6 4"/>' : '') +
           waxDots +
@@ -4815,7 +4920,6 @@ button { font: inherit; color: inherit; }
       ritualModalEl.innerHTML = '<div class="ritual-sheet">' +
         '<div class="ritual-head"><b>' + esc(titleTxt) + '</b>' +
         '<div class="ritual-head-btns">' +
-        '<button type="button" class="btn ritual-quick-btn' + (quick ? ' on' : '') + '" data-act="togglequick">' + esc(quick ? t('ritualQuickOn') : t('ritualQuickOff')) + '</button>' +
         '<button type="button" class="btn ritual-close-btn" data-act="closeritual" aria-label="close">✕</button>' +
         '</div></div>' + body + '</div>';
       ritualModalEl.hidden = false;
@@ -5329,8 +5433,7 @@ button { font: inherit; color: inherit; }
     let coachTimer = null;
 
     // ---------- 4-table interactive mini-games ----------
-    const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const isQuick = () => !!(meta.quickRitual || reducedMotion());
+    const isQuick = () => false;
     const mg = {
       visitKey: null,
       siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
@@ -5489,6 +5592,8 @@ button { font: inherit; color: inherit; }
       mg.siamseeActive = true;
       mg.siamseePower = 0;
       btn.classList.add('holding');
+      const stage = btn.closest('.siamsee-stage');
+      if (stage) stage.classList.add('holding');
       let last = performance.now();
       let lastTick = 0;
       const tick = (now) => {
@@ -5510,6 +5615,7 @@ button { font: inherit; color: inherit; }
         mg.siamseeActive = false;
         if (mg.siamseeRaf) { cancelAnimationFrame(mg.siamseeRaf); mg.siamseeRaf = 0; }
         btn.classList.remove('holding');
+        if (stage) stage.classList.remove('holding');
         mg.siamseeJustHeld = true;
         setTimeout(() => { mg.siamseeJustHeld = false; }, 60);
         if (cancelled || !state || state.phase !== 'consult') {
@@ -5600,7 +5706,12 @@ button { font: inherit; color: inherit; }
           } else {
             mg.zodiacAngle = (mg.zodiacAngle + mg.zodiacSpeed * dt) % 360;
             const sec = Math.floor(mg.zodiacAngle / 60);
-            if (sec !== mg.zodiacTickSector) { mg.zodiacTickSector = sec; audio.play('zodiacTick'); }
+            if (sec !== mg.zodiacTickSector) {
+              mg.zodiacTickSector = sec;
+              audio.play('zodiacTick');
+              const ptr = app.querySelector('.ritual-wheel-pointer');
+              if (ptr) { ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+            }
             const disc = app.querySelector('.zodiac-disc');
             if (disc) disc.style.transform = 'rotate(' + mg.zodiacAngle.toFixed(1) + 'deg)';
           }
@@ -5708,7 +5819,6 @@ button { font: inherit; color: inherit; }
       },
       openritual() { ui.ritualOpen = true; audio.play('paperFlip'); },
       closeritual() { ui.ritualOpen = false; stopMinigames(); audio.play('paperFlip'); },
-      togglequick() { meta.quickRitual = !meta.quickRitual; saveMeta(); stopMinigames(); audio.play('paperFlip'); },
       dripcandle(b) {
         const drops = (state && state.visit && state.visit.candleDrops) || 0;
         let opts = undefined;

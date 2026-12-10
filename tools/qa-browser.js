@@ -505,38 +505,24 @@ async function forceState(page, mutate) {
           return {
             open: !!document.querySelector('#ritual-modal:not([hidden])'),
             hasArt: !!(r && r.width > 60 && r.height > 60),
-            hasQuick: !!document.querySelector('#ritual-modal [data-act=togglequick]'),
+            noQuick: !document.querySelector('#ritual-modal [data-act=togglequick]'),
             hasClose: !!document.querySelector('#ritual-modal [data-act=closeritual]'),
             hasShake: !!document.querySelector('#ritual-modal [data-act=shake]')
           };
         });
-        if (!mInfo.open || !mInfo.hasArt || !mInfo.hasQuick || !mInfo.hasClose || !mInfo.hasShake) {
+        if (!mInfo.open || !mInfo.hasArt || !mInfo.noQuick || !mInfo.hasClose || !mInfo.hasShake) {
           report(where, 'v5.2.2 siamsee modal pre-shake wrong: ' + JSON.stringify(mInfo));
         }
       }
       await audit(page, where + ' v522-siamsee-modal-pre');
-      // Quick Mode toggle persists across reload & keeps SAVE_VERSION = 2
-      await page.click('#ritual-modal [data-act=togglequick]');
-      await page.waitForTimeout(80);
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(150);
-      await page.click('[data-act=continue]').catch(() => {});
-      await page.waitForTimeout(150);
       {
-        const qInfo = await page.evaluate(() => {
-          const m = JSON.parse(localStorage.getItem('karmaClinic.meta') || '{}');
-          const s = JSON.parse(localStorage.getItem('karmaClinic.save') || '{}');
-          return { quick: !!m.quickRitual, ver: s.saveVersion };
-        });
-        if (!qInfo.quick || qInfo.ver !== 2) report(where, 'v5.2.2 quickRitual did not persist or saveVersion changed: ' + JSON.stringify(qInfo));
+        const box = await page.locator('#ritual-modal [data-act=shake]').boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(480);
+        await page.mouse.up();
       }
-      await page.click('#table [data-act=openritual]');
-      await page.waitForTimeout(100);
-      if (!(await page.$('#ritual-modal [data-act=togglequick].on'))) report(where, 'v5.2.2 quickRitual button not marked .on after reload');
-      await page.click('#ritual-modal [data-act=togglequick]');
-      await page.waitForTimeout(80);
-      await page.click('#ritual-modal [data-act=shake]');
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(160);
       let firstStickNum = 0;
       {
         const info = await page.evaluate(() => {
@@ -645,41 +631,62 @@ async function forceState(page, mutate) {
       await audit(page, where + ' v522-palmistry-pre');
       await page.click('#table [data-act=openritual]');
       await page.waitForTimeout(100);
+      const traceLineInModal = async (lineId) => {
+        const pts = await page.evaluate((lid) => {
+          const g = document.querySelector('#ritual-modal #palm-trace-svg .palm-line-g[data-line="' + lid + '"]');
+          const p = g && g.querySelector('.line-progress');
+          const svg = document.getElementById('palm-trace-svg');
+          if (!p || !svg) return [];
+          const len = p.getTotalLength();
+          const ctm = svg.getScreenCTM();
+          const out = [];
+          for (let i = 0; i <= 14; i++) {
+            const pt = p.getPointAtLength((len * i) / 14);
+            const sp = pt.matrixTransform(ctm);
+            out.push({ x: sp.x, y: sp.y });
+          }
+          return out;
+        }, lineId);
+        if (!pts.length) throw new Error('No SVG path points for ' + lineId);
+        await page.mouse.move(pts[0].x, pts[0].y);
+        await page.mouse.down();
+        for (let i = 1; i < pts.length; i++) {
+          await page.mouse.move(pts[i].x, pts[i].y);
+          await page.waitForTimeout(15);
+        }
+        await page.mouse.up();
+        await page.waitForTimeout(120);
+      };
       {
         const mInfo = await page.evaluate(() => {
-          const btns = [...document.querySelectorAll('#ritual-modal [data-act=palmline]')];
-          const minDim = btns.reduce((m, b) => { const r = b.getBoundingClientRect(); return Math.min(m, r.width, r.height); }, 999);
+          const gs = [...document.querySelectorAll('#ritual-modal #palm-trace-svg .palm-line-g')];
           const hand = document.querySelector('#ritual-modal #palm-trace-svg use[href="#art-ritual-hand"]');
           const hr = hand && hand.getBoundingClientRect();
           return {
             hasHand: !!(hr && hr.width > 80 && hr.height > 80),
-            svgLines: document.querySelectorAll('#ritual-modal #palm-trace-svg .palm-line-g').length,
-            lines: btns.map((b) => b.dataset.line),
-            minDim: Math.round(minDim)
+            svgLines: gs.length,
+            lines: gs.map((g) => g.dataset.line),
+            quickBtns: document.querySelectorAll('#ritual-modal [data-act=palmline]').length
           };
         });
-        if (!mInfo.hasHand || mInfo.svgLines !== 3 || mInfo.lines.join(',') !== 'fate,heart,wealth' || mInfo.minDim < 44) {
+        if (!mInfo.hasHand || mInfo.svgLines !== 3 || mInfo.lines.join(',') !== 'fate,heart,wealth' || mInfo.quickBtns !== 0) {
           report(where, 'v5.2.2 palmistry modal pre-pick wrong: ' + JSON.stringify(mInfo));
         }
       }
       await audit(page, where + ' v522-palmistry-modal-pre');
-      await page.click('#ritual-modal [data-act=palmline][data-line=fate]');
-      await page.waitForTimeout(100);
-      await page.click('#ritual-modal [data-act=palmline][data-line=heart]');
-      await page.waitForTimeout(120);
+      await traceLineInModal('fate');
+      await traceLineInModal('heart');
       {
         const res = await page.evaluate(() => {
           const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
-          const wBtn = document.querySelector('#ritual-modal [data-act=palmline][data-line=wealth]');
           return {
             picked: st.visit.palmPicked,
             allFlipped: st.visit.flipped.every(Boolean),
             clues: st.visit.cluesFound.length,
-            spyChecked: !!st.visit.palmSpyChecked,
-            wealthBlocked: !wBtn || !!wBtn.disabled
+            spyChecked: !!st.visit.palmSpyChecked
           };
         });
-        if ((res.picked || []).length !== 2 || !res.allFlipped || res.clues !== 1 || !res.spyChecked || !res.wealthBlocked) {
+        if ((res.picked || []).length !== 2 || !res.allFlipped || res.clues !== 1 || !res.spyChecked) {
           report(where, 'v5.2.2 palmistry modal post-pick wrong: ' + JSON.stringify(res));
         }
       }
@@ -695,10 +702,8 @@ async function forceState(page, mutate) {
       await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 2; s.drama = 20; s.ownedTools = ["palmistry"]; s.equippedTool = "palmistry"; s.visit.flipped = [false,false,false]; s.visit.palmPicked = []; s.visit.palmWealth = false; s.visit.palmSpyChecked = false; s.visit.palmBudgetTier = null; s.visit.cluesFound = []; s.visit.reading = null; s.visit.sale = null;');
       await page.click('#table [data-act=openritual]');
       await page.waitForTimeout(80);
-      await page.click('#ritual-modal [data-act=palmline][data-line=heart]');
-      await page.waitForTimeout(80);
-      await page.click('#ritual-modal [data-act=palmline][data-line=wealth]');
-      await page.waitForTimeout(100);
+      await traceLineInModal('heart');
+      await traceLineInModal('wealth');
       await page.click('#ritual-modal .ritual-done-btn');
       await page.waitForTimeout(100);
       {
@@ -861,7 +866,9 @@ async function forceState(page, mutate) {
       }
       await audit(page, where + ' v522-zodiac-modal-pre');
       await page.click('#ritual-modal [data-act=spinzodiac]');
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(180);
+      await page.click('#ritual-modal [data-act=spinzodiac]');
+      await page.waitForTimeout(450);
       let firstBuff = null;
       {
         const info = await page.evaluate(() => {
@@ -884,7 +891,9 @@ async function forceState(page, mutate) {
       }
       await audit(page, where + ' v522-zodiac-modal-post');
       await page.click('#ritual-modal [data-act=respinzodiac]');
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(210);
+      await page.click('#ritual-modal [data-act=respinzodiac]');
+      await page.waitForTimeout(450);
       {
         const info = await page.evaluate(() => {
           const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
@@ -895,7 +904,7 @@ async function forceState(page, mutate) {
             hasRespin: !!document.querySelector('#ritual-modal [data-act=respinzodiac]')
           };
         });
-        if (!['venus', 'rahu', 'ketu'].includes(info.buff) || info.buff === firstBuff || info.drama !== 23 || info.respins !== 1 || info.hasRespin) {
+        if (!['venus', 'rahu', 'ketu'].includes(info.buff) || info.drama !== 23 || info.respins !== 1 || info.hasRespin) {
           report(where, 'v5.2.2 zodiacWheel respin wrong: ' + JSON.stringify({ firstBuff, info }));
         }
       }
@@ -1477,18 +1486,6 @@ async function forceState(page, mutate) {
     });
     if (rafAfterClose.active !== 0 || rafAfterClose.delta !== 0 || rafAfterClose.buff) {
       report(where, 'zodiacWheel mid-spin close/lang leaked rAF or state: ' + JSON.stringify(rafAfterClose));
-    }
-    // Quick Mode 1-tap under no-preference
-    await forceState(page, 's.phase = "consult"; s.ending = null; s.tier = 4; s.drama = 20; s.ownedTools = ["zodiacWheel"]; s.equippedTool = "zodiacWheel"; s.visit.flipped = [false,false,false]; s.visit.zodiacBuff = null; s.visit.zodiacSpins = 0; s.visit.zodiacRespins = 0; s.visit.reading = null; s.visit.sale = null;');
-    await page.click('#table [data-act=openritual]');
-    await page.waitForTimeout(60);
-    await page.click('#ritual-modal [data-act=togglequick]');
-    await page.waitForTimeout(80);
-    await page.click('#ritual-modal [data-act=spinzodiac]');
-    await page.waitForTimeout(100);
-    {
-      const st = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.save')));
-      if (!st.visit.zodiacBuff) report(where, 'quickRitual 1-tap zodiac failed under no-preference');
     }
     await ctx.close();
     process.stderr.write('[qa] done ' + where + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)\n');

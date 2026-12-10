@@ -1358,12 +1358,10 @@
         return;
       }
       const v = s.visit;
-      const quick = !!(opts && opts.meta && opts.meta.quickRitual);
-      const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      const quickMode = quick || reduced;
+      const quickMode = false;
       const tInfo = (data.tableTools || []).find((x) => x.id === tool);
       const titleTxt = tInfo ? L(tInfo.name) : tool;
-      const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' + (quick ? 'Q' : 'F') + (reduced ? 'R' : 'M') + ':' +
+      const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' +
         (v.siamseeStick ? v.siamseeStick.num + ':' + v.siamseeReshakes + ':' + (v.siamseeSpilled ? 1 : 0) : '0') + ':' +
         (v.palmPicked || []).join(',') + ':' + (v.candleDrops || 0) + ':' + (v.candleRuined ? 1 : 0) + ':' +
         (v.zodiacBuff || '') + ':' + (v.zodiacRespins || 0);
@@ -1406,14 +1404,7 @@
           const bLbl = t(bKey) !== bKey ? t(bKey) : t('palmBudgetBadge').replace('{tier}', bt);
           resItems.push('<div class="ritual-res-pill ' + (v.palmWealth ? 'good' : 'bad') + '"><b>' + esc(t('palmPinWealth')) + '</b><span>' + esc(bLbl + (v.palmWealth ? ' · +10%' : '')) + '</span></div>');
         }
-        const quickBtns = (quick || picked.length < 2)
-          ? '<div class="palm-quick-row' + (quick ? ' show' : '') + '">' +
-            ['fate', 'heart', 'wealth'].map((id) => {
-              const dis = isDone(id) || picked.length >= 2;
-              const lbl = id === 'fate' ? t('palmPinFate') : (id === 'heart' ? t('palmPinHeart') : t('palmPinWealth'));
-              return '<button type="button" class="btn palm-q-btn' + (isDone(id) ? ' picked' : '') + '" data-act="palmline" data-line="' + id + '"' + (dis ? ' disabled' : '') + '>' + esc(lbl) + '</button>';
-            }).join('') + '</div>'
-          : '';
+        const quickBtns = '';
         body = '<div class="ritual-stage palm-stage">' +
           '<p class="ritual-hint">' + esc(t('palmTraceHint').replace('{n}', picked.length)) + '</p>' +
           '<div class="palm-trace-wrap">' +
@@ -1452,14 +1443,17 @@
         const tipPct = drops === 1 ? 20 : (drops === 2 ? 40 : (drops >= 3 ? 65 : 0));
         const closePct = drops === 1 ? 5 : (drops === 2 ? 10 : (drops >= 3 ? 16 : 0));
         const statusTxt = ruined ? t('candleRuinedStatus') : (drops > 0 ? t('candleStatus').replace('{n}', drops).replace('{tip}', tipPct).replace('{close}', closePct) : t('candleReadyStatus'));
+        const freshDrip = !quickMode && (Date.now() - (ui.local.dripped || 0) < 700);
         let waxDots = '';
         for (let i = 0; i < drops && !ruined; i++) {
           const cx = 120 + (i - 1) * 14, cy = 120 + (i % 2 ? 10 : -8);
-          waxDots += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#F2D16B" stroke="#8A6424" stroke-width="1.5"/>';
+          const isLast = freshDrip && i === drops - 1;
+          if (isLast) waxDots += '<circle class="candle-ripple" cx="' + cx + '" cy="' + cy + '" r="22" fill="none" stroke="#F4ECD8" stroke-width="2.5"/>';
+          waxDots += '<circle' + (isLast ? ' class="candle-wax-fresh"' : '') + ' cx="' + cx + '" cy="' + cy + '" r="8" fill="#F2D16B" stroke="#8A6424" stroke-width="1.5"/>';
         }
         body = '<div class="ritual-stage candle-stage' + (ruined ? ' ruined' : '') + '">' +
           '<p class="ritual-hint">' + esc(t('candleHint')) + '</p>' +
-          '<svg id="candle-stage-svg" class="candle-stage-svg" viewBox="0 0 240 240" aria-label="candle bowl">' +
+          '<svg id="candle-stage-svg" class="candle-stage-svg' + (ruined && freshDrip ? ' candle-splash-shake' : '') + '" viewBox="0 0 240 240" aria-label="candle bowl">' +
           use(ruined ? 'art-candle-splash' : 'art-ritual-bowl', 'ritual-bowl-bg') +
           (canDrip ? '<circle class="candle-target-ring" cx="120" cy="120" r="' + targetR + '" fill="rgba(212,168,72,0.22)" stroke="#D4A848" stroke-width="3" stroke-dasharray="6 4"/>' : '') +
           waxDots +
@@ -1493,7 +1487,6 @@
       ritualModalEl.innerHTML = '<div class="ritual-sheet">' +
         '<div class="ritual-head"><b>' + esc(titleTxt) + '</b>' +
         '<div class="ritual-head-btns">' +
-        '<button type="button" class="btn ritual-quick-btn' + (quick ? ' on' : '') + '" data-act="togglequick">' + esc(quick ? t('ritualQuickOn') : t('ritualQuickOff')) + '</button>' +
         '<button type="button" class="btn ritual-close-btn" data-act="closeritual" aria-label="close">✕</button>' +
         '</div></div>' + body + '</div>';
       ritualModalEl.hidden = false;
