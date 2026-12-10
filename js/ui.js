@@ -1608,9 +1608,10 @@
     }
 
     function studioNewsBox() {
+      const media = t('studioNewsMedia');
       return '<div class="studio-news"><div class="sn-title">' + esc(t('studioNewsTitle')) + '</div>' +
         '<p class="sn-line">' + esc(t('studioNewsRoadmap')) + '</p>' +
-        '<p class="sn-line sn-media">' + esc(t('studioNewsMedia')) + '</p></div>';
+        (media ? '<p class="sn-line sn-media">' + esc(media) + '</p>' : '') + '</div>';
     }
 
     /** Result-card preview: a real <img> so long-press "save image" works in in-app browsers. */
