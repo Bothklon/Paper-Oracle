@@ -57,9 +57,20 @@ Facebook angle: late-game and Endless content + tactile 4-table ritual mini-game
 
 Facebook angle: collectors come back to chase 100%, shareable customized oracle Result Cards, a clean Season 5 finale
 
-## 💡 V6 Idea bank (returning in 1–3 months after Media Empire)
-- Gather player feedback from Season 5 Finale (v5.0–v5.3) before scoping V6
-- Optional Stage 2–3 story continuations for the remaining 5 customers (น้องฟ้า, เสี่ยเป้ง, ดาราสาวขาลง, แม่ชีปลอม, ชายชุดขาวคิวสุดท้าย)
+## 🔜 v6.0 แขกลับหลังม่าน — 30 ตัวละคร & 5 ตัวละครลับหลังจบเกม *(planned in 1–3 months after Media Empire)*
+- **Expand roster from 22 → 30 customers (3×10 grid in Client Codex, zero trailing blanks):**
+  - **+3 new regular customers** (pool of 25 in first run so 10-day story arcs still complete cleanly): e.g. ไรเดอร์ดวงชง, โปรแกรมเมอร์ออฟฟิศซินโดรม, แม่ค้าไลฟ์สดยอดตก
+  - **+5 secret post-game customers** (unlocked via the 5 ending seals in `meta.seals`, appearing in both **Endless Day 11+** and **new runs** with a guaranteed-queue / unseen-priority weight):
+    - `trueGuru` → ศิษย์เอกสำนักคู่แข่ง
+    - `richScammer` → จนท.สรรพากรนอกเครื่องแบบ
+    - `exposed` → อินฟลูสายแฉ (ใส่หมวกปิดหน้า)
+    - `bankrupt` → เจ้าหนี้หน้าโหดสายมู
+    - `normal` → อาจารย์เจ้าของตำหนักคนก่อน
+- **Story arc continuations:** Add Stage 2–3 arcs for the remaining 5 legacy single-stage customers (น้องฟ้า, เสี่ยเป้ง, ดาราสาวขาลง, แม่ชีปลอม, ชายชุดขาวคิวสุดท้าย) + boost queue weight for active Stage 1→2→3 arcs
+- **Art & Codex polish:** Gold-edged wax-seal `???` silhouette cards for the 5 secret guests in Client Codex (separate bonus section so first-run players aren't blocked from 100% base completion, and `glasses_amulet` stays at 22 customers met)
+- **Technical & QA guardrails:** Keep `SAVE_VERSION = 2` (100% backward-compatible with v5.3 saves), maintain `>= 48px` clue tap spacing on all new puppets, keep `spy`/`rich`/`broke` tag ratios balanced in `simulate.js 200`, and gather 1–3 months of Season 5 Finale feedback before kickoff
+
+Facebook angle: comeback Season 6 poster teasing 5 gold-sealed mystery silhouettes ("แขกลับ 5 คนหลังจบเกม") to pull returning players back into the shrine
 
 ## Release checklist
 1. `node tools/test-rules.js`: 0 failed
