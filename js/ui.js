@@ -1619,7 +1619,7 @@
     }
 
     /** Crop of the 200x240 Oracle that frames one slot (used for the try-on swatches). */
-    const SLOT_CROP = { hat: '50 6 100 100', outfit: '30 140 140 100', glasses: '66 80 68 68', trinket: '120 130 80 110' };
+    const SLOT_CROP = { hat: '50 6 100 100', outfit: '30 140 140 100', glasses: '66 80 68 68', trinket: '8 128 184 106' };
     const SLOT_TABS = [['hat', 'mirrorTabHat'], ['outfit', 'mirrorTabOutfit'], ['glasses', 'mirrorTabGlasses'], ['trinket', 'mirrorTabTrinket']];
 
     function renderMirrorModal(s, meta) {
