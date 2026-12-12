@@ -428,6 +428,34 @@
         '<path d="M100 156 L112 169 L100 182 L88 169 Z" fill="#E0BE6A"/>' +
         '<circle cx="100" cy="169" r="4" fill="#2A1E1B"/>'
     };
+    // v5.3.1 extra outfits
+    OUTFITS.outfit_chinese = '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#3F7A66"/>' +
+      '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#2F5E4E" opacity="0.6"/>' +
+      '<path d="M84 134 L86 148 L114 148 L116 134 Q100 142 84 134 Z" fill="#C99A3B"/>' +
+      '<path d="M100 148 L100 198" stroke="#E0BE6A" stroke-width="2"/>' +
+      '<circle cx="100" cy="158" r="3.6" fill="#E0BE6A"/><circle cx="100" cy="171" r="3.6" fill="#E0BE6A"/><circle cx="100" cy="184" r="3.6" fill="#E0BE6A"/>' +
+      '<path d="M48 190 L152 190" stroke="#E0BE6A" stroke-width="2.4" opacity="0.7"/>' +
+      '<path d="M70 160 Q78 154 86 160 Q78 166 70 160 Z M114 160 Q122 154 130 160 Q122 166 114 160 Z" fill="#E0BE6A" opacity="0.75"/>';
+    OUTFITS.outfit_pajama = '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#E7B8C4"/>' +
+      '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#D49AAB" opacity="0.7"/>' +
+      '<path d="M84 134 Q100 150 116 134 L112 140 Q100 154 88 140 Z" fill="#F4ECD8"/>' +
+      '<path d="M70 160 L73 166 L79 167 L74 171 L76 177 L70 174 L64 177 L66 171 L61 167 L67 166 Z" fill="#F4ECD8"/>' +
+      '<path d="M122 150 L124 154 L128 155 L125 158 L126 162 L122 160 L118 162 L119 158 L116 155 L120 154 Z" fill="#F4ECD8"/>' +
+      '<path d="M128 176 Q140 174 140 186 Q132 184 128 176 Z" fill="#FFFDF6"/>' +
+      '<circle cx="100" cy="166" r="2.4" fill="#F4ECD8"/><circle cx="100" cy="180" r="2.4" fill="#F4ECD8"/>';
+    OUTFITS.outfit_thaiformal = '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#F0E2B6"/>' +
+      '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#DCC98F" opacity="0.7"/>' +
+      '<path d="M84 134 L86 148 L114 148 L116 134 Q100 142 84 134 Z" fill="#C99A3B"/>' +
+      '<path d="M100 148 L100 198" stroke="#8A6424" stroke-width="1.6"/>' +
+      '<circle cx="100" cy="155" r="2.8" fill="#8B2626"/><circle cx="100" cy="165" r="2.8" fill="#8B2626"/><circle cx="100" cy="175" r="2.8" fill="#8B2626"/><circle cx="100" cy="185" r="2.8" fill="#8B2626"/>' +
+      '<rect x="68" y="168" width="14" height="14" fill="none" stroke="#8A6424" stroke-width="1.6"/>';
+    OUTFITS.outfit_hoodie = '<path d="M70 140 Q100 116 130 140 L124 152 Q100 140 76 152 Z" fill="#3A3A44"/>' +
+      '<path d="M44 198 L54 146 Q68 134 100 134 Q132 134 146 146 L156 198 Z" fill="#4A4A55"/>' +
+      '<path d="M100 134 Q132 134 146 146 L156 198 L100 198 Z" fill="#363640" opacity="0.7"/>' +
+      '<path d="M88 140 L90 172 M112 140 L110 172" stroke="#F4ECD8" stroke-width="2.2"/>' +
+      '<circle cx="90" cy="174" r="2.6" fill="#E0BE6A"/><circle cx="110" cy="174" r="2.6" fill="#E0BE6A"/>' +
+      '<path d="M72 184 L128 184 L134 198 L66 198 Z" fill="#363640"/>' +
+      '<circle cx="100" cy="164" r="9" fill="#C99A3B"/><circle cx="104" cy="162" r="8" fill="#4A4A55"/>';
     const outfitLayer = '<g class="po-layer-outfit">' + (OUTFITS[eq.outfit] || OUTFITS.outfit_classic) + '</g>';
 
     const headLayer = '<g class="po-layer-head">' +
@@ -471,6 +499,19 @@
         '<circle cx="109" cy="150" r="4.6"/><circle cx="116" cy="143" r="4.4"/><circle cx="120" cy="134" r="4.2"/>' +
         '</g><path d="M100 157 L106 167 L100 175 L94 167 Z" fill="#8B2626"/><circle cx="100" cy="166" r="2.2" fill="#E0BE6A"/>'
     };
+    // v5.3.1 extra glasses
+    GLASSES.glasses_heart = '<path d="M85 100 L75 90 Q73 83 80 82 Q85 82 85 87 Q85 82 90 82 Q97 83 95 90 Z" fill="#E67E9F" opacity="0.6"/>' +
+      '<path d="M85 100 L75 90 Q73 83 80 82 Q85 82 85 87 Q85 82 90 82 Q97 83 95 90 Z" fill="none" stroke="#8B2626" stroke-width="2.2"/>' +
+      '<path d="M115 100 L105 90 Q103 83 110 82 Q115 82 115 87 Q115 82 120 82 Q127 83 125 90 Z" fill="#E67E9F" opacity="0.6"/>' +
+      '<path d="M115 100 L105 90 Q103 83 110 82 Q115 82 115 87 Q115 82 120 82 Q127 83 125 90 Z" fill="none" stroke="#8B2626" stroke-width="2.2"/>' +
+      '<path d="M95 88 Q100 85 105 88" fill="none" stroke="#8B2626" stroke-width="2"/>' +
+      '<path d="M68 88 L74 88 M126 88 L132 88" stroke="#8B2626" stroke-width="2"/>';
+    GLASSES.glasses_mask = '<path d="M72 98 Q100 110 128 98 L127 120 Q100 134 73 120 Z" fill="#F4ECD8"/>' +
+      '<path d="M100 104 L128 98 L127 120 Q113 128 100 130 Z" fill="#E5DEC9"/>' +
+      '<path d="M76 106 Q100 115 124 106 M76 114 Q100 124 124 114" fill="none" stroke="#C9B98E" stroke-width="1.2"/>' +
+      '<path d="M72 98 L64 92 M128 98 L136 92 M73 120 L65 126 M127 120 L135 126" stroke="#D5CCB6" stroke-width="2"/>' +
+      '<path d="M100 108 L108 117 L100 126 L92 117 Z" fill="none" stroke="#8B2626" stroke-width="2"/>' +
+      '<circle cx="100" cy="117" r="2" fill="#8B2626"/>';
     const glassesLayer = '<g class="po-layer-glasses">' + (GLASSES[eq.glasses] || '') + '</g>';
 
     const HATS = {
@@ -506,6 +547,20 @@
         '<path d="M62 66 L76 62 L92 67 L110 62 L126 67 L138 65 L134 74 L66 74 Z" fill="#9AA5A1"/>' +
         '<circle cx="100" cy="17" r="4" fill="#C99A3B"/>'
     };
+    // v5.3.1 extra hats (keep the topknot base from hat_none)
+    HATS.hat_lotus = HATS.hat_none +
+      '<path d="M100 22 Q109 34 100 48 Q91 34 100 22 Z" fill="#E67E9F"/>' +
+      '<path d="M100 22 Q109 34 100 48 Z" fill="#C2456B" opacity="0.5"/>' +
+      '<path d="M70 40 Q86 38 90 52 Q76 56 70 40 Z" fill="#F2B8C8"/>' +
+      '<path d="M130 40 Q114 38 110 52 Q124 56 130 40 Z" fill="#E67E9F"/>' +
+      '<path d="M82 60 Q92 52 100 60 Q108 52 118 60 Q100 70 82 60 Z" fill="#4A6B5D"/>' +
+      '<circle cx="100" cy="56" r="4" fill="#E0BE6A"/>';
+    HATS.hat_headband = HATS.hat_none +
+      '<path d="M67 72 Q100 60 133 72 L133 80 Q100 68 67 80 Z" fill="#8B2626"/>' +
+      '<path d="M100 63 Q133 72 133 80 L100 70 Z" fill="#6E1D1D" opacity="0.55"/>' +
+      '<circle cx="100" cy="70" r="4.6" fill="#F4ECD8"/>' +
+      '<circle cx="100" cy="70" r="2" fill="#8B2626"/>' +
+      '<path d="M133 74 L146 66 L144 80 Z M133 78 L148 86 L142 90 Z" fill="#8B2626"/>';
     const hatLayer = '<g class="po-layer-hat">' + (HATS[eq.hat] || HATS.hat_none) + '</g>';
 
     const TRINKETS = {
@@ -551,6 +606,23 @@
         '<path d="M24 18 L28 18 L26 20 Z" fill="#8B2626"/></g>'
     };
 
+    // v5.3.1 extra desk trinkets
+    TRINKETS.trinket_crystal = '<g transform="translate(130, 162)">' +
+      '<path d="M8 46 L42 46 L38 36 L12 36 Z" fill="#C99A3B"/>' +
+      '<path d="M25 36 L38 36 L42 46 L25 46 Z" fill="#A67B28" opacity="0.6"/>' +
+      '<circle cx="25" cy="22" r="17" fill="#B7D6DB"/>' +
+      '<path d="M25 5 A17 17 0 0 1 25 39 Z" fill="#8FB8BF" opacity="0.65"/>' +
+      '<path d="M14 14 Q18 8 25 8" fill="none" stroke="#FFFDF6" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M26 18 L28 23 L33 24 L28 26 L26 31 L24 26 L19 24 L24 23 Z" fill="#F4ECD8"/></g>';
+    TRINKETS.trinket_lantern = '<g transform="translate(18, 138)">' +
+      '<path d="M22 0 L22 10" stroke="#2A1E1B" stroke-width="2"/>' +
+      '<rect x="12" y="10" width="20" height="6" fill="#C99A3B"/>' +
+      '<ellipse cx="22" cy="34" rx="20" ry="20" fill="#C0392B"/>' +
+      '<path d="M22 14 A20 20 0 0 1 22 54 Z" fill="#8B2626" opacity="0.6"/>' +
+      '<path d="M22 14 Q12 34 22 54 M22 14 Q32 34 22 54" fill="none" stroke="#E0BE6A" stroke-width="1.4" opacity="0.8"/>' +
+      '<rect x="12" y="52" width="20" height="6" fill="#C99A3B"/>' +
+      '<path d="M22 58 L22 68 M18 58 L16 70 M26 58 L28 70" stroke="#E0BE6A" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="22" cy="34" r="6" fill="#F2D16B" opacity="0.7"/></g>';
     const deskLayer = '<g class="po-layer-desk">' +
       '<rect x="8" y="196" width="184" height="38" fill="#8B2626"/>' +
       '<rect x="100" y="196" width="92" height="38" fill="#6E1D1D" opacity="0.45"/>' +
