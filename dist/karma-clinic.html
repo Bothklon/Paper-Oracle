@@ -6284,12 +6284,14 @@ button { font: inherit; color: inherit; }
       onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
+      countOnce('started');
     }
     /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
       const lookBefore = eng.oracleUnlockedIds(meta);
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
+      if (state.phase === 'ended' && state.ending) countOnce('finished');
       if (state.endless) {
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
@@ -6894,17 +6896,21 @@ button { font: inherit; color: inherit; }
     draw();
   }
 
-  // Anonymous player counter: one ping per device (no ids, no personal data),
+  // Anonymous player counters: one ping per device per counter (no ids, no personal data),
   // only on the public site. Fails silently when offline or blocked.
-  function countPlayer() {
+  //   players  = opened the game, started = pressed start, finished = reached an ending once
+  const COUNTERS = { players: 'karmaClinic.counted', started: 'karmaClinic.counted.started', finished: 'karmaClinic.counted.finished' };
+  function countOnce(name) {
     safe(() => {
       if (!/\.github\.io$/.test(location.hostname)) return;
-      if (localStorage.getItem('karmaClinic.counted')) return;
-      fetch('https://abacus.jasoncameron.dev/hit/paper-oracle-karma-clinic/players', { mode: 'cors' })
-        .then((r) => { if (r.ok) localStorage.setItem('karmaClinic.counted', '1'); })
+      const flag = COUNTERS[name];
+      if (!flag || localStorage.getItem(flag)) return;
+      fetch('https://abacus.jasoncameron.dev/hit/paper-oracle-karma-clinic/' + name, { mode: 'cors' })
+        .then((r) => { if (r.ok) localStorage.setItem(flag, '1'); })
         .catch(() => {});
     });
   }
+  function countPlayer() { countOnce('players'); }
 
   // iOS/Safari only start audio inside a real touch: unlock on the very first one.
   audio.installUnlock(document);
