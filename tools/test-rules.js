@@ -1610,13 +1610,15 @@ test('v5.2.2 palmistry trace: clean vs sloppy, spyDetected & budgetTier + meta.q
 });
 
 console.log('\nv5.3 Client Codex & Oracle Mirror');
-test('v5.3 data: 20 oracleItems (4 slots x 5), localized fields, 8 epithetHints & 5 sealHints', () => {
-  assert.ok(Array.isArray(data.oracleItems) && data.oracleItems.length === 20, 'need 20 oracleItems');
+test('v5.3 data: 30 oracleItems (4 slots), localized fields, 8 epithetHints & 5 sealHints', () => {
+  assert.ok(Array.isArray(data.oracleItems) && data.oracleItems.length === 30, 'need 30 oracleItems');
   const expectedIds = [
     'hat_none', 'hat_brahmin', 'hat_goldcrown', 'hat_bucket', 'hat_tinfoil',
-    'outfit_classic', 'outfit_white', 'outfit_gold', 'outfit_cyber', 'outfit_street',
-    'glasses_none', 'glasses_round', 'glasses_shades', 'glasses_monocle', 'glasses_amulet',
-    'trinket_none', 'trinket_cat', 'trinket_incense', 'trinket_phone', 'trinket_catgold'
+    'hat_lotus', 'hat_headband', 'outfit_classic', 'outfit_white', 'outfit_gold',
+    'outfit_cyber', 'outfit_street', 'outfit_chinese', 'outfit_pajama', 'outfit_thaiformal',
+    'outfit_hoodie', 'glasses_none', 'glasses_round', 'glasses_shades', 'glasses_monocle',
+    'glasses_amulet', 'glasses_heart', 'glasses_mask', 'trinket_none', 'trinket_cat',
+    'trinket_incense', 'trinket_phone', 'trinket_catgold', 'trinket_crystal', 'trinket_lantern'
   ];
   assert.deepStrictEqual(data.oracleItems.map((it) => it.id), expectedIds);
   assert.deepStrictEqual(ORACLE_SLOTS, ['hat', 'outfit', 'glasses', 'trinket']);

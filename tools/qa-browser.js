@@ -394,7 +394,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
   await page.click('[data-act=closecodex]');
   await page.waitForSelector('#codex-modal[hidden]', { state: 'attached' });
 
-  // 3) Oracle Mirror from Title Screen: 4 slots x 5 = 20 items, SVG preview, cash blocked outside Prep, equip persists reload
+  // 3) Oracle Mirror from Title Screen: 4 slots = 30 items, SVG preview, cash blocked outside Prep, equip persists reload
   await page.click('[data-act=openmirror]');
   await page.waitForSelector('#mirror-modal:not([hidden])');
   let itemCount = 0;
@@ -402,11 +402,12 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     await page.click('#mirror-modal [data-act=mirrortab][data-slot=' + slot + ']');
     await page.waitForTimeout(40);
     const n = await page.$$eval('#mirror-modal .mr-row', (rs) => rs.length);
-    if (n !== 5) report(where, 'v5.3 mirror slot ' + slot + ' expected 5 items, got ' + n);
+    const wantN = { hat: 7, outfit: 9, glasses: 7, trinket: 7 }[slot];
+    if (n !== wantN) report(where, 'v5.3 mirror slot ' + slot + ' expected ' + wantN + ' items, got ' + n);
     itemCount += n;
     await audit(page, where + ' v53-mirror-title-' + slot);
   }
-  if (itemCount !== 20) report(where, 'v5.3 mirror total items expected 20, got ' + itemCount);
+  if (itemCount !== 30) report(where, 'v5.3 mirror total items expected 30, got ' + itemCount);
   {
     const svgOk = await page.evaluate(() => {
       const svg = document.querySelector('#mirror-modal .mr-preview svg.oracle-puppet-svg');

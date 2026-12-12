@@ -5499,10 +5499,10 @@
       "studioNewsTitle": "ปิดซีซัน 5 สมบูรณ์",
       "studioNewsRoadmap": "v5.3 สมุดลูกค้า & กระจกอาจารย์ ปิดฉากซีซัน 5 ครบแล้ว! แล้วจะกลับมาพบกันใหม่ใน V6 ครับ",
       "studioNewsMedia": "",
-      "donateBtn": "หยอดค่าตู้ตำหนัก",
+      "donateBtn": "☕ เลี้ยงกาแฟผู้พัฒนา",
       "donateSub": "ไม่มีของขลังแถม · บารมีไม่เพิ่ม 😆",
-      "donateTitle": "ตู้ค่าน้ำไฟตำหนัก",
-      "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ ขอบคุณที่ช่วยให้ตำหนักเปิดต่อ 🙏",
+      "donateTitle": "ค่ากาแฟผู้พัฒนา",
+      "donateHint": "สแกนจ่ายด้วยแอปธนาคารไหนก็ได้ ใส่เท่าไหร่ก็ได้ ขอบคุณที่เลี้ยงกาแฟให้ทีมทำเกมต่อ 🙏",
       "eventTapHint": "ดูผล",
       "eventGainLabel": "ผลดี",
       "eventLossLabel": "ข้อควรระวัง",
@@ -5837,10 +5837,10 @@
       "studioNewsTitle": "Season 5 Complete",
       "studioNewsRoadmap": "v5.3 Client Codex & Oracle Mirror wraps up Season 5! We'll be back in V6.",
       "studioNewsMedia": "",
-      "donateBtn": "Shrine Tip Jar",
+      "donateBtn": "☕ Buy the dev a coffee",
       "donateSub": "No charms, no merit, just thanks 😆",
-      "donateTitle": "Shrine Tip Jar",
-      "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount helps keep the shrine open 🙏",
+      "donateTitle": "Buy the Dev a Coffee",
+      "donateHint": "Thai PromptPay QR: scan with any Thai banking app. Any amount keeps the dev caffeinated 🙏",
       "eventTapHint": "Info",
       "eventGainLabel": "Gain",
       "eventLossLabel": "Risk",
@@ -6413,6 +6413,60 @@
       }
     },
     {
+      "id": "hat_lotus",
+      "slot": "hat",
+      "unlock": {
+        "customersMet": 18
+      },
+      "name": {
+        "th": "มาลัยบัวกระดาษ",
+        "en": "Paper Lotus Garland"
+      },
+      "desc": {
+        "th": "ดอกบัวพับกระดาษสีชมพูรอบมวยผม หอมกลิ่นกระดาษสาใหม่",
+        "en": "Pink folded-lotus petals around the topknot. Smells of fresh mulberry paper."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าครบ 18 คน",
+        "en": "Meet 18 different customers"
+      },
+      "mirrorLine": {
+        "th": "ดอกบัวบานรับแขก ใจเย็นลงทันตาเห็น",
+        "en": "Lotus in full bloom. Calm vibes guaranteed."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่มาลัยบัวกระดาษวันนี้ ออร่าสงบจนลืมว่าตัวเองโดนแฉไปเมื่อวาน",
+        "en": "The Oracle wore a paper lotus garland today. So serene I forgot yesterday's scandal."
+      }
+    },
+    {
+      "id": "hat_headband",
+      "slot": "hat",
+      "unlock": {
+        "cost": 1500
+      },
+      "name": {
+        "th": "ผ้าคาดหัวสู้ชีวิต",
+        "en": "Fight-On Headband"
+      },
+      "desc": {
+        "th": "ผ้าแดงคาดหัวพร้อมลุยคิวยาว ปิดงานก่อนเที่ยงคืน",
+        "en": "Red headband for long queues. Finish before midnight."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (1,500฿)",
+        "en": "Buy during Prep phase (1,500฿)"
+      },
+      "mirrorLine": {
+        "th": "ผูกแน่นๆ วันนี้ต้องปิดยอดให้ได้",
+        "en": "Tied tight. Today we hit the target."
+      },
+      "netizenBanter": {
+        "th": "เห็นอาจารย์คาดผ้าแดงสู้ชีวิต ดูดวงไปด้วยออกกำลังไปด้วย ขยันจริงๆ",
+        "en": "Oracle in a fight-on headband reading fortunes like a marathon. Truly hustling."
+      }
+    },
+    {
       "id": "outfit_classic",
       "slot": "outfit",
       "unlock": {
@@ -6551,6 +6605,114 @@
       }
     },
     {
+      "id": "outfit_chinese",
+      "slot": "outfit",
+      "unlock": {
+        "cost": 4000
+      },
+      "name": {
+        "th": "เสื้อกี๊ยะลายมงคล",
+        "en": "Lucky Frog-Button Jacket"
+      },
+      "desc": {
+        "th": "เสื้อคอจีนสีเขียวหยก กระดุมเงินกระดุมทองเรียงแถว",
+        "en": "Jade-green mandarin jacket with rows of gold frog buttons."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (4,000฿)",
+        "en": "Buy during Prep phase (4,000฿)"
+      },
+      "mirrorLine": {
+        "th": "กระดุมทองแน่นเอี๊ยด ใส่แล้วเหมือนตรุษจีนมาก่อนกำหนด",
+        "en": "Gold buttons gleaming. Lunar New Year arrived early."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่เสื้อกี๊ยะเขียวหยกวันนี้ เหมือนเจ๊เจ้าของร้านทองมาดูดวงเอง",
+        "en": "Oracle in a jade frog-button jacket looks like a gold-shop boss reading fortunes."
+      }
+    },
+    {
+      "id": "outfit_pajama",
+      "slot": "outfit",
+      "unlock": {
+        "epithet": "streetSurvivor"
+      },
+      "name": {
+        "th": "ชุดนอนดาวพระจันทร์",
+        "en": "Moon-and-Star Pajamas"
+      },
+      "desc": {
+        "th": "ชุดนอนสีชมพูนุ่มลายดาว ใส่รับลูกค้าได้ถ้าไม่มีใครรู้",
+        "en": "Soft pink pajamas with stars. Fine for clients if nobody asks."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกฉายา 'หมอดูสายประคองตัวรอดครบสิบวัน'",
+        "en": "Unlock the 'Ten-Day Street Survivor' title"
+      },
+      "mirrorLine": {
+        "th": "ผ้านุ่มมาก ง่วงขึ้นมาเลยค่ะลูกค้า",
+        "en": "So soft. Client, I might doze off."
+      },
+      "netizenBanter": {
+        "th": "เห็นอาจารย์ใส่ชุดนอนดาวพระจันทร์รับคิว ดวงดีไม่ดีไม่รู้ แต่ดูสบายมาก",
+        "en": "Oracle taking clients in star pajamas. Unsure about the fortune but very comfy."
+      }
+    },
+    {
+      "id": "outfit_thaiformal",
+      "slot": "outfit",
+      "unlock": {
+        "customersMet": 15
+      },
+      "name": {
+        "th": "ชุดราชปะแตนครีม",
+        "en": "Cream Thai Formal Jacket"
+      },
+      "desc": {
+        "th": "เสื้อคอตั้งกระดุมห้าเม็ด ทางการแบบพอดีๆ เหมาะกับลูกค้าสายผู้ใหญ่",
+        "en": "Stand-collar jacket with five buttons. Formal enough for elders."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าครบ 15 คน",
+        "en": "Meet 15 different customers"
+      },
+      "mirrorLine": {
+        "th": "เรียบร้อยสุภาพ ลูกค้าผู้ใหญ่ไว้วางใจแน่",
+        "en": "Neat and polite. The elders will trust it."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่ราชปะแตนครีมวันนี้ ดูน่าเชื่อถือขึ้นสามเท่า รวมถึงตอนบอกราคาค่าครู",
+        "en": "Oracle in a cream formal jacket today. Three times more trustworthy, even when quoting the fee."
+      }
+    },
+    {
+      "id": "outfit_hoodie",
+      "slot": "outfit",
+      "unlock": {
+        "seal": "bankrupt"
+      },
+      "name": {
+        "th": "ฮู้ดดี้ราหูอมจันทร์",
+        "en": "Eclipse Hoodie"
+      },
+      "desc": {
+        "th": "ฮู้ดดี้เทาเข้มปักราหูอมจันทร์ สำหรับวันที่ไม่อยากเจอเจ้าหนี้",
+        "en": "Dark hoodie with an eclipse patch. For days you dodge creditors."
+      },
+      "unlockHint": {
+        "th": "ปลดล็อกตราฉากจบ 'ล้มละลาย'",
+        "en": "Unlock the 'Bankrupt' ending seal"
+      },
+      "mirrorLine": {
+        "th": "ดึงฮู้ดลง ไม่มีใครจำได้ว่าเป็นอาจารย์",
+        "en": "Hood up. Nobody knows it's the Oracle."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่ฮู้ดดี้ราหูอมจันทร์ ปริศนาจนลูกค้าถามว่ามาดูดวงหรือมาสืบ",
+        "en": "Oracle in an eclipse hoodie. So mysterious clients ask if this is a reading or an investigation."
+      }
+    },
+    {
       "id": "glasses_none",
       "slot": "glasses",
       "unlock": {
@@ -6682,6 +6844,60 @@
       }
     },
     {
+      "id": "glasses_heart",
+      "slot": "glasses",
+      "unlock": {
+        "cost": 1800
+      },
+      "name": {
+        "th": "แว่นหัวใจสายหวาน",
+        "en": "Sweetheart Shades"
+      },
+      "desc": {
+        "th": "กรอบหัวใจสีชมพู มองโลกแล้วชวนให้พูดจาหวานตาม",
+        "en": "Pink heart frames. The world looks sweeter, so the words do too."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (1,800฿)",
+        "en": "Buy during Prep phase (1,800฿)"
+      },
+      "mirrorLine": {
+        "th": "ผ่านเลนส์นี้ ทุกคนดูมีเนื้อคู่หมด",
+        "en": "Through these lenses, everyone has a soulmate."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่แว่นหัวใจดูดวงความรัก ลูกค้าเชื่อไปแล้วครึ่งนึง",
+        "en": "Oracle in heart-shaped glasses reading love fortunes. Half the clients were already sold."
+      }
+    },
+    {
+      "id": "glasses_mask",
+      "slot": "glasses",
+      "unlock": {
+        "cost": 1200
+      },
+      "name": {
+        "th": "หน้ากากอนามัยลายยันต์",
+        "en": "Yantra Face Mask"
+      },
+      "desc": {
+        "th": "หน้ากากกระดาษพิมพ์ลายยันต์ ปิดหน้าปิดยิ้ม ปิดความลับ",
+        "en": "Paper face mask printed with a yantra. Hides your smile and your secrets."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (1,200฿)",
+        "en": "Buy during Prep phase (1,200฿)"
+      },
+      "mirrorLine": {
+        "th": "เหลือแต่ตา ลูกค้าอ่านสีหน้าไม่ออกเลย",
+        "en": "Only the eyes show. Clients cannot read a thing."
+      },
+      "netizenBanter": {
+        "th": "อาจารย์ใส่หน้ากากลายยันต์ ดูลึกลับสุดๆ หรือจะแค่เป็นหวัดก็ไม่รู้",
+        "en": "Oracle in a yantra mask. Deeply mysterious, or maybe just a cold. Who knows."
+      }
+    },
+    {
       "id": "trinket_none",
       "slot": "trinket",
       "unlock": {
@@ -6810,6 +7026,60 @@
       "netizenBanter": {
         "th": "ตำหนักนี้เปิดดึกแค่ไหนก็ยังเห็นแมวกวักทองคำตั้งตระหง่าน ตำนานของซอยจริงๆ!",
         "en": "No matter how late I pass by, that golden lucky cat is shining. True alley legend!"
+      }
+    },
+    {
+      "id": "trinket_crystal",
+      "slot": "trinket",
+      "unlock": {
+        "cost": 2500
+      },
+      "name": {
+        "th": "ลูกแก้วกระดาษใส",
+        "en": "Clear Paper Crystal Ball"
+      },
+      "desc": {
+        "th": "ลูกแก้วใสวาวบนฐานทอง มองเข้าไปเห็นแต่เงาตัวเองกับยอดขาย",
+        "en": "Clear crystal ball on a gold stand. You mostly see yourself and sales."
+      },
+      "unlockHint": {
+        "th": "ซื้อได้ในหน้าเตรียมร้าน (2,500฿)",
+        "en": "Buy during Prep phase (2,500฿)"
+      },
+      "mirrorLine": {
+        "th": "ลูกแก้วเงาวับ โต๊ะดูมีราคาขึ้นทันที",
+        "en": "Shiny crystal ball. The desk instantly looks pricier."
+      },
+      "netizenBanter": {
+        "th": "มีลูกแก้วตั้งโต๊ะอาจารย์แล้ว ดูขลังขึ้นเยอะ แม้ลูกค้าจะเห็นแต่เงาตัวเอง",
+        "en": "A crystal ball now sits on the Oracle's desk. Much more mystical, even if clients only see themselves."
+      }
+    },
+    {
+      "id": "trinket_lantern",
+      "slot": "trinket",
+      "unlock": {
+        "customersMet": 12
+      },
+      "name": {
+        "th": "โคมกระดาษแดงมงคล",
+        "en": "Lucky Red Paper Lantern"
+      },
+      "desc": {
+        "th": "โคมแดงพู่ทองแขวนข้างโต๊ะ ส่องแสงอุ่นให้ตำหนัก",
+        "en": "Red lantern with gold tassel. Gives the shrine a warm glow."
+      },
+      "unlockHint": {
+        "th": "พบลูกค้าครบ 12 คน",
+        "en": "Meet 12 different customers"
+      },
+      "mirrorLine": {
+        "th": "ไฟอุ่นๆ ทำให้บรรยากาศน่าไว้ใจขึ้นเยอะ",
+        "en": "The warm glow makes everything feel trustworthy."
+      },
+      "netizenBanter": {
+        "th": "ตำหนักเปิดไฟโคมแดงตั้งแต่เย็น ซอยนี้บรรยากาศดีขึ้นเป็นกอง",
+        "en": "The shrine lit its red lantern this evening. The whole alley got cozier."
       }
     }
   ],
