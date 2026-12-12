@@ -746,7 +746,20 @@
     draw();
   }
 
+  // Anonymous player counter: one ping per device (no ids, no personal data),
+  // only on the public site. Fails silently when offline or blocked.
+  function countPlayer() {
+    safe(() => {
+      if (!/\.github\.io$/.test(location.hostname)) return;
+      if (localStorage.getItem('karmaClinic.counted')) return;
+      fetch('https://abacus.jasoncameron.dev/hit/paper-oracle-karma-clinic/players', { mode: 'cors' })
+        .then((r) => { if (r.ok) localStorage.setItem('karmaClinic.counted', '1'); })
+        .catch(() => {});
+    });
+  }
+
   // iOS/Safari only start audio inside a real touch: unlock on the very first one.
   audio.installUnlock(document);
   boot();
+  countPlayer();
 })();
