@@ -7921,7 +7921,7 @@
       "cardStatSold": "ขายของขลัง",
       "cardStatTruth": "พูดตรง",
       "studioNewsTitle": "v1.6 แขกลับหลังม่าน พร้อมแล้ว!",
-      "studioNewsRoadmap": "ครบ 30 ลูกค้าปกติ + 5 แขกลับหลังจบเกม + เนื้อเรื่องต่อ 5 ตัวเก่า และเตรียมพบการยกเครื่องกราฟิกใน v2.0 ครับ",
+      "studioNewsRoadmap": "ครบ 30 ลูกค้าปกติ + 5 แขกลับหลังจบเกม + เนื้อเรื่องต่อ 5 ตัวเก่าครับ",
       "studioNewsMedia": "",
       "donateBtn": "☕ เลี้ยงกาแฟผู้พัฒนา",
       "donateSub": "ไม่มีของขลังแถม · ชื่อเสียงไม่เพิ่ม 😆",
@@ -8298,7 +8298,7 @@
       "cardStatSold": "Charms Sold",
       "cardStatTruth": "Honest Reads",
       "studioNewsTitle": "v1.6 Secret Guests Behind the Curtain!",
-      "studioNewsRoadmap": "30 regular clients + 5 post-game Secret Guests + 5 returning story arcs. Next major visual overhaul planned for v2.0!",
+      "studioNewsRoadmap": "30 regular clients + 5 post-game Secret Guests + 5 returning story arcs.",
       "studioNewsMedia": "",
       "donateBtn": "☕ Buy the dev a coffee",
       "donateSub": "No charms, no Fame, just thanks 😆",
@@ -8669,8 +8669,8 @@
     "version": "1.6",
     "items": [
       {
-        "th": "ปรับระบบเลขเวอร์ชันเป็นมาตรฐานสากล v1.6 (ต่อจาก v5.3 เพื่อสงวน v2.0 ไว้สำหรับการยกเครื่องกราฟิกใหญ่ในอนาคต) · คงเซฟเดิม SAVE_VERSION = 2 ครบ 100%",
-        "en": "Switched to standard v1.6 versioning (continuing from v5.3, reserving v2.0 for a future major graphics overhaul) · 100% compatible with existing saves"
+        "th": "ปรับระบบเลขเวอร์ชันเป็นมาตรฐานสากล v1.6 (ต่อจาก v5.3) · คงเซฟเดิม SAVE_VERSION = 2 ครบ 100%",
+        "en": "Switched to standard v1.6 versioning (continuing from v5.3) · 100% compatible with existing saves"
       },
       {
         "th": "ใหม่! ขยายรอบหลักเป็น 15 วัน พร้อมระบบรายการทีวีสด: เดบิวต์วันที่ 10, ดวลคัดเลือกวันที่ 12, รอบชิงวันที่ 14, โต๊ะข่าวสัมภาษณ์สดวันที่ 15 และวนทุก 5 วันช่วงเปิดร้านต่อ พร้อมปลดล็อกไมค์ติดปกและถ้วยแชมป์ในกระจกแต่งตัว",
