@@ -3,10 +3,12 @@
 const { createEngine, seededRng } = require('../js/engine.js');
 
 /** Play one full game with a bot. Returns the final state. Throws on invalid state. */
-function simulate(data, seed, strategy) {
+function simulate(data, seed, strategy, opts) {
+  opts = opts || {};
   const rng = seededRng(seed);
-  const eng = createEngine(data, { rng });
-  const s = eng.newGame();
+  const meta = opts.meta || null;
+  const eng = createEngine(data, { rng, meta });
+  const s = eng.newGame(meta);
   let guard = 0;
   while (s.phase !== 'ended' && guard++ < 3000) {
     switch (s.phase) {
@@ -60,7 +62,7 @@ function simulate(data, seed, strategy) {
       case 'outcome': eng.next(s); break;
       case 'bribe': if (eng.canPayBribe(s)) eng.payBribe(s); else eng.declineBribe(s); break;
       case 'dayEnd': eng.acknowledgeDayEnd(s); break;
-      case 'prep': (strategy.prep || defaultPrep)(s, eng, data, null, seed); eng.openNextDay(s); break;
+      case 'prep': (strategy.prep || defaultPrep)(s, eng, data, null, seed); eng.openNextDay(s, meta); break;
       default: throw new Error('stuck in ' + s.phase);
     }
     if (!(Number.isFinite(s.money) && s.rep >= 0 && s.rep <= 100 && s.drama >= 0 && s.drama <= 100)) {

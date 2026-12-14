@@ -1,4 +1,4 @@
-# Karma Clinic: Road Map
+# Paper Oracle: Road Map
 
 The plan for upcoming updates. Ideas come from player feedback and from development.
 Every round keeps saves at `SAVE_VERSION = 2` (new fields are optional), ships Thai and English text, keeps the paper-cut style, and passes all 4 checks before release.
@@ -57,20 +57,30 @@ Facebook angle: late-game and Endless content + tactile 4-table ritual mini-game
 
 Facebook angle: collectors come back to chase 100%, shareable customized oracle Result Cards, a clean Season 5 finale
 
-## 🔜 v6.0 แขกลับหลังม่าน — 30 ตัวละคร & 5 ตัวละครลับหลังจบเกม *(planned in 1–3 months after Media Empire)*
-- **Expand roster from 22 → 30 customers (3×10 grid in Client Codex, zero trailing blanks):**
-  - **+3 new regular customers** (pool of 25 in first run so 10-day story arcs still complete cleanly): e.g. ไรเดอร์ดวงชง, โปรแกรมเมอร์ออฟฟิศซินโดรม, แม่ค้าไลฟ์สดยอดตก
-  - **+5 secret post-game customers** (unlocked via the 5 ending seals in `meta.seals`, appearing in both **Endless Day 11+** and **new runs** with a guaranteed-queue / unseen-priority weight):
-    - `trueGuru` → ศิษย์เอกสำนักคู่แข่ง
-    - `richScammer` → จนท.สรรพากรนอกเครื่องแบบ
-    - `exposed` → อินฟลูสายแฉ (ใส่หมวกปิดหน้า)
-    - `bankrupt` → เจ้าหนี้หน้าโหดสายมู
-    - `normal` → อาจารย์เจ้าของตำหนักคนก่อน
-- **Story arc continuations:** Add Stage 2–3 arcs for the remaining 5 legacy single-stage customers (น้องฟ้า, เสี่ยเป้ง, ดาราสาวขาลง, แม่ชีปลอม, ชายชุดขาวคิวสุดท้าย) + boost queue weight for active Stage 1→2→3 arcs
-- **Art & Codex polish:** Gold-edged wax-seal `???` silhouette cards for the 5 secret guests in Client Codex (separate bonus section so first-run players aren't blocked from 100% base completion, and `glasses_amulet` stays at 22 customers met)
-- **Technical & QA guardrails:** Keep `SAVE_VERSION = 2` (100% backward-compatible with v5.3 saves), maintain `>= 48px` clue tap spacing on all new puppets, keep `spy`/`rich`/`broke` tag ratios balanced in `simulate.js 200`, and gather 1–3 months of Season 5 Finale feedback before kickoff
+## ✅ v1.6 แขกลับหลังม่าน — Big Patch (ต่อจาก v5.3 · มาตรฐานเลขเวอร์ชัน v1.x) — Ready for QA
+> **มาตรฐานเลขเวอร์ชัน:** ปรับใช้ Semantic Versioning (`v1.x` สำหรับแพตช์ฟีเจอร์และเนื้อหา โดย `v1.6` ต่อจาก `v5.3` และสงวน `v2.0` ไว้สำหรับการยกเครื่องกราฟิกครั้งใหญ่) คง `SAVE_VERSION = 2` รองรับเซฟเก่า v4.3–v5.3 ครบ 100%
 
-Facebook angle: comeback Season 6 poster teasing 5 gold-sealed mystery silhouettes ("แขกลับ 5 คนหลังจบเกม") to pull returning players back into the shrine
+- **ชุดใหญ่ 5 ฟีเจอร์เดิมที่รวมใน v1.6:**
+  - **ตัวนับคนเล่น (`PR #11`):** นับจำนวนผู้เล่น, รอบที่เริ่ม และรอบที่จบแบบไม่ระบุตัวตนบนหน้าเว็บจริง
+  - **หน้าจอวันแรกเล่นง่าย:** Spotlight โฟกัสทีละจุด 3 ขั้น + ปุ่มทำนายแยกสีพร้อมไอคอน + ปรับคำศัพท์กลางทั้งเกมให้ตรงกัน (เก็บกวาดคำเก่าครบทั้งหมวดพิธีกรรม, `events[]` และ `cause_*`)
+  - **แขกรับเชิญ Crossover 5 ตัวจาก "หอนี้มีเรื่อง":** ป้าต้อย, หมอต้น, น้องลดา ผีห้อง 404, อาจารย์คง และคุณหนูแพร
+  - **ย้ายเซฟข้ามเครื่อง + กันแก้เซฟ 2 ชั้น:** รหัสเซฟพกพา `PO2...` + ลายเซ็น `.sig` + ตรวจขอบเขตค่า + ป้ายเตือนเมื่อเซฟถูกแก้
+  - **ระบบสอน 4 อุปกรณ์พิธีกรรม + โหมดลัด:** แถบสอนสั้นครั้งแรกเฉพาะโต๊ะที่เพิ่งเปิด + ปุ่ม "โหมดลัด" + อัปเดตคู่มือ `?`
+- **แขกลับหลังม่าน (35 ตัวละคร = 30 ปกติ + 5 แขกลับหลังจบเกม):**
+  - **+3 ลูกค้าทั่วไปใหม่** (รวมกับ 27 ตัวเดิมเป็น 30 ตัว เรียงตาราง 3×10 ในสมุดลูกค้าพอดี): พี่บอย ไรเดอร์ดวงชง (`boy_rider`), น้องปลื้ม เด็กจบใหม่เรซูเม่โดนดอง (`pluem_grad`), พี่นุ๊ก เทรนเนอร์ฟิตเนสอกหัก (`nook_trainer`)
+  - **+5 แขกลับหลังจบเกม** (`secret: true`, ปลดล็อก 1-ต่อ-1 จาก 5 ตราฉากจบใน `meta.seals`, โผล่ได้ทั้ง **Endless Day 11+** และ **รอบใหม่**, ห้ามโผล่เป็นคิวแรกวันแรก, มีป้ายและเสียงเปิดม่านเฉพาะตัว):
+    - `trueGuru` → คุณปิ่น ศิษย์เอกสำนักคู่แข่ง (`sec_rival_disciple`)
+    - `richScammer` → ผอ.ศักดิ์ ตรวจบัญชีพิเศษ (`sec_tax_chief`)
+    - `exposed` → โค้ดเนม 'เค' อินฟลูสายแฉ (`sec_masked_exposor`)
+    - `bankrupt` → เฮียชัย เจ้าหนี้สายมู (`sec_debt_boss`)
+    - `normal` → อาจารย์บุญ เจ้าของตำหนักเดิม (`sec_old_master`)
+  - **เนื้อเรื่องต่อ Stage 2–3 ของ 5 ตัวละครเก่า:** น้องฟ้า (S2–S3, `regular: true`), แม่ชีปลอม (S2–S3, `regular: true`), เสี่ยเป้ง (S2), ดาราสาวขาลง (S2) และชายชุดขาวคิวสุดท้าย (S2 โผล่เฉพาะตอนกลับมาเจอใน Endless Day 11+ โดยคงกติกา 10 วันแรกครบ)
+  - **งานศิลป์กระดาษตัดและสมุดลูกค้า (Codex):** เติมชิ้นส่วน `3 acc` + `8 prop` + `2 <symbol>` พร้อมหมวดการ์ดขี้ผึ้งทอง `???` แยกด้านล่างตาราง 30 ตัว รองรับครบ 3 สถานะ (ล็อก / ปลดล็อกตรารอแวะมา / เจอตัวจริงแล้ว) โดยคง `glasses_amulet` ที่ 22 คน
+
+## 🔜 v2.0 (อนาคต) — ยกเครื่องกราฟิกใหญ่ทั้งเกม
+- สงวนเลข `v2.0` ไว้สำหรับการยกเครื่องงานศิลป์/กราฟิกชุดใหญ่ทั้งเกมในอนาคต
+
+Facebook angle: comeback event "v1.6 แขกลับหลังม่าน" ครบทั้ง Crossover 5 ตัวจากหอนี้มีเรื่อง + ย้ายเซฟ + 5 เงาแขกลับหลังจบเกมขี้ผึ้งทองดึงคนเก่ากลับมาปลดล็อกให้ครบ 35 ตัว
 
 ## Release checklist
 1. `node tools/test-rules.js`: 0 failed

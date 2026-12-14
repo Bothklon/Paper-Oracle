@@ -1,12 +1,14 @@
 /*
- * Karma Clinic — glue: loads data, routes taps to the engine, saves to localStorage.
+ * Paper Oracle — glue: loads data, routes taps to the engine, saves to localStorage.
  */
 (function () {
   'use strict';
   // Run save (wiped on a new run / when its saveVersion is outdated) and
   // meta progress (seals, endless records, language, sound) that survives runs.
   const SAVE_KEY = 'karmaClinic.save';
+  const SAVE_SIG_KEY = 'karmaClinic.save.sig';
   const META_KEY = 'karmaClinic.meta';
+  const META_SIG_KEY = 'karmaClinic.meta.sig';
   const LEGACY_KEYS = ['karmaClinic.save.v1'];
   const LEGACY_PREFS = 'karmaClinic.prefs.v1';
   const app = document.getElementById('app');
@@ -15,14 +17,14 @@
   const safe = (fn, fallback) => { try { return fn(); } catch (e) { return fallback; } };
 
   const store = {
+    rawGet: (k) => safe(() => localStorage.getItem(k), null),
+    rawSet: (k, v) => safe(() => localStorage.setItem(k, String(v))),
     get: (k) => safe(() => JSON.parse(localStorage.getItem(k)), null),
     set: (k, v) => safe(() => localStorage.setItem(k, JSON.stringify(v))),
     del: (k) => safe(() => localStorage.removeItem(k))
   };
 
-  /** Meta progress, migrated from the old prefs key on first run. */
-  function loadMeta() {
-    let m = store.get(META_KEY);
+  function normalizeMeta(m) {
     if (!m || typeof m !== 'object' || m.metaVersion !== 1) {
       const old = store.get(LEGACY_PREFS) || {};
       m = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: old.lang, muted: !!old.muted };
@@ -31,6 +33,12 @@
     m.best = m.best && typeof m.best === 'object' ? m.best : { day: 0, money: 0 };
     m.hasSeenIntro = !!m.hasSeenIntro;
     m.hasCompletedTutorial = !!m.hasCompletedTutorial;
+    m.quickRitual = !!m.quickRitual;
+    const rawSeen = (m.seenRituals && typeof m.seenRituals === 'object' && !Array.isArray(m.seenRituals)) ? m.seenRituals : {};
+    const validTools = (window.KarmaEngine && window.KarmaEngine.RITUAL_TOOL_IDS) || ['siamsee', 'palmistry', 'candleBowl', 'zodiacWheel'];
+    const cleanSeen = {};
+    validTools.forEach((id) => { if (typeof rawSeen[id] === 'boolean') cleanSeen[id] = rawSeen[id]; });
+    m.seenRituals = cleanSeen;
     const cx = (m.codex && typeof m.codex === 'object') ? m.codex : {};
     m.codex = {
       customersMet: (cx.customersMet && typeof cx.customersMet === 'object') ? cx.customersMet : {},
@@ -39,6 +47,30 @@
       epithets: (cx.epithets && typeof cx.epithets === 'object') ? cx.epithets : {}
     };
     return m;
+  }
+
+  /** Meta progress with 2-layer integrity check (unsigned legacy v4.3-v5.3 meta loads cleanly). */
+  function loadMeta(eng) {
+    const rawStr = store.rawGet(META_KEY);
+    const sig = store.rawGet(META_SIG_KEY);
+    let tampered = false;
+    let m = null;
+    if (rawStr !== null) {
+      let parsed = null;
+      try { parsed = JSON.parse(rawStr); } catch (e) { parsed = null; tampered = true; }
+      if (!tampered && parsed && typeof parsed === 'object' && parsed.metaVersion === 1) {
+        const res = eng.verifyStored('meta', parsed, sig, { requireSig: false });
+        if (res.ok) m = res.value;
+        else tampered = true;
+      } else if (!tampered) {
+        tampered = true;
+      }
+      if (tampered) {
+        store.del(META_KEY);
+        store.del(META_SIG_KEY);
+      }
+    }
+    return { meta: normalizeMeta(m), tampered };
   }
 
   async function boot() {
@@ -75,17 +107,41 @@
     const eng = window.KarmaEngine.createEngine(data);
     const ui = window.KarmaUI.createUI(app, eng, data);
 
-    /** The run save, or null. An outdated/broken save is cleared quietly. */
+    // Snapshot before boot writes any meta signature so legacy v4.3-v5.3 browsers can load unsigned saves once.
+    const bootHadSignedMeta = !!store.rawGet(META_SIG_KEY);
+    let saveWasSigned = !!store.rawGet(SAVE_SIG_KEY);
+    const recordTamper = (kind) => {
+      if (ui.tamperNotice && ui.tamperNotice !== kind) ui.tamperNotice = 'both';
+      else ui.tamperNotice = kind;
+    };
+
+    /** The run save, or null. Tampered or invalid v2 saves are rejected with a visible warning. */
     function loadSave() {
       LEGACY_KEYS.forEach((k) => { if (safe(() => localStorage.getItem(k), null) !== null) store.del(k); });
-      const s = store.get(SAVE_KEY);
-      if (s === null) return null;
-      if (eng.isCompatible(s)) return s;
-      store.del(SAVE_KEY);
+      const rawStr = store.rawGet(SAVE_KEY);
+      if (rawStr === null) { store.del(SAVE_SIG_KEY); return null; }
+      const sig = store.rawGet(SAVE_SIG_KEY);
+      let parsed = null;
+      try { parsed = JSON.parse(rawStr); } catch (e) {
+        store.del(SAVE_KEY); store.del(SAVE_SIG_KEY);
+        recordTamper('save');
+        return null;
+      }
+      // Outdated saveVersion (e.g. v1) is cleared quietly rather than flagged as tamper.
+      if (parsed && typeof parsed === 'object' && parsed.saveVersion !== undefined && parsed.saveVersion !== window.KarmaEngine.SAVE_VERSION) {
+        store.del(SAVE_KEY); store.del(SAVE_SIG_KEY);
+        return null;
+      }
+      const res = eng.verifyStored('save', parsed, sig, { requireSig: bootHadSignedMeta || saveWasSigned });
+      if (res.ok) return res.value;
+      store.del(SAVE_KEY); store.del(SAVE_SIG_KEY);
+      recordTamper('save');
       return null;
     }
 
-    const meta = loadMeta();
+    const metaLoaded = loadMeta(eng);
+    const meta = metaLoaded.meta;
+    if (metaLoaded.tampered) recordTamper('meta');
     eng.ensureOracleMeta(meta); // v5.3: optional meta.oracle (older metas get the default look)
     // v5.3 sounds arrive in phase 2: call them when present, else a stock paper/bell cue.
     const sfx = audio;
@@ -93,6 +149,15 @@
       if (typeof sfx[name] === 'function') sfx[name]?.();
       else if (fallback) audio.play(fallback);
     };
+    // v1.6 TV show cues: one pending timer, only fires while the show is still live; the trophy fanfare
+    // owns the next ~1.9 s so a coin chime never talks over it.
+    let tvTimer = null, tvTrophyAt = 0;
+    const clearTvAudio = () => { if (tvTimer) { clearTimeout(tvTimer); tvTimer = null; } };
+    const queueTvCue = (fn, ms) => {
+      clearTvAudio();
+      tvTimer = setTimeout(() => { tvTimer = null; if (state && state.tv && state.tv.status !== 'done') fn(); }, ms);
+    };
+    const tvFanfare = () => { tvTrophyAt = Date.now(); cue('tvTrophy', 'bell'); };
     ui.lang = meta.lang === 'en' ? 'en' : 'th';
     ui.muted = !!meta.muted;
     audio.setMuted(ui.muted);
@@ -104,44 +169,50 @@
     let newSeal = null;
     let freshTimer = null;
 
-    const saveMeta = () => { meta.lang = ui.lang; meta.muted = ui.muted; store.set(META_KEY, meta); };
+    const saveMeta = () => {
+      meta.lang = ui.lang; meta.muted = ui.muted;
+      store.set(META_KEY, meta);
+      store.rawSet(META_SIG_KEY, eng.signMeta(meta));
+    };
     // Migrate old prefs into meta before dropping them, so lang/sound survive a close on the title.
     if (safe(() => localStorage.getItem(LEGACY_PREFS), null) !== null) { saveMeta(); store.del(LEGACY_PREFS); }
 
     /**
-     * Tutorial step (1-5) for the first visit of day 1, or 0. Derived from the
-     * game state every time, so it can never get stuck on a step.
+     * Spotlight onboarding step (1-3) for Day 1, first customer only, or 0.
+     * Derived from live game state so it can never get stuck on a step:
+     *   1: flip all 3 cards
+     *   2: tap a blinking clue spot on the customer
+     *   3: choose one of the 3 reading buttons
      */
     function tutorialStep() {
       if (meta.hasCompletedTutorial || !state || onTitle) return 0;
       if (state.day !== 1 || state.queueIndex !== 0 || !state.visit) return 0;
+      if (state.phase !== 'consult') return 0;
       const v = state.visit;
-      if (state.phase === 'consult') {
-        if (!v.flipped.every(Boolean)) return 1;
-        return v.cluesFound.length ? 3 : 2;
-      }
-      if (state.phase === 'pitch') return 4;
-      if (state.phase === 'upsell') return 5;
-      return 0;
+      if (!v.flipped.every(Boolean)) return 1;
+      return v.cluesFound.length ? 3 : 2;
     }
-    /** The first visit is over (or skipped): never coach again. */
+    /** The first customer's reading is done (or skipped): never show spotlight again. */
     function finishTutorialIfDone() {
       if (meta.hasCompletedTutorial || !state || onTitle) return;
-      const firstVisit = state.day === 1 && state.queueIndex === 0 && ['consult', 'pitch', 'upsell', 'bribe'].indexOf(state.phase) !== -1;
-      if (!firstVisit) { meta.hasCompletedTutorial = true; saveMeta(); }
+      const firstConsult = state.day === 1 && state.queueIndex === 0 && state.phase === 'consult';
+      if (!firstConsult) { meta.hasCompletedTutorial = true; saveMeta(); }
     }
     function newRun() {
       store.del(SAVE_KEY);
-      state = eng.newGame();
-      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false;
+      store.del(SAVE_SIG_KEY);
+      state = eng.newGame(meta);
+      onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false; ui.transferOpen = false; ui.tamperNotice = null;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
+      countOnce('started');
     }
     /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
       const lookBefore = eng.oracleUnlockedIds(meta);
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
+      if (state.phase === 'ended' && state.ending) countOnce('finished');
       if (state.endless) {
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
@@ -157,13 +228,22 @@
       cue('cosmeticUnlock', 'bell');
       ui.showToast(ui.t('mirrorUnlockToast').replace('{name}', fresh.map((id) => ui.L(eng.oracleItems[id].name)).join(', ')));
     }
-    const save = () => { if (state) { store.set(SAVE_KEY, state); finishTutorialIfDone(); track(); } };
+    const writeSignedSave = (s) => {
+      store.set(SAVE_KEY, s);
+      store.rawSet(SAVE_SIG_KEY, eng.signSave(s));
+      saveWasSigned = true;
+    };
+    const save = () => { if (state) { writeSignedSave(state); finishTutorialIfDone(); track(); } };
     const savePrefs = saveMeta;
 
     function draw() {
       if (onTitle) { stopMinigames(); ui.render(null, { title: true, hasSave: !!loadSave(), meta }); return; }
       const r = ui.render(state, { meta, newSeal: state.phase === 'ended' ? newSeal : null, coachStep: tutorialStep() });
-      if (r.entered) audio.play('chime');
+      if (r.entered) {
+        const cur = state && eng.current(state);
+        if (cur && cur.secret) cue('secretArrive', 'chime');
+        else audio.play('chime');
+      }
       syncMinigames();
       // the puppet slides in / cards settle: re-place the coach marks once they land
       clearTimeout(coachTimer);
@@ -172,7 +252,16 @@
     let coachTimer = null;
 
     // ---------- 4-table interactive mini-games ----------
-    const isQuick = () => false;
+    const RITUAL_TOOLS = (window.KarmaEngine && window.KarmaEngine.RITUAL_TOOL_IDS) || ['siamsee', 'palmistry', 'candleBowl', 'zodiacWheel'];
+    const isQuick = () => !!meta.quickRitual;
+    function markRitualSeen(toolId) {
+      if (!toolId || RITUAL_TOOLS.indexOf(toolId) === -1) return;
+      if (!meta.seenRituals || typeof meta.seenRituals !== 'object') meta.seenRituals = {};
+      if (!meta.seenRituals[toolId]) {
+        meta.seenRituals[toolId] = true;
+        saveMeta();
+      }
+    }
     const mg = {
       visitKey: null,
       siamseeRaf: 0, siamseeActive: false, siamseePower: 0, siamseeJustHeld: false,
@@ -249,7 +338,10 @@
       if (isQuick()) {
         const before = snap();
         const res = eng.readPalmLine(state, id, { quality: 'clean' });
-        if (res) { audio.play('palmOpen'); save(); draw(); feedback(before); }
+        if (res) {
+          if ((state.visit.palmPicked || []).length >= 2) markRitualSeen('palmistry');
+          audio.play('palmOpen'); save(); draw(); feedback(before);
+        }
         return;
       }
       const svg = document.getElementById('palm-trace-svg');
@@ -300,6 +392,7 @@
               const before = snap();
               const res = eng.readPalmLine(state, lineId, { quality: clean ? 'clean' : 'sloppy' });
               if (res) {
+                if ((state.visit.palmPicked || []).length >= 2) markRitualSeen('palmistry');
                 audio.play(clean ? 'palmOpen' : 'dramaAlert');
                 if (!clean) ui.showToast(ui.t('palmSloppyToast'), true);
                 save(); draw(); feedback(before);
@@ -372,6 +465,7 @@
           return;
         }
         ui.local.shook = Date.now();
+        markRitualSeen('siamsee');
         if (res.outcome === 'spill') {
           audio.play('dramaAlert');
           ui.showToast(ui.t('siamseeSpillToast'), true);
@@ -381,6 +475,7 @@
         }
         save();
         draw();
+    if (ui.tamperNotice) ui.showToast(ui.t('tamperTitle'), true);
         feedback(before);
       };
       const onUp = () => finish(false);
@@ -399,8 +494,11 @@
     function startOrStopZodiac(b, isRespin) {
       if (!state || state.phase !== 'consult' || state.equippedTool !== 'zodiacWheel') return;
       if (isQuick()) {
-        const buff = isRespin ? eng.respinZodiac(state) : eng.spinZodiac(state);
-        if (buff) { audio.play('zodiacSpin'); ui.local.spun = Date.now(); ui.fx.confettiAt(b); }
+        // Quick mode never lands on Rahu (truth-lock): only Venus or Ketu.
+        const calm = ['venus', 'ketu'].filter((x) => x !== state.visit.zodiacBuff);
+        const pickBuff = calm[Math.floor(Math.random() * calm.length)];
+        const buff = isRespin ? eng.respinZodiac(state, { buff: pickBuff }) : eng.spinZodiac(state, { buff: pickBuff });
+        if (buff) { markRitualSeen('zodiacWheel'); audio.play('zodiacSpin'); ui.local.spun = Date.now(); ui.fx.confettiAt(b); }
         return;
       }
       if (!mg.zodiacActive) {
@@ -434,10 +532,12 @@
               const before = snap();
               const res = mg.zodiacRespin ? eng.respinZodiac(state, { buff }) : eng.spinZodiac(state, { buff });
               if (res) {
+                markRitualSeen('zodiacWheel');
                 audio.play('zodiacSpin');
                 ui.local.spun = Date.now();
                 save();
                 draw();
+    if (ui.tamperNotice) ui.showToast(ui.t('tamperTitle'), true);
                 feedback(before);
               }
               return;
@@ -493,6 +593,9 @@
           return ev ? ui.t('eventToast').replace('{name}', ui.L(ev.name)).replace('{desc}', ui.L(ev.desc)) : '';
         }
         if (m.type === 'extraCustomer') return ui.t('adsToast');
+        if (m.type === 'tvBuzz') {
+          return [m.customers > 0 ? ui.t('tvBuzzToast').replace('{n}', m.customers) : '', m.sale > 0 ? ui.t('tvSaleToast').replace('{n}', m.sale) : ''].filter(Boolean).join(' · ');
+        }
         if (m.type === 'lookout') return m.spies > 0 ? ui.t('lookoutSpyToast').replace('{n}', m.spies) : ui.t('lookoutClearToast');
         return m.type === 'blessing' ? ui.t('blessedToast') : ui.t('reviewToast');
       }).filter(Boolean);
@@ -504,7 +607,7 @@
     /** Sounds + HUD feedback after any state change, run after the redraw. */
     function feedback(before) {
       if (!state || !before) return;
-      if (state.money > before.money) audio.play('coin');
+      if (state.money > before.money && Date.now() - tvTrophyAt > 1900) audio.play('coin');
       if (state.phase === 'bribe' || (state.ending === 'exposed' && state.phase === 'ended')) { audio.play('dramaAlert'); ui.fx.bumpHud('alarm'); }
       else if (state.drama - before.drama >= 10) ui.fx.bumpHud('alarm');
       else if (state.money !== before.money || state.rep !== before.rep) ui.fx.bumpHud('bump');
@@ -521,7 +624,7 @@
       shake() {
         if (mg.siamseeJustHeld) return;
         const res = eng.shakeSiamsee(state);
-        if (res && res.outcome !== 'light') { audio.play('siamseeShake'); ui.local.shook = Date.now(); }
+        if (res && res.outcome !== 'light') { markRitualSeen('siamsee'); audio.play('siamseeShake'); ui.local.shook = Date.now(); }
       },
       reshake() { if (eng.reshakeSiamsee(state)) { audio.play('siamseeShake'); ui.local.shook = Date.now(); } },
       palmclue(b) {
@@ -542,6 +645,7 @@
       palmline(b) {
         const res = eng.readPalmLine(state, b.dataset.line);
         if (!res) return;
+        if ((state.visit.palmPicked || []).length >= 2) markRitualSeen('palmistry');
         audio.play('palmOpen');
         ui.fx.confettiAt(b);
         if (res.line === 'heart' && res.clue) {
@@ -558,16 +662,27 @@
       },
       openritual() { ui.ritualOpen = true; audio.play('paperFlip'); },
       closeritual() { ui.ritualOpen = false; stopMinigames(); audio.play('paperFlip'); },
+      dismissritualguide(b) {
+        markRitualSeen((b && b.dataset && b.dataset.tool) || (state && state.equippedTool));
+        audio.play('paperFlip');
+      },
+      togglequick() {
+        meta.quickRitual = !meta.quickRitual;
+        stopMinigames();
+        saveMeta();
+        audio.play('paperFlip');
+      },
       dripcandle(b) {
         const drops = (state && state.visit && state.visit.candleDrops) || 0;
-        let opts = undefined;
+        let opts = { hit: true };
         if (!isQuick()) {
           const targetR = drops === 0 ? 58 : (drops === 1 ? 40 : 25);
           const hit = drops === 0 ? true : (mg.candleDist <= targetR);
-          opts = { hit };
+          opts = { hit, skill: true };
         }
         const res = eng.dripCandle(state, opts);
         if (!res) return;
+        markRitualSeen('candleBowl');
         ui.local.dripped = Date.now();
         if (res.ruined) {
           audio.play('dramaAlert');
@@ -576,7 +691,7 @@
         } else {
           audio.play('candleDrip');
           ui.fx.confettiAt(b);
-          if (opts && drops > 0) ui.showToast(ui.t('candleHitPerfect'), false);
+          if (!isQuick() && drops > 0) ui.showToast(ui.t('candleHitPerfect'), false);
         }
       },
       spinzodiac(b) { startOrStopZodiac(b, false); },
@@ -584,12 +699,88 @@
       eventinfo() { ui.eventModal = !ui.eventModal; audio.play('paperFlip'); },
       closeevent() { ui.eventModal = false; audio.play('paperFlip'); },
       help() { ui.help = !ui.help; audio.play('paperFlip'); },
-      // ---------- v5.3 Client Codex + Oracle Mirror ----------
-      opencodex() { ui.mirrorOpen = false; ui.codexOpen = true; ui.codexTab = ui.codexTab || 'clients'; cue('bookOpen', 'paperFlip'); },
+      // ---------- v5.3 Client Codex + Oracle Mirror + Save Transfer ----------
+      opencodex() { ui.mirrorOpen = false; ui.transferOpen = false; ui.codexOpen = true; ui.codexTab = ui.codexTab || 'clients'; cue('bookOpen', 'paperFlip'); },
       closecodex() { ui.codexOpen = false; cue('bookOpen', 'paperFlip'); },
       codextab(b) { if (ui.codexTab !== b.dataset.tab) { ui.codexTab = b.dataset.tab; cue('pageFlip', 'paperFlip'); } },
-      openmirror() { ui.codexOpen = false; ui.mirrorOpen = true; ui.mirrorTab = ui.mirrorTab || 'hat'; cue('pageFlip', 'paperFlip'); },
+      openmirror() { ui.codexOpen = false; ui.transferOpen = false; ui.mirrorOpen = true; ui.mirrorTab = ui.mirrorTab || 'hat'; cue('pageFlip', 'paperFlip'); },
       closemirror() { ui.mirrorOpen = false; cue('pageFlip', 'paperFlip'); },
+      opentransfer() {
+        ui.codexOpen = false; ui.mirrorOpen = false; ui.transferOpen = true;
+        ui.transferTab = ui.transferTab || 'export';
+        ui.transferCopyState = '';
+        ui.transferError = '';
+        const currentSave = state || loadSave();
+        ui.transferHasRun = !!currentSave;
+        ui.transferRunDay = currentSave ? currentSave.day : 0;
+        ui.transferRunMoney = currentSave ? currentSave.money : 0;
+        ui.transferCode = eng.exportSaveCode(currentSave, meta);
+        audio.play('paperFlip');
+      },
+      closetransfer() { ui.transferOpen = false; ui.transferError = ''; ui.transferCopyState = ''; audio.play('paperFlip'); },
+      transfertab(b) {
+        const nextTab = b.dataset.tab === 'import' ? 'import' : 'export';
+        if (ui.transferTab === nextTab) return;
+        ui.transferTab = nextTab;
+        ui.transferError = '';
+        ui.transferCopyState = '';
+        if (nextTab === 'export') {
+          const currentSave = state || loadSave();
+          ui.transferHasRun = !!currentSave;
+          ui.transferRunDay = currentSave ? currentSave.day : 0;
+          ui.transferRunMoney = currentSave ? currentSave.money : 0;
+          ui.transferCode = eng.exportSaveCode(currentSave, meta);
+        }
+        cue('pageFlip', 'paperFlip');
+      },
+      async copytransfer() {
+        const code = ui.transferCode || '';
+        const ok = !!code && await copyText(code);
+        ui.transferCopyState = ok ? 'ok' : 'fail';
+        audio.play(ok ? 'coin' : 'paperFlip');
+        ui.showToast(ui.t(ok ? 'transferCopied' : 'transferCopyFail'), !ok);
+      },
+      importtransfer() {
+        const inp = app.querySelector('#transfer-input');
+        const raw = inp ? inp.value : (ui.transferInput || '');
+        ui.transferInput = raw;
+        const res = eng.importSaveCode(raw);
+        if (!res.ok) {
+          ui.transferError = res.reason || 'format';
+          audio.play('paperFlip');
+          const errKey = 'transferErr' + ui.transferError.charAt(0).toUpperCase() + ui.transferError.slice(1);
+          ui.showToast(ui.t(data.ui[ui.lang][errKey] ? errKey : 'transferErrFormat'), true);
+          return;
+        }
+        const importedMeta = normalizeMeta(res.meta);
+        eng.ensureOracleMeta(importedMeta);
+        Object.keys(meta).forEach((k) => { delete meta[k]; });
+        Object.assign(meta, importedMeta);
+        ui.lang = meta.lang === 'en' ? 'en' : 'th';
+        ui.muted = !!meta.muted;
+        audio.setMuted(ui.muted);
+        document.documentElement.lang = ui.lang;
+        saveMeta();
+        ui.transferOpen = false;
+        ui.transferError = '';
+        ui.transferInput = '';
+        ui.transferCopyState = '';
+        ui.tamperNotice = null;
+        if (res.save) {
+          state = res.save;
+          writeSignedSave(state);
+          onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.comic = 0;
+          audio.play('bell');
+          ui.showToast(ui.t('transferImportOk'), false);
+        } else {
+          state = null;
+          store.del(SAVE_KEY); store.del(SAVE_SIG_KEY);
+          onTitle = true;
+          audio.play('bell');
+          ui.showToast(ui.t('transferImportMetaOk'), false);
+        }
+      },
+      dismisstamper() { ui.tamperNotice = null; audio.play('paperFlip'); },
       mirrortab(b) { if (ui.mirrorTab !== b.dataset.slot) { ui.mirrorTab = b.dataset.slot; cue('pageFlip', 'paperFlip'); } },
       mirrorequip(b) {
         if (!eng.equipOracleItem(meta, b.dataset.id)) return;
@@ -607,7 +798,7 @@
       },
       new() { newRun(); },
       continue() {
-        state = loadSave(); onTitle = !state; newSeal = null; ui.codexOpen = false; ui.mirrorOpen = false;
+        state = loadSave(); onTitle = !state; newSeal = null; ui.codexOpen = false; ui.mirrorOpen = false; ui.transferOpen = false;
         // refreshed mid-intro: show the comic again instead of skipping it
         if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
           state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;
@@ -664,7 +855,49 @@
       },
       'bribe-yes'() { eng.payBribe(state); },
       'bribe-no'() { eng.declineBribe(state); },
-      dayok() { ui.eventModal = false; eng.acknowledgeDayEnd(state); },
+      dayok() { ui.eventModal = false; clearTvAudio(); eng.acknowledgeDayEnd(state); },
+      // ---- v1.6 TV show (the live show stays inside the day-end phase) ----
+      tvaccept() {
+        if (!eng.tvAccept(state)) return;
+        cue('tvIntro', 'bell');
+        if (state.tv && state.tv.mode === 'duel') queueTvCue(() => cue('tvRival', 'chime'), 950);
+      },
+      tvpass() { clearTvAudio(); eng.tvSkip(state); audio.play('paperFlip'); },
+      tvtool(b) { if (eng.tvChooseTool(state, b.dataset.id)) audio.play('paperFlip'); },
+      tvstyle(b) { if (eng.tvChooseStyle(state, b.dataset.id)) audio.play('paperFlip'); },
+      tvdeclare() {
+        const rec = eng.tvDeclare(state);
+        if (!rec) return;
+        cue('tvDeclare', 'bell');
+        if (!rec.win || rec.style === 'hype') queueTvCue(() => cue('tvCounter', 'dramaAlert'), 300);
+        else if (rec.counter) queueTvCue(() => audio.play('clueFound'), 260);
+      },
+      tvanswer(b) {
+        const a = eng.tvAnswer(state, b.dataset.id);
+        if (!a) return;
+        if (a === 'calm') audio.play('clueFound');
+        else if (a === 'sell') audio.play('coin');
+        else cue('tvCounter', 'dramaAlert');
+      },
+      tvnext() {
+        const tv = eng.tvNext(state);
+        if (!tv) return;
+        if (tv.status === 'summary') {
+          if (tv.mode === 'duel' && tv.result !== 'win') cue('tvCounter', 'dramaAlert');
+          else tvFanfare();
+        } else audio.play('paperFlip');
+      },
+      tvfinish() {
+        clearTvAudio();
+        const res = eng.tvFinish(state, meta);
+        audio.play('paperFlip');
+        if (res && res.unlocked && res.unlocked.length) {
+          setTimeout(() => {
+            cue('cosmeticUnlock', 'bell');
+            ui.showToast(ui.t('mirrorUnlockToast').replace('{name}', res.unlocked.map((id) => ui.L(eng.oracleItems[id].name)).join(', ')));
+          }, 350);
+        }
+      },
       buy(b) {
         const qty = +(b.dataset.qty || 1);
         if (eng.buyStock(state, b.dataset.id, qty)) audio.play(qty >= 5 ? 'coin' : 'paperFlip');
@@ -677,7 +910,7 @@
         }
       },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
-      openday() { ui.eventModal = false; eng.openNextDay(state); morningNotes(); },
+      openday() { ui.eventModal = false; eng.openNextDay(state, meta); morningNotes(); },
       endless() { eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
       async savecard() {
         if (!state || state.phase !== 'ended') return;
@@ -688,7 +921,7 @@
         if (!ui.cardUrl) return;
         try {
           const blob = await (await fetch(ui.cardUrl)).blob();
-          const file = new File([blob], 'karma-clinic-result.png', { type: 'image/png' });
+          const file = new File([blob], 'paper-oracle-result.png', { type: 'image/png' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title: ui.t('title'), text: ui.shareText(state) });
           }
@@ -737,6 +970,7 @@
       busy = false;
       save();
       draw();
+    if (ui.tamperNotice) ui.showToast(ui.t('tamperTitle'), true);
       if (!onTitle) {
         feedback(before);
         if (anim) ui.fx.react(anim);
@@ -744,9 +978,27 @@
     });
 
     draw();
+    if (ui.tamperNotice) ui.showToast(ui.t('tamperTitle'), true);
   }
+
+  // Anonymous player counters: one ping per device per counter (no ids, no personal data),
+  // only on the public site. Fails silently when offline or blocked.
+  //   players  = opened the game, started = pressed start, finished = reached an ending once
+  const COUNTERS = { players: 'karmaClinic.counted', started: 'karmaClinic.counted.started', finished: 'karmaClinic.counted.finished' };
+  function countOnce(name) {
+    safe(() => {
+      if (!/\.github\.io$/.test(location.hostname)) return;
+      const flag = COUNTERS[name];
+      if (!flag || localStorage.getItem(flag)) return;
+      fetch('https://abacus.jasoncameron.dev/hit/paper-oracle-karma-clinic/' + name, { mode: 'cors' })
+        .then((r) => { if (r.ok) localStorage.setItem(flag, '1'); })
+        .catch(() => {});
+    });
+  }
+  function countPlayer() { countOnce('players'); }
 
   // iOS/Safari only start audio inside a real touch: unlock on the very first one.
   audio.installUnlock(document);
   boot();
+  countPlayer();
 })();
