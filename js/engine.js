@@ -1,5 +1,5 @@
 /*
- * Karma Clinic — game engine.
+ * Paper Oracle — game engine.
  * Pure rules + state. No DOM access. Works in the browser (window.KarmaEngine)
  * and in Node (require('./js/engine.js')) so the rules can be tested headless.
  *
@@ -27,6 +27,13 @@
   const PHASES = ['consult', 'pitch', 'upsell', 'outcome', 'bribe', 'dayEnd', 'prep', 'ended'];
   // v5.3 Oracle Mirror: pure cosmetics kept in meta.oracle (never in the run save, never in any odds).
   const ORACLE_SLOTS = ['hat', 'outfit', 'glasses', 'trinket'];
+  const RITUAL_TOOL_IDS = ['siamsee', 'palmistry', 'candleBowl', 'zodiacWheel'];
+  // v1.6 Mystic Arena TV show (all optional state: s.tv / s.tvLog / meta.codex.tv).
+  const TV_STAGES = ['tv_debut', 'tv_duel', 'tv_final', 'tv_interview', 'tv_endless'];
+  const TV_STATUSES = ['offer', 'pick', 'reveal', 'ask', 'summary', 'done'];
+  const TV_STYLES = ['accurate', 'hype', 'upsell'];
+  const TV_ANSWERS = ['calm', 'sell', 'clapback'];
+  const TV_LOG_VALUES = ['win', 'lose', 'skip', 'calm', 'sell', 'clapback'];
   const DEFAULT_ORACLE_EQUIPPED = Object.freeze({ hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' });
   /** Small stable string hash (FNV-1a) for deterministic, flicker-free picks on re-render. */
   function hashStr(str) {
@@ -98,7 +105,7 @@
   function playstyleEpithet(s) {
     const st = (s && s.stats) || {};
     const sold = st.sold || 0, truth = st.truth || 0, flatter = st.flatter || 0, scare = st.scare || 0;
-    if (s.endless && s.day >= 15) return 'endlessLegend';
+    if (s.endless && s.day >= 25) return 'endlessLegend';
     if (sold === 0 && truth >= 10) return 'pureSaint';
     if (s.ending === 'trueGuru') return 'honestSage';
     if (s.ending === 'richScammer' || s.money >= 50000) return 'megaTycoon';
@@ -118,15 +125,179 @@
     return b;
   }
 
+  const SAVE_SIG_PREFIX = 'PO2';
+  const MAX_SAVE_MONEY = 100000000;
+  const MIN_SAVE_MONEY = -1000000;
+  const MAX_SAVE_DAY = 9999;
+
+  /** Deterministic JSON with sorted object keys so signatures survive re-serialization. */
+  function canonicalJSON(v) {
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'boolean') return v ? 'true' : 'false';
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null';
+    if (typeof v === 'string') return JSON.stringify(v);
+    if (Array.isArray(v)) {
+      let out = '[';
+      for (let i = 0; i < v.length; i++) {
+        if (i) out += ',';
+        out += canonicalJSON(v[i]);
+      }
+      return out + ']';
+    }
+    if (typeof v === 'object') {
+      const keys = Object.keys(v).sort();
+      let out = '{', first = true;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i], val = v[k];
+        if (val === undefined || typeof val === 'function') continue;
+        if (!first) out += ',';
+        first = false;
+        out += JSON.stringify(k) + ':' + canonicalJSON(val);
+      }
+      return out + '}';
+    }
+    return 'null';
+  }
+
+  /** Dual-32-bit keyed avalanche digest (16 lowercase hex chars) over canonical payload. */
+  function signSavePayload(kind, obj) {
+    const body = canonicalJSON(obj);
+    const msg = 'PaperOracle#v2|' + String(kind || '') + '|' + body + '|#' + body.length;
+    let h1 = 0x811c9dc5 ^ 0x504f3221;
+    let h2 = 0x9e3779b9 ^ 0x4b437632;
+    for (let i = 0; i < msg.length; i++) {
+      const c = msg.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193);
+      h1 = ((h1 << 13) | (h1 >>> 19)) ^ (h2 >>> 7);
+      h2 ^= (c + ((i * 31) & 0xffff));
+      h2 = Math.imul(h2, 0x85ebca6b);
+      h2 = ((h2 << 11) | (h2 >>> 21)) ^ (h1 >>> 5);
+    }
+    for (let i = msg.length - 1; i >= 0; i--) {
+      const c = msg.charCodeAt(i);
+      h2 ^= c ^ (i & 0xff);
+      h2 = Math.imul(h2, 0xc2b2ae35);
+      h1 ^= h2 >>> 16;
+      h1 = Math.imul(h1, 0x27d4eb2d);
+    }
+    // Murmur3 fmix32 finalizers for full bit diffusion
+    h1 ^= h1 >>> 16; h1 = Math.imul(h1, 0x85ebca6b); h1 ^= h1 >>> 13; h1 = Math.imul(h1, 0xc2b2ae35); h1 ^= h1 >>> 16;
+    h2 ^= h2 >>> 16; h2 = Math.imul(h2, 0x85ebca6b); h2 ^= h2 >>> 13; h2 = Math.imul(h2, 0xc2b2ae35); h2 ^= h2 >>> 16;
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function verifySavePayload(kind, obj, sig) {
+    if (typeof sig !== 'string' || !/^[0-9a-f]{16}$/.test(sig)) return false;
+    return signSavePayload(kind, obj) === sig;
+  }
+
+  function utf8ToB64Url(str) {
+    let b64;
+    if (typeof Buffer === 'function') {
+      b64 = Buffer.from(str, 'utf8').toString('base64');
+    } else if (typeof TextEncoder === 'function' && typeof btoa === 'function') {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      b64 = btoa(bin);
+    } else {
+      b64 = btoa(unescape(encodeURIComponent(str)));
+    }
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64UrlToUtf8(b64u) {
+    if (typeof b64u !== 'string' || !/^[A-Za-z0-9_-]+$/.test(b64u)) return null;
+    const pad = b64u.length % 4;
+    if (pad === 1) return null;
+    const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/') + (pad ? '===='.slice(pad) : '');
+    try {
+      if (typeof Buffer === 'function') return Buffer.from(b64, 'base64').toString('utf8');
+      const bin = atob(b64);
+      if (typeof TextDecoder === 'function') {
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      }
+      return decodeURIComponent(escape(bin));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const isIntIn = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+  /** Optional TV show log of the run: { tv_debut: 'win', tv_interview: 'calm', ... }. */
+  function isValidTvLog(log) {
+    if (log === undefined || log === null) return true;
+    if (!isObj(log)) return false;
+    return Object.keys(log).every((k) => TV_STAGES.indexOf(k) !== -1 && TV_LOG_VALUES.indexOf(log[k]) !== -1);
+  }
+
+  /** Optional in-progress TV show state. Old saves have none; a bad one is rejected, never trusted. */
+  function isValidTvState(tv, toolIds) {
+    if (tv === undefined || tv === null) return true;
+    if (!isObj(tv)) return false;
+    if (TV_STAGES.indexOf(tv.id) === -1 || TV_STATUSES.indexOf(tv.status) === -1) return false;
+    if (tv.mode !== undefined && ['duel', 'interview'].indexOf(tv.mode) === -1) return false;
+    if (!isIntIn(tv.day, 1, MAX_SAVE_DAY)) return false;
+    if (tv.step !== undefined && !isIntIn(tv.step, 0, 9)) return false;
+    if (tv.total !== undefined && !isIntIn(tv.total, 0, 9)) return false;
+    if (tv.scoreUs !== undefined && !isIntIn(tv.scoreUs, 0, 99)) return false;
+    if (tv.scoreRival !== undefined && !isIntIn(tv.scoreRival, 0, 99)) return false;
+    if (tv.rating !== undefined && !isIntIn(tv.rating, 0, 100)) return false;
+    if (tv.tool !== undefined && tv.tool !== null && !(toolIds ? toolIds[tv.tool] : RITUAL_TOOL_IDS.indexOf(tv.tool) !== -1)) return false;
+    if (tv.style !== undefined && tv.style !== null && TV_STYLES.indexOf(tv.style) === -1) return false;
+    if (tv.rivalId !== undefined && tv.rivalId !== null && typeof tv.rivalId !== 'string') return false;
+    if (tv.rounds !== undefined) {
+      if (!Array.isArray(tv.rounds) || tv.rounds.length > 9) return false;
+      const okRound = (r) => isObj(r) && isIntIn(r.us, 0, 99) && isIntIn(r.rival, 0, 99) &&
+        (r.tool === undefined || r.tool === null || RITUAL_TOOL_IDS.indexOf(r.tool) !== -1) &&
+        (r.style === undefined || r.style === null || TV_STYLES.indexOf(r.style) !== -1);
+      if (!tv.rounds.every(okRound)) return false;
+    }
+    if (tv.answers !== undefined) {
+      if (!Array.isArray(tv.answers) || tv.answers.length > 9 || !tv.answers.every((a) => TV_ANSWERS.indexOf(a) !== -1)) return false;
+    }
+    if (tv.acc !== undefined) {
+      if (!isObj(tv.acc)) return false;
+      const ak = Object.keys(tv.acc);
+      for (let i = 0; i < ak.length; i++) {
+        const v = tv.acc[ak[i]];
+        if (!Number.isFinite(v) || v < -100000 || v > 1000000) return false;
+      }
+    }
+    if (tv.result !== undefined && tv.result !== null && TV_LOG_VALUES.indexOf(tv.result) === -1) return false;
+    return true;
+  }
+
   function isCompatibleSave(s, data) {
     if (!s || typeof s !== 'object' || s.saveVersion !== SAVE_VERSION) return false;
     if (PHASES.indexOf(s.phase) === -1) return false;
     if (!Number.isFinite(s.money) || !Number.isFinite(s.rep) || !Number.isFinite(s.drama) || !Number.isFinite(s.day)) return false;
+    if (s.money < MIN_SAVE_MONEY || s.money > MAX_SAVE_MONEY) return false;
+    if (!Number.isInteger(s.day) || s.day < 1 || s.day > MAX_SAVE_DAY) return false;
+    if (!(s.rep >= 0 && s.rep <= 100) || !(s.drama >= 0 && s.drama <= 100)) return false;
     if (!isObj(s.stock) || !isObj(s.seen) || !isObj(s.memory) || !Array.isArray(s.queue) || !isObj(s.stats)) return false;
     if (!s.buff || typeof s.buff !== 'object') return false;
     if (!Array.isArray(s.dayLog) || !Array.isArray(s.news) || !Array.isArray(s.pending)) return false;
-    if (!(s.day >= 1) || !(s.rep >= 0 && s.rep <= 100) || !(s.drama >= 0 && s.drama <= 100)) return false;
-    if (!Number.isInteger(s.queueIndex) || s.queueIndex < 0) return false;
+    if (!Number.isInteger(s.queueIndex) || s.queueIndex < 0 || s.queueIndex > s.queue.length) return false;
+    const stockKeys = Object.keys(s.stock);
+    for (let i = 0; i < stockKeys.length; i++) {
+      const q = s.stock[stockKeys[i]];
+      if (!Number.isInteger(q) || q < 0 || q > 9999) return false;
+    }
+    const seenKeys = Object.keys(s.seen);
+    for (let i = 0; i < seenKeys.length; i++) {
+      const n = s.seen[seenKeys[i]];
+      if (!Number.isInteger(n) || n < 0 || n > 9999) return false;
+    }
+    const statKeys = ['truth', 'flatter', 'scare', 'sold', 'refused', 'earned'];
+    for (let i = 0; i < statKeys.length; i++) {
+      const val = s.stats[statKeys[i]];
+      if (val !== undefined && (!Number.isFinite(val) || val < 0 || val > MAX_SAVE_MONEY)) return false;
+    }
+    if (!isValidTvLog(s.tvLog)) return false;
     if (s.phase === 'bribe' && ['consult', 'pitch', 'outcome', 'dayEnd'].indexOf(s.bribeReturn) === -1) return false;
     if (VISIT_PHASES.indexOf(s.phase) !== -1 || (s.phase === 'bribe' && s.bribeReturn !== 'dayEnd')) {
       const v = s.visit;
@@ -134,15 +305,22 @@
       if (!Array.isArray(v.flipped) || v.flipped.length !== 3) return false;
       if (!Array.isArray(v.cards) || v.cards.length !== 3) return false;
       if (!Array.isArray(v.cluesFound) || !isObj(v.deltas)) return false;
+      if (v.fee !== undefined && (!Number.isFinite(v.fee) || v.fee < 0 || v.fee > MAX_SAVE_MONEY)) return false;
+      if (v.tip !== undefined && (!Number.isFinite(v.tip) || v.tip < 0 || v.tip > MAX_SAVE_MONEY)) return false;
+      if (v.stage !== undefined && (!Number.isInteger(v.stage) || v.stage < 1 || v.stage > 10)) return false;
     }
     if (data) {
       const ids = {};
       data.customers.forEach((c) => { ids[c.id] = true; });
+      const itemIds = {};
+      data.items.forEach((it) => { itemIds[it.id] = true; });
+      if (!stockKeys.every((id) => itemIds[id])) return false;
+      if (!seenKeys.every((id) => ids[id])) return false;
       if (!s.queue.every((id) => ids[id])) return false;
       if (s.visit && !ids[s.visit.customerId]) return false;
-      if (!(s.tier >= 1 && s.tier <= data.shrineTiers.length)) return false;
+      if (!Number.isInteger(s.tier) || s.tier < 1 || s.tier > data.shrineTiers.length) return false;
       if (s.phase === 'ended' && ENDINGS.indexOf(s.ending) === -1) return false;
-      if (s.visit && s.visit.sale && !data.items.some((it) => it.id === s.visit.sale.itemId)) return false;
+      if (s.visit && s.visit.sale && !itemIds[s.visit.sale.itemId]) return false;
       if (!s.news.every((n) => n && (!n.customerId || ids[n.customerId]))) return false;
       const evIds = {};
       (data.events || []).forEach((e) => { evIds[e.id] = true; });
@@ -151,17 +329,156 @@
       if (s.prevQueue !== undefined && (!Array.isArray(s.prevQueue) || !s.prevQueue.every((id) => ids[id]))) return false;
       if (s.wholesalerOffer !== undefined && s.wholesalerOffer !== null) {
         const wo = s.wholesalerOffer;
-        if (!isObj(wo) || !Array.isArray(wo.items) || !Number.isFinite(wo.cost)) return false;
-        const itemIds = {};
-        data.items.forEach((it) => { itemIds[it.id] = true; });
-        if (!wo.items.every((x) => isObj(x) && itemIds[x.id] && Number.isInteger(x.qty) && x.qty > 0)) return false;
+        if (!isObj(wo) || !Array.isArray(wo.items) || !Number.isFinite(wo.cost) || wo.cost < 0 || wo.cost > MAX_SAVE_MONEY) return false;
+        if (!wo.items.every((x) => isObj(x) && itemIds[x.id] && Number.isInteger(x.qty) && x.qty > 0 && x.qty <= 99)) return false;
       }
       const toolIds = {};
       (data.tableTools || []).forEach((t) => { toolIds[t.id] = true; });
       if (s.ownedTools !== undefined && (!Array.isArray(s.ownedTools) || !s.ownedTools.every((id) => toolIds[id]))) return false;
       if (s.equippedTool !== undefined && s.equippedTool !== null && !toolIds[s.equippedTool]) return false;
+      if (!isValidTvState(s.tv, toolIds)) return false;
+    } else if (s.tier !== undefined && (!Number.isInteger(s.tier) || s.tier < 1 || s.tier > 4)) {
+      return false;
     }
     return true;
+  }
+
+  /** Layer 2 sanity & bounds validation for meta (codex, seals, epithets, oracle cosmetics). */
+  function isValidMeta(m, data) {
+    if (!isObj(m) || m.metaVersion !== 1) return false;
+    if (m.lang !== undefined && m.lang !== 'th' && m.lang !== 'en') return false;
+    if (m.best !== undefined) {
+      if (!isObj(m.best)) return false;
+      if (m.best.day !== undefined && (!Number.isInteger(m.best.day) || m.best.day < 0 || m.best.day > MAX_SAVE_DAY)) return false;
+      if (m.best.money !== undefined && (!Number.isFinite(m.best.money) || m.best.money < 0 || m.best.money > MAX_SAVE_MONEY)) return false;
+    }
+    if (m.seals !== undefined) {
+      if (!isObj(m.seals)) return false;
+      const sk = Object.keys(m.seals);
+      for (let i = 0; i < sk.length; i++) {
+        if (m.seals[sk[i]] && ENDINGS.indexOf(sk[i]) === -1) return false;
+      }
+    }
+    const custIds = data ? byId(data.customers || []) : null;
+    const itemIds = data ? byId(data.items || []) : null;
+    const epIds = data && data.epithets ? data.epithets : null;
+    const oracleMap = data ? byId(data.oracleItems || []) : null;
+    if (m.codex !== undefined) {
+      if (!isObj(m.codex)) return false;
+      const cx = m.codex;
+      if (cx.customersMet !== undefined) {
+        if (!isObj(cx.customersMet)) return false;
+        if (custIds && !Object.keys(cx.customersMet).every((id) => !cx.customersMet[id] || !!custIds[id])) return false;
+      }
+      if (cx.highestStage !== undefined) {
+        if (!isObj(cx.highestStage)) return false;
+        const hk = Object.keys(cx.highestStage);
+        for (let i = 0; i < hk.length; i++) {
+          const st = cx.highestStage[hk[i]];
+          if (!Number.isInteger(st) || st < 1 || st > 10) return false;
+          if (custIds && !custIds[hk[i]]) return false;
+        }
+      }
+      if (cx.limitedBought !== undefined) {
+        if (!isObj(cx.limitedBought)) return false;
+        const lk = Object.keys(cx.limitedBought);
+        for (let i = 0; i < lk.length; i++) {
+          const cnt = cx.limitedBought[lk[i]];
+          if (!Number.isInteger(cnt) || cnt < 0 || cnt > 99999) return false;
+          if (itemIds && !itemIds[lk[i]]) return false;
+        }
+      }
+      if (cx.epithets !== undefined) {
+        if (!isObj(cx.epithets)) return false;
+        if (epIds && !Object.keys(cx.epithets).every((id) => !cx.epithets[id] || !!epIds[id])) return false;
+      }
+    }
+    if (m.codex !== undefined && isObj(m.codex) && m.codex.tv !== undefined) {
+      const tv = m.codex.tv;
+      if (!isObj(tv)) return false;
+      if (['appearances', 'wins', 'interviews'].some((k) => tv[k] !== undefined && !isIntIn(tv[k], 0, 99999))) return false;
+      if (['debut', 'champion'].some((k) => tv[k] !== undefined && typeof tv[k] !== 'boolean')) return false;
+    }
+    if (m.oracle !== undefined) {
+      if (!isObj(m.oracle)) return false;
+      if (m.oracle.bought !== undefined) {
+        if (!isObj(m.oracle.bought)) return false;
+        if (oracleMap && !Object.keys(m.oracle.bought).every((id) => !m.oracle.bought[id] || !!oracleMap[id])) return false;
+      }
+      if (m.oracle.equipped !== undefined) {
+        if (!isObj(m.oracle.equipped)) return false;
+        const ek = Object.keys(m.oracle.equipped);
+        for (let i = 0; i < ek.length; i++) {
+          const slot = ek[i], id = m.oracle.equipped[slot];
+          if (ORACLE_SLOTS.indexOf(slot) === -1) return false;
+          if (oracleMap && (!oracleMap[id] || oracleMap[id].slot !== slot)) return false;
+        }
+      }
+    }
+    if (m.quickRitual !== undefined && typeof m.quickRitual !== 'boolean') return false;
+    if (m.seenRituals !== undefined) {
+      if (!isObj(m.seenRituals)) return false;
+      const rk = Object.keys(m.seenRituals);
+      for (let i = 0; i < rk.length; i++) {
+        if (RITUAL_TOOL_IDS.indexOf(rk[i]) === -1) return false;
+        if (typeof m.seenRituals[rk[i]] !== 'boolean') return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Verify a localStorage record with 2-layer integrity:
+   *   Layer 1: signature check (unsigned legacy records pass only when requireSig is false)
+   *   Layer 2: schema + bounds validation
+   */
+  function verifyStoredRecord(kind, rawObj, sig, data, opts) {
+    if (rawObj === null || rawObj === undefined) return { ok: true, value: null, legacy: false, tampered: false };
+    const requireSig = !!(opts && opts.requireSig);
+    if (sig !== null && sig !== undefined && sig !== '') {
+      if (!verifySavePayload(kind, rawObj, sig)) return { ok: false, value: null, reason: 'signature', tampered: true };
+    } else if (requireSig) {
+      return { ok: false, value: null, reason: 'missing_sig', tampered: true };
+    }
+    const valid = kind === 'meta' ? isValidMeta(rawObj, data) : isCompatibleSave(rawObj, data);
+    if (!valid) return { ok: false, value: null, reason: 'bounds', tampered: true };
+    return { ok: true, value: rawObj, legacy: !sig, tampered: false };
+  }
+
+  /** Encode current run save (nullable) + meta into a signed, portable transfer code. */
+  function exportSaveCode(saveObj, metaObj, data) {
+    if (!isValidMeta(metaObj, data)) throw new Error('Invalid meta for export');
+    if (saveObj !== null && saveObj !== undefined && !isCompatibleSave(saveObj, data)) {
+      throw new Error('Invalid save for export');
+    }
+    const payload = { v: SAVE_VERSION, s: saveObj || null, m: metaObj };
+    const sig = signSavePayload('transfer', payload);
+    return SAVE_SIG_PREFIX + '.' + utf8ToB64Url(canonicalJSON(payload)) + '.' + sig;
+  }
+
+  /** Decode and verify a portable transfer code (Layer 1 signature + Layer 2 bounds). */
+  function importSaveCode(rawCode, data) {
+    const cleaned = String(rawCode || '').replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
+    if (!cleaned) return { ok: false, reason: 'empty' };
+    const parts = cleaned.split('.');
+    if (parts.length !== 3 || parts[0] !== SAVE_SIG_PREFIX || !/^[0-9a-f]{16}$/.test(parts[2])) {
+      return { ok: false, reason: 'format' };
+    }
+    const jsonStr = b64UrlToUtf8(parts[1]);
+    if (!jsonStr) return { ok: false, reason: 'format' };
+    let payload;
+    try { payload = JSON.parse(jsonStr); } catch (e) { return { ok: false, reason: 'format' }; }
+    if (!isObj(payload) || payload.v !== SAVE_VERSION || !isObj(payload.m)) {
+      return { ok: false, reason: 'format' };
+    }
+    if (!verifySavePayload('transfer', payload, parts[2])) {
+      return { ok: false, reason: 'tampered' };
+    }
+    if (!isValidMeta(payload.m, data)) return { ok: false, reason: 'bounds' };
+    if (payload.s !== null && payload.s !== undefined && !isCompatibleSave(payload.s, data)) {
+      return { ok: false, reason: 'bounds' };
+    }
+    return { ok: true, save: payload.s || null, meta: payload.m };
   }
 
   /**
@@ -231,7 +548,22 @@
     }
 
     // ---------- game lifecycle ----------
-    function newGame() {
+    function sealsOf(metaOrOpts) {
+      const m = metaOrOpts || (typeof opts.getMeta === 'function' ? opts.getMeta() : opts.meta);
+      if (isObj(m) && isObj(m.seals)) return m.seals;
+      if (isObj(opts.seals)) return opts.seals;
+      return {};
+    }
+
+    function isSecretUnlocked(custOrId, meta) {
+      const c = typeof custOrId === 'string' ? CUST[custOrId] : custOrId;
+      if (!c) return false;
+      if (!c.secret) return true;
+      const seals = sealsOf(meta);
+      return !!(c.unlockSeal && seals[c.unlockSeal]);
+    }
+
+    function newGame(meta) {
       const s = {
         saveVersion: SAVE_VERSION,
         day: 0,
@@ -274,13 +606,19 @@
         equippedTool: null,
         stats: { truth: 0, flatter: 0, scare: 0, sold: 0, refused: 0, earned: 0 }
       };
-      startDay(s);
+      startDay(s, meta);
       return s;
     }
 
-    function buildQueue(s) {
+    function buildQueue(s, meta) {
       const n = C.customersPerDay + (s.buff && s.buff.extraCustomer ? s.buff.extraCustomer : 0);
-      const pool = data.customers.filter((c) => c.minTier <= s.tier && !c.lastInQueue && (c.minDay || 1) <= s.day);
+      const seals = sealsOf(meta);
+      const pool = data.customers.filter((c) =>
+        c.minTier <= s.tier &&
+        !c.lastInQueue &&
+        (c.minDay || 1) <= s.day &&
+        (!c.secret || !!(c.unlockSeal && seals[c.unlockSeal]))
+      );
       // Nobody from the last 2 days comes back today (fall back to 2-days-ago, then yesterday if pool is tiny).
       const lastSet = {};
       (s.lastQueue || []).forEach((id) => { lastSet[id] = true; });
@@ -292,8 +630,9 @@
       pool.forEach((c) => {
         const seen = s.seen[c.id] || 0;
         const stages = (c.stages || []).length;
-        if (seen > 0 && seen <= stages && rng() < (C.storyTieEdge || 0)) {
-          nudge[c.id] = seen >= 2 ? 1.05 : (c.regular ? 0.55 : 0.75);
+        const edge = c.regular || seen >= 2 ? (C.storyTieEdge || 0) : (C.storyTieEdge || 0) * 0.25;
+        if (seen > 0 && seen <= stages && rng() < edge) {
+          nudge[c.id] = seen >= 2 ? 1.05 : (c.regular ? 0.55 : 1.02);
         } else {
           nudge[c.id] = 0;
         }
@@ -301,7 +640,8 @@
       const fx = fxOf(s);
       const score = (c) => {
         let sc = (s.seen[c.id] || 0) / (c.regular ? C.regularWeight : 1) - nudge[c.id];
-        if (fx.preferCategories && fx.preferCategories.indexOf(c.category) !== -1) sc -= 0.75;
+        if (c.secret && !(s.seen[c.id] || 0) && (s.day >= 2 || s.endless)) sc -= 0.4;
+        if (fx.preferCategories && fx.preferCategories.indexOf(c.category) !== -1) sc -= 1.0;
         if (fx.preferSpy) {
           const nextStage = stageFor(c, (s.seen[c.id] || 0) + 1);
           if (customerTags(c, stageData(c, nextStage).clues).has('spy')) sc -= 1.0;
@@ -316,6 +656,16 @@
         ranked = ranked.concat(shuffle(pool.filter((c) => lastSet[c.id])).sort((a, b) => score(a) - score(b)));
       }
       const q = ranked.slice(0, n).map((c) => c.id);
+      // Never place a secret guest as the very first customer on Day 1 (protects 3-step Spotlight).
+      if (s.day === 1 && q.length > 0 && CUST[q[0]] && CUST[q[0]].secret) {
+        const regIdx = q.findIndex((id) => !CUST[id].secret);
+        if (regIdx > 0) {
+          const tmp = q[0]; q[0] = q[regIdx]; q[regIdx] = tmp;
+        } else {
+          const regFallback = ranked.find((c) => !c.secret && q.indexOf(c.id) === -1);
+          if (regFallback) q[0] = regFallback.id;
+        }
+      }
 
       const specials = data.customers.filter((c) => c.lastInQueue && c.minTier <= s.tier);
       specials.forEach((sp) => {
@@ -332,13 +682,14 @@
       return q;
     }
 
-    function startDay(s) {
+    function startDay(s, meta) {
       s.day += 1;
       s.dayStartStats = { money: s.money, rep: s.rep, drama: s.drama };
       s.morning = [];
       s.prepUsed = {};
       s.wholesalerOffer = null;
       s.buff = { repDouble: false, extraCustomer: 0, lookout: false, wholesalerLot: false };
+      s.tv = null;
       const pending = s.pending;
       s.pending = [];
       pending.forEach((p) => {
@@ -357,6 +708,13 @@
           s.buff.lookout = true;
         } else if (p.type === 'wholesalerLot') {
           s.buff.wholesalerLot = true;
+        } else if (p.type === 'tvBuzz') {
+          // v1.6: next-day crowd + sale chance after a TV night (both capped)
+          const cust = clamp(Math.floor(Number(p.customers) || 0), 0, 2);
+          const sale = clamp(Math.floor(Number(p.sale) || 0), 0, (data.tvConfig && data.tvConfig.saleBuffMax) || 12);
+          s.buff.extraCustomer += cust;
+          s.buff.tvSale = sale;
+          if (cust > 0 || sale > 0) s.morning.push({ type: 'tvBuzz', customers: cust, sale });
         }
       });
       s.event = s.day >= 2 && s.nextEvent && EVENTS[s.nextEvent] ? s.nextEvent : null;
@@ -368,7 +726,7 @@
       }
       s.dayLog = [];
       s.news = [];
-      s.queue = buildQueue(s);
+      s.queue = buildQueue(s, meta);
       if (s.buff.lookout) {
         let spies = 0;
         s.queue.forEach((id) => {
@@ -396,7 +754,11 @@
       const cust = CUST[id];
       s.seen[id] = (s.seen[id] || 0) + 1;
       const rolled = rollCards(cust);
-      const stage = stageFor(cust, s.seen[id]);
+      let stage = stageFor(cust, s.seen[id]);
+      // white_man Stage 2 appears only when returning in Endless Day 11+ (preserving Days 1-10 rules).
+      if (cust.id === 'white_man' && stage > 1 && !(s.endless && s.day > C.maxDays)) {
+        stage = 1;
+      }
       s.visit = {
         customerId: id,
         stage,
@@ -601,6 +963,8 @@
         checkDrama(s, 'consult', 'candleBowl');
         return { drops: next, ruined: true, fortune: 'bad' };
       }
+      // Skill bonus: a hand-aimed third drop earns a little extra fame.
+      if (next === 3 && opts && opts.skill === true) apply(s, { rep: 1 }, v.deltas);
       return { drops: next, ruined: false, fortune: v.fortune };
     }
 
@@ -712,6 +1076,7 @@
       }
       if (zb === 'venus') toolBonus += 8;
       if (zb === 'rahu') toolBonus += 18;
+      if (s.buff && s.buff.tvSale > 0) toolBonus += s.buff.tvSale;
       const c = acceptChance(R, customerTags(cust, visitClues(s)), cust.category, item, mult) +
         readingChanceBonus(R, s.visit.reading) +
         fortuneChanceBonus(R, s.visit.fortune, s.visit.reading, cust.category, item) +
@@ -925,6 +1290,14 @@
       const roasts = daySatire(s);
       const roast = roasts.find((r) => r.key !== s.lastSatire) || roasts[0];
       if (roast) { feed.push(Object.assign({ generic: true, satire: true }, roast)); s.lastSatire = roast.key; }
+      if (!s.endless && feed.length < room && Array.isArray(data.preShowHypeFeed)) {
+        const hype = data.preShowHypeFeed.map((p, i) => ({ p, key: 'tvHype' + (i + 1) }))
+          .filter((x) => s.day >= x.p.minDay && s.day <= x.p.maxDay && data.genericNews && data.genericNews[x.key]);
+        if (hype.length) {
+          const h = hype[s.day % hype.length];
+          feed.push({ key: h.key, generic: true, handle: h.p.handle });
+        }
+      }
       if (s.buff && s.buff.wholesalerLot && feed.length < room && data.genericNews && data.genericNews.wholesalerLot) {
         feed.push({ key: 'wholesalerLot', generic: true });
       }
@@ -943,7 +1316,263 @@
 
     function finalizeDay(s) {
       s.phase = 'dayEnd';
-      if (!s.endless && s.day >= C.maxDays) s.ending = day10Ending(s);
+      // v1.6: a TV invite waits at day end; on the last day the ending is settled after the show.
+      const inv = tvInviteFor(s);
+      if (inv && !(s.tv && s.tv.day === s.day)) s.tv = tvOpen(s, inv);
+      if (!(s.tv && s.tv.day === s.day && s.tv.status !== 'done')) settleEnding(s);
+    }
+
+    function settleEnding(s) {
+      if (!s.endless && s.day >= C.maxDays && !s.ending) s.ending = day10Ending(s);
+    }
+
+    // ---------- v1.6 Mystic Arena live TV (state lives in optional s.tv / s.tvLog; phase stays dayEnd) ----------
+    const TVC = () => data.tvConfig || {};
+    const tvStageCfg = (id) => ((TVC().stages || {})[id]) || { rivalPts: 4, fee: 500, winBonus: 500, fameWin: 3, fameLose: 1, buzzWin: 1, buzzLose: 0 };
+
+    /** Which invite (data.tvInvites.stages entry) waits tonight, or null. */
+    function tvInviteFor(s) {
+      const inv = data.tvInvites && Array.isArray(data.tvInvites.stages) ? data.tvInvites.stages : null;
+      if (!inv || !data.duelRounds || !data.aiRivals) return null;
+      if (s.endless) {
+        return inv.find((st) => st.recurringEvery && s.day >= st.day && (s.day - st.day) % st.recurringEvery === 0) || null;
+      }
+      return inv.find((st) => !st.recurringEvery && st.day === s.day) || null;
+    }
+
+    function tvRivalFor(s, tv) {
+      const rivals = data.aiRivals || [];
+      return rivals.find((r) => r.id === (tv || s.tv || {}).rivalId) || null;
+    }
+
+    function tvOpen(s, inv) {
+      const k = inv.recurringEvery ? Math.floor((s.day - inv.day) / inv.recurringEvery) : 0;
+      let mode = inv.type === 'interview' ? 'interview' : 'duel';
+      if (inv.recurringEvery) mode = k % 2 === 0 ? 'duel' : 'interview';
+      const rivals = data.aiRivals || [];
+      const rival = inv.recurringEvery ? rivals[k % rivals.length] : rivals.find((r) => r.stageId === inv.id);
+      const tv = {
+        id: inv.id, day: s.day, status: 'offer', mode,
+        step: 0, total: mode === 'duel' ? (inv.roundsCount || 3) : (inv.questionsCount || 3),
+        scoreUs: 0, scoreRival: 0, rating: 50, tool: null, style: null,
+        rivalId: rival ? rival.id : null, rounds: [], answers: [],
+        acc: { money: 0, rep: 0, drama: 0, sale: 0 }, result: null
+      };
+      if (inv.recurringEvery) tv.level = Math.min(2, Math.floor(k / 2));
+      return tv;
+    }
+
+    const tvLive = (s) => (s && s.tv && s.tv.status !== 'done' ? s.tv : null);
+
+    function tvAccept(s) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'offer') throw new Error('No TV invite');
+      tv.status = tv.mode === 'duel' ? 'pick' : 'ask';
+      return tv;
+    }
+
+    /** Decline, or leave a show unfinished: no rewards, a news post, and the day-15 ending settles. */
+    function tvSkip(s) {
+      const tv = tvLive(s);
+      if (!tv) throw new Error('No TV show');
+      tv.status = 'done';
+      tv.result = 'skip';
+      s.tvLog = s.tvLog || {};
+      s.tvLog[tv.id] = 'skip';
+      tvPost(s, 'tvSkip');
+      settleEnding(s);
+      return tv;
+    }
+
+    function tvPost(s, key) {
+      if (!key || !(data.genericNews && data.genericNews[key])) return;
+      const alerts = (s.news || []).filter((n) => n.alert);
+      const rest = (s.news || []).filter((n) => !n.alert);
+      s.news = alerts.concat([{ key, generic: true }], rest).slice(0, C.feedSize);
+    }
+
+    function tvRoundData(s) {
+      const tv = s.tv;
+      const list = (data.duelRounds || {})[tv.id] || [];
+      return list[tv.step] || null;
+    }
+
+    /** The four ritual tools; owned = bought at the table, otherwise a free studio loan. */
+    function tvTools(s) {
+      const owned = s.ownedTools || [];
+      return RITUAL_TOOL_IDS.map((id) => ({ id, owned: owned.indexOf(id) !== -1 }));
+    }
+
+    function tvChooseTool(s, id) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'pick' || RITUAL_TOOL_IDS.indexOf(id) === -1) return false;
+      tv.tool = id;
+      return true;
+    }
+    function tvChooseStyle(s, id) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'pick' || TV_STYLES.indexOf(id) === -1) return false;
+      tv.style = id;
+      return true;
+    }
+
+    /** "ฟันธง!": score the round (pure numbers, no rng) and show the reveal. */
+    function tvDeclare(s) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'pick' || !tv.tool || !tv.style) return null;
+      const rd = tvRoundData(s);
+      const rival = tvRivalFor(s);
+      const T = TVC(), cfg = tvStageCfg(tv.id);
+      const hitBest = !!rd && tv.tool === rd.bestTool;
+      const counter = !!rival && tv.tool === rival.weakToTool;
+      const tp = T.toolPts || { match: 3, both: 4, other: 1, owned: 1 };
+      const owned = (s.ownedTools || []).indexOf(tv.tool) !== -1;
+      const us = (hitBest && counter ? tp.both : (hitBest || counter ? tp.match : tp.other)) + (owned ? tp.owned : 0) + ((T.stylePts || {})[tv.style] || 0);
+      const rivalPts = Math.max(0, cfg.rivalPts + (tv.level || 0) - (counter ? 1 : 0));
+      const win = us >= rivalPts;
+      tv.scoreUs += us;
+      tv.scoreRival += rivalPts;
+      const st = (T.style || {})[tv.style] || {};
+      tv.rating = clamp(tv.rating + (counter ? (T.counterRating || 0) : 0) + (win ? (T.roundWinRating || 0) : (T.roundLoseRating || 0)) + (st.rating || 0), 0, 100);
+      tv.acc.money += st.money || 0;
+      tv.acc.rep += st.rep || 0;
+      tv.acc.drama += st.drama || 0;
+      tv.acc.sale += st.sale || 0;
+      const rec = { us, rival: rivalPts, tool: tv.tool, style: tv.style, counter, hit: hitBest, owned, win };
+      tv.rounds.push(rec);
+      tv.status = 'reveal';
+      return rec;
+    }
+
+    /** Interview: pick one of calm / sell / clapback for the live question. */
+    function tvAnswer(s, choice) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'ask' || TV_ANSWERS.indexOf(choice) === -1) return null;
+      const T = TVC(), a = (T.answer || {})[choice] || {};
+      tv.answers.push(choice);
+      tv.rating = clamp(tv.rating + (a.rating || 0), 0, 100);
+      tv.acc.money += a.money || 0;
+      tv.acc.rep += a.rep || 0;
+      tv.acc.drama += a.drama || 0;
+      tv.acc.sale += a.sale || 0;
+      tv.status = 'reveal';
+      return choice;
+    }
+
+    /** After a reveal: the next round/question, or the summary once the show is over. */
+    function tvNext(s) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'reveal') return null;
+      tv.step += 1;
+      tv.tool = null;
+      tv.style = null;
+      if (tv.step >= tv.total) {
+        tv.status = 'summary';
+        if (tv.mode === 'duel') tv.result = tv.scoreUs >= tv.scoreRival ? 'win' : 'lose';
+        else {
+          const n = { calm: 0, sell: 0, clapback: 0 };
+          tv.answers.forEach((a) => { n[a] += 1; });
+          let best = tv.answers[tv.answers.length - 1] || 'calm';
+          TV_ANSWERS.forEach((a) => { if (n[a] > n[best]) best = a; });
+          tv.result = best;
+        }
+      } else {
+        tv.status = tv.mode === 'duel' ? 'pick' : 'ask';
+      }
+      return tv;
+    }
+
+    /** Numbers the finished show pays out (shown on the summary, applied by tvFinish). */
+    function tvRewards(s) {
+      const tv = s && s.tv;
+      if (!tv || (tv.status !== 'summary' && tv.status !== 'done') || !tv.result) return null;
+      const T = TVC(), cfg = tvStageCfg(tv.id);
+      let money = tv.acc.money, rep = tv.acc.rep, drama = tv.acc.drama, fee = 0, bonus = 0, buzz = 0;
+      if (tv.mode === 'duel') {
+        const win = tv.result === 'win';
+        fee = cfg.fee; bonus = win ? cfg.winBonus : 0;
+        rep += win ? cfg.fameWin : cfg.fameLose;
+        buzz = win ? cfg.buzzWin : cfg.buzzLose;
+      } else {
+        const iv = T.interview || { fee: 800, ratingBonusPer: 10 };
+        fee = iv.fee;
+        bonus = Math.max(0, tv.rating - 50) * (iv.ratingBonusPer || 0);
+        buzz = 0;
+      }
+      money += fee + bonus;
+      const sale = clamp(tv.acc.sale, 0, T.saleBuffMax || 12);
+      const posts = { tv_debut: ['DebutWin', 'DebutLose'], tv_duel: ['DuelWin', 'DuelLose'], tv_final: ['FinalChampion', 'FinalLose'] };
+      let post = null;
+      if (tv.mode === 'duel') {
+        const pair = posts[tv.id];
+        post = pair ? 'tvPost' + pair[tv.result === 'win' ? 0 : 1] : null;
+      } else {
+        post = 'tvPostInterview' + tv.result[0].toUpperCase() + tv.result.slice(1);
+      }
+      return { result: tv.result, mode: tv.mode, fee, bonus, money, rep, drama, buzz, sale, rating: tv.rating, post };
+    }
+
+    /** Take the rewards, record the TV honors in meta, post the headline, and (day 15) settle the ending. */
+    function tvFinish(s, meta) {
+      const tv = tvLive(s);
+      if (!tv || tv.status !== 'summary') throw new Error('TV show not finished');
+      const r = tvRewards(s);
+      const before = meta ? { mic: isOracleItemUnlocked('tv_mic', meta), trophy: isOracleItemUnlocked('tv_trophy', meta) } : null;
+      s.money += r.money;
+      s.rep = clamp(s.rep + r.rep, 0, 100);
+      s.drama = clamp(s.drama + r.drama, 0, 99);
+      if (r.buzz > 0 || r.sale > 0) s.pending.push({ type: 'tvBuzz', customers: r.buzz, sale: r.sale });
+      s.tvLog = s.tvLog || {};
+      s.tvLog[tv.id] = r.result;
+      tv.status = 'done';
+      tv.summary = r;
+      tvPost(s, r.post);
+      const unlocked = [];
+      if (meta) {
+        recordTvMeta(meta, tv);
+        if (!before.mic && isOracleItemUnlocked('tv_mic', meta)) unlocked.push('tv_mic');
+        if (!before.trophy && isOracleItemUnlocked('tv_trophy', meta)) unlocked.push('tv_trophy');
+      }
+      settleEnding(s);
+      return { rewards: r, unlocked };
+    }
+
+    /** meta.codex.tv: appearances, duel wins, interviews, debut/champion flags (optional; old metas lack it). */
+    function recordTvMeta(meta, tv) {
+      if (!meta || typeof meta !== 'object' || !tv) return null;
+      const cx = isObj(meta.codex) ? meta.codex : {};
+      meta.codex = cx;
+      const t = isObj(cx.tv) ? cx.tv : {};
+      cx.tv = t;
+      t.appearances = Math.min(99999, (t.appearances || 0) + 1);
+      t.wins = t.wins || 0;
+      t.interviews = t.interviews || 0;
+      t.debut = !!t.debut;
+      t.champion = !!t.champion;
+      if (tv.mode === 'duel' && tv.result === 'win') t.wins = Math.min(99999, t.wins + 1);
+      if (tv.mode === 'interview') t.interviews = Math.min(99999, t.interviews + 1);
+      if (tv.id === 'tv_debut') t.debut = true;
+      if (tv.id === 'tv_final' && tv.result === 'win') t.champion = true;
+      return t;
+    }
+
+    /** Tone of tonight's news desk: high Expose Risk first, then who won the final. */
+    function tvTone(s) {
+      if (s.drama >= (C.highDrama || 50)) return 'highRisk';
+      if (s.tvLog && s.tvLog.tv_final === 'win') return 'champion';
+      return 'runnerUp';
+    }
+
+    /** One bundle for the UI: everything it needs to draw the current screen. */
+    function tvView(s) {
+      const tv = s && s.tv;
+      if (!tv) return null;
+      const inv = (data.tvInvites.stages || []).find((x) => x.id === tv.id) || null;
+      const view = { tv, invite: inv, rival: tvRivalFor(s), tone: tvTone(s), tools: tvTools(s), last: tv.rounds[tv.rounds.length - 1] || null };
+      if (tv.mode === 'duel') view.round = tvRoundData(s);
+      else view.question = ((data.newsInterviewDay15 || {}).questions || [])[tv.step] || null;
+      if (tv.status === 'summary' || tv.status === 'done') view.rewards = tv.summary || tvRewards(s);
+      return view;
     }
 
     function day10Ending(s) {
@@ -955,6 +1584,7 @@
 
     function acknowledgeDayEnd(s) {
       if (s.phase !== 'dayEnd') throw new Error('Not in dayEnd phase');
+      if (tvLive(s)) tvSkip(s); // an unanswered invite just passes
       s.phase = s.ending ? 'ended' : 'prep';
       if (!s.ending) {
         rollNextEvent(s);
@@ -1144,7 +1774,8 @@
           Object.keys(s.seen).forEach((id) => {
             if (s.seen[id] > 0 && CUST[id]) {
               cx.customersMet[id] = true;
-              const st = stageFor(CUST[id], s.seen[id]);
+              let st = stageFor(CUST[id], s.seen[id]);
+              if (id === 'white_man' && st > 1 && !(s.endless && s.day > C.maxDays)) st = 1;
               cx.highestStage[id] = Math.max(cx.highestStage[id] || 0, st);
             }
           });
@@ -1204,6 +1835,8 @@
       if (c.seal !== undefined) { known = true; if (!(meta && isObj(meta.seals) && meta.seals[c.seal])) return false; }
       if (c.epithet !== undefined) { known = true; if (!epithetsOf(meta)[c.epithet]) return false; }
       if (c.customersMet !== undefined) { known = true; if (customersMetCount(meta) < c.customersMet) return false; }
+      if (c.tvDebut) { known = true; const t = metaCodex(meta).tv; if (!(isObj(t) && t.debut)) return false; }
+      if (c.tvChampion) { known = true; const t = metaCodex(meta).tv; if (!(isObj(t) && t.champion)) return false; }
       if (c.limitedAll) {
         known = true;
         const need = typeof c.limitedAll === 'number' ? c.limitedAll : LIMITED_ITEMS.length;
@@ -1291,9 +1924,9 @@
       return true;
     }
 
-    function openNextDay(s) {
+    function openNextDay(s, meta) {
       if (s.phase !== 'prep') throw new Error('Not in prep phase');
-      startDay(s);
+      startDay(s, meta);
     }
 
     /**
@@ -1340,8 +1973,15 @@
       oracleItems: ORACLE_ITEMS, ensureOracleMeta, isOracleItemUnlocked, oracleItemCost, oracleUnlockedIds,
       equipOracleItem, canBuyOracleItem, buyOracleItem, codexProgress, oracleBanter,
       upgradeStatus, upgrade, openNextDay,
-      continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer,
+      tvInviteFor, tvView, tvAccept, tvSkip, tvChooseTool, tvChooseStyle, tvDeclare, tvAnswer, tvNext, tvRewards, tvFinish, tvTools, tvTone, recordTvMeta,
+      continueEndless, day10Ending, tierData, visitClues, visitIntro, visitStage, seatTutorialCustomer, isSecretUnlocked,
       isCompatible: (s) => isCompatibleSave(s, data),
+      isValidMeta: (m) => isValidMeta(m, data),
+      signSave: (s) => signSavePayload('save', s),
+      signMeta: (m) => signSavePayload('meta', m),
+      verifyStored: (kind, obj, sig, opts) => verifyStoredRecord(kind, obj, sig, data, opts),
+      exportSaveCode: (s, m) => exportSaveCode(s, m, data),
+      importSaveCode: (code) => importSaveCode(code, data),
       tagsOf: (s) => customerTags(current(s), visitClues(s))
     };
   }
@@ -1359,7 +1999,8 @@
   }
 
   return {
-    createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, playstyleEpithet,
-    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION, ORACLE_SLOTS, DEFAULT_ORACLE_EQUIPPED
+    createEngine, acceptChance, customerTags, stageFor, stageData, fortuneChanceBonus, readingChanceBonus, isCompatibleSave, isValidMeta,
+    canonicalJSON, signSavePayload, verifySavePayload, verifyStoredRecord, exportSaveCode, importSaveCode, playstyleEpithet,
+    seededRng, FORTUNES, ZODIAC_BUFFS, DAY10_ENDINGS, ENDINGS, SAVE_VERSION, ORACLE_SLOTS, RITUAL_TOOL_IDS, DEFAULT_ORACLE_EQUIPPED, TV_STAGES, TV_STYLES, TV_ANSWERS
   };
 });

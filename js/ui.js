@@ -1,5 +1,5 @@
 /*
- * Karma Clinic — rendering. Builds paper-cut SVG puppets, backdrops, the table
+ * Paper Oracle — rendering. Builds paper-cut SVG puppets, backdrops, the table
  * and overlay sheets. Reads engine state; never changes it.
  */
 (function (root) {
@@ -240,6 +240,35 @@
       if (k === 'squareglasses') s += '<rect x="72" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><rect x="106" y="78" width="22" height="16" rx="2" fill="none" stroke="' + INK + '" stroke-width="2.6"/><path d="M94 85 H106" stroke="' + INK + '" stroke-width="2.6"/>';
       if (k === 'taxbadge') s += '<path d="M86 140 L94 172 L106 140" stroke="#8B2626" stroke-width="2.6" fill="none"/><rect x="84" y="170" width="20" height="24" fill="#F4ECD8" stroke="#8B2626" stroke-width="1.4"/><rect x="88" y="174" width="12" height="7" fill="#C99A3B"/><path d="M88 186 H100" stroke="#231A14" stroke-width="2"/>';
       if (k === 'bag') s += '<path d="M128 146 L158 236" stroke="#5A4A3C" stroke-width="3"/><path d="M140 236 L170 236 L174 276 L136 276 Z" fill="' + (a.bagColor || '#8A6E4B') + '"/><path d="M146 246 L164 246" stroke="' + INK + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
+      if (k === 'apron') s += '<path d="M77 140 L81 158 M123 140 L119 158" stroke="' + CREAM + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M76 156 L124 156 L132 184 L144 238 L56 238 L68 184 Z" fill="' + CREAM + '"/>' +
+        '<path d="M116 156 L124 156 L132 184 L144 238 L124 238 Z" fill="#DFD3B6" opacity=".5"/>' +
+        '<path d="M66 182 L134 182 L135 188 L65 188 Z" fill="#D4C5A3"/>' +
+        '<rect x="82" y="196" width="36" height="24" rx="2" fill="#E2B04A"/><path d="M85 202 H115" stroke="#B8872A" stroke-width="1.6" stroke-dasharray="3 2"/>';
+      if (k === 'eyebags') s += '<path d="M74 93 Q84 101 94 93 Q84 97 74 93 Z M106 93 Q116 101 126 93 Q116 97 106 93 Z" fill="#7D5E54" opacity=".68"/>';
+      if (k === 'stethoscope') s += '<path d="M80 140 Q76 174 98 178 Q120 174 120 140" fill="none" stroke="#3F4D52" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M116 168 Q124 184 118 196" fill="none" stroke="#3F4D52" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="118" cy="199" r="6.5" fill="#C99A3B"/><circle cx="118" cy="199" r="3.2" fill="' + CREAM + '"/>' +
+        '<rect x="68" y="178" width="16" height="18" rx="1.5" fill="#4A6B5D"/><rect x="71" y="172" width="3" height="8" fill="#8B2626"/>';
+      if (k === 'headband') s += '<path d="M60 56 Q100 48 140 56 L141 63 Q100 55 59 63 Z" fill="#F4F0E4"/>' +
+        '<path d="M60 60 Q100 52 140 60" fill="none" stroke="#D5CCB6" stroke-width="1.4"/>' +
+        '<path d="M139 58 L153 67 L147 73 L137 63 Z" fill="#E5DEC9"/>' +
+        '<circle cx="100" cy="55.5" r="3.8" fill="#B23A30"/>';
+      if (k === 'facemask') s += '<path d="M62 94 L76 101 M62 104 L76 113 M138 94 L124 101 M138 104 L124 113" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M75 97 Q100 91 125 97 L123 119 Q100 127 77 119 Z" fill="' + INK + '"/>' +
+        '<path d="M100 94 Q113 94 125 97 L123 119 Q112 123 100 123 Z" fill="#352D28"/>' +
+        '<path d="M81 105 Q100 102 119 105 M82 112 Q100 109 118 112" stroke="#4D433C" stroke-width="1.3" fill="none"/>';
+      if (k === 'sect_trim') s += '<path d="M84 32 L118 28" stroke="#E0BE6A" stroke-width="2.6" stroke-linecap="round"/><circle cx="118" cy="28" r="3" fill="#8B2626"/>' +
+        '<path d="M82 140 L100 166 L118 140 L113 140 L100 158 L87 140 Z" fill="#E0BE6A"/>' +
+        '<path d="M100 170 L107 179 L100 188 L93 179 Z" fill="#C99A3B"/><circle cx="100" cy="179" r="2.2" fill="' + CREAM + '"/>' +
+        '<path d="M60 214 H140 L141 218 H59 Z" fill="#E0BE6A"/><path d="M98 222 L96 244 M102 222 L104 244" stroke="#E0BE6A" stroke-width="2.2" stroke-linecap="round"/>';
+      if (k === 'elder_beard') s += '<path d="M84 105 Q92 98 100 103 Q108 98 116 105 Q108 108 100 105 Q92 108 84 105 Z" fill="#EAE4D7"/>' +
+        '<path d="M88 116 Q100 121 112 116 L108 134 Q100 142 92 134 Z" fill="#EAE4D7"/>' +
+        '<path d="M100 119 Q106 118 112 116 L108 134 Q104 139 100 139 Z" fill="#D5CCB6"/>';
+      if (k === 'tv_presspass') s += '<rect x="111" y="160" width="22" height="14" rx="2" fill="#F4ECD8" stroke="#8B2626" stroke-width="1.4"/>' +
+        '<rect x="111" y="160" width="22" height="5" fill="#8B2626"/>' +
+        '<circle cx="115" cy="169" r="2" fill="#C0504D"/>' +
+        '<path d="M119 169 H129" stroke="' + INK + '" stroke-width="1.6"/>';
     });
     return s;
   }
@@ -342,6 +371,143 @@
         '<rect x="155" y="204" width="9" height="13" fill="#F0E2B6" stroke="#8A6424" stroke-width="1"/>' +
         '<path d="M159.5 207 V214 M157 210.5 H162" stroke="#8B2626" stroke-width="1.4"/>' +
         '</g></g>';
+      case 'mortar': return '<g>' +
+        '<path d="M155 194 L170 162" stroke="#A9794D" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M157 194 L171 164" stroke="#C99A63" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M142 190 Q145 181 151 186 Z" fill="#B8423A"/>' +
+        '<path d="M150 189 Q155 181 160 188 Z" fill="#4F8064"/>' +
+        '<path d="M135 190 L175 190 L167 218 L143 218 Z" fill="#7A5235"/>' +
+        '<path d="M156 190 L175 190 L167 218 L156 218 Z" fill="#5E3E27" opacity=".45"/>' +
+        '<rect x="132" y="186" width="46" height="6" rx="2" fill="#8E6242"/>' +
+        '<rect x="145" y="217" width="20" height="5" rx="1.5" fill="#5E3E27"/>' +
+        '<path d="' + blob(HAND_R[0] - 4, HAND_R[1] + 2, 9, 7, 8, 51, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'joss_paper': return '<g>' +
+        '<g transform="rotate(-14 152 200)"><rect x="136" y="176" width="34" height="22" fill="#D4A33A"/><rect x="143" y="181" width="20" height="12" fill="#9E2E26"/></g>' +
+        '<g transform="rotate(8 156 202)"><rect x="142" y="180" width="36" height="24" fill="#E2B04A"/><rect x="149" y="185" width="22" height="14" fill="#B23A30"/><rect x="155" y="189" width="10" height="6" fill="#F2D16B"/></g>' +
+        '<path d="' + blob(HAND_R[0] + 1, HAND_R[1] + 2, 9, 7, 8, 53, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'incense_bundle': return '<g>' +
+        '<path class="smoke-rise" d="M146 158 Q138 148 148 138 Q154 130 146 122" fill="none" stroke="#E5DEC9" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>' +
+        '<path class="smoke-rise s2" d="M158 160 Q168 150 158 140 Q152 132 162 124" fill="none" stroke="' + CREAM + '" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M148 212 L143 166 M151 212 L154 162 M154 212 L164 168" stroke="#7A5235" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M148 212 L146 196 M151 212 L152 196 M154 212 L157 196" stroke="#8B2626" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="143" cy="166" r="2.2" fill="#E07B39"/><circle cx="154" cy="162" r="2.4" fill="#E07B39"/><circle cx="164" cy="168" r="2.2" fill="#E07B39"/>' +
+        '<path d="' + blob(HAND_R[0] + 2, HAND_R[1] - 1, 9, 7, 8, 55, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'luxury_bag': return '<g>' +
+        '<path d="M144 212 Q155 194 166 212" fill="none" stroke="#8B2626" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M138 212 L172 212 L176 246 L134 246 Z" fill="#E2B04A"/>' +
+        '<path d="M158 212 L172 212 L176 246 L160 246 Z" fill="#C48F2A" opacity=".45"/>' +
+        '<path d="M138 212 L172 212 L169 224 L141 224 Z" fill="#F0CD72"/>' +
+        '<rect x="136" y="222" width="38" height="3.5" fill="#8B2626"/>' +
+        '<rect x="152" y="220" width="6" height="8" rx="1" fill="' + CREAM + '" stroke="#8A6424" stroke-width="1.2"/>' +
+        '<path d="' + blob(HAND_R[0] + 4, HAND_R[1] - 2, 9, 7, 8, 57, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'map_phone': return '<g>' +
+        '<rect x="140" y="178" width="18" height="30" rx="2" fill="' + INK + '"/>' +
+        '<rect x="142" y="181" width="14" height="23" fill="#F0E2B6"/>' +
+        '<path d="M142 197 L156 187 M146 181 L152 204" stroke="#9DB8B5" stroke-width="1.6"/>' +
+        '<path d="M149 196 L145 190 A4 4 0 1 1 153 190 Z" fill="#C0504D"/><circle cx="149" cy="189" r="1.5" fill="' + CREAM + '"/>' +
+        '<path d="M142 183 L148 190 L145 195 L154 202" stroke="' + INK + '" stroke-width="0.9" fill="none" opacity=".65"/>' +
+        '</g>';
+      case 'resume_folder': return '<g transform="rotate(-8 46 198)">' +
+        '<path d="M26 178 L42 178 L46 183 L66 183 L64 218 L24 218 Z" fill="#3A4E68"/>' +
+        '<path d="M46 183 L66 183 L64 218 L46 218 Z" fill="#2B3B50"/>' +
+        '<path d="M31 174 L60 176 L58 184 L30 183 Z" fill="' + CREAM + '"/>' +
+        '<path d="M34 178 H54 M34 181 H49" stroke="#8A6E4B" stroke-width="1.2"/>' +
+        '<rect x="33" y="191" width="22" height="5" fill="' + CREAM + '"/><rect x="52" y="174" width="3" height="9" rx="1" fill="#C0504D"/>' +
+        '<circle cx="31" cy="214" r="3.4" fill="#C99A3B"/><circle cx="37" cy="215" r="3" fill="#E0BE6A"/>' +
+        '</g><path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 61, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'shaker': return '<g>' +
+        '<g transform="rotate(-6 146 192)">' +
+        '<path d="M137 178 L155 178 L153 210 L139 210 Z" fill="#3E5C63"/>' +
+        '<path d="M146 178 L155 178 L153 210 L146 210 Z" fill="#2B4349"/>' +
+        '<rect x="135" y="172" width="22" height="6" rx="1.5" fill="#E07B39"/>' +
+        '<path d="M149 167 L154 167 L155 173 L148 173 Z" fill="#C0504D"/>' +
+        '<path d="M140 186 H145 M140 192 H146 M140 198 H145" stroke="' + CREAM + '" stroke-width="1.4"/>' +
+        '</g>' +
+        '<g transform="rotate(10 163 195)">' +
+        '<rect x="155" y="182" width="15" height="26" rx="2" fill="' + INK + '"/>' +
+        '<rect x="157" y="185" width="11" height="20" fill="#FBF7EE"/>' +
+        '<rect x="159" y="188" width="7" height="3" rx="1" fill="#9FC3C9"/>' +
+        '<path d="M162.5 201 L159 197.5 A2.2 2.2 0 0 1 162.5 195.5 A2.2 2.2 0 0 1 166 197.5 Z" fill="#C2456B"/>' +
+        '</g><path d="' + blob(HAND_R[0] + 1, HAND_R[1] + 2, 9, 7, 8, 63, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'rival_scroll': return '<g>' +
+        '<path d="M38 206 Q32 222 36 236" stroke="#8B2626" stroke-width="2.2" fill="none"/>' +
+        '<path d="M41 206 Q38 223 42 238" stroke="#F2D16B" stroke-width="2" fill="none"/>' +
+        '<path d="M44 206 Q46 221 48 234" stroke="#4A6B5D" stroke-width="1.8" fill="none"/>' +
+        '<g transform="rotate(-18 46 194)">' +
+        '<rect x="28" y="184" width="36" height="18" rx="3" fill="#6E1D1D"/>' +
+        '<rect x="31" y="187" width="30" height="12" fill="#F0E2B6"/>' +
+        '<path d="M36 193 L46 189 L56 193 L46 197 Z" fill="none" stroke="#8B2626" stroke-width="1.4"/>' +
+        '<rect x="24" y="182" width="5" height="22" rx="1.5" fill="#C99A3B"/>' +
+        '<rect x="63" y="182" width="5" height="22" rx="1.5" fill="#C99A3B"/>' +
+        '<rect x="44" y="183" width="4" height="20" fill="#8B2626"/>' +
+        '</g><path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 65, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'audit_dossier': return '<g transform="rotate(8 154 198)">' +
+        '<path d="M135 178 L153 178 L157 183 L174 183 L172 218 L133 218 Z" fill="#D8BC87"/>' +
+        '<path d="M154 183 L174 183 L172 218 L154 218 Z" fill="#B89A62"/>' +
+        '<rect x="139" y="174" width="24" height="8" fill="#FBF7EE"/>' +
+        '<path d="M140 190 H164 M140 196 H158" stroke="#5A4A3C" stroke-width="1.6"/>' +
+        '<circle cx="158" cy="206" r="8" fill="#8B2626"/><circle cx="158" cy="206" r="5.5" fill="none" stroke="' + CREAM + '" stroke-width="1.2"/>' +
+        '<path d="M155 206 H161" stroke="' + CREAM + '" stroke-width="1.6"/>' +
+        '</g><path d="' + blob(HAND_R[0] - 1, HAND_R[1] + 2, 9, 7, 8, 67, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'live_phone': return '<g transform="rotate(6 151 194)">' +
+        '<rect x="147" y="205" width="7" height="12" rx="2" fill="#3A3632"/>' +
+        '<rect x="140" y="174" width="21" height="33" rx="2.5" fill="' + INK + '"/>' +
+        '<rect x="142.5" y="177" width="16" height="26" fill="#2F3A4F"/>' +
+        '<rect x="144" y="179" width="11" height="5.5" rx="1" fill="#C0504D"/>' +
+        '<circle cx="146.5" cy="181.8" r="1.3" fill="' + CREAM + '"/>' +
+        '<path d="M144 192 H155 M144 196 H153 M144 200 H156" stroke="#F4ECD8" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="156" cy="181.8" r="1.4" fill="#F2D16B"/>' +
+        '</g>';
+      case 'debt_ledger': return '<g transform="rotate(-10 38 194)">' +
+        '<rect x="20" y="174" width="36" height="44" rx="2" fill="#4A1818"/>' +
+        '<rect x="20" y="174" width="6" height="44" fill="' + INK + '"/>' +
+        '<rect x="53" y="176" width="3" height="40" fill="' + CREAM + '"/>' +
+        '<g transform="rotate(8 39 194)">' +
+        '<rect x="30" y="181" width="18" height="25" fill="#F0E2B6" stroke="#8A6424" stroke-width="1"/>' +
+        '<path d="M39 185 L44 193.5 L39 202 L34 193.5 Z" fill="none" stroke="#8B2626" stroke-width="1.6"/>' +
+        '<circle cx="39" cy="193.5" r="1.5" fill="#8B2626"/>' +
+        '</g></g>';
+      case 'paper_fan': return '<g>' +
+        '<g transform="rotate(-22 48 206)">' +
+        '<path d="M48 206 L16 176 Q48 158 80 176 Z" fill="' + CREAM + '"/>' +
+        '<path d="M48 206 L32 167 Q48 162 64 167 Z" fill="#E5DEC9"/>' +
+        '<path d="M48 206 L24 171 M48 206 L38 164 M48 206 L58 164 M48 206 L72 171" stroke="#8A6424" stroke-width="1.5"/>' +
+        '<path d="M48 171 L53 179 L48 187 L43 179 Z" fill="none" stroke="#8B2626" stroke-width="1.5"/>' +
+        '<circle cx="48" cy="205" r="3" fill="#8A6424"/>' +
+        '</g><path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 69, 0.2) + '" fill="' + a.skin + '"/>' +
+        '</g>';
+      case 'tv_handmic': return '<g transform="rotate(-18 148 194)">' +
+        '<rect x="145" y="176" width="7" height="34" rx="2" fill="' + INK + '"/>' +
+        '<path d="M139 170 L158 170 L155 186 L142 186 Z" fill="#8B2626"/>' +
+        '<path d="M148.5 170 L158 170 L155 186 L148.5 186 Z" fill="#6E1D1D"/>' +
+        '<rect x="142" y="175" width="13" height="6" fill="#F4ECD8"/>' +
+        '<circle cx="148.5" cy="162" r="9.5" fill="#3A3632"/>' +
+        '<path d="M148.5 152.5 A9.5 9.5 0 0 1 148.5 171.5 Z" fill="#231A14" opacity="0.5"/>' +
+        '<path d="M143 160 H154 M143 164 H154" stroke="#5A534C" stroke-width="1.2"/>' +
+        '</g><path d="' + blob(HAND_R[0], HAND_R[1] + 2, 9, 7, 8, 71, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'tv_paddle': return '<g transform="rotate(-14 48 194)">' +
+        '<rect x="45" y="182" width="6" height="32" rx="2" fill="#8A6424"/>' +
+        '<circle cx="48" cy="166" r="20" fill="#8B2626"/>' +
+        '<path d="M48 146 A20 20 0 0 1 48 186 Z" fill="#6E1D1D" opacity="0.5"/>' +
+        '<circle cx="48" cy="166" r="15.5" fill="#F4ECD8" stroke="#C99A3B" stroke-width="2"/>' +
+        '<path d="M48 156 L55 166 L48 176 L41 166 Z" fill="#8B2626"/>' +
+        '<circle cx="48" cy="166" r="2.6" fill="#F2D16B"/>' +
+        '</g><path d="' + blob(HAND_L[0], HAND_L[1] + 2, 9, 7, 8, 73, 0.2) + '" fill="' + a.skin + '"/>';
+      case 'tv_tablet': return '<g transform="rotate(8 152 194)">' +
+        '<rect x="132" y="170" width="38" height="44" rx="3" fill="' + INK + '"/>' +
+        '<rect x="135" y="174" width="32" height="35" fill="#324658"/>' +
+        '<path d="M138 198 L146 190 L152 194 L163 181" fill="none" stroke="#F2D16B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="163" cy="181" r="2.2" fill="#C0504D"/>' +
+        '<rect x="139" y="201" width="6" height="5" fill="#9FC3C9"/>' +
+        '<rect x="148" y="198" width="6" height="8" fill="#E0BE6A"/>' +
+        '<rect x="157" y="194" width="6" height="12" fill="#C0504D"/>' +
+        '</g><path d="' + blob(HAND_R[0] - 1, HAND_R[1] + 2, 9, 7, 8, 75, 0.2) + '" fill="' + a.skin + '"/>';
       default: return '';
     }
   }
@@ -369,6 +535,18 @@
     return s;
   }
 
+  // ---------- v1.6 TV show cast (existing hair/outfit only; 1 acc + 3 props are the new parts) ----------
+  const TV_AVATARS = {
+    tv_host: { build: 'man', skin: '#E2BA95', hair: 'sidepart', hairColor: '#231A14', outfit: 'suit', outfitColor: '#242C3D', accent: '#C0504D', pants: '#1B212E', shoes: '#1B1715', acc: ['squareglasses', 'mic', 'tv_presspass'], prop: 'tv_handmic' },
+    tv_anchor: { build: 'woman', skin: '#E6C2A3', hair: 'bob', hairColor: '#231A14', outfit: 'blazer', outfitColor: '#242C3D', accent: '#C0504D', pants: '#1B212E', shoes: '#1B1715', acc: ['mic', 'tv_presspass'], prop: 'tv_handmic' },
+    tv_rival_1: { build: 'man', skin: '#D8A67E', hair: 'pompadour', hairColor: '#3D241C', outfit: 'blazer', outfitColor: '#7A2438', accent: '#E0BE6A', pants: '#261B1F', shoes: '#231A14', acc: ['sunglasses', 'goldchain', 'mic'], prop: 'tv_paddle' },
+    tv_rival_2: { build: 'woman', skin: '#E6C2A3', hair: 'bun', hairColor: '#2A2E35', outfit: 'shirt', outfitColor: '#3A4E68', accent: '#9FC3C9', pants: '#222A35', shoes: '#1E1A18', acc: ['glasses', 'headset', 'watch'], prop: 'tv_tablet' },
+    tv_rival_3: { build: 'man', skin: '#EBC8AA', hair: 'bald', hairColor: '#EAE4D7', outfit: 'robe', outfitColor: '#4E1D2A', accent: '#E0BE6A', pants: '#3A2A22', shoes: '#231A14', acc: ['sect_trim', 'elder_beard', 'beads', 'amulets'], prop: 'paper_fan' }
+  };
+  function tvPuppet(id, expr, viewBox) {
+    return puppetSVG({ id: id, avatar: TV_AVATARS[id] }, expr || 'normal', viewBox || '10 4 180 218');
+  }
+
   // ---------- v5.3 Oracle Mirror puppet (PHASE-1 PLACEHOLDER: same signature as the phase-2 art) ----------
   const ORACLE_DEFAULT = { hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' };
   /**
@@ -376,7 +554,7 @@
    * glasses/necklace -> hat/hair -> desk + trinket. `standalone` adds xmlns + size and uses no
    * external <use>/filters, so the string can be drawn onto the result-card canvas.
    */
-  function oraclePuppetSVG(equipped, viewBox, standalone) {
+  function oraclePuppetSVG(equipped, viewBox, standalone, opts) {
     const eq = Object.assign({}, ORACLE_DEFAULT, equipped || {});
     const ns = standalone ? ' xmlns="http://www.w3.org/2000/svg" width="200" height="240"' : '';
     const vb = viewBox || '0 0 200 240';
@@ -512,6 +690,17 @@
       '<path d="M72 98 L64 92 M128 98 L136 92 M73 120 L65 126 M127 120 L135 126" stroke="#D5CCB6" stroke-width="2"/>' +
       '<path d="M100 108 L108 117 L100 126 L92 117 Z" fill="none" stroke="#8B2626" stroke-width="2"/>' +
       '<circle cx="100" cy="117" r="2" fill="#8B2626"/>';
+    GLASSES.tv_mic =
+      // Studio earpiece monitor (right ear, visible inside swatch crop y=80..148)
+      '<path d="M131 92 Q137 104 128 122 Q123 132 121 142" fill="none" stroke="#D5CCB6" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<circle cx="131" cy="94" r="4.5" fill="#2A1E1B"/>' +
+      '<circle cx="131" cy="94" r="2" fill="#C99A3B"/>' +
+      // Lapel clip mic + cord on left collar
+      '<path d="M84 146 Q81 168 85 196" fill="none" stroke="#2A1E1B" stroke-width="1.6"/>' +
+      '<rect x="78" y="136" width="11" height="14" rx="2.5" fill="#2A1E1B"/>' +
+      '<rect x="80" y="138" width="7" height="5" rx="1" fill="#4A4540"/>' +
+      '<rect x="77" y="143" width="13" height="2.4" fill="#C99A3B"/>' +
+      '<circle cx="83.5" cy="147.8" r="1.7" fill="#C0504D"/>';
     const glassesLayer = '<g class="po-layer-glasses">' + (GLASSES[eq.glasses] || '') + '</g>';
 
     const HATS = {
@@ -623,6 +812,25 @@
       '<rect x="12" y="52" width="20" height="6" fill="#C99A3B"/>' +
       '<path d="M22 58 L22 68 M18 58 L16 70 M26 58 L28 70" stroke="#E0BE6A" stroke-width="2" stroke-linecap="round"/>' +
       '<circle cx="22" cy="34" r="6" fill="#F2D16B" opacity="0.7"/></g>';
+    TRINKETS.tv_trophy = '<g transform="translate(132, 144)">' +
+      // Pedestal & plaque
+      '<path d="M10 54 L42 54 L46 62 L6 62 Z" fill="#523621"/>' +
+      '<path d="M26 54 L42 54 L46 62 L26 62 Z" fill="#3A2516"/>' +
+      '<rect x="17" y="56" width="18" height="4" fill="#E0BE6A"/>' +
+      '<rect x="18" y="48" width="16" height="6" fill="#8A6424"/>' +
+      '<rect x="22" y="40" width="8" height="9" fill="#C99A3B"/>' +
+      // Handles
+      '<path d="M12 16 Q2 18 4 29 Q6 36 16 34" fill="none" stroke="#C99A3B" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M40 16 Q50 18 48 29 Q46 36 36 34" fill="none" stroke="#A67B28" stroke-width="3.6" stroke-linecap="round"/>' +
+      // Cup body + right paper fold shadow
+      '<path d="M11 11 L41 11 L37 33 Q34 42 26 42 Q18 42 15 33 Z" fill="#E0BE6A"/>' +
+      '<path d="M26 11 L41 11 L37 33 Q34 42 26 42 Z" fill="#C99A3B"/>' +
+      '<rect x="9" y="8" width="34" height="5" rx="1.5" fill="#F2D16B"/>' +
+      // Crimson star-diamond emblem + side ribbon
+      '<path d="M26 17 L32 25 L26 33 L20 25 Z" fill="#8B2626"/>' +
+      '<circle cx="26" cy="25" r="2.4" fill="#F4ECD8"/>' +
+      '<path d="M16 40 L12 52 L17 49 L20 53 L21 41 Z" fill="#8B2626"/>' +
+      '</g>';
     const deskLayer = '<g class="po-layer-desk">' +
       '<rect x="8" y="196" width="184" height="38" fill="#8B2626"/>' +
       '<rect x="100" y="196" width="92" height="38" fill="#6E1D1D" opacity="0.45"/>' +
@@ -631,8 +839,11 @@
       '<path d="M20 234 L32 222 L44 234 M156 234 L168 222 L180 234" fill="#C99A3B" opacity="0.5"/>' +
       (TRINKETS[eq.trinket] || '') + '</g>';
 
-    return '<svg' + ns + ' viewBox="' + vb + '" class="oracle-puppet-svg" aria-hidden="true">' +
-      bgLayer + outfitLayer + headLayer + glassesLayer + hatLayer + deskLayer + '</svg>';
+    // v1.6: the TV stage reuses the bust without the mirror frame / desk (opts.noBg, opts.noDesk, opts.cutout).
+    const showBg = !(opts && opts.noBg), showDesk = !(opts && opts.noDesk);
+    const inner = (showBg ? bgLayer : '') + outfitLayer + headLayer + glassesLayer + hatLayer + (showDesk ? deskLayer : '');
+    const body = (opts && opts.cutout) ? '<g filter="url(#paper-cutout-sm)">' + inner + '</g>' : inner;
+    return '<svg' + ns + ' viewBox="' + vb + '" class="oracle-puppet-svg" aria-hidden="true">' + body + '</svg>';
   }
 
   // ---------- backdrops (viewBox 0 0 360 300) ----------
@@ -806,9 +1017,12 @@
 
     const layer = (id) => { let n = app.querySelector('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.hidden = true; app.appendChild(n); } return n; };
     const comicEl = layer('comic'), coachEl = layer('coach'), updateEl = layer('update'), cardEl = layer('card-modal'), donateEl = layer('donate-modal'), eventEl = layer('event-modal');
-    const codexEl = layer('codex-modal'), mirrorEl = layer('mirror-modal');
+    const codexEl = layer('codex-modal'), mirrorEl = layer('mirror-modal'), transferEl = layer('transfer-modal'), tvEl = layer('tv-modal');
     ui.codexOpen = false; ui.codexTab = 'clients';
     ui.mirrorOpen = false; ui.mirrorTab = 'hat'; ui.mirrorLast = null;
+    ui.transferOpen = false; ui.transferTab = 'export'; ui.transferCode = ''; ui.transferInput = '';
+    ui.transferCopyState = ''; ui.transferError = ''; ui.transferHasRun = false; ui.transferRunDay = 0; ui.transferRunMoney = 0;
+    ui.tamperNotice = null;
     ui.donate = false;
     ui.eventModal = false;
     ui.whatsNew = false;
@@ -854,7 +1068,7 @@
       hud.dataset.lang = ui.lang;
       hud.innerHTML = '<div class="hud-wrap"><span class="pin l"></span><span class="pin r"></span><div class="hud-sign">' +
         (s ? '<div class="hud-day"><small>' + t('day') + '</small><b>' + s.day + '</b><small>' + (s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays) + '</small></div>' +
-          '<div class="hud-stats"><span class="money">' + t('money') + ' ' + fmt(s.money) + '</span><span class="rep">' + t('rep') + ' ' + s.rep + '</span></div>' +
+          '<div class="hud-stats"><span class="hud-stat"><small>' + esc(t('hudMoney')) + '</small><b class="money">' + t('money') + fmt(s.money) + '</b></span><span class="hud-stat"><small>' + esc(t('rep')) + '</small><b class="rep">' + s.rep + '</b></span></div>' +
           btns +
           '<div class="incense" title="' + esc(tierName) + '"><span>' + t('drama') + '</span>' + incense(s.drama) + '<span class="pct' + (s.drama >= 70 ? ' hot' : '') + '">' + s.drama + '%</span></div>'
           : '<div class="hud-day"><b class="hud-title">' + t('title') + '</b></div><div></div>' + btns) +
@@ -870,8 +1084,8 @@
       const set = (sel, txt) => { const n = q(sel); if (n && n.textContent !== String(txt)) n.textContent = txt; };
       set('.hud-day b', s.day);
       set('.hud-day small:last-child', s.endless ? t('endlessBadge') : '/ ' + data.config.maxDays);
-      set('.hud-stats .money', t('money') + ' ' + fmt(s.money));
-      set('.hud-stats .rep', t('rep') + ' ' + s.rep);
+      set('.hud-stats .money', t('money') + fmt(s.money));
+      set('.hud-stats .rep', s.rep);
       const inc = q('.incense');
       if (inc) inc.title = L(eng.tiers[s.tier - 1].name);
       const pct = q('.incense .pct');
@@ -963,33 +1177,35 @@
       tagList.innerHTML = tags;
     }
 
-    function say(who, text, extraHtml) {
+    function say(who, text, extraHtml, isSecret) {
       if (!text) { bubble.hidden = true; ui.lastSay = null; return; }
-      const sig = who + '|' + text + '|' + (extraHtml || '');
+      const badge = isSecret ? '<span class="secret-visit-badge">' + use('ico-wax-secret') + '<span>' + esc(t('secretGuestBadge')) + '</span></span>' : '';
+      const sig = who + '|' + text + '|' + (extraHtml || '') + '|' + (isSecret ? '1' : '0');
       if (ui.lastSay === sig && !bubble.hidden) return;
       ui.lastSay = sig;
       bubble.hidden = false;
-      bubble.className = 'bubble';
+      bubble.className = 'bubble' + (isSecret ? ' secret-guest' : '');
       void bubble.offsetWidth;
-      bubble.className = 'bubble say';
-      bubble.innerHTML = '<div class="inner">' + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) + (extraHtml || '') + '</div><span class="tail"></span>';
+      bubble.className = 'bubble say' + (isSecret ? ' secret-guest' : '');
+      bubble.innerHTML = '<div class="inner">' + badge + (who ? '<span class="who">' + esc(who) + '</span>' : '') + esc(text) + (extraHtml || '') + '</div><span class="tail"></span>';
     }
 
     function renderBubble(s) {
       if (!s.visit || ['consult', 'pitch', 'upsell', 'outcome', 'bribe'].indexOf(s.phase) === -1) { say(null, null); return; }
       const cust = eng.current(s);
       const name = L(cust.name);
+      const isSecret = !!cust.secret;
       if (s.phase === 'consult') {
-        return say(name, L(eng.visitIntro(s)));
+        return say(name, L(eng.visitIntro(s)), '', isSecret);
       }
       // Right after a reading (and while the drawer is still empty) the customer
       // answers in their own words; once a price is on the tray, their mood shows.
       const ph = s.phase === 'bribe' ? s.bribeReturn : s.phase;
       const own = s.visit.reading && eng.visitStage(s).reactLines[s.visit.reading];
-      if (own && (ph === 'pitch' || (ph === 'upsell' && !(ui.local.item && ui.local.mult)))) return say(name, L(own));
+      if (own && (ph === 'pitch' || (ph === 'upsell' && !(ui.local.item && ui.local.mult)))) return say(name, L(own), '', isSecret);
       const expr = puppetExpression(s);
       const map = { normal: 'reactNormal', happy: 'reactHappy', shocked: 'reactShocked', suspicious: 'reactSuspicious' };
-      say(name, t(map[expr]));
+      say(name, t(map[expr]), '', isSecret);
     }
 
     function showToast(text, bad) {
@@ -1046,7 +1262,12 @@
     function fortuneHint(s) {
       const v = s.visit;
       const all = v.flipped.every(Boolean);
-      return '<b>' + esc(fortuneLine(s)) + '</b>' + (all ? '<small class="ftip ' + v.fortune + '">' + esc(t('fortuneTip_' + v.fortune)) + '</small>' : '');
+      const tool = s.equippedTool;
+      if (!all) return '<span class="hint-one">' + esc(fortuneLine(s)) + '</span>';
+      const lineKey = (!tool || tool === 'cards') && data.ui[ui.lang]['fortuneLine_' + v.fortune]
+        ? 'fortuneLine_' + v.fortune : null;
+      const txt = lineKey ? t(lineKey) : fortuneLine(s);
+      return '<span class="hint-one ftip ' + v.fortune + '">' + esc(txt) + '</span>';
     }
     /** Little paper ribbon on the reading the cards favour (shown once all cards are up). */
     function ribbonFor(s, type) {
@@ -1078,11 +1299,13 @@
       const tool = s.equippedTool || 'cards';
       const all = v.flipped.every(Boolean);
       const rahuLock = v.zodiacBuff === 'rahu';
+      const READ_ICO = { truth: 'ico-read-truth', flatter: 'ico-read-flatter', scare: 'ico-read-scare' };
       const rb = (type, sub) => {
         const locked = rahuLock && type === 'truth';
-        return '<button class="btn' + (locked ? ' locked-btn' : '') + '" data-act="read" data-type="' + type + '"' + (locked ? ' disabled' : '') + '>' +
-          (locked ? use('ico-lock-mini', 'lock-ico') : '') + t(type) +
-          '<small>' + (locked ? esc(t('rahuLockTruth')) : t(sub)) + '</small>' + (locked ? '' : ribbonFor(s, type)) + '</button>';
+        return '<button class="btn read-btn read-' + type + (locked ? ' locked-btn' : '') + '" data-act="read" data-type="' + type + '"' + (locked ? ' disabled' : '') + '>' +
+          '<span class="read-head">' + use(locked ? 'ico-lock-mini' : READ_ICO[type], locked ? 'lock-ico' : 'read-ico') +
+          '<span class="read-lbl">' + esc(t(type)) + '</span></span>' +
+          '<small>' + esc(locked ? t('rahuLockTruth') : t(sub)) + '</small>' + (locked ? '' : ribbonFor(s, type)) + '</button>';
       };
 
       if (tool === 'siamsee') {
@@ -1348,7 +1571,7 @@
       const handles = data.newsHandles;
       const list = s.news.length ? s.news : [{ key: 'quiet', generic: true }];
       list.forEach((n, i) => {
-        posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
+        posts += '<div class="post' + (n.alert ? ' alert' : '') + '">' + newsAvatar(n) + '<div><div class="h">' + esc(n.handle || handles[(s.day + i) % handles.length]) + '</div><div class="t">' + esc(newsText(n)) + '</div></div></div>';
       });
       const eqLook = opts && opts.meta && opts.meta.oracle && opts.meta.oracle.equipped;
       const sum = eng.daySummary(s, eqLook || null);
@@ -1574,17 +1797,37 @@
       const tabBtn = (id, label) => '<button type="button" class="btn cx-tab' + (tab === id ? ' sel' : '') + '" data-act="codextab" data-tab="' + id + '" role="tab" aria-selected="' + (tab === id) + '">' + esc(label) + '</button>';
       let body = '';
       if (tab === 'clients') {
-        body += '<div class="cx-grid">';
-        data.customers.forEach((c) => {
+        const regular = data.customers.filter((c) => !c.secret);
+        const secrets = data.customers.filter((c) => c.secret);
+        const renderRegularCard = (c) => {
           const known = !!met[c.id];
           const total = 1 + (c.stages ? c.stages.length : 0);
           const st = Math.min(total, Math.max(1, hi[c.id] || 1));
-          body += '<div class="cx-card' + (known ? '' : ' unknown') + '" title="' + esc(known ? L(c.name) : t('codexUnknownHint')) + '">' +
+          return '<div class="cx-card' + (known ? '' : ' unknown') + '" title="' + esc(known ? L(c.name) : t('codexUnknownHint')) + '">' +
             '<div class="av">' + puppetSVG(c, 'happy', '46 18 108 108') + '</div>' +
             '<div class="nm">' + esc(known ? L(c.name) : t('codexUnknown')) + '</div>' +
             '<div class="stg">' + (known ? esc(fill(t('codexStage'), { c: st, t: total })) : '&nbsp;') + '</div></div>';
-        });
-        body += '</div>';
+        };
+        body += '<div class="cx-grid">' + regular.map(renderRegularCard).join('') + '</div>';
+        if (secrets.length) {
+          const secMet = secrets.filter((c) => !!met[c.id]).length;
+          body += '<div class="cx-sec cx-sec-secret"><span>' + esc(t('codexSecretHead')) + '</span><small>' + secMet + '/' + secrets.length + '</small></div>';
+          body += '<div class="cx-grid cx-secret-grid">';
+          secrets.forEach((c) => {
+            const known = !!met[c.id];
+            const unlocked = !!(c.unlockSeal && seals[c.unlockSeal]);
+            const sealName = c.unlockSeal && data.endings[c.unlockSeal] ? L(data.endings[c.unlockSeal].title) : '';
+            const hintTxt = unlocked ? t('codexSecretReady') : fill(t('codexSecretHint'), { seal: sealName });
+            const avSvg = known || unlocked ? puppetSVG(c, 'happy', '46 18 108 108') : use('art-secret-silhouette');
+            const waxSvg = unlocked || known ? use('seal-' + c.unlockSeal) : use('ico-wax-secret');
+            const cls = 'cx-card secret' + (known ? ' known' : (' unknown' + (unlocked ? ' unlocked' : '')));
+            body += '<div class="' + cls + '" title="' + esc(known ? L(c.name) : hintTxt) + '">' +
+              '<div class="av">' + avSvg + '<span class="cx-wax" aria-hidden="true">' + waxSvg + '</span></div>' +
+              '<div class="nm">' + esc(known ? L(c.name) : '???') + '</div>' +
+              '<div class="stg' + (known ? '' : ' secret-hint') + '">' + esc(known ? fill(t('codexStage'), { c: 1, t: 1 }) : hintTxt) + '</div></div>';
+          });
+          body += '</div>';
+        }
       } else if (tab === 'titles') {
         const hints = data.epithetHints || {}, sHints = data.sealHints || {};
         body += '<div class="cx-sec">' + esc(fill(t('codexEpithetsHead'), { n: prog.epithets, t: prog.epithetsTotal })) + '</div>';
@@ -1594,6 +1837,16 @@
             '<div class="nm">' + esc(got ? L(data.epithets[k]) : t('codexUnknown')) + (hints[k] ? '<small>' + esc(L(hints[k])) + '</small>' : '') + '</div>' +
             '<span class="cx-chip' + (got ? '' : ' off') + '">' + esc(t(got ? 'codexUnlocked' : 'codexLocked')) + '</span></div>';
         });
+        const tvx = data.codexTvUi, tvc = (cx.tv && typeof cx.tv === 'object') ? cx.tv : {};
+        if (tvx) {
+          body += '<div class="cx-sec">' + esc(L(tvx.sectionTitle)) + '</div>';
+          body += '<div class="cx-row' + (tvc.champion ? '' : ' locked') + '"><div class="ic">' + use('ico-tv-trophy') + '</div>' +
+            '<div class="nm">' + esc(L(tvx.winsLabel)) + '<small>' + esc(L(tvx.championBadge)) + (tvc.champion ? '' : ' · ' + t('codexLocked')) + '</small></div>' +
+            '<span class="cx-chip' + ((tvc.wins || 0) > 0 ? '' : ' off') + '">' + (tvc.wins || 0) + '</span></div>';
+          body += '<div class="cx-row' + (tvc.debut ? '' : ' locked') + '"><div class="ic">' + use('ico-tv-badge') + '</div>' +
+            '<div class="nm">' + esc(L(tvx.debutLabel)) + '<small>' + esc(L(tvc.debut ? tvx.debutDoneBadge : tvx.lockedBadge)) + '</small></div>' +
+            '<span class="cx-chip' + ((tvc.appearances || 0) > 0 ? '' : ' off') + '">' + (tvc.appearances || 0) + '</span></div>';
+        }
         body += '<div class="cx-sec">' + esc(fill(t('codexSealsHead'), { n: prog.seals, t: prog.sealsTotal })) + '</div>';
         root.KarmaEngine.ENDINGS.forEach((k) => {
           const got = !!seals[k];
@@ -1616,6 +1869,217 @@
         '<div class="cx-tabs" role="tablist">' + tabBtn('clients', fill(t('codexTabClients'), { n: prog.customersMet, t: prog.customersTotal })) +
         tabBtn('titles', t('codexTabSeals')) + tabBtn('limited', t('codexTabLimited')) + '</div>' +
         '<div class="cx-body">' + body + '</div></div>');
+    }
+
+    // ---------- v1.6 TV show: live duel stage, news desk, invite card ----------
+    const TV_RIVAL_AV = { ai_pop_rookie: 'tv_rival_1', ai_manee_bowl: 'tv_rival_2', ai_thep_grand: 'tv_rival_3' };
+    const TV_OUTFIT_ROAST = { outfit_classic: 'classic', outfit_white: 'white_pure', outfit_gold: 'rich_gold', outfit_cyber: 'cyber_live', outfit_street: 'street_casual' };
+    const TV_STYLE_CLS = { accurate: 'accurate', upsell: 'pitch', hype: 'hype' };
+    const TV_STYLE_ICO = { accurate: 'ico-read-truth', upsell: 'ico-coin', hype: 'ico-read-scare' };
+    const TV_CHOICE_ICO = { calm: 'ico-read-truth', sell: 'ico-coin', clapback: 'ico-read-scare' };
+    const TV_TOOL_ICO = { siamsee: 'ico-siamsee', palmistry: 'ico-palmistry', candleBowl: 'ico-candle-bowl', zodiacWheel: 'ico-zodiac-wheel' };
+
+    function tvEquipped(opts) {
+      const m = opts && opts.meta;
+      return Object.assign({}, ORACLE_DEFAULT, (m && m.oracle && m.oracle.equipped) || {});
+    }
+    const tvOracleSvg = (eq) => oraclePuppetSVG(eq, '24 14 152 184', false, { noBg: true, noDesk: true, cutout: true });
+    const tvLabel = (k) => L((data.tvUiLabels || {})[k]);
+    const tvShort = (o) => { const w = L(o).split(' '); return (ui.lang === 'en' ? w.slice(0, 2).join(' ') : w[0]).replace(/[,·]+$/, ''); };
+    const tvRivalAvatarId = (rival) => (rival && TV_RIVAL_AV[rival.id]) || 'tv_rival_1';
+
+    /** Split an effect string such as "+Fame · -Expose Risk" into green/red pills. */
+    function tvFxPills(str) {
+      return String(str || '').split(' · ').filter(Boolean).map((x) => {
+        const bad = /เสี่ยง|Risk/.test(x) && x.trim().charAt(0) === '+';
+        return '<span class="tv-pill ' + (bad ? 'warn' : 'good') + '">' + esc(x.trim()) + '</span>';
+      }).join('');
+    }
+    function tvChatLine(list, seed) {
+      if (!Array.isArray(list) || !list.length) return '';
+      return L(list[seed % list.length]).replace(/^(แชทสด|Live Chat)\s*:\s*/, '');
+    }
+    function tvTopBar(tv, progress) {
+      const r = Math.max(0, Math.min(100, Math.round(tv.rating || 0)));
+      return '<header class="tv-topbar"><span class="tv-onair"><i class="dot" aria-hidden="true"></i>' + esc(tvLabel('liveTag')) + '</span>' +
+        '<span class="tv-round-pill">' + esc(progress) + '</span>' +
+        '<div class="tv-rating" aria-label="' + esc(tvLabel('ratingLabel')) + '"><span class="tv-rt-lbl">' + esc(tvLabel('badgeRating')) + '</span>' +
+        '<span class="tv-rt-bar"><i style="width:' + r + '%"></i></span><b class="tv-rt-val">' + r + '%</b></div>' +
+        '<button type="button" class="btn tv-snd" data-act="sound" aria-label="' + esc(t('sound')) + '">' + use(ui.muted ? 'ico-sound-off' : 'ico-sound-on') + '</button></header>';
+    }
+    const tvSpeech = (who, line, cls) => '<div class="tv-prompt-box' + (cls ? ' ' + cls : '') + '"><span class="tv-who">' + esc(who) + '</span><p class="tv-line">' + esc(line) + '</p></div>';
+    const tvChatStrip = (tag, msg) => '<div class="tv-chat-strip" aria-live="polite"><span class="tv-chat-tag">' + esc(tag) + '</span><span class="tv-chat-msg">' + esc(msg) + '</span></div>';
+
+    function tvInviteHtml(view, host, anchor) {
+      const tv = view.tv, inv = view.invite || {};
+      const isNews = tv.mode === 'interview';
+      const rival = view.rival;
+      const who = isNews ? (anchor || host) : rival;
+      const avId = isNews ? 'tv_anchor' : tvRivalAvatarId(rival);
+      const name = who ? L(who.name) : tvLabel('showTitle');
+      const title = L(inv.title) || tvLabel(isNews ? 'newsShowTitle' : 'showTitle');
+      const stageKey = tv.id === 'tv_endless' ? 'tv_endless' : tv.id;
+      const intro = isNews ? ((anchor && anchor.introByStatus && anchor.introByStatus[view.tone]) ? L(anchor.introByStatus[view.tone]) : '') : (host && host.introByStage && host.introByStage[stageKey] ? L(host.introByStage[stageKey]) : '');
+      const sub = isNews ? '' : (rival ? L(rival.specialtyLabel) : '');
+      return '<div class="tv-wrap tv-invite-wrap" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="tv-invite-card">' +
+        '<div class="tv-inv-head"><svg class="tv-inv-ico" aria-hidden="true"><use href="#ico-tv-badge"/></svg><div>' +
+        '<span class="tv-inv-day">' + esc(L(inv.badge)) + '</span><h2>' + esc(title) + '</h2></div></div>' +
+        '<div class="tv-inv-stage"><div class="tv-inv-av">' + tvPuppet(avId, 'happy') + '</div><div class="tv-inv-copy">' +
+        '<b>' + esc(name) + '</b><p>' + esc(L(inv.desc)) + '</p>' +
+        '<div class="tv-inv-tags"><span class="tv-pill good">' + esc(L(inv.rewardHint)) + '</span>' + (sub ? '<span class="tv-pill">' + esc(sub) + '</span>' : '') + '</div></div></div>' +
+        (intro ? '<div class="tv-quote"><div class="tv-q-av">' + tvPuppet(isNews ? 'tv_anchor' : 'tv_host', 'happy', '46 18 108 108') + '</div><p>' + esc(intro) + '</p></div>' : '') +
+        '<div class="tv-inv-btns"><button type="button" class="btn gold tv-accept-btn" data-act="tvaccept">' + esc(L(data.tvInvites.acceptLabel)) + '</button>' +
+        '<button type="button" class="btn tv-pass-btn" data-act="tvpass">' + esc(L(data.tvInvites.skipLabel)) + '</button></div></div></div>';
+    }
+
+    function tvSummaryHtml(view, meta) {
+      const tv = view.tv, r = view.rewards || {};
+      const isDuel = tv.mode === 'duel';
+      const win = isDuel ? r.result === 'win' : true;
+      const title = isDuel ? tvLabel(win ? 'winTitle' : 'loseTitle') : tvLabel('interviewTitle');
+      let line = '';
+      if (isDuel) {
+        const h = ((data.hosts || {}).arenaHost) || {};
+        line = L(h[win ? 'playerWinShow' : 'playerLoseShow']);
+      }
+      const pills = [];
+      if (r.money) pills.push('<span class="tv-pill ' + (r.money >= 0 ? 'good' : 'warn') + '">' + esc(tvLabel('badgeMoney')) + ' ' + (r.money >= 0 ? '+' : '-') + t('money') + fmt(Math.abs(r.money)) + '</span>');
+      if (r.rep) pills.push('<span class="tv-pill ' + (r.rep >= 0 ? 'good' : 'warn') + '">' + esc(tvLabel('badgeFame')) + ' ' + (r.rep > 0 ? '+' : '') + r.rep + '</span>');
+      if (r.drama) pills.push('<span class="tv-pill ' + (r.drama > 0 ? 'warn' : 'good') + '">' + esc(tvLabel('badgeRisk')) + ' ' + (r.drama > 0 ? '+' : '') + r.drama + '%</span>');
+      if (r.buzz > 0) pills.push('<span class="tv-pill good">' + esc(fill(tvLabel('badgeBuzz'), { n: r.buzz })) + '</span>');
+      if (r.sale > 0) pills.push('<span class="tv-pill good">' + esc(fill(tvLabel('badgeSale'), { n: r.sale })) + '</span>');
+      pills.push('<span class="tv-pill">' + esc(tvLabel('badgeRating')) + ' ' + Math.round(r.rating || tv.rating || 0) + '%</span>');
+      // The item this show will unlock in the Mirror (the engine grants it on finish).
+      let unlockHtml = '';
+      const gain = [];
+      if (meta && tv.id === 'tv_debut' && !eng.isOracleItemUnlocked('tv_mic', meta)) gain.push('tv_mic');
+      if (meta && tv.id === 'tv_final' && r.result === 'win' && !eng.isOracleItemUnlocked('tv_trophy', meta)) gain.push('tv_trophy');
+      gain.forEach((id) => {
+        const it = eng.oracleItems[id];
+        if (it) unlockHtml += '<div class="tv-unlock"><svg aria-hidden="true"><use href="#' + (id === 'tv_trophy' ? 'ico-tv-trophy' : 'ico-tv-badge') + '"/></svg><span>' + esc(fill(tvLabel('unlockedItem'), { name: L(it.name) })) + '</span></div>';
+      });
+      const score = isDuel ? '<div class="tv-sum-score">' + esc(fill(tvLabel('scoreLine'), { us: tv.scoreUs, rival: tv.scoreRival })) + '</div>' : '';
+      return '<div class="tv-outcome-box tv-sum ' + (win ? 'win' : 'lose') + '"><h3 class="tv-sum-title">' + esc(title) + '</h3>' + score +
+        (line ? '<p class="tv-line tv-sum-line">' + esc(line) + '</p>' : '') +
+        '<div class="tv-sum-head">' + esc(tvLabel('rewardsTitle')) + '</div><div class="tv-fx-pills">' + pills.join('') + '</div>' + unlockHtml +
+        '<button type="button" class="btn gold tv-next-btn" data-act="tvfinish">' + esc(tvLabel('finishShowBtn')) + '</button></div>';
+    }
+
+    function tvDuelHtml(view, host, opts) {
+      const tv = view.tv, rival = view.rival || {}, rd = view.round || {}, last = view.last;
+      const eq = tvEquipped(opts);
+      const total = tv.total, n = Math.min(tv.step + 1, total);
+      const inSummary = tv.status === 'summary';
+      const progress = inSummary ? tvLabel('liveTag') : fill(tvLabel('roundLabel'), { n, total });
+      const rivalAv = tvRivalAvatarId(rival);
+      const seed = (tv.day || 0) * 7 + tv.step;
+      // Stage strip: rival intro / outfit roast on the first rounds, host reaction when countered, else live chat.
+      const roastKey = TV_OUTFIT_ROAST[eq.outfit];
+      let tag = tvLabel('chatLabel'), msg = '';
+      if (tv.status === 'pick') {
+        if (tv.step === 0) { tag = tvShort(rival.name); msg = L(rival.introLine); }
+        else if (tv.step === 1 && roastKey && rival.outfitRoasts && rival.outfitRoasts[roastKey]) { tag = tvShort(rival.name); msg = L(rival.outfitRoasts[roastKey]); }
+        else msg = tvChatLine((data.liveChatComments || {}).onOpen, seed);
+      } else if (tv.status === 'reveal' && last) {
+        if (last.counter) { tag = tvShort(host.name); msg = L(host.counterLine); }
+        else {
+          const g = last.style === 'accurate' ? 'onAccurate' : (last.style === 'hype' ? 'onHype' : 'onUpsell');
+          msg = tvChatLine((data.liveChatComments || {})[g], seed);
+        }
+      } else if (inSummary) msg = tvChatLine((data.liveChatComments || {})[tv.result === 'win' ? 'onWin' : 'onLose'], seed);
+      const react = tv.status === 'reveal' && last ? (last.win ? ' left-react' : ' right-react') + (last.counter ? ' hit-rival' : '') : '';
+      const stage = '<section class="tv-stage duel-stage' + react + '"><svg class="tv-stage-bg" aria-hidden="true"><use href="#art-tv-duel-bg"/></svg>' +
+        '<div class="tv-vs-pill" aria-hidden="true">VS</div>' +
+        '<div class="tv-side left' + (react.indexOf('left-react') !== -1 ? ' react' : '') + '"><div class="tv-actor tv-oracle-slot">' + tvOracleSvg(eq) + '</div>' +
+        '<div class="tv-podium player"><svg class="tv-pod-svg" aria-hidden="true"><use href="#art-tv-podium"/></svg><div class="tv-pod-plate"><b>' + esc(t('tvYou')) + '</b><span>' + tv.scoreUs + '</span></div></div></div>' +
+        '<div class="tv-side right' + (react.indexOf('right-react') !== -1 ? ' react' : '') + (react.indexOf('hit-rival') !== -1 ? ' hit' : '') + '"><div class="tv-actor tv-rival-slot">' + tvPuppet(rivalAv, tv.status === 'reveal' && last && last.win ? 'shocked' : 'happy') + '</div>' +
+        '<div class="tv-podium rival"><svg class="tv-pod-svg" aria-hidden="true"><use href="#art-tv-podium"/></svg><div class="tv-pod-plate"><b>' + esc(tvShort(rival.name)) + '</b><span>' + tv.scoreRival + '</span></div></div></div>' +
+        tvChatStrip(tag, msg) + '</section>';
+      let deck = '';
+      if (tv.status === 'pick') {
+        const toolBtns = view.tools.map((x) => {
+          const def = (data.tableTools || []).find((d) => d.id === x.id) || {};
+          return '<button type="button" class="btn tv-tool-btn' + (tv.tool === x.id ? ' sel' : '') + '" data-act="tvtool" data-id="' + x.id + '" aria-pressed="' + (tv.tool === x.id) + '">' +
+            '<svg aria-hidden="true"><use href="#' + (TV_TOOL_ICO[x.id] || def.icon || 'ico-lotus') + '"/></svg><span>' + esc(L(def.name)) + '</span>' +
+            '<small>' + esc(tvLabel(x.owned ? 'toolOwnedTag' : 'toolUnownedTag')) + '</small></button>';
+        }).join('');
+        const styleBtns = (data.tvUiLabels.duelStyles || []).map((st) =>
+          '<button type="button" class="btn tv-style-btn ' + (TV_STYLE_CLS[st.id] || '') + (tv.style === st.id ? ' sel' : '') + '" data-act="tvstyle" data-id="' + st.id + '" aria-pressed="' + (tv.style === st.id) + '">' +
+          '<svg aria-hidden="true"><use href="#' + (TV_STYLE_ICO[st.id] || 'ico-lotus') + '"/></svg><span class="st-txt"><b>' + esc(L(st.label)) + '</b><small>' + esc(L(st.effectBadge)) + '</small></span></button>').join('');
+        const ready = !!(tv.tool && tv.style);
+        deck = tvSpeech(L(rd.guestAlias) || tvLabel('guestLabel'), L(rd.clue)) +
+          '<p class="tv-hint"><b>' + esc(tvLabel('hintLabel')) + '</b> ' + esc(L(rd.counterHint)) + '</p>' +
+          '<div class="tv-tools-row" role="group" aria-label="' + esc(tvLabel('pickToolPrompt')) + '">' + toolBtns + '</div>' +
+          '<div class="tv-style-row" role="group" aria-label="' + esc(tvLabel('pickStylePrompt')) + '">' + styleBtns + '</div>' +
+          '<button type="button" class="btn tv-declare-btn" data-act="tvdeclare"' + (ready ? '' : ' disabled') + '>' + esc(ready ? tvLabel('confirmCallBtn') : tvLabel('pickBoth')) + '</button>';
+      } else if (tv.status === 'reveal' && last) {
+        const st = (data.tvUiLabels.duelStyles || []).find((x) => x.id === last.style) || {};
+        const rl = last.win ? (last.counter ? rival.counteredLine : rival.loseLine) : rival.winLine;
+        const toolDef = (data.tableTools || []).find((d) => d.id === last.tool) || {};
+        deck = '<div class="tv-outcome-box"><div class="tv-round-res ' + (last.win ? 'good' : 'bad') + '"><b>' + esc(tvLabel(last.win ? 'roundWin' : 'roundLose')) + '</b>' +
+          '<span>' + esc(fill(tvLabel('scoreLine'), { us: last.us, rival: last.rival })) + '</span></div>' +
+          tvSpeech(L(toolDef.name) + ' · ' + L(st.label), L((rd.styleText || {})[last.style])) +
+          tvSpeech(tvShort(rival.name), L(rl), 'rival') +
+          '<div class="tv-fx-pills">' + (last.counter ? '<span class="tv-pill good">' + esc(tvLabel('counterHitTag')) + '</span>' : '') + tvFxPills(L(st.effectBadge)) + '</div>' +
+          '<button type="button" class="btn gold tv-next-btn" data-act="tvnext">' + esc(tvLabel('nextStepBtn')) + '</button></div>';
+      } else if (inSummary) deck = tvSummaryHtml(view, opts && opts.meta);
+      const title = L((view.invite || {}).title) || tvLabel('showTitle');
+      return '<div class="tv-wrap tv-duel" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' + tvTopBar(tv, progress) + stage + '<section class="tv-deck">' + deck + '</section></div>';
+    }
+
+    function tvNewsHtml(view, host, anchor, opts) {
+      const tv = view.tv, q = view.question || {};
+      const eq = tvEquipped(opts);
+      const tone = view.tone || 'runnerUp';
+      const n = Math.min(tv.step + 1, tv.total);
+      const progress = tv.status === 'summary' ? tvLabel('liveTag') : fill(tvLabel('questionLabel'), { n, total: tv.total });
+      const ticks = ((data.newsInterviewDay15 || {}).breakingTicker || []);
+      const pool = ticks.filter((x) => x.tone === tone);
+      const tk = (pool.length ? pool : ticks)[(tv.step || 0) % Math.max(1, (pool.length ? pool : ticks).length)];
+      const host2 = anchor || host || {};
+      const stage = '<section class="tv-stage news-stage"><svg class="tv-stage-bg" aria-hidden="true"><use href="#art-tv-news-bg"/></svg>' +
+        '<div class="tv-news-actor host">' + tvPuppet('tv_anchor', tv.status === 'reveal' ? 'happy' : 'normal') + '</div>' +
+        '<div class="tv-news-actor guest tv-oracle-slot">' + tvOracleSvg(eq) + '</div>' +
+        '<svg class="tv-news-desk-svg" aria-hidden="true"><use href="#art-tv-news-desk"/></svg></section>';
+      const ticker = tk ? '<div class="tv-ticker" role="status"><span class="tv-ticker-badge">' + esc(tvLabel('breakingPrefix')) + '</span><div class="tv-ticker-track"><span class="tv-ticker-text">' +
+        esc(L(tk).replace(/^(ข่าวด่วน|BREAKING)\s*:\s*/, '')) + '</span></div></div>' : '';
+      let deck = '';
+      if (tv.status === 'ask') {
+        const btns = (data.tvUiLabels.interviewStyles || []).map((c) =>
+          '<button type="button" class="btn tv-choice ' + c.id + '" data-act="tvanswer" data-id="' + c.id + '">' +
+          '<svg aria-hidden="true"><use href="#' + (TV_CHOICE_ICO[c.id] || 'ico-lotus') + '"/></svg><span class="ch-txt"><b>' + esc(L((q.choices || {})[c.id])) + '</b><small>' + esc(L(c.effectBadge)) + '</small></span></button>').join('');
+        deck = tvSpeech(tvShort(host2.name), L((q.promptBySituation || {})[tone]), 'news-q') +
+          '<div class="tv-choice-list" role="group" aria-label="' + esc(tvLabel('pickStylePrompt')) + '">' + btns + '</div>';
+      } else if (tv.status === 'reveal') {
+        const a = tv.answers[tv.answers.length - 1];
+        const c = (data.tvUiLabels.interviewStyles || []).find((x) => x.id === a) || {};
+        deck = '<div class="tv-outcome-box">' + tvSpeech(t('tvYou'), L((q.choices || {})[a])) +
+          tvSpeech(tvShort(host2.name), L((q.anchorReply || {})[a]), 'rival') +
+          '<div class="tv-fx-pills">' + tvFxPills(L(c.effectBadge)) + '</div>' +
+          '<button type="button" class="btn gold tv-next-btn" data-act="tvnext">' + esc(tvLabel('nextStepBtn')) + '</button></div>';
+      } else if (tv.status === 'summary') deck = tvSummaryHtml(view, opts && opts.meta);
+      const title = L((view.invite || {}).title) || tvLabel('newsShowTitle');
+      return '<div class="tv-wrap tv-news" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' + tvTopBar(tv, progress) + stage + ticker + '<section class="tv-deck news-deck">' + deck + '</section></div>';
+    }
+
+    function renderTvModal(s, opts) {
+      const view = s && s.tv && s.tv.status !== 'done' && s.phase === 'dayEnd' ? eng.tvView(s) : null;
+      if (!view || !view.tv) { closeModal(tvEl); return; }
+      const tv = view.tv;
+      const eq = tvEquipped(opts);
+      const key = ['tv', tv.id, tv.status, tv.step, tv.tool, tv.style, tv.scoreUs, tv.scoreRival, tv.rating, ui.lang, ui.muted ? 1 : 0, eq.hat, eq.outfit, eq.glasses, eq.trinket,
+        (opts && opts.meta && opts.meta.codex && opts.meta.codex.tv && opts.meta.codex.tv.debut) ? 1 : 0].join(':');
+      if (tvEl.dataset.key === key && !tvEl.hidden) return;
+      const host = (data.hosts || {}).arenaHost || {}, anchor = (data.hosts || {}).newsAnchor || null;
+      let html;
+      if (tv.status === 'offer') html = tvInviteHtml(view, host, anchor);
+      else if (tv.mode === 'interview') html = tvNewsHtml(view, host, anchor, opts);
+      else html = tvDuelHtml(view, host, opts);
+      tvEl.innerHTML = html;
+      tvEl.hidden = false;
+      tvEl.dataset.key = key;
+      const dk = tvEl.querySelector('.tv-deck, .tv-invite-card');
+      if (dk) dk.scrollTop = 0;
     }
 
     /** Crop of the 200x240 Oracle that frames one slot (used for the try-on swatches). */
@@ -1701,25 +2165,77 @@
         '<p class="card-hint">' + esc(t('cardLongPressHint')) + '</p>' +
         '<div class="card-btns">' +
         (navigator.canShare ? '<button class="btn" data-act="sharecard">' + esc(t('cardShareNative')) + '</button>' : '') +
-        '<a class="btn gold" href="' + ui.cardUrl + '" download="karma-clinic-day' + s.day + '.png">' + esc(t('cardDownload')) + '</a>' +
+        '<a class="btn gold" href="' + ui.cardUrl + '" download="paper-oracle-day' + s.day + '.png">' + esc(t('cardDownload')) + '</a>' +
         '<button class="btn wood" data-act="closecard">' + esc(t('close')) + '</button></div></div>';
     }
 
+    function renderTransferModal(meta) {
+      if (!ui.transferOpen || !meta) { closeModal(transferEl); return; }
+      const tab = ui.transferTab === 'import' ? 'import' : 'export';
+      const prog = eng.codexProgress(meta);
+      const tabBtn = (id, label) => '<button type="button" class="btn cx-tab' + (tab === id ? ' sel' : '') + '" data-act="transfertab" data-tab="' + id + '" role="tab" aria-selected="' + (tab === id) + '">' + esc(label) + '</button>';
+      let body = '';
+      if (tab === 'export') {
+        const sumText = ui.transferHasRun
+          ? fill(t('transferSummaryRun'), { day: ui.transferRunDay, money: t('money') + fmt(ui.transferRunMoney), met: prog.customersMet, total: prog.customersTotal })
+          : fill(t('transferSummaryNoRun'), { met: prog.customersMet, total: prog.customersTotal, seals: prog.seals });
+        body += '<div class="tr-summary">' + esc(sumText) + '</div>' +
+          '<textarea id="transfer-output" class="tr-code" readonly rows="4" aria-label="' + esc(t('transferTabExport')) + '" onclick="this.select()">' + esc(ui.transferCode || '') + '</textarea>' +
+          '<button type="button" class="btn gold tr-act" data-act="copytransfer">' + esc(t('transferCopyBtn')) + '</button>' +
+          (ui.transferCopyState === 'ok' ? '<div class="tr-status ok" role="status">' + esc(t('transferCopied')) + '</div>' : '') +
+          (ui.transferCopyState === 'fail' ? '<div class="tr-status err" role="alert">' + esc(t('transferCopyFail')) + '</div>' : '') +
+          '<p class="tr-note">' + esc(t('transferManualHint')) + '</p>';
+      } else {
+        const errKey = ui.transferError ? ('transferErr' + ui.transferError.charAt(0).toUpperCase() + ui.transferError.slice(1)) : '';
+        const errText = errKey && data.ui[ui.lang][errKey] ? t(errKey) : (ui.transferError ? t('transferErrFormat') : '');
+        body += '<label class="tr-label" for="transfer-input">' + esc(t('transferImportLabel')) + '</label>' +
+          '<textarea id="transfer-input" class="tr-code" rows="4" placeholder="' + esc(t('transferImportPh')) + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' + esc(ui.transferInput || '') + '</textarea>' +
+          (errText ? '<div class="tr-status err" role="alert">' + esc(errText) + '</div>' : '') +
+          '<button type="button" class="btn wood tr-act" data-act="importtransfer">' + esc(t('transferImportBtn')) + '</button>' +
+          '<p class="tr-note">' + esc(t('transferImportNote')) + '</p>';
+      }
+      const key = 'transfer:' + tab + ':' + ui.lang + ':' + ui.transferCopyState + ':' + ui.transferError + ':' + (ui.transferCode ? ui.transferCode.slice(-16) : '');
+      if (transferEl.dataset.key === key && !transferEl.hidden) return;
+      paintModal(transferEl, key, '<div class="cx-box transfer-sheet" role="dialog" aria-modal="true" aria-label="' + esc(t('transferTitle')) + '">' +
+        modalHead(t('transferTitle'), t('transferSub'), 'closetransfer') +
+        '<div class="cx-tabs" role="tablist">' + tabBtn('export', t('transferTabExport')) + tabBtn('import', t('transferTabImport')) + '</div>' +
+        '<div class="cx-body tr-body">' + body + '</div></div>');
+    }
+
     function overlayTitle(hasSave, meta) {
-      return sheet('<div class="title-sign"><div class="title-art">' + use('card-back') + use('card-good') + use('card-bad') + '</div>' +
+      const tamperKey = ui.tamperNotice === 'both' ? 'tamperBodyBoth' : (ui.tamperNotice === 'meta' ? 'tamperBodyMeta' : 'tamperBodySave');
+      const tamperHtml = ui.tamperNotice
+        ? '<div class="tamper-banner" role="alert"><b>' + esc(t('tamperTitle')) + '</b><p>' + esc(t(tamperKey)) + '</p>' +
+          '<button type="button" class="btn tamper-ok" data-act="dismisstamper">' + esc(t('tamperOk')) + '</button></div>'
+        : '';
+      return sheet(tamperHtml + '<div class="title-sign"><div class="title-art">' + use('card-back') + use('card-good') + use('card-bad') + '</div>' +
         '<div class="logo">' + data.ui.th.title + '</div><div class="logo-en">' + data.ui.en.title + '</div><p>' + t('subtitle') + '</p></div>' +
         sealRow(meta) + bestLine(meta) +
         (hasSave ? '<button class="btn gold" data-act="continue">' + t('continue') + '</button>' : '') +
         '<button class="btn wood" data-act="new">' + t('newGame') + '</button>' + metaRow() +
         '<div class="version">' + t('versionLabel') + ' ' + esc(data.config.gameVersion || '') + '</div>' +
-        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button></div>' + studioNewsBox() + donateBtn(), 'title');
+        '<div class="lang-row"><button class="btn' + (ui.lang === 'th' ? ' sel' : '') + '" data-act="setlang" data-l="th">ไทย</button><button class="btn' + (ui.lang === 'en' ? ' sel' : '') + '" data-act="setlang" data-l="en">English</button>' +
+        '<button class="btn transfer-btn" data-act="opentransfer">' + use('ico-transfer', 'meta-ico') + '<span>' + esc(t('transferBtn')) + '</span></button></div>' + studioNewsBox() + donateBtn(), 'title');
     }
 
     function overlayHelp(s) {
       const ev = s && s.phase !== 'ended' ? eng.eventData(s) : null;
       let li = '';
       for (let i = 1; data.ui[ui.lang]['help' + i]; i++) li += '<li><span class="num">' + i + '</span>' + esc(t('help' + i)) + '</li>';
+      let toolsGuide = '';
+      const ht = data.helpModalTools;
+      if (ht && Array.isArray(ht.items) && ht.items.length) {
+        let cards = '';
+        ht.items.forEach((it) => {
+          cards += '<div class="help-tool-card"><b>' + esc(L(it.title)) + '</b><p>' + esc(L(it.body)) + '</p></div>';
+        });
+        toolsGuide = '<div class="help-tools-sec">' +
+          '<div class="section-title">' + esc(L(ht.sectionTitle)) + '</div>' +
+          '<p class="help-quick-note">' + esc(L(ht.quickNote)) + '</p>' +
+          '<div class="help-tools-list">' + cards + '</div></div>';
+      }
       return sheet('<h2>' + t('helpTitle') + '</h2>' + (ev ? eventCard(ev, t('eventToday')) : '') + '<ol class="rules">' + li + '</ol>' +
+        toolsGuide +
         '<button class="btn" data-act="replayintro">' + t('replayIntro') + '</button>' +
         '<button class="btn wood" data-act="help">' + t('close') + '</button>', 'help');
     }
@@ -1758,15 +2274,32 @@
         return;
       }
       const v = s.visit;
-      const quickMode = false;
+      const meta = opts && opts.meta;
+      const quickMode = !!(meta && meta.quickRitual);
+      const rg = data.ritualGuides && data.ritualGuides.tools && data.ritualGuides.tools[tool];
+      const showGuide = !!(rg && !(meta && meta.seenRituals && meta.seenRituals[tool]));
       const tInfo = (data.tableTools || []).find((x) => x.id === tool);
       const titleTxt = tInfo ? L(tInfo.name) : tool;
       const stateKey = tool + ':' + ui.visitKey + ':' + ui.lang + ':' +
+        (quickMode ? 'q1' : 'q0') + ':' + (showGuide ? 'g1' : 'g0') + ':' +
         (v.siamseeStick ? v.siamseeStick.num + ':' + v.siamseeReshakes + ':' + (v.siamseeSpilled ? 1 : 0) : '0') + ':' +
         (v.palmPicked || []).join(',') + ':' + (v.candleDrops || 0) + ':' + (v.candleRuined ? 1 : 0) + ':' +
         (v.zodiacBuff || '') + ':' + (v.zodiacRespins || 0);
       if (ritualModalEl.dataset.key === stateKey && !ritualModalEl.hidden) return;
       ritualModalEl.dataset.key = stateKey;
+
+      const guideHtml = showGuide ? (
+        '<div class="ritual-guide-bar" role="note" data-tool="' + esc(tool) + '">' +
+        '<div class="ritual-guide-copy">' +
+        '<div class="ritual-guide-line">' + esc(L(rg.firstUseBar)) + '</div>' +
+        (data.ritualGuides.quickRitual && data.ritualGuides.quickRitual.pointerChip
+          ? '<div class="ritual-guide-chip"><span class="ritual-chip-arrow" aria-hidden="true">↑</span><span>' + esc(L(data.ritualGuides.quickRitual.pointerChip)) + '</span></div>'
+          : '') +
+        '</div>' +
+        '<button type="button" class="btn ritual-guide-ok" data-act="dismissritualguide" data-tool="' + esc(tool) + '">' + esc(t('ritualGuideDismiss')) + '</button>' +
+        '</div>'
+      ) : '';
+      const pulseCls = showGuide ? ' ritual-first-pulse' : '';
 
       let body = '';
       if (tool === 'siamsee') {
@@ -1778,7 +2311,7 @@
             '<div class="ritual-art-box">' + use('art-ritual-siamsee', 'ritual-art-svg') + '</div>' +
             '<p class="ritual-hint">' + esc(t('siamseeHint')) + '</p>' +
             (quickMode ? '' : '<div class="siamsee-meter ritual-meter" aria-hidden="true"><span class="siamsee-zone-gold"></span><span class="siamsee-zone-red"></span><span class="siamsee-fill" style="width:0%"></span></div>') +
-            '<button type="button" class="btn gold ritual-main-btn siamsee-hold-btn" data-act="shake">' + esc(quickMode ? t('siamseeTap') : t('siamseeHoldBtn')) + '</button>' +
+            '<button type="button" class="btn gold ritual-main-btn siamsee-hold-btn' + pulseCls + '" data-act="shake">' + esc(quickMode ? t('siamseeTap') : t('siamseeHoldBtn')) + '</button>' +
             '</div>';
         } else {
           const nextCost = reshakes === 0 ? 2 : 5;
@@ -1804,10 +2337,15 @@
           const bLbl = t(bKey) !== bKey ? t(bKey) : t('palmBudgetBadge').replace('{tier}', bt);
           resItems.push('<div class="ritual-res-pill ' + (v.palmWealth ? 'good' : 'bad') + '"><b>' + esc(t('palmPinWealth')) + '</b><span>' + esc(bLbl + (v.palmWealth ? ' · +10%' : '')) + '</span></div>');
         }
-        const quickBtns = '';
+        const quickBtns = quickMode ? '<div class="palm-quick-row' + pulseCls + '">' +
+          ['fate', 'heart', 'wealth'].map((lid) => {
+            const done = isDone(lid);
+            const lbl = lid === 'fate' ? t('palmPinFate') : (lid === 'heart' ? t('palmPinHeart') : t('palmPinWealth'));
+            return '<button type="button" class="btn palm-q-btn' + (done ? ' picked' : '') + '" data-act="palmline" data-line="' + lid + '"' + (done || picked.length >= 2 ? ' disabled' : '') + '>' + esc(lbl) + '</button>';
+          }).join('') + '</div>' : '';
         body = '<div class="ritual-stage palm-stage">' +
           '<p class="ritual-hint">' + esc(t('palmTraceHint').replace('{n}', picked.length)) + '</p>' +
-          '<div class="palm-trace-wrap">' +
+          '<div class="palm-trace-wrap' + (!quickMode ? pulseCls : '') + '">' +
           '<svg id="palm-trace-svg" class="palm-trace-svg" viewBox="0 0 260 280" aria-label="palmistry">' +
           use('art-ritual-hand', 'ritual-hand-bg') +
           '<g class="palm-line-g' + (isDone('fate') ? ' done' : '') + '" data-line="fate">' +
@@ -1861,7 +2399,7 @@
           '</svg>' +
           '<div class="ritual-result-box ' + (ruined ? 'bad' : 'good') + '"><b>' + esc(drops + '/3') + '</b><small>' + esc(statusTxt) + '</small></div>' +
           '<div class="ritual-btn-row">' +
-          (canDrip ? '<button type="button" class="btn gold ritual-main-btn" data-act="dripcandle">' + esc(t('candleDropBtn')) + '</button>' : '') +
+          (canDrip ? '<button type="button" class="btn gold ritual-main-btn' + pulseCls + '" data-act="dripcandle">' + esc(t('candleDropBtn')) + '</button>' : '') +
           '<button type="button" class="btn ' + (canDrip ? 'ritual-sub-btn' : 'gold ritual-done-btn') + '" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div></div>';
       } else if (tool === 'zodiacWheel') {
         const zbId = v.zodiacBuff || '';
@@ -1879,7 +2417,7 @@
           (zb ? '<div class="ritual-result-box good"><b>' + esc(L(zb.name)) + '</b><small>' + esc(L(zb.effectLine)) + '</small></div>' : '') +
           '<div class="ritual-btn-row">' +
           (!zbId
-            ? '<button type="button" class="btn gold ritual-main-btn" data-act="spinzodiac"><span>' + esc(t('zodiacStartBtn')) + '</span></button>'
+            ? '<button type="button" class="btn gold ritual-main-btn' + pulseCls + '" data-act="spinzodiac"><span>' + esc(t('zodiacStartBtn')) + '</span></button>'
             : (canRespin ? '<button type="button" class="btn ritual-sub-btn" data-act="respinzodiac"><span>' + esc(t('zodiacRespinStartBtn')) + '</span></button>' : '')) +
           '<button type="button" class="btn ' + (zbId ? 'gold ' : '') + 'ritual-done-btn" data-act="closeritual">' + esc(t('ritualDoneBtn')) + '</button></div></div>';
       }
@@ -1887,8 +2425,9 @@
       ritualModalEl.innerHTML = '<div class="ritual-sheet">' +
         '<div class="ritual-head"><b>' + esc(titleTxt) + '</b>' +
         '<div class="ritual-head-btns">' +
+        '<button type="button" class="btn ritual-quick-btn' + (quickMode ? ' on' : '') + (showGuide ? ' guide-quick-pulse' : '') + '" data-act="togglequick" aria-pressed="' + (quickMode ? 'true' : 'false') + '">' + esc(t(quickMode ? 'ritualQuickOn' : 'ritualQuickOff')) + '</button>' +
         '<button type="button" class="btn ritual-close-btn" data-act="closeritual" aria-label="close">✕</button>' +
-        '</div></div>' + body + '</div>';
+        '</div></div>' + guideHtml + body + '</div>';
       ritualModalEl.hidden = false;
     }
 
@@ -1942,41 +2481,99 @@
       comicEl.querySelector('.comic-tap').hidden = last;
     }
 
-    // ---------- first-visit coach marks ----------
-    const COACH_TARGETS = {
-      1: ['#table .card'],
-      2: ['#puppet-wrap .clue'],
-      3: ['#table [data-act=read]'],
-      4: ['#table [data-act=pitch]', '#hud .incense'],
-      5: ['#table .drawer', '#table .prices', '#table [data-act=deal]']
-    };
-    /** Draw dashed highlight frames around this step's targets and a note that avoids them. */
+    // ---------- first-visit 3-step spotlight ----------
+    function clampRect(r, bounds) {
+      const l = Math.max(r.l, bounds.l);
+      const t = Math.max(r.t, bounds.t);
+      const ri = Math.min(r.l + r.w, bounds.l + bounds.w);
+      const bo = Math.min(r.t + r.h, bounds.t + bounds.h);
+      return { l, t, w: Math.max(0, ri - l), h: Math.max(0, bo - t) };
+    }
+    function unionRect(els, origin, pad) {
+      let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+      els.forEach((el) => {
+        const rc = el.getBoundingClientRect();
+        if (!rc.width || !rc.height) return;
+        l = Math.min(l, rc.left - origin.left);
+        t = Math.min(t, rc.top - origin.top);
+        r = Math.max(r, rc.right - origin.left);
+        b = Math.max(b, rc.bottom - origin.top);
+      });
+      if (!Number.isFinite(l)) return null;
+      return { l: l - pad, t: t - pad, w: (r - l) + pad * 2, h: (b - t) + pad * 2 };
+    }
+    /** Dim everything except the active onboarding step (1: cards, 2: customer+clues, 3: 3 reading buttons). */
     function renderCoach(step) {
-      if (!step || ui.comic || ui.help || !overlay.hidden) { coachEl.hidden = true; coachEl.innerHTML = ''; ui.coachStep = 0; return; }
+      if (!step || step > 3 || ui.comic || ui.help || ui.ritualOpen || !overlay.hidden) {
+        coachEl.hidden = true; coachEl.innerHTML = ''; ui.coachStep = 0;
+        app.removeAttribute('data-coach');
+        return;
+      }
+      app.dataset.coach = String(step);
       const a = app.getBoundingClientRect();
-      const rects = [];
-      COACH_TARGETS[step].forEach((sel) => app.querySelectorAll(sel).forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width && r.height) rects.push({ l: r.left - a.left - 4, t: r.top - a.top - 4, w: r.width + 8, h: r.height + 8 });
-      }));
-      let frames = '';
-      rects.forEach((r) => { frames += '<span class="coach-ring" style="left:' + r.l + 'px;top:' + r.t + 'px;width:' + r.w + 'px;height:' + r.h + 'px"></span>'; });
+      const W = a.width, H = a.height;
+      const scR = $('#scene').getBoundingClientRect();
+      const sceneBounds = { l: scR.left - a.left + 2, t: scR.top - a.top + 2, w: scR.width - 4, h: scR.height - 4 };
+      const tbR = table.getBoundingClientRect();
+      const tableBounds = { l: tbR.left - a.left + 2, t: tbR.top - a.top + 2, w: tbR.width - 4, h: tbR.height - 4 };
+
+      let spot = null;
+      const clueRings = [];
+      if (step === 1) {
+        spot = unionRect(app.querySelectorAll('#table .card'), a, 6);
+        if (spot) spot = clampRect(spot, tableBounds);
+      } else if (step === 2) {
+        spot = unionRect(app.querySelectorAll('#puppet-wrap'), a, 2);
+        if (spot) spot = clampRect(spot, sceneBounds);
+        app.querySelectorAll('#puppet-wrap .clue').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width && r.height) clueRings.push({ l: r.left - a.left - 4, t: r.top - a.top - 4, w: r.width + 8, h: r.height + 8 });
+        });
+      } else if (step === 3) {
+        spot = unionRect(app.querySelectorAll('#table [data-act=read]'), a, 6);
+        if (spot) spot = clampRect(spot, tableBounds);
+      }
+
+      if (!spot || !spot.w || !spot.h) {
+        coachEl.hidden = true;
+        return;
+      }
+
+      const hole = 'M' + spot.l.toFixed(1) + ' ' + spot.t.toFixed(1) +
+        ' H' + (spot.l + spot.w).toFixed(1) +
+        ' V' + (spot.t + spot.h).toFixed(1) +
+        ' H' + spot.l.toFixed(1) + ' Z';
+      const scrimSvg = '<svg class="coach-scrim" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path fill-rule="evenodd" d="M0 0 H' + W.toFixed(1) + ' V' + H.toFixed(1) + ' H0 Z ' + hole + '"/></svg>';
+
+      let frames = '<span class="coach-ring spot-frame" style="left:' + spot.l.toFixed(1) + 'px;top:' + spot.t.toFixed(1) + 'px;width:' + spot.w.toFixed(1) + 'px;height:' + spot.h.toFixed(1) + 'px"></span>';
+      clueRings.forEach((r) => {
+        frames += '<span class="coach-clue-beacon" style="left:' + r.l.toFixed(1) + 'px;top:' + r.t.toFixed(1) + 'px;width:' + r.w.toFixed(1) + 'px;height:' + r.h.toFixed(1) + 'px"></span>';
+      });
+
       if (ui.coachStep !== step || coachEl.dataset.lang !== ui.lang || !coachEl.querySelector('.coach-note')) {
-        coachEl.innerHTML = '<div class="coach-rings"></div><div class="coach-note"><p>' + esc(t('tut' + step)) + '</p><button class="btn coach-skip" data-act="skiptut">' + t('tutSkip') + '</button></div>';
+        coachEl.innerHTML = '<div class="coach-scrim-wrap"></div><div class="coach-rings"></div>' +
+          '<div class="coach-note"><p>' + esc(t('tut' + step)) + '</p>' +
+          '<button type="button" class="btn coach-skip" data-act="skiptut">' + esc(t('tutSkip')) + '</button></div>';
         coachEl.dataset.lang = ui.lang;
         ui.coachStep = step;
       }
       coachEl.hidden = false;
+      coachEl.querySelector('.coach-scrim-wrap').innerHTML = scrimSvg;
       coachEl.querySelector('.coach-rings').innerHTML = frames;
-      // place the note where it covers none of the targets: above the table, under the HUD, or at the very bottom
+
+      // Place the 1-line prompt strip where it never overlaps the lit cutout or clue beacons.
       const note = coachEl.querySelector('.coach-note');
-      const H = a.height, nh = note.offsetHeight || 80;
-      const tableTop = table.getBoundingClientRect().top - a.top;
+      const nh = note.offsetHeight || 56;
+      const tableTop = tbR.top - a.top;
       const hudBottom = hud.getBoundingClientRect().bottom - a.top;
-      const spots = [tableTop - nh - 6, hudBottom + 4, H - nh - 4, (hudBottom + tableTop - nh) / 2];
-      const hits = (y) => rects.some((r) => y < r.t + r.h && y + nh > r.t);
-      const y = spots.find((sp) => !hits(sp));
-      note.style.top = Math.max(0, y === undefined ? spots[1] : y) + 'px';
+      const avoid = [spot].concat(clueRings);
+      const preferred = step === 2
+        ? [tableTop + 10, H - nh - 10, hudBottom + 6]
+        : [tableTop - nh - 8, spot.t - nh - 10, hudBottom + 6, H - nh - 8];
+      const fits = (y) => y >= 4 && y + nh <= H - 4 && !avoid.some((r) => y < r.t + r.h + 4 && y + nh > r.t - 4);
+      const y = preferred.find(fits);
+      note.style.top = Math.max(4, Math.min(H - nh - 4, y === undefined ? preferred[0] : y)) + 'px';
     }
     ui.renderCoach = renderCoach;
 
@@ -2002,6 +2599,8 @@
       renderCardModal(s);
       renderCodexModal(opts && opts.meta);
       renderMirrorModal(s, opts && opts.meta);
+      renderTransferModal(opts && opts.meta);
+      renderTvModal(s, opts);
       renderDonate();
       renderComic();
       if (!updateEl.hidden) showUpdateBar(true);
@@ -2126,6 +2725,32 @@
         } catch (e) { finish(null); }
       });
     }
+    function drawTvBadgeOnCard(ctx, isChamp, cx, cy) {
+      ctx.save();
+      // Drop shadow + crimson/gold seal ring
+      ctx.fillStyle = 'rgba(20,12,8,0.34)';
+      ctx.beginPath(); ctx.arc(cx, cy + 3, 27, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isChamp ? '#C99A3B' : '#8B2626';
+      ctx.beginPath(); ctx.arc(cx, cy, 27, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#F4ECD8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = isChamp ? '#8B2626' : '#F4ECD8';
+      if (isChamp) {
+        // Mini trophy cup
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy - 11); ctx.lineTo(cx + 10, cy - 11);
+        ctx.lineTo(cx + 7, cy + 2); ctx.quadraticCurveTo(cx, cy + 7, cx - 7, cy + 2);
+        ctx.closePath(); ctx.fill();
+        ctx.fillRect(cx - 2.5, cy + 4, 5, 6);
+        ctx.fillRect(cx - 8, cy + 9, 16, 4);
+      } else {
+        // Mini ON AIR TV screen
+        ctx.fillRect(cx - 11, cy - 7, 22, 15);
+        ctx.fillStyle = '#8B2626';
+        ctx.beginPath(); ctx.arc(cx + 6, cy, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     async function drawOracleOnCard(ctx, meta, x, y, w, h) {
       const o = eng.ensureOracleMeta(meta);
       const eq = (o && o.equipped) || ORACLE_DEFAULT;
@@ -2197,6 +2822,8 @@
       ctx.fillStyle = '#E9DEC2'; ctx.fillRect(386, 190, 162, 190);
       ctx.strokeStyle = '#C99A3B'; ctx.lineWidth = 3; ctx.strokeRect(388, 192, 158, 186);
       await drawOracleOnCard(ctx, meta, 392, 195, 150, 180);
+      const tvCodex = meta && meta.codex && meta.codex.tv;
+      if (tvCodex && (tvCodex.appearances || 0) > 0) drawTvBadgeOnCard(ctx, !!tvCodex.champion, 546, 198);
 
       // ending title, epithet ribbon, text, cause
       ctx.textAlign = 'center';
@@ -2274,8 +2901,9 @@
     ui.newsText = newsText;
     ui.puppetSVG = puppetSVG;
     ui.oraclePuppetSVG = oraclePuppetSVG;
+    ui.tvPuppet = tvPuppet;
     return ui;
   }
 
-  root.KarmaUI = { createUI, puppetSVG, oraclePuppetSVG, blob };
+  root.KarmaUI = { createUI, puppetSVG, oraclePuppetSVG, blob, tvPuppet, TV_AVATARS };
 })(typeof self !== 'undefined' ? self : this);

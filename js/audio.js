@@ -1,11 +1,11 @@
 /*
- * Karma Clinic — live synthesized audio (Web Audio API, no sound files).
+ * Paper Oracle — live synthesized audio (Web Audio API, no sound files).
  * Sounds: chime, paperFlip, clueFound, bell, coin, dramaAlert.
  * The AudioContext is created lazily on the first user gesture (unlock()).
  */
 (function (root) {
   'use strict';
-  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen', 'candleDrip', 'zodiacSpin', 'zodiacTick', 'bookOpen', 'pageFlip', 'mirrorEquip', 'cosmeticUnlock'];
+  const SOUNDS = ['chime', 'paperFlip', 'clueFound', 'bell', 'coin', 'dramaAlert', 'siamseeShake', 'palmOpen', 'candleDrip', 'zodiacSpin', 'zodiacTick', 'bookOpen', 'pageFlip', 'mirrorEquip', 'cosmeticUnlock', 'secretArrive', 'tvIntro', 'tvRival', 'tvDeclare', 'tvCounter', 'tvTrophy'];
   const MASTER = 0.5;
   let ctx = null, master = null, noiseBuf = null, primed = false;
   let muted = false;
@@ -196,6 +196,81 @@
         tone(freq, s, dur, { type: 'sine', gain, attack: 0.006, detune: (Math.random() - 0.5) * 4 });
         tone(freq * 2, s, Math.min(0.28, dur * 0.45), { type: 'sine', gain: gain * 0.24, attack: 0.005 });
       });
+    },
+    // v1.6 Secret Guest curtain draw: soft velvet brush + mysterious pentatonic chime.
+    secretArrive(t) {
+      noise(t, 0.22, { freq: 920, sweepTo: 1900, q: 0.9, gain: 0.19, attack: 0.04 });
+      tone(523.25, t + 0.06, 0.55, { type: 'triangle', gain: 0.075, attack: 0.01 });
+      tone(783.99, t + 0.14, 0.65, { type: 'sine', gain: 0.085, attack: 0.008 });
+      tone(1174.66, t + 0.22, 0.85, { type: 'sine', gain: 0.09, attack: 0.006 });
+      tone(1567.98, t + 0.30, 0.95, { type: 'sine', gain: 0.07, attack: 0.006 });
+    },
+    // v1.6 TV Show opening jingle (~1.05s): cue-card flick + breaking-news pips + warm studio fanfare.
+    tvIntro(t) {
+      noise(t, 0.045, { freq: 2100, sweepTo: 3600, q: 1.2, gain: 0.16, attack: 0.003 });
+      [0, 0.08, 0.16].forEach((dt, i) => {
+        tone(783.99, t + dt, 0.05, { type: 'triangle', gain: 0.072 + i * 0.007, attack: 0.003 });
+      });
+      tone(261.63, t + 0.23, 0.2, { type: 'triangle', gain: 0.06, attack: 0.004 });
+      [[523.25, 0.23, 0.15, 0.095], [587.33, 0.34, 0.15, 0.095], [783.99, 0.45, 0.17, 0.1]].forEach(([f, dt, d, g]) => {
+        tone(f, t + dt, d, { type: 'triangle', gain: g, attack: 0.004 });
+      });
+      noise(t + 0.57, 0.03, { freq: 2400, q: 2.2, gain: 0.11, attack: 0.002 });
+      tone(523.25, t + 0.57, 0.46, { type: 'triangle', gain: 0.055, attack: 0.005 });
+      tone(783.99, t + 0.57, 0.46, { type: 'triangle', gain: 0.065, attack: 0.005 });
+      tone(1046.5, t + 0.57, 0.48, { type: 'sine', gain: 0.105, attack: 0.004 });
+      tone(1567.98, t + 0.58, 0.24, { type: 'sine', gain: 0.028, attack: 0.004 });
+    },
+    // v1.6 AI Rival entrance (~0.86s): paper-fan snap + Thai TV drama cheeky minor-tritone bend.
+    tvRival(t) {
+      noise(t, 0.045, { freq: 1750, sweepTo: 3200, q: 1.8, gain: 0.23, attack: 0.002 });
+      tone(880, t, 0.045, { type: 'triangle', slideTo: 520, gain: 0.09, attack: 0.002 });
+      [[220, 440, 0.05], [261.63, 523.25, 0.18]].forEach(([lo, hi, dt]) => {
+        tone(lo, t + dt, 0.14, { type: 'triangle', gain: 0.08, attack: 0.004 });
+        tone(hi, t + dt, 0.14, { type: 'triangle', gain: 0.12, attack: 0.004 });
+      });
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 960; lp.Q.value = 1.3;
+      lp.connect(master);
+      tone(311.13, t + 0.32, 0.52, { type: 'sawtooth', slideTo: 293.66, gain: 0.088, attack: 0.006, out: lp });
+      tone(622.25, t + 0.32, 0.54, { type: 'triangle', slideTo: 587.33, gain: 0.125, attack: 0.005 });
+      tone(932.33, t + 0.33, 0.34, { type: 'sine', slideTo: 880, gain: 0.038, attack: 0.005 });
+    },
+    // v1.6 "Declare!" podium button (~0.66s): punchy button slam + lit podium power-chord lock.
+    tvDeclare(t) {
+      tone(196, t, 0.14, { type: 'triangle', slideTo: 78, gain: 0.145, attack: 0.002 });
+      tone(294, t, 0.08, { type: 'sine', slideTo: 125, gain: 0.095, attack: 0.002 });
+      noise(t, 0.035, { freq: 2100, sweepTo: 950, q: 1.6, gain: 0.23, attack: 0.002 });
+      tone(783.99, t + 0.02, 0.11, { type: 'triangle', gain: 0.09, attack: 0.002 });
+      noise(t + 0.05, 0.065, { freq: 2600, sweepTo: 4400, q: 1.1, gain: 0.14, attack: 0.004 });
+      tone(523.25, t + 0.055, 0.48, { type: 'triangle', gain: 0.105, attack: 0.003 });
+      tone(783.99, t + 0.055, 0.52, { type: 'triangle', gain: 0.085, attack: 0.003 });
+      tone(1046.5, t + 0.055, 0.6, { type: 'sine', gain: 0.115, attack: 0.003 });
+      tone(1318.51, t + 0.06, 0.4, { type: 'sine', gain: 0.048, attack: 0.004 });
+    },
+    // v1.6 Countered / live studio drama spike (~0.62s): desk jolt + downward sting & soft buzzer.
+    tvCounter(t) {
+      noise(t, 0.06, { freq: 1500, sweepTo: 620, q: 1.4, gain: 0.23, attack: 0.002 });
+      tone(175, t, 0.13, { type: 'triangle', slideTo: 88, gain: 0.115, attack: 0.003 });
+      tone(523.25, t + 0.015, 0.14, { type: 'triangle', gain: 0.085, attack: 0.003 });
+      tone(739.99, t + 0.015, 0.14, { type: 'triangle', gain: 0.09, attack: 0.003 });
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 1.4;
+      lp.connect(master);
+      tone(220, t + 0.14, 0.48, { type: 'sawtooth', slideTo: 185, gain: 0.095, attack: 0.005, out: lp });
+      tone(440, t + 0.14, 0.48, { type: 'triangle', slideTo: 392, gain: 0.085, attack: 0.004 });
+      tone(622.25, t + 0.14, 0.46, { type: 'triangle', slideTo: 554.37, gain: 0.09, attack: 0.004 });
+    },
+    // v1.6 Champion trophy / live news sign-off (~1.85s): paper confetti + proud golden shrine bell.
+    tvTrophy(t) {
+      noise(t, 0.09, { freq: 1700, sweepTo: 3300, q: 1.0, gain: 0.12, attack: 0.01 });
+      noise(t + 0.11, 0.08, { freq: 2300, sweepTo: 4000, q: 1.1, gain: 0.085, attack: 0.01 });
+      tone(261.63, t + 0.02, 0.52, { type: 'triangle', gain: 0.05, attack: 0.008 });
+      [[523.25, 0.02, 0.34, 0.08, 'triangle'], [659.25, 0.11, 0.36, 0.085, 'triangle'], [783.99, 0.2, 0.4, 0.085, 'sine'], [880, 0.29, 0.42, 0.08, 'sine']]
+        .forEach(([f, dt, d, g, tp]) => tone(f, t + dt, d, { type: tp, gain: g, attack: 0.006 }));
+      noise(t + 0.4, 0.025, { freq: 1800, q: 1.5, gain: 0.045, attack: 0.003 });
+      [[261.63, 0.065, 1.45, 'sine', 0], [329.63, 0.06, 1.38, 'sine', -3], [523.25, 0.08, 1.32, 'sine', 3], [659.25, 0.05, 1.18, 'triangle', 0], [783.99, 0.055, 1.12, 'sine', -4], [1046.5, 0.09, 1.28, 'sine', 2], [1567.98, 0.024, 0.62, 'sine', 0]]
+        .forEach(([f, g, d, tp, det]) => tone(f, t + 0.4, d, { type: tp, gain: g, attack: 0.006, detune: det }));
     }
   };
 
@@ -257,6 +332,12 @@
     bookOpen() { this.play('bookOpen'); },
     pageFlip() { this.play('pageFlip'); },
     mirrorEquip() { this.play('mirrorEquip'); },
-    cosmeticUnlock() { this.play('cosmeticUnlock'); }
+    cosmeticUnlock() { this.play('cosmeticUnlock'); },
+    secretArrive() { this.play('secretArrive'); },
+    tvIntro() { this.play('tvIntro'); },
+    tvRival() { this.play('tvRival'); },
+    tvDeclare() { this.play('tvDeclare'); },
+    tvCounter() { this.play('tvCounter'); },
+    tvTrophy() { this.play('tvTrophy'); }
   };
 })(typeof self !== 'undefined' ? self : this);

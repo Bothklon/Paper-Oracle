@@ -1,4 +1,4 @@
-# ตำหนักแก้กรรม · Karma Clinic (Paper Oracle)
+# ตำหนักแก้กรรม · Paper Oracle
 
 A one-handed, portrait paper-cut shopkeeper game. You play a street fortune teller: read the cards, spot the customer's hidden tells, choose to tell the truth, flatter, or scare them — then pitch a charm or end the visit.
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* Karma Clinic — rule & balance tests. Run: node tools/test-rules.js */
+/* Paper Oracle — rule & balance tests. Run: node tools/test-rules.js */
 'use strict';
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
-const { createEngine, acceptChance, customerTags, stageFor, stageData, isCompatibleSave, seededRng, SAVE_VERSION, DEFAULT_ORACLE_EQUIPPED, ORACLE_SLOTS } = require('../js/engine.js');
+const { createEngine, acceptChance, customerTags, stageFor, stageData, isCompatibleSave, isValidMeta, canonicalJSON, signSavePayload, verifySavePayload, verifyStoredRecord, exportSaveCode, importSaveCode, seededRng, SAVE_VERSION, DEFAULT_ORACLE_EQUIPPED, ORACLE_SLOTS } = require('../js/engine.js');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'game_data.json'), 'utf8'));
 
@@ -45,10 +45,12 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('22 customers, 12 items (9 regular + 3 limited), 4 tiers', () => {
-  assert.strictEqual(data.customers.length, 22);
-  assert.strictEqual(data.items.length, 12);
-  assert.strictEqual(data.items.filter((i) => i.limited).length, 3);
+test('35 customers (30 regular + 5 secret), 22 items (15 regular + 7 limited), 4 tiers', () => {
+  assert.strictEqual(data.customers.length, 35);
+  assert.strictEqual(data.customers.filter((c) => !c.secret).length, 30);
+  assert.strictEqual(data.customers.filter((c) => c.secret).length, 5);
+  assert.strictEqual(data.items.length, 22);
+  assert.strictEqual(data.items.filter((i) => i.limited).length, 7);
   assert.strictEqual(data.shrineTiers.length, 4);
 });
 test('every localized field has th + en', () => {
@@ -103,7 +105,12 @@ test('customer tags match the brief', () => {
     fading_star: 'fragile,rich', fake_nun: 'spy', white_man: 'fragile',
     jack_win: 'believer,broke,gullible', mint_minimal: 'fragile,rich', sergeant_pe: 'spy', ann_clinic: 'fragile,gullible',
     mind_dating: 'fragile,gullible', lung_herb: 'believer,broke',
-    coach_ken: 'broke,gullible', rin_tax: 'spy', madam_cat: 'gullible,rich', kao_gacha: 'believer,broke'
+    coach_ken: 'broke,gullible', rin_tax: 'spy', madam_cat: 'gullible,rich', kao_gacha: 'believer,broke',
+    nl_pa_toi: 'believer,broke', nl_dr_ton: 'fragile,gullible', nl_ghost_404: 'rich',
+    nl_aj_kong: 'spy', nl_prae: 'fragile,gullible,rich',
+    boy_rider: 'broke,gullible', pluem_grad: 'broke,fragile', nook_trainer: 'believer,fragile',
+    sec_rival_disciple: 'believer,rich', sec_tax_chief: 'rich,spy',
+    sec_masked_exposor: 'spy', sec_debt_boss: 'gullible,rich', sec_old_master: 'believer,fragile'
   };
   data.customers.forEach((c) => assert.strictEqual([...customerTags(c)].sort().join(), want[c.id], c.id));
 });
@@ -112,10 +119,10 @@ test('Sgt. Pe alternates spy / believer visit by visit', () => {
   const tagsAt = (n) => [...customerTags(pe, stageData(pe, stageFor(pe, n)).clues)].join();
   assert.deepStrictEqual([1, 2, 3, 4].map(tagsAt), ['spy', 'believer', 'spy', 'believer']);
 });
-test('3 regulars have 3-stage arcs, 6 characters have 2 stages', () => {
+test('8 regulars have 3-stage arcs, 10 characters have 2 stages', () => {
   const stages = (id) => 1 + (data.customers.find((c) => c.id === id).stages || []).length;
-  ['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat'].forEach((id) => assert.strictEqual(stages(id), 3, id));
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'kao_gacha'].forEach((id) => assert.strictEqual(stages(id), 2, id));
+  ['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat', 'nong_fah', 'fake_nun'].forEach((id) => assert.strictEqual(stages(id), 3, id));
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'kao_gacha', 'sia_peng', 'fading_star', 'white_man'].forEach((id) => assert.strictEqual(stages(id), 2, id));
 });
 test('every avatar part used by the data has a drawing in ui.js', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui.js'), 'utf8');
@@ -158,7 +165,7 @@ test('all 16 customers have oracleLines + reactLines for every reading (th + en)
   });
 });
 test('regulars speak their own stage 2 and stage 3 lines', () => {
-  ['jae_meow', 'khun_nat', 'khun_kong'].forEach((id) => {
+  ['jae_meow', 'khun_nat', 'khun_kong', 'nong_fah', 'fake_nun'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     [2, 3].forEach((st) => {
       const sd = stageData(c, st);
@@ -167,6 +174,14 @@ test('regulars speak their own stage 2 and stage 3 lines', () => {
         assert.notStrictEqual(sd[k][r].th, c[k][r].th, id + '@' + st + ' reuses the stage 1 line for ' + k + '.' + r);
       }));
     });
+  });
+  ['sia_peng', 'fading_star', 'white_man'].forEach((id) => {
+    const c = data.customers.find((x) => x.id === id);
+    const sd = stageData(c, 2);
+    ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
+      assert.ok(sd[k][r] && sd[k][r].th && sd[k][r].en, id + '@2.' + k + '.' + r);
+      assert.notStrictEqual(sd[k][r].th, c[k][r].th, id + '@2 reuses the stage 1 line for ' + k + '.' + r);
+    }));
   });
 });
 test('Thai comedy lines are verbatim from the brief (spot checks)', () => {
@@ -438,22 +453,42 @@ test('true guru: tier>=3, rep>=80, drama<=15', () => {
   assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 79, drama: 0 })), 'normal');
   assert.strictEqual(eng.day10Ending(endState({ tier: 2, rep: 100, drama: 0 })), 'normal');
 });
-test('rich scammer: money >= 50,000', () => {
+test('rich scammer: money >= 120,000 (15-day run)', () => {
   const { eng } = setup();
-  assert.strictEqual(eng.day10Ending(endState({ money: 50000, drama: 90 })), 'richScammer');
-  assert.strictEqual(eng.day10Ending(endState({ money: 49999 })), 'normal');
+  assert.strictEqual(data.config.endings.richScammer.minMoney, 120000);
+  assert.strictEqual(eng.day10Ending(endState({ money: 120000, drama: 90 })), 'richScammer');
+  assert.strictEqual(eng.day10Ending(endState({ money: 119999 })), 'normal');
+  assert.strictEqual(eng.day10Ending(endState({ money: 50000 })), 'normal', 'old 50k bar no longer enough');
 });
-test('day 10 end triggers ending; endless continues with no further day-10 ending', () => {
+test('true guru is checked before rich scammer (rich honest player gets true guru)', () => {
+  const { eng } = setup();
+  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 15, money: 500000 })), 'trueGuru');
+  assert.strictEqual(eng.day10Ending(endState({ tier: 3, rep: 80, drama: 16, money: 500000 })), 'richScammer');
+});
+test('config.maxDays is 15; day 10 no longer ends the run', () => {
+  assert.strictEqual(data.config.maxDays, 15);
   const { eng, s } = setup({ customer: 'pa_somsri' });
   s.day = 10; s.money = 1000;
   eng.chooseReading(s, 'truth'); eng.skipSale(s);
   s.queueIndex = s.queue.length - 1;
   eng.next(s);
+  assert.strictEqual(s.ending, null, 'day 10 must not end the main run');
+  assert.strictEqual(s.phase, 'dayEnd');
+});
+test('day 15 end triggers ending after the TV interview is settled; endless continues with no further ending', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri' });
+  s.day = 15; s.money = 1000;
+  eng.chooseReading(s, 'truth'); eng.skipSale(s);
+  s.queueIndex = s.queue.length - 1;
+  eng.next(s);
+  assert.ok(s.tv && s.tv.id === 'tv_interview' && s.tv.status === 'offer', 'interview waits at day-15 night');
+  assert.strictEqual(s.ending, null, 'ending is held until the show is settled');
+  eng.acknowledgeDayEnd(s); // unanswered invite just passes
   assert.strictEqual(s.ending, 'normal');
-  eng.acknowledgeDayEnd(s);
+  assert.strictEqual(s.phase, 'ended');
   assert.strictEqual(eng.continueEndless(s), true);
   assert.strictEqual(s.phase, 'prep'); assert.strictEqual(s.endless, true);
-  eng.openNextDay(s); assert.strictEqual(s.day, 11);
+  eng.openNextDay(s); assert.strictEqual(s.day, 16);
 });
 
 console.log('\nMan in white');
@@ -721,11 +756,13 @@ function spyNight(o) {
 }
 test('day-10 bribe at night: ending still computed, feed stays at 3 posts', () => {
   const { eng, s } = spyNight({ drama: 70, money: 5000 });
-  s.day = 10;
+  s.day = data.config.maxDays;
   eng.next(s);
   assert.strictEqual(s.phase, 'bribe'); assert.strictEqual(s.bribeReturn, 'dayEnd');
   eng.payBribe(s);
   assert.strictEqual(s.phase, 'dayEnd');
+  assert.ok(s.tv && s.tv.id === 'tv_interview', 'interview invite after the bribe');
+  eng.tvSkip(s);
   assert.ok(['trueGuru', 'richScammer', 'normal'].indexOf(s.ending) !== -1, 'ending: ' + s.ending);
   assert.ok(s.news.length <= data.config.feedSize, 'news: ' + s.news.length);
   assert.ok(s.news.some((n) => n.key === 'bribe'));
@@ -812,8 +849,13 @@ test('newcomers speak their own stage 2 lines (th + en, not stage 1)', () => {
 });
 test('UI strings: th and en have the same keys', () => {
   assert.deepStrictEqual(Object.keys(data.ui.th).sort(), Object.keys(data.ui.en).sort());
-  ['riskLine', 'riskDanger', 'spyWarn', 'prepRisk', 'dramaWarnToast', 'bribeNoCash', 'cause_sale', 'cause_refuse', 'cause_reading', 'cause_spy']
+  ['riskLine', 'riskDanger', 'spyWarn', 'prepRisk', 'dramaWarnToast', 'bribeNoCash', 'cause_sale', 'cause_refuse', 'cause_reading', 'cause_spy',
+    'hudMoney', 'fortuneLine_good', 'fortuneLine_neutral', 'fortuneLine_bad', 'tut1', 'tut2', 'tut3', 'tutSkip']
     .forEach((k) => assert.ok(data.ui.th[k] && data.ui.en[k], k));
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  ['ico-read-truth', 'ico-read-flatter', 'ico-read-scare'].forEach((id) => {
+    assert.ok(html.includes('<symbol id="' + id + '"'), 'missing SVG symbol ' + id);
+  });
 });
 
 console.log('\nRound 3.7: endless & man in white');
@@ -1031,6 +1073,45 @@ test('new charms: tiers, matches, risks; mansion locked below tier 4', () => {
   assert.strictEqual(s.drama, d0 + 22); assert.strictEqual(s.stock.mansion_fengshui, 0);
 });
 
+console.log('\nv1.6 Storefront charms (+6)');
+test('6 new storefront charms: stats, not limited, th/en names, one symbol each', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const want = {
+    pillow_freelance: [2, 500, 4200, 6, 'health,work'],
+    love_key: [3, 1300, 11900, 13, 'fame,love'],
+    debt_cloth: [3, 1400, 12500, 12, 'health,money'],
+    idol_ring: [4, 3200, 27900, 22, 'fame,love'],
+    led_ganesha: [4, 3000, 25900, 18, 'luck,money,work'],
+    longevity_lamp: [4, 2800, 23900, 16, 'health,luck']
+  };
+  Object.keys(want).forEach((id) => {
+    const it = item(id);
+    assert.ok(it && !it.limited, id);
+    assert.deepStrictEqual([it.minTier, it.cost, it.basePrice, it.dramaRisk, it.bestCategories.slice().sort().join()], want[id], id);
+    assert.ok(it.name.th && it.name.en && it.name.en.length <= 20 && it.name.th.length <= 24, id + ' name fits a 2-line charm button');
+    assert.strictEqual(html.split('<symbol id="ico-' + id + '"').length - 1, 1, 'one symbol for ' + id);
+  });
+  assert.strictEqual(data.items.filter((i) => !i.limited).length, 15);
+  assert.ok(data.whatsNew.items.some((x) => /6/.test(x.en) && /RGB Desk Ganesha/.test(x.en) && /6/.test(x.th)), 'whatsNew lists the 6 charms');
+});
+test('new charms unlock by clinic tier and are sellable once stocked', () => {
+  const tierOf = { pillow_freelance: 2, love_key: 3, debt_cloth: 3, idol_ring: 4, led_ganesha: 4, longevity_lamp: 4 };
+  Object.keys(tierOf).forEach((id) => {
+    let { eng, s } = setup({ tier: tierOf[id] - 1, money: 99999 }); s.phase = 'prep';
+    assert.strictEqual(eng.buyStock(s, id), false, id + ' locked below tier');
+    s.tier = tierOf[id];
+    assert.strictEqual(eng.buyStock(s, id), true, id + ' buyable at tier');
+    assert.strictEqual(s.stock[id], 1);
+    assert.strictEqual(eng.buyStock(s, id, 5), true, id + ' bulk x5 allowed (not limited)');
+    ({ eng, s } = setup({ customer: 'pa_somsri', tier: tierOf[id], rng: () => 0 }));
+    s.stock[id] = 1; eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+    assert.ok(eng.sellable(s).some((i) => i.id === id), id + ' sellable');
+    const d0 = s.drama; eng.closeDeal(s, id, 1);
+    assert.strictEqual(s.drama, d0 + item(id).dramaRisk, id + ' risk applied');
+    assert.strictEqual(s.stock[id], 0);
+  });
+});
+
 console.log('\nShop boosts');
 const prepState = (o) => { const r = setup(Object.assign({ money: 5000 }, o)); r.s.phase = 'prep'; return r; };
 test('boosts have th + en and icons', () => {
@@ -1105,7 +1186,9 @@ test('epithets have th + en; studio news texts present (no GATE CORP)', () => {
 test('playstyleEpithet picks the right title', () => {
   const { playstyleEpithet } = require('../js/engine.js');
   const S = (o) => Object.assign({ day: 10, money: 1000, endless: false, ending: 'normal', bribeUsed: false, stats: Object.assign({ truth: 3, flatter: 3, scare: 3, sold: 2 }, o.stats || {}) }, o, { stats: Object.assign({ truth: 3, flatter: 3, scare: 3, sold: 2 }, o.stats || {}) });
-  assert.strictEqual(playstyleEpithet(S({ endless: true, day: 15 })), 'endlessLegend');
+  assert.strictEqual(playstyleEpithet(S({ endless: true, day: 25 })), 'endlessLegend');
+  assert.notStrictEqual(playstyleEpithet(S({ endless: true, day: 24 })), 'endlessLegend', 'legend needs endless day 25+');
+  assert.notStrictEqual(playstyleEpithet(S({ endless: true, day: 15 })), 'endlessLegend');
   assert.strictEqual(playstyleEpithet(S({ stats: { sold: 0, truth: 10 } })), 'pureSaint');
   assert.strictEqual(playstyleEpithet(S({ ending: 'trueGuru', stats: { sold: 3 } })), 'honestSage');
   assert.strictEqual(playstyleEpithet(S({ ending: 'richScammer' })), 'megaTycoon');
@@ -1246,9 +1329,13 @@ test('limited charms: stats, sellable when in stock, SVG symbols in index.html',
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('<symbol id="ico-wholesaler"'), 'missing ico-wholesaler');
   const want = {
-    live_wax: [1, 350, 2900, 5, 'money,work'],
-    art_toy: [2, 900, 8900, 12, 'fame,love'],
-    fiber_thread: [3, 1800, 15900, 16, 'health,luck']
+    live_wax: [1, 350, 3100, 5, 'money,work'],
+    art_toy: [2, 900, 9500, 12, 'fame,love'],
+    fiber_thread: [3, 1800, 17000, 16, 'health,luck'],
+    rahu_keychain: [2, 700, 7500, 9, 'luck,work'],
+    zodiac_blanket: [3, 1500, 16600, 13, 'health,love'],
+    dragon_coin: [4, 3000, 31000, 20, 'fame,money'],
+    laser_incense: [4, 2600, 27800, 17, 'health,luck,work']
   };
   Object.keys(want).forEach((id) => {
     const it = item(id);
@@ -1264,6 +1351,15 @@ test('limited charms: stats, sellable when in stock, SVG symbols in index.html',
   s.stock.art_toy = 1;
   eng.chooseReading(s, 'truth'); eng.openDrawer(s);
   assert.ok(eng.sellable(s).some((i) => i.id === 'art_toy'));
+});
+test('limited pool: every clinic tier has a limited charm and tier 4 has at least 2 (late-game rarity)', () => {
+  [1, 2, 3, 4].forEach((tier) => assert.ok(data.items.some((i) => i.limited && i.minTier === tier), 'no limited charm at tier ' + tier));
+  assert.ok(data.items.filter((i) => i.limited && i.minTier === 4).length >= 2);
+  data.items.filter((i) => i.limited).forEach((i) => {
+    const reg = data.items.filter((x) => !x.limited && x.minTier === i.minTier);
+    const avg = reg.reduce((a, x) => a + x.basePrice / x.cost, 0) / reg.length;
+    assert.ok(i.basePrice / i.cost > avg * 0.99, i.id + ' limited should not sell worse than regular stock of its tier');
+  });
 });
 test('codex tracking in meta: records customersMet, highestStage, limitedBought & tolerates old meta', () => {
   const { eng, s } = setup({ customer: 'jae_meow', tier: 2, stage: 2 });
@@ -1409,10 +1505,9 @@ test('candleBowl: 1-3 drips (+20/40/65% tip, +5/10/16% close), wax splash ruin (
   assert.strictEqual(s.money, 500);
 
   // Safe 3 drips (rng 0.99 never triggers 20%/45% splash)
+  const s2 = setup({ tier: 3, customer: 'nong_beam', fortune: 'neutral' }).s;
+  s2.ownedTools = ['candleBowl']; s2.equippedTool = 'candleBowl'; s2.visit.flipped = [false, false, false];
   const eSafe = createEngine(data, { rng: scriptedRng([0.99, 0.99, 0.99]) });
-  const s2 = eSafe.newGame();
-  s2.tier = 3; s2.ownedTools = ['candleBowl']; s2.equippedTool = 'candleBowl';
-  s2.visit.customerId = 'nong_beam'; s2.visit.fortune = 'neutral'; s2.visit.flipped = [false, false, false];
   const d1 = eSafe.dripCandle(s2);
   assert.strictEqual(d1.drops, 1); assert.strictEqual(d1.ruined, false);
   assert.deepStrictEqual(s2.visit.flipped, [true, true, true]);
@@ -1429,10 +1524,9 @@ test('candleBowl: 1-3 drips (+20/40/65% tip, +5/10/16% close), wax splash ruin (
   assert.strictEqual(cWith3, eSafe.chanceFor(s2, 'ro_water', 1) + 16);
 
   // Wax splash ruin on drip 2 (rng 0.05 < 0.20)
+  const s3 = setup({ tier: 3, customer: 'nong_beam', fortune: 'good', drama: 10 }).s;
+  s3.ownedTools = ['candleBowl']; s3.equippedTool = 'candleBowl';
   const eRuin = createEngine(data, { rng: scriptedRng([0.05]) });
-  const s3 = eRuin.newGame();
-  s3.tier = 3; s3.ownedTools = ['candleBowl']; s3.equippedTool = 'candleBowl';
-  s3.visit.customerId = 'nong_beam'; s3.visit.fortune = 'good'; s3.drama = 10;
   eRuin.dripCandle(s3); // drop 1 always safe
   const r2 = eRuin.dripCandle(s3); // drop 2 ruins
   assert.strictEqual(r2.ruined, true);
@@ -1565,6 +1659,19 @@ test('v5.2.1 minigame: candleBowl hit true/false override', () => {
   assert.strictEqual(s.drama, 6);
 });
 
+test('v1.6 quick ritual: hit:true candle never breaks; skill third drop adds +1 fame only when asked', () => {
+  const a = setup({ tier: 3, customer: 'pa_somsri' });
+  a.s.equippedTool = 'candleBowl';
+  const rep0 = a.s.rep;
+  for (let i = 0; i < 3; i++) assert.strictEqual(a.eng.dripCandle(a.s, { hit: true }).ruined, false);
+  assert.strictEqual(a.s.rep, rep0); // quick path: no bonus
+  const b = setup({ tier: 3, customer: 'pa_somsri' });
+  b.s.equippedTool = 'candleBowl';
+  const rep1 = b.s.rep;
+  for (let i = 0; i < 3; i++) b.eng.dripCandle(b.s, { hit: true, skill: true });
+  assert.strictEqual(b.s.rep, rep1 + 1); // skill path: +1 fame once
+});
+
 test('v5.2.1 minigame: zodiacWheel explicit buff selection on spin & respin', () => {
   const { eng, s } = setup({ tier: 4, customer: 'pa_somsri' });
   s.equippedTool = 'zodiacWheel';
@@ -1610,15 +1717,16 @@ test('v5.2.2 palmistry trace: clean vs sloppy, spyDetected & budgetTier + meta.q
 });
 
 console.log('\nv5.3 Client Codex & Oracle Mirror');
-test('v5.3 data: 30 oracleItems (4 slots), localized fields, 8 epithetHints & 5 sealHints', () => {
-  assert.ok(Array.isArray(data.oracleItems) && data.oracleItems.length === 30, 'need 30 oracleItems');
+test('v5.3 data: 32 oracleItems (30 + 2 TV, 4 slots), localized fields, 8 epithetHints & 5 sealHints', () => {
+  assert.ok(Array.isArray(data.oracleItems) && data.oracleItems.length === 32, 'need 32 oracleItems');
   const expectedIds = [
     'hat_none', 'hat_brahmin', 'hat_goldcrown', 'hat_bucket', 'hat_tinfoil',
     'hat_lotus', 'hat_headband', 'outfit_classic', 'outfit_white', 'outfit_gold',
     'outfit_cyber', 'outfit_street', 'outfit_chinese', 'outfit_pajama', 'outfit_thaiformal',
     'outfit_hoodie', 'glasses_none', 'glasses_round', 'glasses_shades', 'glasses_monocle',
     'glasses_amulet', 'glasses_heart', 'glasses_mask', 'trinket_none', 'trinket_cat',
-    'trinket_incense', 'trinket_phone', 'trinket_catgold', 'trinket_crystal', 'trinket_lantern'
+    'trinket_incense', 'trinket_phone', 'trinket_catgold', 'trinket_crystal', 'trinket_lantern',
+    'tv_mic', 'tv_trophy'
   ];
   assert.deepStrictEqual(data.oracleItems.map((it) => it.id), expectedIds);
   assert.deepStrictEqual(ORACLE_SLOTS, ['hat', 'outfit', 'glasses', 'trinket']);
@@ -1654,9 +1762,9 @@ test('v5.3 updateCodex records playstyleEpithet only when phase === ended', () =
   eng.updateCodex(meta, s);
   assert.strictEqual(meta.codex.epithets.pureSaint, true);
 
-  // Endless legend epithet on day 15+
+  // Endless legend epithet on day 25+ (15-day main run)
   const { s: s2 } = setup();
-  s2.endless = true; s2.day = 15; s2.phase = 'ended'; s2.ending = 'exposed';
+  s2.endless = true; s2.day = 25; s2.phase = 'ended'; s2.ending = 'exposed';
   eng.updateCodex(meta, s2);
   assert.strictEqual(meta.codex.epithets.endlessLegend, true);
   assert.strictEqual(meta.codex.epithets.pureSaint, true, 'earlier epithets preserved');
@@ -1711,13 +1819,15 @@ test('v5.3 isOracleItemUnlocked handles free, seal, epithet, anyOf, customersMet
   data.customers.forEach((c) => { mCust.codex.customersMet[c.id] = true; });
   assert.strictEqual(eng.isOracleItemUnlocked('glasses_amulet', mCust), true);
 
-  // limitedAll (requires all 3 limited relics)
+  // limitedAll (requires every limited relic)
   const mLim = JSON.parse(JSON.stringify(empty));
   const lims = data.items.filter((it) => it.limited);
   mLim.codex.limitedBought[lims[0].id] = 1;
   mLim.codex.limitedBought[lims[1].id] = 2;
   assert.strictEqual(eng.isOracleItemUnlocked('outfit_cyber', mLim), false);
-  mLim.codex.limitedBought[lims[2].id] = 1;
+  lims.slice(2, lims.length - 1).forEach((it) => { mLim.codex.limitedBought[it.id] = 1; });
+  assert.strictEqual(eng.isOracleItemUnlocked('outfit_cyber', mLim), false, 'one relic still missing');
+  mLim.codex.limitedBought[lims[lims.length - 1].id] = 1;
   assert.strictEqual(eng.isOracleItemUnlocked('outfit_cyber', mLim), true);
 
   // cost (meta.oracle.bought)
@@ -1778,10 +1888,10 @@ test('v5.3 codexProgress computes accurate counts & percentage (0% -> partial ->
   const empty = { metaVersion: 1, seals: {} };
   const p0 = eng.codexProgress(empty);
   assert.deepStrictEqual(p0, {
-    customersMet: 0, customersTotal: 22,
+    customersMet: 0, customersTotal: data.customers.length,
     epithets: 0, epithetsTotal: 8,
     seals: 0, sealsTotal: 5,
-    limited: 0, limitedTotal: 3,
+    limited: 0, limitedTotal: 7,
     percent: 0
   });
 
@@ -1799,7 +1909,7 @@ test('v5.3 codexProgress computes accurate counts & percentage (0% -> partial ->
   assert.strictEqual(pp.epithets, 1);
   assert.strictEqual(pp.seals, 2);
   assert.strictEqual(pp.limited, 1);
-  assert.strictEqual(pp.percent, Math.floor((6 * 100) / 38));
+  assert.strictEqual(pp.percent, Math.floor((6 * 100) / (data.customers.length + 20)));
 
   const full = {
     metaVersion: 1,
@@ -1877,6 +1987,801 @@ test('v5.3 backward compatibility: v4.3-v5.2 saves (SAVE_VERSION=2) & legacy met
   assert.strictEqual(meta43.oracle.equipped.trinket, 'trinket_none');
 });
 
+console.log('\nSave Transfer & Anti-Tamper (2-layer integrity)');
+test('export/import round-trip preserves active run + meta (and meta-only), handles whitespace', () => {
+  const { eng, s } = setup({ tier: 3, money: 14250, rep: 72, drama: 18, customer: 'jae_meow' });
+  s.day = 6;
+  s.ownedTools = ['siamsee', 'candleBowl'];
+  s.equippedTool = 'candleBowl';
+  const meta = {
+    metaVersion: 1,
+    seals: { trueGuru: true, normal: true },
+    best: { day: 12, money: 48000 },
+    lang: 'th',
+    muted: true,
+    hasSeenIntro: true,
+    hasCompletedTutorial: true,
+    seenVersion: '5.3',
+    codex: {
+      customersMet: { pa_somsri: true, jae_meow: true },
+      highestStage: { jae_meow: 2 },
+      limitedBought: { art_toy: 1 },
+      epithets: { honestSage: true }
+    },
+    oracle: {
+      bought: { hat_bucket: true },
+      equipped: { hat: 'hat_bucket', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' }
+    }
+  };
+  const code = eng.exportSaveCode(s, meta);
+  assert.ok(code.startsWith('PO2.'), 'transfer code prefix');
+  assert.strictEqual(code.split('.').length, 3);
+  // Round-trip with messy whitespace/line breaks from chat apps
+  const wrapped = '  ' + code.slice(0, 40) + '\n  ' + code.slice(40) + '\r\n ';
+  const imp = eng.importSaveCode(wrapped);
+  assert.strictEqual(imp.ok, true);
+  assert.deepStrictEqual(imp.save, JSON.parse(JSON.stringify(s)));
+  assert.deepStrictEqual(imp.meta, meta);
+  assert.strictEqual(imp.save.saveVersion, SAVE_VERSION);
+
+  // Meta-only export (no active run)
+  const metaOnlyCode = eng.exportSaveCode(null, meta);
+  const impMeta = eng.importSaveCode(metaOnlyCode);
+  assert.strictEqual(impMeta.ok, true);
+  assert.strictEqual(impMeta.save, null);
+  assert.deepStrictEqual(impMeta.meta, meta);
+});
+
+test('transfer code rejects even a 1-character tamper in payload, signature, or format', () => {
+  const { eng, s } = setup({ tier: 2, money: 3200 });
+  const meta = { metaVersion: 1, seals: { normal: true }, best: { day: 0, money: 0 }, lang: 'en', muted: false };
+  const code = eng.exportSaveCode(s, meta);
+  const parts = code.split('.');
+
+  // 1-char flip in signature
+  const badSigChar = parts[2][0] === 'a' ? 'b' : 'a';
+  const badSigCode = parts[0] + '.' + parts[1] + '.' + badSigChar + parts[2].slice(1);
+  const rSig = eng.importSaveCode(badSigCode);
+  assert.strictEqual(rSig.ok, false);
+  assert.strictEqual(rSig.reason, 'tampered');
+
+  // 1-char edit inside base64 payload (re-encoded valid JSON with edited money, keeping old sig)
+  const tamperedPayload = { v: SAVE_VERSION, s: Object.assign({}, s, { money: 3201 }), m: meta };
+  const fakeB64 = Buffer.from(canonicalJSON(tamperedPayload), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const rPayload = eng.importSaveCode('PO2.' + fakeB64 + '.' + parts[2]);
+  assert.strictEqual(rPayload.ok, false);
+  assert.strictEqual(rPayload.reason, 'tampered');
+
+  // 1-char flip inside raw base64 string itself
+  const mid = Math.floor(parts[1].length / 2);
+  const flipped = parts[1][mid] === 'A' ? 'B' : 'A';
+  const rawFlip = parts[0] + '.' + parts[1].slice(0, mid) + flipped + parts[1].slice(mid + 1) + '.' + parts[2];
+  assert.strictEqual(eng.importSaveCode(rawFlip).ok, false);
+
+  // Empty, wrong prefix, garbage
+  assert.strictEqual(eng.importSaveCode('').reason, 'empty');
+  assert.strictEqual(eng.importSaveCode('PO1.' + parts[1] + '.' + parts[2]).reason, 'format');
+  assert.strictEqual(eng.importSaveCode('not-a-save-code').reason, 'format');
+});
+
+test('localStorage Layer 1 detects tampered save/meta and stripped signatures', () => {
+  const { eng, s } = setup({ tier: 2, money: 1500, rep: 35, drama: 12 });
+  const meta = { metaVersion: 1, seals: { normal: true }, best: { day: 10, money: 12000 }, lang: 'th', muted: false };
+  const saveSig = eng.signSave(s);
+  const metaSig = eng.signMeta(meta);
+
+  // Valid signed records pass
+  assert.strictEqual(eng.verifyStored('save', s, saveSig, { requireSig: true }).ok, true);
+  assert.strictEqual(eng.verifyStored('meta', meta, metaSig, { requireSig: true }).ok, true);
+
+  // Reordered object keys still verify identically (canonical JSON)
+  const reorderedMeta = { muted: false, lang: 'th', best: { money: 12000, day: 10 }, seals: { normal: true }, metaVersion: 1 };
+  assert.strictEqual(eng.verifyStored('meta', reorderedMeta, metaSig, { requireSig: true }).ok, true);
+
+  // Editing money by +1 breaks signature
+  const editedSave = JSON.parse(JSON.stringify(s));
+  editedSave.money += 1;
+  const rSave = eng.verifyStored('save', editedSave, saveSig, { requireSig: true });
+  assert.strictEqual(rSave.ok, false);
+  assert.strictEqual(rSave.tampered, true);
+  assert.strictEqual(rSave.reason, 'signature');
+
+  // Editing meta seals breaks signature
+  const editedMeta = JSON.parse(JSON.stringify(meta));
+  editedMeta.seals.trueGuru = true;
+  const rMeta = eng.verifyStored('meta', editedMeta, metaSig, { requireSig: true });
+  assert.strictEqual(rMeta.ok, false);
+  assert.strictEqual(rMeta.reason, 'signature');
+
+  // Stripping .sig on an already-signed browser is caught
+  const rStripped = eng.verifyStored('save', s, null, { requireSig: true });
+  assert.strictEqual(rStripped.ok, false);
+  assert.strictEqual(rStripped.reason, 'missing_sig');
+});
+
+test('Layer 2 bounds validation rejects NaN, Infinity, bad tier/day/drama/money, and unknown IDs', () => {
+  const { eng, s } = setup({ tier: 2, money: 1000, rep: 40, drama: 20 });
+  const baseSave = () => JSON.parse(JSON.stringify(s));
+  const assertBadSave = (mutate, label) => {
+    const x = baseSave();
+    mutate(x);
+    assert.strictEqual(isCompatibleSave(x, data), false, 'save should fail: ' + label);
+    // Even if someone re-signs a forged out-of-bounds save, Layer 2 still blocks it
+    const sig = signSavePayload('save', x);
+    assert.strictEqual(verifyStoredRecord('save', x, sig, data, { requireSig: true }).ok, false, 'signed bad save should fail: ' + label);
+  };
+  assertBadSave((x) => { x.money = NaN; }, 'NaN money');
+  assertBadSave((x) => { x.money = Infinity; }, 'Infinity money');
+  assertBadSave((x) => { x.money = 999999999; }, 'absurd money');
+  assertBadSave((x) => { x.money = -5000000; }, 'absurd negative money');
+  assertBadSave((x) => { x.tier = 0; }, 'tier 0');
+  assertBadSave((x) => { x.tier = 5; }, 'tier 5');
+  assertBadSave((x) => { x.tier = 2.5; }, 'float tier');
+  assertBadSave((x) => { x.day = 0; }, 'day 0');
+  assertBadSave((x) => { x.day = 1.5; }, 'float day');
+  assertBadSave((x) => { x.day = 50000; }, 'day > max');
+  assertBadSave((x) => { x.drama = -1; }, 'drama < 0');
+  assertBadSave((x) => { x.drama = 101; }, 'drama > 100');
+  assertBadSave((x) => { x.rep = -5; }, 'rep < 0');
+  assertBadSave((x) => { x.rep = 150; }, 'rep > 100');
+  assertBadSave((x) => { x.stock.ro_water = -1; }, 'negative stock');
+  assertBadSave((x) => { x.stock.ro_water = 99999; }, 'huge stock');
+  assertBadSave((x) => { x.stock.fake_charm = 1; }, 'unknown item id in stock');
+  assertBadSave((x) => { x.seen.ghost_customer = 2; }, 'unknown customer in seen');
+  assertBadSave((x) => { x.stats.earned = -10; }, 'negative stats');
+  assertBadSave((x) => { x.ownedTools = ['laser_beam']; }, 'unknown tool id');
+
+  const baseMeta = () => ({
+    metaVersion: 1, seals: { normal: true }, best: { day: 10, money: 10000 }, lang: 'th', muted: false,
+    codex: { customersMet: { pa_somsri: true }, highestStage: { pa_somsri: 1 }, limitedBought: { art_toy: 1 }, epithets: { honestSage: true } },
+    oracle: { bought: { hat_bucket: true }, equipped: Object.assign({}, DEFAULT_ORACLE_EQUIPPED) }
+  });
+  const assertBadMeta = (mutate, label) => {
+    const m = baseMeta();
+    mutate(m);
+    assert.strictEqual(isValidMeta(m, data), false, 'meta should fail: ' + label);
+  };
+  assertBadMeta((m) => { m.seals.godMode = true; }, 'unknown seal');
+  assertBadMeta((m) => { m.codex.customersMet.fake_client = true; }, 'unknown codex customer');
+  assertBadMeta((m) => { m.codex.epithets.fake_title = true; }, 'unknown epithet');
+  assertBadMeta((m) => { m.codex.limitedBought.fake_item = 1; }, 'unknown limited item');
+  assertBadMeta((m) => { m.codex.limitedBought.art_toy = -2; }, 'negative limited count');
+  assertBadMeta((m) => { m.oracle.bought.hat_fake = true; }, 'unknown oracle bought item');
+  assertBadMeta((m) => { m.oracle.equipped.hat = 'outfit_gold'; }, 'wrong oracle slot');
+  assertBadMeta((m) => { m.best.money = Infinity; }, 'Infinity best money');
+  assertBadMeta((m) => { m.best.day = -1; }, 'negative best day');
+
+  // Forged transfer code with valid signature over out-of-bounds payload still fails Layer 2
+  const forged = { v: SAVE_VERSION, s: Object.assign(baseSave(), { tier: 9 }), m: baseMeta() };
+  const forgedSig = signSavePayload('transfer', forged);
+  const forgedB64 = Buffer.from(canonicalJSON(forged), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const rForged = importSaveCode('PO2.' + forgedB64 + '.' + forgedSig, data);
+  assert.strictEqual(rForged.ok, false);
+  assert.strictEqual(rForged.reason, 'bounds');
+});
+
+test('v1.6: save security accepts all 35 customers (30 regular + 5 secret, incl. crossover & stage 2/3) in save, meta and transfer code', () => {
+  const xo = ['nl_pa_toi', 'nl_dr_ton', 'nl_ghost_404', 'nl_aj_kong', 'nl_prae'];
+  const v16New = ['boy_rider', 'pluem_grad', 'nook_trainer', 'sec_rival_disciple', 'sec_tax_chief', 'sec_masked_exposor', 'sec_debt_boss', 'sec_old_master'];
+  xo.concat(v16New).forEach((id) => assert.ok(data.customers.some((c) => c.id === id), 'customer in data: ' + id));
+  const { eng, s } = setup({ tier: 3, money: 4200 });
+  xo.concat(v16New).forEach((id) => { s.seen[id] = 2; });
+  const met = {}, stage = {};
+  data.customers.forEach((c) => { met[c.id] = true; });
+  xo.forEach((id, i) => { stage[id] = i % 2 ? 3 : 2; });
+  stage.nong_fah = 3; stage.fake_nun = 3; stage.sia_peng = 2; stage.fading_star = 2; stage.white_man = 2;
+  const meta = { metaVersion: 1, seals: { normal: true, trueGuru: true }, best: { day: 12, money: 9000 }, lang: 'th', muted: false, codex: { customersMet: met, highestStage: stage } };
+  assert.strictEqual(Object.keys(met).length, 35);
+  assert.strictEqual(SAVE_VERSION, 2);
+  assert.strictEqual(isValidMeta(meta, data), true, 'meta with 35 customers should pass Layer 2');
+  assert.strictEqual(verifyStoredRecord('save', s, signSavePayload('save', s), data, { requireSig: true }).ok, true, 'signed save with v1.6 seen ids');
+  assert.strictEqual(verifyStoredRecord('meta', meta, signSavePayload('meta', meta), data, { requireSig: true }).ok, true, 'signed meta with 35-client codex');
+  const imp = eng.importSaveCode(eng.exportSaveCode(s, meta));
+  assert.strictEqual(imp.ok, true, 'transfer round-trip with 35 customer ids: ' + imp.reason);
+  assert.deepStrictEqual(imp.meta.codex.highestStage, stage);
+});
+
+test('unsigned legacy v4.3-v5.3 localStorage saves load cleanly and auto-sign on next save', () => {
+  const { eng, s } = setup({ tier: 2, money: 2500 });
+  const legacySave = JSON.parse(JSON.stringify(s));
+  delete legacySave.ownedTools; delete legacySave.equippedTool; delete legacySave.wholesalerOffer;
+  const legacyMeta = { metaVersion: 1, seals: { normal: true }, best: { day: 0, money: 0 }, lang: 'th', muted: false };
+
+  const rSave = eng.verifyStored('save', legacySave, null, { requireSig: false });
+  assert.strictEqual(rSave.ok, true);
+  assert.strictEqual(rSave.legacy, true);
+  assert.strictEqual(rSave.tampered, false);
+
+  const rMeta = eng.verifyStored('meta', legacyMeta, null, { requireSig: false });
+  assert.strictEqual(rMeta.ok, true);
+  assert.strictEqual(rMeta.legacy, true);
+
+  // After next save, signatures verify cleanly
+  const newSaveSig = eng.signSave(rSave.value);
+  const newMetaSig = eng.signMeta(rMeta.value);
+  assert.strictEqual(eng.verifyStored('save', rSave.value, newSaveSig, { requireSig: true }).ok, true);
+  assert.strictEqual(eng.verifyStored('meta', rMeta.value, newMetaSig, { requireSig: true }).ok, true);
+
+  // UI strings & SVG symbol exist
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('id="ico-transfer"'), 'ico-transfer symbol in index.html');
+  ['transferBtn', 'transferTitle', 'transferCopyBtn', 'transferImportBtn', 'tamperTitle', 'tamperBodySave', 'tamperOk'].forEach((k) => {
+    assert.ok(data.ui.th[k] && data.ui.en[k], 'missing transfer/tamper ui key: ' + k);
+  });
+});
+
+test('seenRituals & quickRitual in meta: save security validates real tool IDs, booleans, transfer round-trip, and legacy compatibility', () => {
+  const { eng, s } = setup({ tier: 3, money: 3000 });
+  const validMeta = {
+    metaVersion: 1, seals: { normal: true }, best: { day: 10, money: 8000 }, lang: 'th', muted: false,
+    quickRitual: true,
+    seenRituals: { siamsee: true, palmistry: false, candleBowl: true, zodiacWheel: true }
+  };
+  assert.strictEqual(isValidMeta(validMeta, data), true, 'valid seenRituals + quickRitual should pass');
+  assert.strictEqual(verifyStoredRecord('meta', validMeta, signSavePayload('meta', validMeta), data, { requireSig: true }).ok, true);
+
+  // Round-trip through transfer code
+  const code = eng.exportSaveCode(s, validMeta);
+  const imp = eng.importSaveCode(code);
+  assert.strictEqual(imp.ok, true, 'transfer with seenRituals should succeed');
+  assert.deepStrictEqual(imp.meta.seenRituals, validMeta.seenRituals);
+  assert.strictEqual(imp.meta.quickRitual, true);
+
+  // Reject invalid seenRituals / quickRitual shapes, fake keys, and non-boolean values
+  const badMetas = [
+    ['seenRituals array', { seenRituals: ['siamsee'] }],
+    ['seenRituals string', { seenRituals: 'siamsee' }],
+    ['seenRituals null', { seenRituals: null }],
+    ['unknown tool key', { seenRituals: { siamsee: true, crystalBall: true } }],
+    ['cards key in seenRituals', { seenRituals: { cards: true } }],
+    ['number value in seenRituals', { seenRituals: { siamsee: 1 } }],
+    ['string value in seenRituals', { seenRituals: { palmistry: 'true' } }],
+    ['null value in seenRituals', { seenRituals: { candleBowl: null } }],
+    ['non-boolean quickRitual', { quickRitual: 1 }]
+  ];
+  badMetas.forEach(([label, patch]) => {
+    const m = Object.assign({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: 'th', muted: false }, patch);
+    assert.strictEqual(isValidMeta(m, data), false, 'meta should reject: ' + label);
+    const sig = signSavePayload('meta', m);
+    assert.strictEqual(verifyStoredRecord('meta', m, sig, data, { requireSig: true }).ok, false, 'verifyStored should reject: ' + label);
+  });
+
+  // Forged transfer code with fake seenRituals key fails Layer 2 bounds
+  const forged = { v: SAVE_VERSION, s: null, m: { metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, seenRituals: { fakeTool: true } } };
+  const forgedB64 = Buffer.from(canonicalJSON(forged), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const rForged = importSaveCode('PO2.' + forgedB64 + '.' + signSavePayload('transfer', forged), data);
+  assert.strictEqual(rForged.ok, false);
+  assert.strictEqual(rForged.reason, 'bounds');
+
+  // Legacy v4.3-v5.3 meta without seenRituals or quickRitual still loads cleanly
+  const legacyMeta = { metaVersion: 1, seals: { trueGuru: true }, best: { day: 10, money: 9500 }, lang: 'en', muted: false };
+  assert.strictEqual(isValidMeta(legacyMeta, data), true);
+  assert.strictEqual(eng.verifyStored('meta', legacyMeta, null, { requireSig: false }).ok, true);
+});
+
+test('central glossary & ritual guide copy: all 4 tools + help modal present and zero forbidden legacy terms', () => {
+  const toolIds = ['siamsee', 'palmistry', 'candleBowl', 'zodiacWheel'];
+  assert.ok(data.ritualGuides && data.ritualGuides.quickRitual && data.ritualGuides.tools, 'ritualGuides missing');
+  assert.ok(data.ritualGuides.quickRitual.pointerChip.th && data.ritualGuides.quickRitual.pointerChip.en, 'pointerChip TH/EN missing');
+  assert.strictEqual(data.ui.th.palmHint, 'ลาก 2 จาก 3 เส้นบนฝ่ามือ');
+  assert.strictEqual(data.ui.th.ritualQuickOn, 'โหมดลัด: เปิด');
+  assert.strictEqual(data.ui.en.ritualQuickOn, 'Quick Ritual: ON');
+  assert.strictEqual(data.ui.th.ritualQuickOff, 'โหมดลัด: ปิด');
+  assert.strictEqual(data.ui.en.ritualQuickOff, 'Quick Ritual: OFF');
+  assert.ok(data.ui.th.ritualGuideDismiss && data.ui.en.ritualGuideDismiss, 'ritualGuideDismiss TH/EN missing');
+
+  toolIds.forEach((id) => {
+    const g = data.ritualGuides.tools[id];
+    assert.ok(g, 'missing ritualGuides.tools.' + id);
+    ['name', 'firstUseBar', 'loreWhisper', 'ruleExplain', 'quickHint'].forEach((f) => {
+      assert.ok(g[f] && g[f].th && g[f].en, 'missing ritualGuides.tools.' + id + '.' + f);
+    });
+  });
+
+  assert.ok(data.helpModalTools && data.helpModalTools.sectionTitle.th && data.helpModalTools.sectionTitle.en, 'helpModalTools.sectionTitle missing');
+  assert.ok(data.helpModalTools.quickNote.th && data.helpModalTools.quickNote.en, 'helpModalTools.quickNote missing');
+  assert.deepStrictEqual(data.helpModalTools.items.map((x) => x.id), toolIds);
+  data.helpModalTools.items.forEach((it) => {
+    assert.ok(it.title.th && it.title.en && it.body.th && it.body.en, 'incomplete helpModalTools item: ' + it.id);
+  });
+
+  const stripPh = (str) => String(str).replace(/\{[a-zA-Z0-9_]+\}/g, '');
+  const badTh = /(บารมี|ปิดดีล|ทักตรง|แตะส่อง|เลือกส่อง|เบาะแส|ค่าแฉ|ห้ามขายของ|\+\d+% แฉ|\(\+?\d*%? ?แฉ|โหมดเร็ว)/;
+  const badEn = /(\bMerit\b|\bDeals?\b|\bClose \+|\bTruth\b|\bexp\b|\bExposure\b|No Sales|blocks Sales)/i;
+
+  const checkPair = (label, th, en) => {
+    if (th !== undefined) assert.strictEqual(badTh.test(stripPh(th)), false, 'forbidden legacy TH in ' + label + ': ' + th);
+    if (en !== undefined) assert.strictEqual(badEn.test(stripPh(en)), false, 'forbidden legacy EN in ' + label + ': ' + en);
+  };
+
+  Object.keys(data.ui.th).forEach((k) => {
+    if (/^(siamsee|palm|candle|zodiac|ritual|rahu|ketu|tool|help\d|comic3|donateSub|wholesalerRisk)/i.test(k)) {
+      checkPair('ui.' + k, data.ui.th[k], data.ui.en[k]);
+    }
+  });
+  data.tableTools.forEach((tl) => {
+    ['name', 'desc', 'effectLine'].forEach((f) => checkPair('tableTools.' + tl.id + '.' + f, tl[f].th, tl[f].en));
+  });
+  Object.keys(data.zodiacBuffs).forEach((id) => {
+    const z = data.zodiacBuffs[id];
+    ['name', 'effectLine', 'bark'].forEach((f) => checkPair('zodiacBuffs.' + id + '.' + f, z[f].th, z[f].en));
+  });
+  Object.keys(data.epithetHints).forEach((id) => checkPair('epithetHints.' + id, data.epithetHints[id].th, data.epithetHints[id].en));
+  Object.keys(data.sealHints).forEach((id) => checkPair('sealHints.' + id, data.sealHints[id].th, data.sealHints[id].en));
+  toolIds.forEach((id) => {
+    const g = data.ritualGuides.tools[id];
+    ['firstUseBar', 'ruleExplain', 'quickHint'].forEach((f) => checkPair('ritualGuides.' + id + '.' + f, g[f].th, g[f].en));
+  });
+  data.helpModalTools.items.forEach((it) => checkPair('helpModalTools.' + it.id, it.body.th, it.body.en));
+});
+
+console.log('\nv1.6 Secret Guests Behind the Curtain');
+test('v1.6 data & assets: 5 secret guests mapped 1-to-1 to all 5 ending seals, symbols & UI keys present', () => {
+  assert.strictEqual(SAVE_VERSION, 2);
+  assert.strictEqual(data.config.gameVersion, '1.6');
+  assert.strictEqual(data.whatsNew.version, '1.6');
+  const secrets = data.customers.filter((c) => c.secret);
+  assert.strictEqual(secrets.length, 5);
+  const sealMap = {};
+  secrets.forEach((c) => {
+    assert.ok(c.unlockSeal && data.endings[c.unlockSeal], c.id + ' bad unlockSeal');
+    assert.ok(!sealMap[c.unlockSeal], 'duplicate unlockSeal ' + c.unlockSeal);
+    sealMap[c.unlockSeal] = c.id;
+  });
+  assert.deepStrictEqual(Object.keys(sealMap).sort(), ['bankrupt', 'exposed', 'normal', 'richScammer', 'trueGuru']);
+
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('id="art-secret-silhouette"'), 'missing #art-secret-silhouette');
+  assert.ok(html.includes('id="ico-wax-secret"'), 'missing #ico-wax-secret');
+  ['codexSecretBadge', 'codexSecretHead', 'codexSecretHint', 'codexSecretReady', 'secretGuestBadge'].forEach((k) => {
+    assert.ok(data.ui.th[k] && data.ui.en[k], 'missing v1.6 UI key ' + k);
+  });
+  assert.strictEqual('candleBowlHint' in data.ui.th, false, 'deprecated candleBowlHint left in ui.th');
+  assert.strictEqual('candleBowlHint' in data.ui.en, false, 'deprecated candleBowlHint left in ui.en');
+});
+
+test('v1.6 legacy cleanups: events[] and ui.en.cause_* have zero legacy terms', () => {
+  const badTh = /(บารมี|ปิดดีล|ทักตรง|ทักตามไพ่|ส่องพิรุธ|โดนแฉเพิ่ม|เกจโดนแฉ)/;
+  const badEn = /(\bMerit\b|\bDeals?\b|\bExposure\b|\bTruth\b)/i;
+  data.events.forEach((ev) => {
+    ['desc', 'shortGain', 'shortLoss'].forEach((f) => {
+      if (!ev[f]) return;
+      assert.strictEqual(badTh.test(ev[f].th), false, 'legacy TH in event ' + ev.id + '.' + f + ': ' + ev[f].th);
+      assert.strictEqual(badEn.test(ev[f].en), false, 'legacy EN in event ' + ev.id + '.' + f + ': ' + ev[f].en);
+    });
+  });
+  ['cause_sale', 'cause_refuse', 'cause_reading'].forEach((k) => {
+    assert.strictEqual(/\bexposure\b/i.test(data.ui.en[k]), false, 'legacy exposure in ui.en.' + k);
+    assert.ok(data.ui.en[k].includes('Expose Risk'), 'ui.en.' + k + ' should mention Expose Risk');
+  });
+});
+
+test('v1.6 secret guest gating: locked secrets never spawn; unlocked secrets spawn in new runs & Endless Day 11+, never Day 1 slot 0', () => {
+  const secretIds = new Set(data.customers.filter((c) => c.secret).map((c) => c.id));
+  // 1) Empty seals -> 0 secret guests ever appear across 25 seeds x 14 days (tier 1..3)
+  for (let seed = 1; seed <= 25; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame({ seals: {} });
+    s.tier = 3; s.money = 1e6;
+    for (let d = 1; d <= 14; d++) {
+      s.queue.forEach((id) => assert.strictEqual(secretIds.has(id), false, 'locked secret spawned: ' + id));
+      if (d < 14) { s.phase = 'prep'; if (d === 10) s.endless = true; eng.openNextDay(s, { seals: {} }); }
+    }
+  }
+
+  // 2) Single seal unlocked -> only that seal's secret guest spawns (respecting minTier)
+  const metaTax = { seals: { richScammer: true } };
+  let sawTaxAtTier1 = false, sawTaxAtTier2 = false;
+  for (let seed = 1; seed <= 30; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame(metaTax);
+    s.money = 1e6;
+    for (let d = 1; d <= 5; d++) {
+      if (s.queue.includes('sec_tax_chief')) sawTaxAtTier1 = true;
+      s.queue.forEach((id) => { if (secretIds.has(id)) assert.strictEqual(id, 'sec_tax_chief', 'wrong secret spawned: ' + id); });
+      s.phase = 'prep'; eng.openNextDay(s, metaTax);
+    }
+    s.tier = 2;
+    for (let d = 6; d <= 12; d++) {
+      if (s.queue.includes('sec_tax_chief')) sawTaxAtTier2 = true;
+      s.queue.forEach((id) => { if (secretIds.has(id)) assert.strictEqual(id, 'sec_tax_chief', 'wrong secret spawned: ' + id); });
+      if (d < 12) { s.phase = 'prep'; if (d === 10) s.endless = true; eng.openNextDay(s, metaTax); }
+    }
+  }
+  assert.strictEqual(sawTaxAtTier1, false, 'sec_tax_chief (minTier 2) must not spawn at tier 1');
+  assert.strictEqual(sawTaxAtTier2, true, 'sec_tax_chief should spawn once tier >= 2');
+
+  // 3) Real Endless Day 11+ unlock flow: Days 1-10 with no seals -> unlock seal on Day 10 -> Endless Days 11-14 spawns secret guest
+  let endlessUnlockHits = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame({ seals: {} });
+    s.tier = 2; s.money = 1e6;
+    for (let d = 1; d <= 10; d++) {
+      s.queue.forEach((id, i) => { if (i > 0) s.seen[id] = (s.seen[id] || 0) + 1; });
+      if (d < 10) { s.phase = 'prep'; eng.openNextDay(s, { seals: {} }); }
+    }
+    s.endless = true;
+    const postDay10Meta = { seals: { trueGuru: true } };
+    for (let d = 11; d <= 14; d++) {
+      s.phase = 'prep';
+      eng.openNextDay(s, postDay10Meta);
+      if (s.queue.includes('sec_rival_disciple')) endlessUnlockHits++;
+      s.queue.forEach((id, i) => { if (i > 0) s.seen[id] = (s.seen[id] || 0) + 1; });
+    }
+  }
+  assert.ok(endlessUnlockHits > 0, 'newly unlocked secret guest should appear in Endless Day 11+');
+
+  // 4) All 5 seals unlocked -> NEVER queue[0] on Day 1 (60 seeds), spawns in both new runs and Endless Day 11+, respects anti-repeat
+  const allSeals = { seals: { trueGuru: true, richScammer: true, normal: true, exposed: true, bankrupt: true } };
+  let newRunHits = 0, endlessHits = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const eng = createEngine(data, { rng: seededRng(seed) });
+    const s = eng.newGame(allSeals);
+    assert.strictEqual(secretIds.has(s.queue[0]), false, 'Day 1 slot 0 was a secret guest on seed ' + seed + ': ' + s.queue[0]);
+    assert.strictEqual(new Set(s.queue).size, s.queue.length);
+    s.queue.forEach((id, i) => { if (i > 0) s.seen[id] = (s.seen[id] || 0) + 1; });
+    s.tier = 2; s.money = 1e6;
+    let prev = s.queue.slice();
+    for (let d = 2; d <= 14; d++) {
+      s.phase = 'prep';
+      if (d === 11) s.endless = true;
+      eng.openNextDay(s, allSeals);
+      assert.strictEqual(new Set(s.queue).size, s.queue.length, 'dup in day ' + d);
+      s.queue.forEach((id, i) => {
+        if (i > 0) s.seen[id] = (s.seen[id] || 0) + 1;
+        assert.strictEqual(prev.indexOf(id), -1, id + ' repeated back-to-back on day ' + d);
+        if (secretIds.has(id)) {
+          if (d <= 10) newRunHits++;
+          else endlessHits++;
+        }
+      });
+      prev = s.queue.slice();
+    }
+  }
+  assert.ok(newRunHits > 0, 'unlocked secret guests should appear in new runs');
+  assert.ok(endlessHits > 0, 'unlocked secret guests should appear in Endless Day 11+');
+});
+
+test('v1.6 white_man Stage 2: Days 1-15 stay Stage 1 (noFee/lastInQueue/blessing); Stage 2 appears in Endless Day 16+ after Stage 1', () => {
+  const { eng, s } = setup({ tier: 1 });
+  // Even if seen count were 2 during Days 1-10 (!endless), white_man stays Stage 1
+  s.day = 14; s.endless = false; s.seen.white_man = 1;
+  s.queue = ['pa_somsri', 'nong_beam', 'white_man']; s.queueIndex = 1; s.phase = 'outcome';
+  eng.next(s);
+  assert.strictEqual(s.visit.customerId, 'white_man');
+  assert.strictEqual(s.visit.stage, 1, 'white_man must stay Stage 1 during Days 1-15');
+  const moneyBefore = s.money;
+  eng.chooseReading(s, 'truth'); eng.skipSale(s);
+  assert.strictEqual(s.money, moneyBefore, 'white_man keeps noFee');
+  assert.ok(s.pending.some((p) => p.type === 'blessing'), 'white_man keeps blessing');
+
+  // In Endless Day 16+ after meeting Stage 1, returning white_man enters Stage 2
+  s.endless = true; s.day = 16; s.seen.white_man = 1;
+  s.queue = ['pa_somsri', 'nong_beam', 'white_man']; s.queueIndex = 1; s.phase = 'outcome';
+  eng.next(s);
+  assert.strictEqual(s.visit.customerId, 'white_man');
+  assert.strictEqual(s.visit.stage, 2, 'white_man should reach Stage 2 in Endless Day 16+');
+  assert.strictEqual(eng.visitStage(s).avatar.prop, 'incense_bundle');
+  assert.strictEqual(eng.visitIntro(s).th, data.customers.find((c) => c.id === 'white_man').stages[0].lines.truth.th);
+});
+
+console.log('\nv1.6 Mystic Arena TV (15-day campaign)');
+/** Play a one-customer day on `day` so the night (and any TV invite) opens. */
+function tvNight(day, o) {
+  const { eng, s } = setup(Object.assign({ customer: 'pa_somsri' }, o));
+  s.day = day; if (o && o.endless) s.endless = true;
+  s.queue = [s.queue[0]]; s.queueIndex = 0;
+  eng.chooseReading(s, 'truth'); eng.skipSale(s);
+  eng.next(s);
+  return { eng, s };
+}
+const tvLoop = (eng, s, tool, style) => { eng.tvChooseTool(s, tool); eng.tvChooseStyle(s, style); const r = eng.tvDeclare(s); eng.tvNext(s); return r; };
+test('TV data merged: invites, rivals, rounds, hosts, chat, news, post feed, UI labels, codex copy (th + en)', () => {
+  ['tvInvites', 'tvUiLabels', 'hosts', 'aiRivals', 'duelRounds', 'liveChatComments', 'newsInterviewDay15', 'postTvFeed', 'codexTvUi', 'preShowHypeFeed', 'tvConfig'].forEach((k) => assert.ok(data[k], 'missing ' + k));
+  assert.deepStrictEqual(data.tvInvites.stages.map((x) => x.id), ['tv_debut', 'tv_duel', 'tv_final', 'tv_interview', 'tv_endless']);
+  assert.deepStrictEqual(data.tvInvites.stages.map((x) => x.day), [10, 12, 14, 15, 20]);
+  assert.strictEqual(data.tvInvites.acceptLabel.th, 'รับคำเชิญขึ้นเวที');
+  assert.strictEqual(data.tvInvites.skipLabel.th, 'ขอผ่านรอบนี้');
+  const ids = new Set(data.customers.map((c) => c.id));
+  Object.keys(data.duelRounds).forEach((k) => data.duelRounds[k].forEach((r) => {
+    assert.ok(ids.has(r.customerId), 'unknown customer ' + r.customerId);
+    assert.ok(['siamsee', 'palmistry', 'candleBowl', 'zodiacWheel'].indexOf(r.bestTool) !== -1, r.roundId);
+    ['accurate', 'hype', 'upsell'].forEach((st) => assert.ok(r.styleText[st].th && r.styleText[st].en, r.roundId + '.' + st));
+  }));
+  assert.strictEqual(data.duelRounds.tv_debut.length, 2);
+  assert.strictEqual(data.duelRounds.tv_duel.length, 3);
+  assert.strictEqual(data.duelRounds.tv_final.length, 3);
+  assert.strictEqual(data.newsInterviewDay15.questions.length, 3);
+  data.aiRivals.forEach((r) => { assert.ok(r.name.th && r.name.en && r.weakToTool && r.specialtyTool, r.id); });
+  Object.keys(data.postTvFeed).forEach((k) => assert.ok(data.genericNews['tvPost' + k[0].toUpperCase() + k.slice(1)], 'genericNews for ' + k));
+  assert.ok(data.genericNews.tvSkip && data.genericNews.tvHype1 && data.genericNews.tvHype3);
+  assert.strictEqual(data.whatsNew.version, '1.6');
+  assert.ok(data.whatsNew.items.some((it) => /15/.test(it.th) && /TV/i.test(it.en)), 'whatsNew mentions the 15-day TV update');
+});
+test('TV copy uses the central 7-point glossary (zero forbidden legacy terms, only TV-added strings)', () => {
+  const badTh = /(บารมี|ปิดดีล|ทักตรง|แตะส่อง|เลือกส่อง|เบาะแส|ค่าแฉ|ห้ามขายของ|\+\d+% แฉ|\(\+?\d*%? ?แฉ|โหมดเร็ว)/;
+  const badEn = /(\bMerit\b|\bDeals?\b|\bClose \+|\bTruth\b|\bexp\b|\bExposure\b|No Sales|blocks Sales)/i;
+  const strings = [];
+  const walk = (o) => { if (typeof o === 'string') strings.push(o); else if (o && typeof o === 'object') Object.keys(o).forEach((k) => walk(o[k])); };
+  ['tvInvites', 'tvUiLabels', 'hosts', 'aiRivals', 'duelRounds', 'liveChatComments', 'newsInterviewDay15', 'postTvFeed', 'codexTvUi', 'preShowHypeFeed'].forEach((k) => walk(data[k]));
+  data.oracleItems.filter((it) => /^tv_/.test(it.id)).forEach(walk);
+  assert.ok(strings.length > 300);
+  strings.forEach((str) => { assert.strictEqual(badTh.test(str), false, 'forbidden TH: ' + str); assert.strictEqual(badEn.test(str), false, 'forbidden EN: ' + str); });
+});
+test('TV schedule: invites only on days 10/12/14/15; none on other main-run days; none when ended', () => {
+  const eng = createEngine(data, { rng: seededRng(5) });
+  const day = (d, endless) => eng.tvInviteFor({ day: d, endless: !!endless });
+  assert.strictEqual(day(10).id, 'tv_debut'); assert.strictEqual(day(12).id, 'tv_duel');
+  assert.strictEqual(day(14).id, 'tv_final'); assert.strictEqual(day(15).id, 'tv_interview');
+  [1, 5, 9, 11, 13].forEach((d) => assert.strictEqual(day(d), null, 'day ' + d));
+  // Endless: from day 20, every 5 days; never the main-run days
+  [20, 25, 30, 100].forEach((d) => assert.strictEqual(day(d, true).id, 'tv_endless', 'endless ' + d));
+  [16, 17, 18, 19, 21, 24, 26].forEach((d) => assert.strictEqual(day(d, true), null, 'endless ' + d));
+  assert.strictEqual(day(10, true), null); assert.strictEqual(day(15, true), null);
+});
+test('pre-show hype feed shows on days 7-9 (not other days, not endless) without touching rng', () => {
+  const run = (d, endless) => {
+    const { eng, s } = setup({ customer: 'pa_somsri' });
+    s.day = d; s.endless = !!endless;
+    s.queue = [s.queue[0]]; s.queueIndex = 0;
+    eng.chooseReading(s, 'truth'); eng.skipSale(s); eng.next(s);
+    return s.news.filter((n) => /^tvHype/.test(n.key));
+  };
+  [7, 8, 9].forEach((d) => assert.strictEqual(run(d).length, 1, 'day ' + d));
+  [1, 6, 10, 12].forEach((d) => assert.strictEqual(run(d).length, 0, 'day ' + d));
+  assert.strictEqual(run(8, true).length, 0);
+  assert.ok(data.genericNews[run(7)[0].key], 'hype post text resolves');
+});
+test('day 10 TV debut: accept → 2 rounds → summary → rewards (fee, fame, next-day buzz), phase stays dayEnd', () => {
+  const { eng, s } = tvNight(10);
+  assert.strictEqual(s.phase, 'dayEnd'); assert.strictEqual(s.ending, null);
+  assert.strictEqual(s.tv.id, 'tv_debut'); assert.strictEqual(s.tv.mode, 'duel'); assert.strictEqual(s.tv.total, 2);
+  assert.strictEqual(isCompatibleSave(JSON.parse(JSON.stringify(s)), data), true, 'offer state saves & loads');
+  eng.tvAccept(s); assert.strictEqual(s.tv.status, 'pick');
+  assert.strictEqual(eng.tvDeclare(s), null, 'cannot declare before choosing a tool and a style');
+  const view = eng.tvView(s);
+  assert.strictEqual(view.tools.length, 4); assert.ok(view.tools.every((t) => t.owned === false), 'no tools owned at start = studio loan');
+  const money = s.money, rep = s.rep;
+  const r1 = tvLoop(eng, s, 'palmistry', 'accurate');
+  assert.strictEqual(r1.counter, true, 'palmistry counters Pop (weak to palm)');
+  assert.strictEqual(r1.win, true);
+  assert.strictEqual(s.tv.status, 'pick'); assert.strictEqual(s.tv.step, 1);
+  tvLoop(eng, s, 'palmistry', 'accurate');
+  assert.strictEqual(s.tv.status, 'summary'); assert.strictEqual(s.tv.result, 'win');
+  const meta = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 } };
+  const out = eng.tvFinish(s, meta);
+  assert.strictEqual(s.tv.status, 'done');
+  assert.ok(s.money > money && out.rewards.money === s.money - money, 'appearance fee + sponsor paid');
+  assert.ok(s.rep > rep);
+  assert.strictEqual(s.tvLog.tv_debut, 'win');
+  assert.ok(s.news.some((n) => n.key === 'tvPostDebutWin'), 'post-TV headline');
+  assert.deepStrictEqual(out.unlocked, ['tv_mic']);
+  assert.strictEqual(meta.codex.tv.debut, true); assert.strictEqual(meta.codex.tv.appearances, 1); assert.strictEqual(meta.codex.tv.wins, 1);
+  assert.strictEqual(eng.isOracleItemUnlocked('tv_mic', meta), true);
+  assert.strictEqual(eng.isOracleItemUnlocked('tv_trophy', meta), false);
+  assert.ok(eng.isValidMeta(meta), 'meta with codex.tv stays valid');
+  // Day 11: next-day buzz = +1 customer and sale chance buff
+  eng.acknowledgeDayEnd(s); assert.strictEqual(s.phase, 'prep');
+  eng.openNextDay(s);
+  assert.strictEqual(s.day, 11); assert.strictEqual(s.tv, null);
+  assert.ok(s.queue.length >= data.config.customersPerDay + 1, 'extra customer queued');
+  assert.ok(s.morning.some((m) => m.type === 'tvBuzz'));
+});
+test('TV sale buff: tvBuzz raises chanceFor next day only (capped)', () => {
+  const { eng, s } = setup({ customer: 'pa_somsri', tier: 2 });
+  eng.chooseReading(s, 'truth'); eng.openDrawer(s);
+  const base = eng.chanceFor(s, 'ro_water', 1);
+  s.buff.tvSale = 6;
+  assert.strictEqual(eng.chanceFor(s, 'ro_water', 1), Math.min(data.rules.accept.max, base + 6));
+  s.buff.tvSale = 0;
+  const tv = tvNight(10).s; // buff is created only by a finished show
+  assert.ok(!tv.pending.some((p) => p.type === 'tvBuzz'));
+});
+test('declined invite: skip is free, adds the skip news, no rewards, show not mandatory', () => {
+  const { eng, s } = tvNight(12);
+  assert.strictEqual(s.tv.id, 'tv_duel');
+  const money = s.money, rep = s.rep;
+  eng.tvSkip(s);
+  assert.strictEqual(s.tv.status, 'done'); assert.strictEqual(s.money, money); assert.strictEqual(s.rep, rep);
+  assert.strictEqual(s.tvLog.tv_duel, 'skip');
+  assert.ok(s.news.some((n) => n.key === 'tvSkip'));
+  assert.strictEqual(eng.tvView(s).tv.status, 'done');
+  eng.acknowledgeDayEnd(s); assert.strictEqual(s.phase, 'prep');
+});
+test('duel scoring: counter tool + best tool beats wrong tool; owned tool beats studio loan; style trade-offs', () => {
+  const mk = () => { const { eng, s } = tvNight(14); eng.tvAccept(s); return { eng, s }; };
+  const a = mk(); const good = tvLoop(a.eng, a.s, 'siamsee', 'accurate'); // d14 r1 best = siamsee, rival Thep weak to siamsee
+  assert.strictEqual(good.hit, true); assert.strictEqual(good.counter, true);
+  const b = mk(); const bad = tvLoop(b.eng, b.s, 'zodiacWheel', 'upsell');
+  assert.strictEqual(bad.hit, false); assert.strictEqual(bad.counter, false);
+  assert.ok(good.us > bad.us, 'right tool scores more');
+  assert.strictEqual(bad.win, false);
+  const c = mk(); c.s.ownedTools = ['zodiacWheel'];
+  const own = tvLoop(c.eng, c.s, 'zodiacWheel', 'upsell');
+  assert.strictEqual(own.us, bad.us + data.tvConfig.toolPts.owned, 'owned tool is worth +1 over a studio loan');
+  // hype adds Expose Risk, upsell adds cash and a sale buff, accurate adds Fame (applied at the end)
+  const h = mk(); tvLoop(h.eng, h.s, 'siamsee', 'hype'); assert.ok(h.s.tv.acc.drama > 0);
+  const u = mk(); tvLoop(u.eng, u.s, 'siamsee', 'upsell'); assert.ok(u.s.tv.acc.money > 0 && u.s.tv.acc.sale > 0);
+  const ac = mk(); tvLoop(ac.eng, ac.s, 'siamsee', 'accurate'); assert.ok(ac.s.tv.acc.rep > 0);
+});
+test('day 14 grand final: win → champion flag + tv_trophy unlock; lose → no trophy but fee + a smaller Fame', () => {
+  const win = tvNight(14); win.eng.tvAccept(win.s);
+  tvLoop(win.eng, win.s, 'siamsee', 'accurate'); tvLoop(win.eng, win.s, 'siamsee', 'accurate'); tvLoop(win.eng, win.s, 'siamsee', 'accurate');
+  assert.strictEqual(win.s.tv.result, 'win');
+  const meta = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 } };
+  const out = win.eng.tvFinish(win.s, meta);
+  assert.deepStrictEqual(out.unlocked, ['tv_trophy']);
+  assert.strictEqual(meta.codex.tv.champion, true);
+  assert.strictEqual(win.s.tvLog.tv_final, 'win');
+  assert.ok(win.s.news.some((n) => n.key === 'tvPostFinalChampion'));
+  assert.strictEqual(win.eng.tvTone(win.s), 'champion');
+  const lose = tvNight(14); lose.eng.tvAccept(lose.s);
+  [1, 2, 3].forEach(() => tvLoop(lose.eng, lose.s, 'palmistry', 'upsell'));
+  assert.strictEqual(lose.s.tv.result, 'lose');
+  const m2 = { metaVersion: 1, seals: {} };
+  const o2 = lose.eng.tvFinish(lose.s, m2);
+  assert.deepStrictEqual(o2.unlocked, []); assert.ok(!m2.codex.tv.champion);
+  assert.ok(lose.s.news.some((n) => n.key === 'tvPostFinalLose'));
+  assert.ok(o2.rewards.fee > 0 && o2.rewards.rep < out.rewards.rep);
+});
+test('day 15 interview: 3 questions, calm / sell / clapback effects, tone by champion / runnerUp / highRisk', () => {
+  const run = (choice, pre) => {
+    const { eng, s } = tvNight(15, pre);
+    if (pre && pre.tvLog) s.tvLog = pre.tvLog;
+    eng.tvAccept(s); assert.strictEqual(s.tv.mode, 'interview'); assert.strictEqual(s.tv.status, 'ask');
+    const start = { money: s.money, rep: s.rep, drama: s.drama };
+    [0, 1, 2].forEach((i) => {
+      assert.ok(eng.tvView(s).question.id === 'q' + (i + 1));
+      assert.ok(eng.tvAnswer(s, choice)); assert.strictEqual(s.tv.status, 'reveal'); eng.tvNext(s);
+    });
+    assert.strictEqual(s.tv.status, 'summary'); assert.strictEqual(s.tv.result, choice);
+    const out = eng.tvFinish(s, { metaVersion: 1, seals: {} });
+    return { eng, s, out, start };
+  };
+  const calm = run('calm', { drama: 40, rep: 50 });
+  assert.ok(calm.s.rep > calm.start.rep && calm.s.drama < calm.start.drama, 'calm: +Fame, -Expose Risk');
+  const sell = run('sell');
+  assert.ok(sell.s.money - sell.start.money > calm.s.money - calm.start.money, 'sell earns more cash');
+  assert.ok(sell.s.pending.some((p) => p.type === 'tvBuzz' && p.sale > 0), 'sell: sale chance buff for tomorrow');
+  const clap = run('clapback', { drama: 40 });
+  assert.ok(clap.s.drama > clap.start.drama, 'clapback: +Expose Risk');
+  assert.ok(clap.s.news.some((n) => n.key === 'tvPostInterviewClapback'));
+  assert.ok(calm.s.news.some((n) => n.key === 'tvPostInterviewCalm'));
+  assert.ok(sell.s.news.some((n) => n.key === 'tvPostInterviewSell'));
+  // ending is settled only after the show is done, and uses the post-interview numbers
+  assert.ok(['trueGuru', 'richScammer', 'normal'].indexOf(calm.s.ending) !== -1);
+  // tone
+  const t = setup(); t.s.drama = 60; assert.strictEqual(t.eng.tvTone(t.s), 'highRisk');
+  t.s.drama = 10; t.s.tvLog = { tv_final: 'win' }; assert.strictEqual(t.eng.tvTone(t.s), 'champion');
+  t.s.tvLog = { tv_final: 'lose' }; assert.strictEqual(t.eng.tvTone(t.s), 'runnerUp');
+});
+test('interview can never trigger the bribe/exposed flow (Expose Risk capped at 99) and calm can save a guru run', () => {
+  const { eng, s } = tvNight(15, { drama: 97, tier: 3, rep: 78 });
+  s.drama = 97;
+  eng.tvAccept(s);
+  [0, 1, 2].forEach(() => { eng.tvAnswer(s, 'clapback'); eng.tvNext(s); });
+  eng.tvFinish(s, null);
+  assert.ok(s.drama <= 99); assert.strictEqual(s.phase, 'dayEnd'); assert.ok(s.ending !== 'exposed');
+  const g = tvNight(15, { drama: 20, tier: 3, rep: 72 });
+  g.s.drama = 20; g.s.rep = 72; g.s.tier = 3;
+  g.eng.tvAccept(g.s);
+  [0, 1, 2].forEach(() => { g.eng.tvAnswer(g.s, 'calm'); g.eng.tvNext(g.s); });
+  g.eng.tvFinish(g.s, null);
+  assert.ok(g.s.rep >= 80 && g.s.drama <= 15, 'calm interview: rep ' + g.s.rep + ' drama ' + g.s.drama);
+  assert.strictEqual(g.s.ending, 'trueGuru');
+});
+test('Endless: day 20 title defense (3 rounds), day 25 legend roundtable (3 questions), then every 5 days', () => {
+  const d20 = tvNight(20, { endless: true });
+  assert.strictEqual(d20.s.tv.id, 'tv_endless'); assert.strictEqual(d20.s.tv.mode, 'duel'); assert.strictEqual(d20.s.tv.total, 3);
+  assert.strictEqual(d20.s.ending, null, 'endless never ends by schedule');
+  const d25 = tvNight(25, { endless: true });
+  assert.strictEqual(d25.s.tv.mode, 'interview'); assert.strictEqual(d25.s.tv.total, 3);
+  const d30 = tvNight(30, { endless: true }); assert.strictEqual(d30.s.tv.mode, 'duel');
+  const d21 = tvNight(21, { endless: true }); assert.strictEqual(d21.s.tv, undefined === d21.s.tv ? undefined : d21.s.tv, 'no show on a normal endless day');
+  assert.ok(!d21.s.tv || d21.s.tv.day !== 21);
+  d20.eng.tvAccept(d20.s); [1, 2, 3].forEach(() => tvLoop(d20.eng, d20.s, 'palmistry', 'accurate'));
+  assert.ok(['win', 'lose'].indexOf(d20.s.tv.result) !== -1);
+  d20.eng.tvFinish(d20.s, null);
+  assert.strictEqual(d20.s.tvLog.tv_endless, d20.s.tv.result);
+});
+test('TV save security: mid-show states pass; corrupted or unknown TV fields fail; old saves (no tv) still pass; transfer code round-trips', () => {
+  const { eng, s } = tvNight(12);
+  const clone = () => JSON.parse(JSON.stringify(s));
+  assert.strictEqual(isCompatibleSave(clone(), data), true, 'offer');
+  eng.tvAccept(s); tvLoop(eng, s, 'candleBowl', 'hype');
+  assert.strictEqual(isCompatibleSave(clone(), data), true, 'mid show');
+  const old = clone(); delete old.tv; delete old.tvLog;
+  assert.strictEqual(isCompatibleSave(old, data), true, 'old save without tv fields');
+  const nulls = clone(); nulls.tv = null; assert.strictEqual(isCompatibleSave(nulls, data), true);
+  const bad = (fn) => { const c = clone(); fn(c); assert.strictEqual(isCompatibleSave(c, data), false); };
+  bad((c) => { c.tv.id = 'tv_hacked'; });
+  bad((c) => { c.tv.status = 'nope'; });
+  bad((c) => { c.tv.tool = 'laserBeam'; });
+  bad((c) => { c.tv.style = 'cheat'; });
+  bad((c) => { c.tv.scoreUs = -1; });
+  bad((c) => { c.tv.scoreUs = 1e9; });
+  bad((c) => { c.tv.rating = 101; });
+  bad((c) => { c.tv.rounds = 'x'; });
+  bad((c) => { c.tv.acc = { money: 1e12 }; });
+  bad((c) => { c.tv.answers = ['calm', 'evil']; });
+  bad((c) => { c.tv = 'show'; });
+  bad((c) => { c.tvLog = { tv_final: 'cheat' }; });
+  bad((c) => { c.tvLog = { tv_x: 'win' }; });
+  const meta = { metaVersion: 1, seals: {}, codex: { customersMet: {}, highestStage: {}, limitedBought: {}, epithets: {}, tv: { appearances: 3, wins: 2, interviews: 1, debut: true, champion: true } }, oracle: { bought: {}, equipped: { glasses: 'tv_mic', trinket: 'tv_trophy' } } };
+  assert.strictEqual(isValidMeta(meta, data), true);
+  const badMeta = (fn) => { const m = JSON.parse(JSON.stringify(meta)); fn(m); assert.strictEqual(isValidMeta(m, data), false); };
+  badMeta((m) => { m.codex.tv.wins = -2; }); badMeta((m) => { m.codex.tv.champion = 'yes'; }); badMeta((m) => { m.codex.tv = []; }); badMeta((m) => { m.codex.tv.appearances = 1.5; });
+  assert.strictEqual(isValidMeta({ metaVersion: 1, seals: {}, codex: { customersMet: {} } }, data), true, 'legacy meta without tv');
+  const code = exportSaveCode(s, meta, data);
+  const back = importSaveCode(code, data);
+  assert.ok(back && back.save && back.save.tv && back.save.tv.id === 'tv_duel', 'transfer code keeps the show');
+  assert.strictEqual(back.meta.codex.tv.champion, true);
+  assert.strictEqual(signSavePayload('save', s) === signSavePayload('save', clone()), true, 'signature covers tv deterministically');
+});
+test('tv_mic / tv_trophy: glasses and trinket slots, unlock rules tvDebut / tvChampion, equip only after unlocking', () => {
+  const eng = createEngine(data, { rng: seededRng(3) });
+  const mic = data.oracleItems.find((it) => it.id === 'tv_mic'), tro = data.oracleItems.find((it) => it.id === 'tv_trophy');
+  assert.strictEqual(mic.slot, 'glasses'); assert.strictEqual(tro.slot, 'trinket');
+  assert.deepStrictEqual(mic.unlock, { tvDebut: true }); assert.deepStrictEqual(tro.unlock, { tvChampion: true });
+  const meta = { metaVersion: 1, seals: {}, codex: { customersMet: {}, highestStage: {}, limitedBought: {}, epithets: {} } };
+  assert.strictEqual(eng.equipOracleItem(meta, 'tv_mic'), false);
+  assert.strictEqual(eng.oracleItemCost('tv_mic'), null, 'not buyable');
+  meta.codex.tv = { debut: true };
+  assert.strictEqual(eng.equipOracleItem(meta, 'tv_mic'), true); assert.strictEqual(meta.oracle.equipped.glasses, 'tv_mic');
+  assert.strictEqual(eng.equipOracleItem(meta, 'tv_trophy'), false);
+  meta.codex.tv.champion = true;
+  assert.strictEqual(eng.equipOracleItem(meta, 'tv_trophy'), true);
+  assert.ok(eng.oracleUnlockedIds(meta).indexOf('tv_trophy') !== -1);
+});
+test('acknowledgeDayEnd auto-passes a pending invite (headless sims keep working) and day-15 ending still lands', () => {
+  const { eng, s } = tvNight(15, { tier: 3, rep: 90, drama: 5 });
+  s.tier = 3; s.rep = 90; s.drama = 5;
+  eng.acknowledgeDayEnd(s);
+  assert.strictEqual(s.phase, 'ended'); assert.strictEqual(s.ending, 'trueGuru');
+});
+
+console.log('\nv1.6 Mystic Arena TV (UI, art, audio wiring)');
+test('TV puppets: 5 avatars build, rival 2 is a woman, rival 3 a man, no forbidden part names', () => {
+  const UI = require('../js/ui.js').KarmaUI;
+  const ids = ['tv_host', 'tv_anchor', 'tv_rival_1', 'tv_rival_2', 'tv_rival_3'];
+  ids.forEach((id) => {
+    assert.ok(UI.TV_AVATARS[id], 'avatar ' + id);
+    const svg = UI.tvPuppet(id, 'smile');
+    assert.ok(/^<svg/.test(svg) && svg.length > 500, id + ' renders');
+  });
+  assert.strictEqual(UI.TV_AVATARS.tv_rival_2.build, 'woman');
+  assert.strictEqual(UI.TV_AVATARS.tv_rival_3.build, 'man');
+  const src = fs.readFileSync(path.join(__dirname, '../js/ui.js'), 'utf8');
+  ["'earpiece'", "'cuecard'", "'dossier'"].forEach((w) => assert.ok(src.indexOf(w) === -1, 'forbidden part ' + w));
+});
+test('TV art: index.html carries the 6 paper-cut symbols; Oracle TV items have no <use>/filter', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+  ['art-tv-duel-bg', 'art-tv-podium', 'art-tv-news-bg', 'art-tv-news-desk', 'ico-tv-trophy', 'ico-tv-badge'].forEach((id) => {
+    assert.ok(html.indexOf('id="' + id + '"') !== -1, 'symbol ' + id);
+  });
+  const src = fs.readFileSync(path.join(__dirname, '../js/ui.js'), 'utf8');
+  ['tv_mic', 'tv_trophy'].forEach((id) => {
+    const i = src.indexOf('.' + id + ' =');
+    assert.ok(i !== -1, id + ' drawing');
+    const chunk = src.slice(i, i + src.slice(i).search(/;\r?\n/));
+    assert.ok(!/<use|filter=/.test(chunk), id + ' is pure SVG');
+  });
+});
+test('TV audio + main wiring: 5 sounds exist; 8 actions are bound; ui keys use the glossary', () => {
+  const au = fs.readFileSync(path.join(__dirname, '../js/audio.js'), 'utf8');
+  ['tvIntro', 'tvRival', 'tvDeclare', 'tvCounter', 'tvTrophy'].forEach((n) => assert.ok(au.indexOf(n) !== -1, 'sound ' + n));
+  const mn = fs.readFileSync(path.join(__dirname, '../js/main.js'), 'utf8');
+  ['tvaccept', 'tvpass', 'tvtool', 'tvstyle', 'tvdeclare', 'tvanswer', 'tvnext', 'tvfinish'].forEach((a) => assert.ok(mn.indexOf(a) !== -1, 'action ' + a));
+  ['tvYou', 'tvBuzzToast', 'tvSaleToast'].forEach((k) => {
+    ['th', 'en'].forEach((l) => {
+      const v = data.ui[l][k];
+      assert.ok(typeof v === 'string' && v.length, k + ' ' + l);
+      assert.ok(!/(บารมี|ปิดดีล|ทักตรง|แตะส่อง|เลือกส่อง|เบาะแส|ค่าแฉ|ห้ามขายของ|โหมดเร็ว)/.test(v), k + ' forbidden word');
+    });
+  });
+});
+
 console.log('\nSimulated runs');
 const { runAll } = require('./sim-lib.js');
 test('300 runs per strategy terminate with valid state', () => {
@@ -1898,8 +2803,8 @@ test('story arcs actually play out in real runs', () => {
   let stage3 = 0, stage2 = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const s = simulate(data, seed, strategies.tycoon);
-    if (['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
-    if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb', 'kao_gacha'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
+    if (['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat', 'nong_fah', 'fake_nun'].some((id) => (s.seen[id] || 0) >= 3)) stage3++;
+    if (['jack_win', 'ann_clinic', 'sergeant_pe', 'mind_dating', 'lung_herb', 'kao_gacha', 'sia_peng', 'fading_star'].some((id) => (s.seen[id] || 0) >= 2)) stage2++;
   }
   console.log('       runs reaching an arc finale: ' + stage3 + '/100, a newcomer return: ' + stage2 + '/100');
   assert.ok(stage3 >= 30, 'arc finales too rare: ' + stage3);

@@ -60,9 +60,9 @@ const report = (where, msg) => { const line = where + ': ' + msg; if (!problems.
 /** In-page audit of the current screen. */
 async function audit(page, where) {
   // let entrance animations (sheet slide-in / v5.3 modal pop-in) finish before measuring
-  if (await page.$('#overlay:not([hidden]), #codex-modal:not([hidden]), #mirror-modal:not([hidden])')) {
+  if (await page.$('#overlay:not([hidden]), #codex-modal:not([hidden]), #mirror-modal:not([hidden]), #ritual-modal:not([hidden])')) {
     await page.waitForFunction(() => {
-      const els = document.querySelectorAll('#overlay:not([hidden]) .sheet-wrap, #codex-modal:not([hidden]) .cx-box, #mirror-modal:not([hidden]) .cx-box');
+      const els = document.querySelectorAll('#overlay:not([hidden]) .sheet-wrap, #codex-modal:not([hidden]) .cx-box, #mirror-modal:not([hidden]) .cx-box, #ritual-modal:not([hidden]) .ritual-sheet');
       return [...els].every((w) => w.getAnimations().every((x) => x.playState !== 'running'));
     }, null, { timeout: 2000 }).catch(() => {});
   }
@@ -135,7 +135,7 @@ async function audit(page, where) {
     }
     return { leaks, overflowX, small, sheetOut, ritualOut, v53ModalOut, clash };
   });
-  r.clash.forEach((c) => report(where.split(' ')[0], c));
+  r.clash.forEach((c) => report(where.split(' ')[0], c + ' @ ' + where));
   if (r.leaks.length) report(where, 'text leak ' + JSON.stringify(r.leaks));
   if (r.overflowX) report(where, 'horizontal overflow');
   if (r.sheetOut) report(where, 'overlay sheet clipped outside stage: ' + r.sheetOut);
@@ -144,7 +144,7 @@ async function audit(page, where) {
   r.small.forEach((s) => report(where.split(' ')[0], 'small touch target ' + s));
 }
 
-const PICK = ['[data-act=bribe-yes]:not([disabled])', '[data-act=bribe-no]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'PITCH', 'DEAL'];
+const PICK = ['TV', '[data-act=bribe-yes]:not([disabled])', '[data-act=bribe-no]', '[data-act=dayok]', '[data-act=upgrade]:not([disabled])', '[data-act=openday]', '[data-act=next]', '[data-act=flip]:not(.flipped)', '[data-act=clue]', 'READ', 'PITCH', 'DEAL'];
 
 async function playThrough(page, where, seed) {
   let n = 0, shots = new Set();
@@ -161,6 +161,17 @@ async function playThrough(page, where, seed) {
         if (await page.$('[data-act=read]')) {
           const types = ['truth', 'flatter', 'scare'];
           await page.click('[data-act=read][data-type=' + types[Math.floor(rnd() * 3)] + ']'); clicked = true;
+        }
+      } else if (sel === 'TV') {
+        // v1.6 TV show: invite -> accept/pass randomly, then drive duel/interview/finish to the end
+        const tvSel = ['[data-act=tvfinish]', '[data-act=tvnext]', '[data-act=tvdeclare]:not([disabled])', '[data-act=tvstyle]:not(.sel)', '[data-act=tvtool]:not(.sel)', '[data-act=tvanswer]'];
+        if (await page.$('[data-act=tvaccept]')) {
+          await page.click(rnd() < 0.6 ? '[data-act=tvaccept]' : '[data-act=tvpass]'); clicked = true;
+          await page.waitForTimeout(150);
+        } else {
+          for (const ts of tvSel) {
+            if (await page.$(ts)) { await page.click(ts, { timeout: 4000 }).catch(async () => { await page.$eval(ts, (el) => el.click()).catch(() => {}); }); clicked = true; await page.waitForTimeout(120); break; }
+          }
         }
       } else if (sel === 'PITCH') {
         if (await page.$('[data-act=endvisit]')) {
@@ -233,20 +244,23 @@ async function auditComic(page, where) {
   await audit(page, where);
 }
 
-/** Coach note visible, on the right step, inside the stage and not covering any highlighted target. */
+/** 3-step Spotlight coach visible, scrim cutout active, inside the stage and not covering the lit target. */
 async function auditCoach(page, where, step) {
   await page.waitForTimeout(180);
   const r = await page.evaluate((step) => {
     const c = document.getElementById('coach');
     if (c.hidden) return ['coach hidden at step ' + step];
     const out = [];
+    const scrim = c.querySelector('.coach-scrim path');
+    if (!scrim || !scrim.getAttribute('d')) out.push('spotlight scrim missing at step ' + step);
     const note = c.querySelector('.coach-note').getBoundingClientRect();
     const txt = c.querySelector('.coach-note p').textContent;
-    if (!txt.startsWith(step + '/5')) out.push('coach shows "' + txt.slice(0, 6) + '" at step ' + step);
+    if (!txt.startsWith(step + '/3')) out.push('coach shows "' + txt.slice(0, 6) + '" at step ' + step);
     const a = document.getElementById('app').getBoundingClientRect();
     if (note.top < a.top - 1 || note.bottom > a.bottom + 1) out.push('coach note outside the stage');
     const rings = [...c.querySelectorAll('.coach-ring')].map((x) => x.getBoundingClientRect());
-    if (!rings.length) out.push('no highlight at step ' + step);
+    if (!rings.length) out.push('no spotlight frame at step ' + step);
+    if (step === 2 && !c.querySelectorAll('.coach-clue-beacon').length) out.push('no clue beacons at step 2');
     rings.forEach((g) => {
       const ox = Math.min(g.right, note.right) - Math.max(g.left, note.left), oy = Math.min(g.bottom, note.bottom) - Math.max(g.top, note.top);
       if (ox > 4 && oy > 4) out.push('coach note covers a highlighted target at step ' + step);
@@ -270,36 +284,38 @@ async function onboarding(page, where, vname) {
   await page.screenshot({ path: path.join(OUT, where + '_comic.png') });
   await page.click('#comic .comic-go');
   await page.waitForTimeout(150);
-  // step 1-5, played for real
+  // 3-step Spotlight (1: cards, 2: customer+clues, 3: 3 reading buttons)
   await auditCoach(page, where, 1);
   await page.screenshot({ path: path.join(OUT, where + '_tut1.png') });
   for (const i of [0, 1, 2]) await page.click('[data-act=flip][data-i="' + i + '"]');
   await auditCoach(page, where, 2);
+  await page.screenshot({ path: path.join(OUT, where + '_tut2.png') });
   await page.click('[data-act=clue]', { force: true });
   await auditCoach(page, where, 3);
+  await page.screenshot({ path: path.join(OUT, where + '_tut3.png') });
+  const readCheck = await page.evaluate(() => ['truth', 'flatter', 'scare'].every((t) => !!document.querySelector('#table .read-btn.read-' + t + ' .read-ico')));
+  if (!readCheck) report(where, 'reading buttons missing color classes or SVG icons');
   const tags = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('karmaClinic.save')); return s.visit.customerId; });
   if (['pa_somsri', 'nong_beam', 'lung_chai'].indexOf(tags) === -1) report(where, 'tutorial customer is ' + tags);
   await page.click('[data-act=read][data-type=scare]');
-  await auditCoach(page, where, 4);
-  await page.screenshot({ path: path.join(OUT, where + '_tut4.png') });
+  await page.waitForTimeout(180);
+  if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'spotlight coach still up after step 3 reading');
   await page.click('[data-act=pitch]');
-  await auditCoach(page, where, 5);
-  await page.screenshot({ path: path.join(OUT, where + '_tut5.png') });
   await page.click('[data-act=pick]');
   await page.click('[data-act=deal]');
   await page.waitForTimeout(600);
   const m = await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')));
   if (!(await page.$eval('#coach', (c) => c.hidden))) report(where, 'coach still up after the first deal');
   if (!m.hasSeenIntro || !m.hasCompletedTutorial) report(where, 'onboarding flags not saved: ' + JSON.stringify(m));
-  // "End the visit" at step 4 also finishes it; and Skip works mid-way
-  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+  // Picking a reading straight away also finishes the 3-step spotlight; and Skip works mid-way
+  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m)); localStorage.removeItem('karmaClinic.save'); localStorage.removeItem('karmaClinic.save.sig'); });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
   await page.click('[data-act=new]'); await page.waitForTimeout(900);
   if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic shown again after it was seen');
   await page.click('[data-act=read][data-type=truth]'); await page.waitForTimeout(300);
   await page.click('[data-act=endvisit]'); await page.waitForTimeout(300);
-  if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, '"End the visit" did not finish the tutorial');
-  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+  if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('karmaClinic.meta')).hasCompletedTutorial))) report(where, 'finishing first reading did not complete the tutorial');
+  await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m)); localStorage.removeItem('karmaClinic.save'); localStorage.removeItem('karmaClinic.save.sig'); });
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
   await page.click('[data-act=new]'); await page.waitForTimeout(900);
   await page.click('[data-act=skiptut]'); await page.waitForTimeout(300);
@@ -327,8 +343,10 @@ async function newQaContext(browser, viewport) {
 async function forceState(page, mutate) {
   await page.evaluate((src) => {
     const s = JSON.parse(localStorage.getItem('karmaClinic.save'));
+    delete s.tv; // v1.6: drop leftover TV state so forced scenes are not covered by the TV modal
     (new Function('s', src))(s);
     localStorage.setItem('karmaClinic.save', JSON.stringify(s));
+    localStorage.setItem('karmaClinic.save.sig', window.KarmaEngine.signSavePayload('save', s));
   }, mutate);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.click('[data-act=continue]');
@@ -341,23 +359,26 @@ async function forceState(page, mutate) {
 
 async function checkV53CodexAndMirror(page, where, vname, lang) {
   // 1) Old v4.3-v5.2 meta backward compatibility (no codex.epithets, no oracle)
-  await page.evaluate((l) => {
-    localStorage.setItem('karmaClinic.meta', JSON.stringify({
+  await page.evaluate(([l, ver]) => {
+    const m = {
       metaVersion: 1,
       seals: { normal: 1 },
       best: { day: 10, money: 15000 },
       lang: l, muted: true,
       hasSeenIntro: true, hasCompletedTutorial: true,
-      seenVersion: '5.3',
+      seenVersion: ver,
       codex: { customersMet: { pa_somsri: true, nong_beam: true }, highestStage: { pa_somsri: 2, nong_beam: 1 }, limitedBought: { live_wax: 1 } }
-    }));
+    };
+    localStorage.setItem('karmaClinic.meta', JSON.stringify(m));
+    localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m));
     localStorage.removeItem('karmaClinic.save');
-  }, lang);
+    localStorage.removeItem('karmaClinic.save.sig');
+  }, [lang, data.config.gameVersion]);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-act=opencodex]');
   await page.waitForSelector('[data-act=openmirror]');
 
-  // 2) Client Codex from Title Screen: 3 tabs (22 clients, 8 epithets + 5 seals, 3 limited), % bar, >=44px
+  // 2) Client Codex from Title Screen: 3 tabs (30 regular + 5 secret clients, 8 epithets + 5 seals, 7 limited), % bar, >=44px
   await page.click('[data-act=opencodex]');
   await page.waitForSelector('#codex-modal:not([hidden])');
   await audit(page, where + ' v53-codex-title-clients');
@@ -365,16 +386,24 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     const info = await page.evaluate(() => {
       const cards = document.querySelectorAll('#codex-modal .cx-card');
       const unknown = document.querySelectorAll('#codex-modal .cx-card.unknown');
+      const secretCards = document.querySelectorAll('#codex-modal .cx-card.secret');
+      const secretUnlocked = document.querySelectorAll('#codex-modal .cx-card.secret.unknown.unlocked');
+      const secretLocked = document.querySelectorAll('#codex-modal .cx-card.secret.unknown:not(.unlocked)');
       const pct = document.querySelector('#codex-modal .cx-pct');
       return {
         total: cards.length,
         unknown: unknown.length,
+        secretTotal: secretCards.length,
+        secretUnlocked: secretUnlocked.length,
+        secretLocked: secretLocked.length,
         pctText: pct ? pct.textContent : '',
         hasPctNum: !!(pct && /\d+%/.test(pct.textContent))
       };
     });
-    if (info.total !== 22 || info.unknown !== 20 || !info.hasPctNum) {
-      report(where, 'v5.3 codex clients tab wrong: ' + JSON.stringify(info));
+    const totalClients = data.customers.length;
+    const totalSecrets = data.customers.filter((c) => c.secret).length;
+    if (info.total !== totalClients || info.unknown !== totalClients - 2 || info.secretTotal !== totalSecrets || info.secretUnlocked !== 1 || info.secretLocked !== totalSecrets - 1 || !info.hasPctNum) {
+      report(where, 'v1.6 codex clients tab wrong: ' + JSON.stringify(info));
     }
   }
   await page.click('#codex-modal [data-act=codextab][data-tab=titles]');
@@ -382,14 +411,14 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
   await audit(page, where + ' v53-codex-titles');
   {
     const cnt = await page.$$eval('#codex-modal .cx-row', (els) => els.length);
-    if (cnt !== 13) report(where, 'v5.3 codex titles+seals expected 13 rows (8+5), got ' + cnt);
+    if (cnt !== 15) report(where, 'v5.3 codex titles+seals expected 15 rows (8+5+2 TV), got ' + cnt);
   }
   await page.click('#codex-modal [data-act=codextab][data-tab=limited]');
   await page.waitForTimeout(50);
   await audit(page, where + ' v53-codex-limited');
   {
     const cnt = await page.$$eval('#codex-modal .cx-row', (els) => els.length);
-    if (cnt !== 3) report(where, 'v5.3 codex limited expected 3 rows, got ' + cnt);
+    if (cnt !== 7) report(where, 'v5.3 codex limited expected 7 rows, got ' + cnt);
   }
   await page.click('[data-act=closecodex]');
   await page.waitForSelector('#codex-modal[hidden]', { state: 'attached' });
@@ -402,12 +431,12 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     await page.click('#mirror-modal [data-act=mirrortab][data-slot=' + slot + ']');
     await page.waitForTimeout(40);
     const n = await page.$$eval('#mirror-modal .mr-row', (rs) => rs.length);
-    const wantN = { hat: 7, outfit: 9, glasses: 7, trinket: 7 }[slot];
+    const wantN = { hat: 7, outfit: 9, glasses: 8, trinket: 8 }[slot];
     if (n !== wantN) report(where, 'v5.3 mirror slot ' + slot + ' expected ' + wantN + ' items, got ' + n);
     itemCount += n;
     await audit(page, where + ' v53-mirror-title-' + slot);
   }
-  if (itemCount !== 30) report(where, 'v5.3 mirror total items expected 30, got ' + itemCount);
+  if (itemCount !== 32) report(where, 'v5.3 mirror total items expected 32, got ' + itemCount);
   {
     const svgOk = await page.evaluate(() => {
       const svg = document.querySelector('#mirror-modal .mr-preview svg.oracle-puppet-svg');
@@ -483,6 +512,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     const m = JSON.parse(localStorage.getItem('karmaClinic.meta') || '{}');
     m.oracle = { equipped: { hat: 'hat_none', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' }, bought: (m.oracle && m.oracle.bought) || {} };
     localStorage.setItem('karmaClinic.meta', JSON.stringify(m));
+    localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m));
   });
   await forceState(page, 's.phase = "ended"; s.ending = "trueGuru"; s.day = 10; s.tier = 4; s.money = 32000; s.rep = 92; s.drama = 8;');
   await page.click('[data-act=savecard]');
@@ -503,6 +533,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       bought: { trinket_cat: true, outfit_gold: true }
     };
     localStorage.setItem('karmaClinic.meta', JSON.stringify(m));
+    localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m));
   });
   await forceState(page, 's.phase = "ended"; s.ending = "trueGuru"; s.day = 10; s.tier = 4; s.money = 32000; s.rep = 92; s.drama = 8;');
   await page.click('[data-act=opencodex]');
@@ -524,6 +555,101 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
   }
   await audit(page, where + ' v53-card-custom');
   await page.click('[data-act=closecard]');
+
+  // ---- Save Transfer & Anti-Tamper checks (Export/Import, tampered code reject, tampered localStorage alert, unsigned legacy compat) ----
+  await page.evaluate(([l, ver]) => {
+    const m = {
+      metaVersion: 1, seals: { normal: true }, best: { day: 10, money: 14000 },
+      lang: l, muted: true, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: ver,
+      codex: { customersMet: { pa_somsri: true, jae_meow: true }, highestStage: { pa_somsri: 1, jae_meow: 2 }, limitedBought: { art_toy: 1 }, epithets: { honestSage: true } },
+      oracle: { bought: { hat_bucket: true }, equipped: { hat: 'hat_bucket', outfit: 'outfit_classic', glasses: 'glasses_none', trinket: 'trinket_none' } }
+    };
+    localStorage.setItem('karmaClinic.meta', JSON.stringify(m));
+    localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m));
+    localStorage.removeItem('karmaClinic.save');
+    localStorage.removeItem('karmaClinic.save.sig');
+  }, [lang, data.config.gameVersion]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.click('[data-act=new]');
+  await page.waitForSelector('[data-act=flip]');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-act=opentransfer]');
+
+  // Open Transfer modal -> Export tab layout & valid PO2 code
+  await page.click('[data-act=opentransfer]');
+  await page.waitForSelector('#transfer-modal:not([hidden])');
+  await audit(page, where + ' transfer-export');
+  const exportedCode = await page.$eval('#transfer-output', (el) => el.value);
+  if (!exportedCode || !exportedCode.startsWith('PO2.') || exportedCode.split('.').length !== 3) {
+    report(where, 'transfer export code invalid: ' + exportedCode);
+  }
+  const origSaveBeforeBadImport = await page.evaluate(() => localStorage.getItem('karmaClinic.save'));
+
+  // Import tab -> reject 1-char tampered code without overwriting localStorage
+  await page.click('#transfer-modal [data-act=transfertab][data-tab=import]');
+  await page.waitForSelector('#transfer-input');
+  await audit(page, where + ' transfer-import');
+  const badCode = exportedCode.slice(0, -1) + (exportedCode.slice(-1) === 'a' ? 'b' : 'a');
+  await page.fill('#transfer-input', badCode);
+  await page.click('#transfer-modal [data-act=importtransfer]');
+  await page.waitForSelector('#transfer-modal .tr-status.err');
+  await audit(page, where + ' transfer-import-err');
+  const saveAfterBadImport = await page.evaluate(() => localStorage.getItem('karmaClinic.save'));
+  if (saveAfterBadImport !== origSaveBeforeBadImport) {
+    report(where, 'tampered import overwrote localStorage save!');
+  }
+
+  // Wipe localStorage (simulate new phone), import valid code -> loads immediately into active run & restores meta
+  await page.evaluate(() => { localStorage.clear(); });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-act=opentransfer]');
+  await page.click('[data-act=opentransfer]');
+  await page.click('#transfer-modal [data-act=transfertab][data-tab=import]');
+  await page.fill('#transfer-input', exportedCode);
+  await page.click('#transfer-modal [data-act=importtransfer]');
+  await page.waitForSelector('[data-act=flip]', { timeout: 3000 });
+  const restored = await page.evaluate(() => ({
+    saveSig: localStorage.getItem('karmaClinic.save.sig'),
+    metaSig: localStorage.getItem('karmaClinic.meta.sig'),
+    meta: JSON.parse(localStorage.getItem('karmaClinic.meta') || 'null')
+  }));
+  if (!restored.saveSig || !restored.metaSig || !(restored.meta && restored.meta.oracle && restored.meta.oracle.equipped && restored.meta.oracle.equipped.hat === 'hat_bucket')) {
+    report(where, 'transfer import did not persist signed save+meta: ' + JSON.stringify(restored));
+  }
+
+  // Direct DevTools tamper on localStorage -> rejected on reload + visible red tamper banner
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('karmaClinic.save'));
+    s.money = 999999;
+    localStorage.setItem('karmaClinic.save', JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.tamper-banner');
+  await audit(page, where + ' tamper-alert');
+  if (await page.$('[data-act=continue]')) report(where, 'tampered localStorage save still offered Continue button');
+  await page.click('[data-act=dismisstamper]');
+  await page.waitForTimeout(40);
+  if (await page.$('.tamper-banner')) report(where, 'dismissing tamper banner did not hide it');
+
+  // Unsigned legacy v4.3-v5.3 localStorage save -> loads cleanly and auto-signs on continue
+  await page.click('[data-act=new]');
+  await page.waitForSelector('[data-act=flip]');
+  await page.evaluate(() => {
+    localStorage.removeItem('karmaClinic.save.sig');
+    localStorage.removeItem('karmaClinic.meta.sig');
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-act=continue]');
+  if (await page.$('.tamper-banner')) report(where, 'unsigned legacy save triggered false tamper alert');
+  await page.click('[data-act=continue]');
+  await page.waitForSelector('[data-act=flip]');
+  const autoSigned = await page.evaluate(() => ({
+    saveSig: localStorage.getItem('karmaClinic.save.sig'),
+    metaSig: localStorage.getItem('karmaClinic.meta.sig')
+  }));
+  if (!autoSigned.saveSig || !autoSigned.metaSig) {
+    report(where, 'legacy save was not auto-signed on continue: ' + JSON.stringify(autoSigned));
+  }
 }
 
 (async () => {
@@ -565,9 +691,19 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     await page.click('.comic-skip'); await page.waitForTimeout(80);
     if (!(await page.$eval('#comic', (c) => c.hidden))) report(where, 'comic skip did not close it');
 
-    // help sheet
+    // help sheet (incl. 4 ritual tools section + Quick Ritual note)
     await page.click('[data-act=help]');
     await page.waitForTimeout(80);
+    {
+      const hInfo = await page.evaluate(() => ({
+        hasToolsSec: !!document.querySelector('#overlay .help-tools-sec'),
+        hasQuickNote: !!document.querySelector('#overlay .help-quick-note'),
+        toolCards: document.querySelectorAll('#overlay .help-tool-card').length
+      }));
+      if (!hInfo.hasToolsSec || !hInfo.hasQuickNote || hInfo.toolCards !== 4) {
+        report(where, 'help modal 4-tool section wrong: ' + JSON.stringify(hInfo));
+      }
+    }
     await audit(page, where + ' help');
     await page.screenshot({ path: path.join(OUT, where + '_help.png') });
     await page.click('#overlay [data-act=help]');
@@ -603,7 +739,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
         }
       }
     }
-      // full 12-charm drawer (9 normal + 3 limited): two rows that scroll sideways, never pushing the tray off the table
+      // full 22-charm drawer (15 normal + 7 limited): two rows that scroll sideways, never pushing the tray off the table
       const full = data.items.map((i) => i.id + ':3').join(',');
       for (const lg of ['th', 'en']) {
         await forceState(page, 's.phase = "upsell"; s.ending = null; s.tier = 4; s.visit.reading = "scare"; s.visit.sale = null; s.stock = {' + full + '}; s.drama = 50;');
@@ -613,22 +749,30 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
           if (!d) return -1;
           return new Set([...d.querySelectorAll('.charm')].map((c) => Math.round(c.offsetTop))).size;
         });
-        if (rows === -1) report(where, 'drawer-12 is not scrollable (' + lg + ')');
-        else if (rows > 2) report(where, 'drawer-12 has ' + rows + ' rows (' + lg + ')');
-        for (const limId of ['live_wax', 'art_toy', 'fiber_thread']) {
+        if (rows === -1) report(where, 'drawer-18 is not scrollable (' + lg + ')');
+        else if (rows > 2) report(where, 'drawer-18 has ' + rows + ' rows (' + lg + ')');
+        for (const limId of ['live_wax', 'art_toy', 'fiber_thread', 'rahu_keychain', 'zodiac_blanket', 'dragon_coin', 'laser_incense']) {
           if (!(await page.$('[data-act=pick][data-id=' + limId + ']'))) report(where, 'limited charm missing from drawer: ' + limId + ' (' + lg + ')');
         }
         await page.$eval('[data-act=pick][data-id=fiber_thread]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
         await page.click('[data-act=pick][data-id=fiber_thread]');
         await page.click('[data-act=price][data-m="4"]');
         await page.waitForTimeout(400);
-        await audit(page, where + ' drawer-12-limited-' + lg);
+        await audit(page, where + ' drawer-18-limited-' + lg);
+        for (const nid of ['pillow_freelance', 'love_key', 'debt_cloth', 'idol_ring', 'led_ganesha', 'longevity_lamp']) {
+          if (!(await page.$('[data-act=pick][data-id=' + nid + ']'))) report(where, 'new charm missing from drawer: ' + nid + ' (' + lg + ')');
+        }
+        await page.$eval('[data-act=pick][data-id=pillow_freelance]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
+        await page.click('[data-act=pick][data-id=pillow_freelance]');
+        await page.click('[data-act=price][data-m="4"]');
+        await page.waitForTimeout(400);
+        await audit(page, where + ' drawer-18-new-' + lg);
         await page.$eval('[data-act=pick][data-id=mansion_fengshui]', (x) => x.scrollIntoView({ inline: 'nearest', block: 'nearest' }));
         await page.click('[data-act=pick][data-id=mansion_fengshui]');
         await page.click('[data-act=price][data-m="4"]');
         await page.waitForTimeout(400);
-        await audit(page, where + ' drawer-12-' + lg);
-        await page.screenshot({ path: path.join(OUT, where + '_drawer12_' + lg + '.png') });
+        await audit(page, where + ' drawer-18-' + lg);
+        await page.screenshot({ path: path.join(OUT, where + '_drawer18_' + lg + '.png') });
       }
       if ((await page.evaluate(() => document.documentElement.lang)) !== lang) { await page.$eval('[data-act=lang]', (x) => x.click()); await page.waitForTimeout(300); }
       // v5.0 prep checks: x5 bulk button, wholesaler limited + clearance lots, limited items hidden from normal restock
@@ -704,19 +848,45 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
         const mInfo = await page.evaluate(() => {
           const svg = document.querySelector('#ritual-modal:not([hidden]) use[href="#art-ritual-siamsee"]');
           const r = svg && svg.getBoundingClientRect();
+          const coach = document.getElementById('coach');
           return {
             open: !!document.querySelector('#ritual-modal:not([hidden])'),
             hasArt: !!(r && r.width > 60 && r.height > 60),
-            noQuick: !document.querySelector('#ritual-modal [data-act=togglequick]'),
+            hasQuick: !!document.querySelector('#ritual-modal [data-act=togglequick]'),
             hasClose: !!document.querySelector('#ritual-modal [data-act=closeritual]'),
-            hasShake: !!document.querySelector('#ritual-modal [data-act=shake]')
+            hasShake: !!document.querySelector('#ritual-modal [data-act=shake]'),
+            hasGuideBar: !!document.querySelector('#ritual-modal .ritual-guide-bar'),
+            hasGuideChip: !!document.querySelector('#ritual-modal .ritual-guide-chip'),
+            hasGuideOk: !!document.querySelector('#ritual-modal [data-act=dismissritualguide]'),
+            hasPulse: !!document.querySelector('#ritual-modal .ritual-first-pulse'),
+            noStackedCoach: !coach || coach.hidden
           };
         });
-        if (!mInfo.open || !mInfo.hasArt || !mInfo.noQuick || !mInfo.hasClose || !mInfo.hasShake) {
+        if (!mInfo.open || !mInfo.hasArt || !mInfo.hasQuick || !mInfo.hasClose || !mInfo.hasShake ||
+            !mInfo.hasGuideBar || !mInfo.hasGuideChip || !mInfo.hasGuideOk || !mInfo.hasPulse || !mInfo.noStackedCoach) {
           report(where, 'v5.2.2 siamsee modal pre-shake wrong: ' + JSON.stringify(mInfo));
         }
       }
       await audit(page, where + ' v522-siamsee-modal-pre');
+      // Toggle Quick Ritual ON -> verify persistence + signature -> toggle back OFF for full interactive test
+      await page.click('#ritual-modal [data-act=togglequick]');
+      await page.waitForTimeout(80);
+      {
+        const qInfo = await page.evaluate(() => {
+          const m = JSON.parse(localStorage.getItem('karmaClinic.meta') || 'null');
+          const sig = localStorage.getItem('karmaClinic.meta.sig');
+          return {
+            btnOn: !!document.querySelector('#ritual-modal .ritual-quick-btn.on'),
+            quickFlag: !!(m && m.quickRitual),
+            sigOk: !!(m && sig && window.KarmaEngine.verifySavePayload('meta', m, sig))
+          };
+        });
+        if (!qInfo.btnOn || !qInfo.quickFlag || !qInfo.sigOk) {
+          report(where, 'quick ritual toggle ON failed: ' + JSON.stringify(qInfo));
+        }
+      }
+      await page.click('#ritual-modal [data-act=togglequick]');
+      await page.waitForTimeout(80);
       {
         const box = await page.locator('#ritual-modal [data-act=shake]').boundingBox();
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -729,6 +899,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       {
         const info = await page.evaluate(() => {
           const st = JSON.parse(localStorage.getItem('karmaClinic.save'));
+          const m = JSON.parse(localStorage.getItem('karmaClinic.meta') || 'null');
           const svg = !!document.querySelector('#ritual-modal use[href="#art-siamsee-single"]');
           const reshake = document.querySelector('#ritual-modal [data-act=reshake]');
           return {
@@ -736,11 +907,13 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
             svg,
             hasReshake: !!reshake,
             disabled: !!(reshake && reshake.disabled),
-            reshakeTxt: reshake ? reshake.textContent : ''
+            reshakeTxt: reshake ? reshake.textContent : '',
+            guideGone: !document.querySelector('#ritual-modal .ritual-guide-bar'),
+            seenSaved: !!(m && m.seenRituals && m.seenRituals.siamsee === true)
           };
         });
         firstStickNum = info.num;
-        if (!info.num || !info.svg || !info.hasReshake || info.disabled || !/\+2%/.test(info.reshakeTxt)) {
+        if (!info.num || !info.svg || !info.hasReshake || info.disabled || !/\+2%/.test(info.reshakeTxt) || !info.guideGone || !info.seenSaved) {
           report(where, 'v5.2.2 siamsee modal post-shake wrong: ' + JSON.stringify(info));
         }
       }
@@ -876,6 +1049,30 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
         }
       }
       await audit(page, where + ' v522-palmistry-modal-pre');
+      // Dismiss first-use guide manually -> hides immediately, saves signed meta.seenRituals.palmistry = true, stays hidden on reopen
+      {
+        const hadBar = !!(await page.$('#ritual-modal .ritual-guide-bar'));
+        if (!hadBar) report(where, 'palmistry first-use guide bar missing');
+        else {
+          await page.click('#ritual-modal [data-act=dismissritualguide]');
+          await page.waitForTimeout(80);
+          const dis = await page.evaluate(() => {
+            const m = JSON.parse(localStorage.getItem('karmaClinic.meta') || 'null');
+            const sig = localStorage.getItem('karmaClinic.meta.sig');
+            return {
+              barGone: !document.querySelector('#ritual-modal .ritual-guide-bar'),
+              saved: !!(m && m.seenRituals && m.seenRituals.palmistry === true),
+              sigOk: !!(m && sig && window.KarmaEngine.verifySavePayload('meta', m, sig))
+            };
+          });
+          if (!dis.barGone || !dis.saved || !dis.sigOk) report(where, 'palmistry guide dismiss failed: ' + JSON.stringify(dis));
+          await page.click('#ritual-modal [data-act=closeritual]');
+          await page.waitForTimeout(80);
+          await page.click('#table [data-act=openritual]');
+          await page.waitForTimeout(80);
+          if (await page.$('#ritual-modal .ritual-guide-bar')) report(where, 'palmistry guide bar reappeared after dismiss');
+        }
+      }
       await traceLineInModal('fate');
       await traceLineInModal('heart');
       {
@@ -1320,7 +1517,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       await audit(page, where + ' exposed-cause');
       await page.screenshot({ path: path.join(OUT, where + '_exposed_cause.png') });
       // 4) language switch mid-comic and mid-tutorial
-      await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasSeenIntro = false; m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.removeItem('karmaClinic.save'); });
+      await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('karmaClinic.meta')); m.hasSeenIntro = false; m.hasCompletedTutorial = false; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m)); localStorage.removeItem('karmaClinic.save'); localStorage.removeItem('karmaClinic.save.sig'); });
       await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(400);
       await page.click('[data-act=new]'); await page.waitForTimeout(600);
       await page.click('#comic .comic-grid'); await page.waitForTimeout(250);
@@ -1346,7 +1543,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       process.stderr.write('[qa] done ' + where + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)\n');
   }
   const jobs = [];
-  for (const [vname, vp] of views) for (const lang of langs) jobs.push([vname, vp, lang]);
+  for (const [vname, vp] of views) for (const lang of langs) if (!process.env.QA_ONLY || process.env.QA_ONLY === vname + '-' + lang) jobs.push([vname, vp, lang]); // QA_ONLY=short-en reruns a single view
   await Promise.all(jobs.map(([vname, vp, lang]) => runOne(vname, vp, lang)));
   // 6) narrow phone spot check: endless day 14, big money, full incense
   await Promise.all(langs.map(async (lang) => {
@@ -1356,13 +1553,22 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
     await page.goto(base, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-act=new]');
-    await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: '0.0' })), lang);
+    await page.evaluate((l) => { const m = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: false, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: '0.0' }; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m)); }, lang);
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForSelector('#overlay [data-act=whatsnewok]', { timeout: 3000 }).catch(() => {});
     // returning player on an older version: "what's new" first, once
     if (!(await page.$('#overlay [data-act=whatsnewok]'))) report(where, "what's new sheet not shown to a returning player");
     await audit(page, where + ' whatsnew');
     await page.screenshot({ path: path.join(OUT, where + '_whatsnew.png') });
     await page.click('[data-act=whatsnewok]'); await page.waitForTimeout(80);
+    // narrow 360x640 check for Transfer Save modal (Export + Import tabs)
+    await page.click('[data-act=opentransfer]');
+    await page.waitForSelector('#transfer-modal:not([hidden])');
+    await audit(page, where + ' transfer-export');
+    await page.click('#transfer-modal [data-act=transfertab][data-tab=import]');
+    await page.waitForSelector('#transfer-input');
+    await audit(page, where + ' transfer-import');
+    await page.click('[data-act=closetransfer]');
+    await page.waitForSelector('#transfer-modal[hidden]', { state: 'attached' });
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(150);
     if (await page.$('#overlay [data-act=whatsnewok]')) report(where, "what's new shown twice");
     // a newer build goes live: the reload strip appears
@@ -1397,10 +1603,20 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       await audit(page, where + ' v522-' + toolId + '-table');
       await page.click('#table [data-act=openritual]');
       await page.waitForTimeout(80);
+      {
+        const gOk = await page.evaluate(() => !!document.querySelector('#ritual-modal .ritual-guide-bar') && !!document.querySelector('#ritual-modal [data-act=togglequick]'));
+        if (!gOk) report(where, 'narrow ritual guide bar or quick button missing for ' + toolId);
+      }
       await audit(page, where + ' v522-' + toolId + '-modal');
       await page.click('#ritual-modal [data-act=closeritual]');
       await page.waitForTimeout(60);
     }
+    // narrow 360x640 check for help modal with 4 ritual tools section
+    await page.click('[data-act=help]');
+    await page.waitForTimeout(80);
+    await audit(page, where + ' help-360');
+    await page.click('#overlay [data-act=help]');
+    await page.waitForTimeout(60);
     // v5.3 narrow phone (360x640) spot check: Client Codex (3 tabs) + Oracle Mirror (4 slots)
     await forceState(page, 's.phase = "prep"; s.ending = null; s.tier = 2; s.money = 6000;');
     await page.click('[data-act=opencodex]');
@@ -1486,7 +1702,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
     page.on('console', (m) => { if (m.type() === 'error') report(where, 'console error: ' + m.text()); });
     await page.goto(base, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-act=new]');
-    await page.evaluate((l) => localStorage.setItem('karmaClinic.meta', JSON.stringify({ metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: true, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: '5.3', quickRitual: false })), lang);
+    await page.evaluate(([l, ver]) => { const m = { metaVersion: 1, seals: {}, best: { day: 0, money: 0 }, lang: l, muted: true, hasSeenIntro: true, hasCompletedTutorial: true, seenVersion: ver, quickRitual: false }; localStorage.setItem('karmaClinic.meta', JSON.stringify(m)); localStorage.setItem('karmaClinic.meta.sig', window.KarmaEngine.signSavePayload('meta', m)); }, [lang, data.config.gameVersion]);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.click('[data-act=new]');
     await page.waitForTimeout(200);
