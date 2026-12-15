@@ -1043,9 +1043,74 @@
         grainEl.style.backgroundImage = 'url(' + cv.toDataURL('image/png') + ')';
       }
     } catch (e) { /* no canvas: plain paper */ }
-        const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
+    const t = (k) => (data.ui[ui.lang][k] !== undefined ? data.ui[ui.lang][k] : k);
     const L = (o) => (o ? o[ui.lang] || o.th : '');
     ui.t = t; ui.L = L;
+
+    /** Update left/right overflow shadow cues on the scrollable charm drawer. */
+    function syncDrawerEdges(d) {
+      if (!d) return;
+      const maxScroll = Math.max(0, d.scrollWidth - d.clientWidth);
+      d.classList.toggle('can-left', d.scrollLeft > 2);
+      d.classList.toggle('can-right', d.scrollLeft < maxScroll - 2);
+    }
+    // Desktop mouse support for the horizontal charm drawer: vertical wheel, click-drag, and live edge cues.
+    if (table) {
+      let suppressDrawerClick = false;
+      table.addEventListener('wheel', (e) => {
+        const d = e.target.closest('.drawer.scrollable');
+        if (!d) return;
+        const maxScroll = d.scrollWidth - d.clientWidth;
+        if (maxScroll <= 1) return;
+        let dy = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (!dy) return;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= d.clientWidth;
+        e.preventDefault();
+        d.scrollLeft = Math.max(0, Math.min(maxScroll, d.scrollLeft + dy));
+        syncDrawerEdges(d);
+      }, { passive: false });
+      table.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        const d = e.target.closest('.drawer.scrollable');
+        if (!d || d.scrollWidth - d.clientWidth <= 1) return;
+        const startX = e.clientX, startScroll = d.scrollLeft;
+        let dragged = false;
+        const onMove = (mv) => {
+          const dx = mv.clientX - startX;
+          if (!dragged && Math.abs(dx) > 6) {
+            dragged = true;
+            d.classList.add('dragging');
+          }
+          if (dragged) {
+            d.scrollLeft = startScroll - dx;
+            syncDrawerEdges(d);
+          }
+        };
+        const onEnd = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          d.classList.remove('dragging');
+          if (dragged) {
+            suppressDrawerClick = true;
+            setTimeout(() => { suppressDrawerClick = false; }, 0);
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      });
+      table.addEventListener('click', (e) => {
+        if (!suppressDrawerClick) return;
+        suppressDrawerClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      table.addEventListener('scroll', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('drawer')) syncDrawerEdges(e.target);
+      }, { capture: true, passive: true });
+    }
 
     function renderHUD(s) {
       const tierName = s ? L(eng.tiers[s.tier - 1].name) : '';
@@ -1492,7 +1557,7 @@
         '</div>';
       loc.dropped = loc.item;
       const d = table.querySelector('.drawer');
-      if (d) d.scrollLeft = scroll;
+      if (d) { d.scrollLeft = scroll; syncDrawerEdges(d); }
     }
 
     function deltaChips(d, keepEmpty) {

@@ -380,10 +380,32 @@ button { font: inherit; color: inherit; }
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
-  /* a flat dark paper edge on the right hints there is more to swipe */
+  /* flat dark paper edge hints when more charms sit off-screen */
   box-shadow: inset 0 4px 0 rgba(0,0,0,.25), inset -2.2cqw 0 0 rgba(0,0,0,.28);
 }
+.drawer.scrollable.can-left:not(.can-right) { box-shadow: inset 0 4px 0 rgba(0,0,0,.25), inset 2.2cqw 0 0 rgba(0,0,0,.28); }
+.drawer.scrollable.can-left.can-right { box-shadow: inset 0 4px 0 rgba(0,0,0,.25), inset 2.2cqw 0 0 rgba(0,0,0,.28), inset -2.2cqw 0 0 rgba(0,0,0,.28); }
+.drawer.scrollable:not(.can-left):not(.can-right) { box-shadow: inset 0 4px 0 rgba(0,0,0,.25); }
 .drawer.scrollable .charm { scroll-snap-align: start; }
+@media (hover: hover) and (pointer: fine) {
+  .drawer.scrollable {
+    cursor: grab;
+    scroll-snap-type: none;
+    scrollbar-width: auto;
+    padding-bottom: 0.5cqh;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .drawer.scrollable {
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold) rgba(0, 0, 0, .28);
+    }
+  }
+  .drawer.scrollable.dragging, .drawer.scrollable.dragging .charm { cursor: grabbing; }
+  .drawer.scrollable::-webkit-scrollbar { display: block; height: 7px; }
+  .drawer.scrollable::-webkit-scrollbar-track { background: rgba(0, 0, 0, .28); border-radius: 4px; }
+  .drawer.scrollable::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; border: 1px solid var(--sign-dark); }
+  .drawer.scrollable::-webkit-scrollbar-thumb:hover { background: #F5DC84; }
+}
 @keyframes drawerOpen { from { transform: translateY(-30%); opacity: 0; } }
 .charm {
   min-height: 44px; border: 0; cursor: pointer; padding: 0.4cqh 1.2cqw;
