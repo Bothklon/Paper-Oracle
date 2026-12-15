@@ -326,6 +326,7 @@ async function onboarding(page, where, vname) {
 async function newQaContext(browser, viewport) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   await ctx.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (rt) => rt.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await ctx.route(/gc\.zgo\.at|goatcounter\.com|abacus\.jasoncameron\.dev/, (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await ctx.addInitScript(() => {
     const add = () => {
       if (document.getElementById('__qa_fast')) return;
@@ -1697,6 +1698,7 @@ async function checkV53CodexAndMirror(page, where, vname, lang) {
       window.cancelAnimationFrame = (id) => { active.delete(id); return origCancel(id); };
     });
     await ctx.route(/fonts\.googleapis\.com|fonts\.gstatic\.com/, (rt) => rt.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await ctx.route(/gc\.zgo\.at|goatcounter\.com|abacus\.jasoncameron\.dev/, (rt) => rt.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => report(where, 'page error: ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error') report(where, 'console error: ' + m.text()); });
