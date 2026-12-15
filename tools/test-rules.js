@@ -45,9 +45,9 @@ const item = (id) => data.items.find((i) => i.id === id);
 const chance = (t, cat, id, mult) => acceptChance(data.rules, t, cat, item(id), mult);
 
 console.log('\nData integrity');
-test('35 customers (30 regular + 5 secret), 22 items (15 regular + 7 limited), 4 tiers', () => {
-  assert.strictEqual(data.customers.length, 35);
-  assert.strictEqual(data.customers.filter((c) => !c.secret).length, 30);
+test('36 customers (31 regular + 5 secret), 22 items (15 regular + 7 limited), 4 tiers', () => {
+  assert.strictEqual(data.customers.length, 36);
+  assert.strictEqual(data.customers.filter((c) => !c.secret).length, 31);
   assert.strictEqual(data.customers.filter((c) => c.secret).length, 5);
   assert.strictEqual(data.items.length, 22);
   assert.strictEqual(data.items.filter((i) => i.limited).length, 7);
@@ -108,7 +108,7 @@ test('customer tags match the brief', () => {
     coach_ken: 'broke,gullible', rin_tax: 'spy', madam_cat: 'gullible,rich', kao_gacha: 'believer,broke',
     nl_pa_toi: 'believer,broke', nl_dr_ton: 'fragile,gullible', nl_ghost_404: 'rich',
     nl_aj_kong: 'spy', nl_prae: 'fragile,gullible,rich',
-    boy_rider: 'broke,gullible', pluem_grad: 'broke,fragile', nook_trainer: 'believer,fragile',
+    boy_rider: 'broke,gullible', pluem_grad: 'broke,fragile', nook_trainer: 'believer,fragile', hia_tom: 'believer,gullible,rich',
     sec_rival_disciple: 'believer,rich', sec_tax_chief: 'rich,spy',
     sec_masked_exposor: 'spy', sec_debt_boss: 'gullible,rich', sec_old_master: 'believer,fragile'
   };
@@ -119,10 +119,10 @@ test('Sgt. Pe alternates spy / believer visit by visit', () => {
   const tagsAt = (n) => [...customerTags(pe, stageData(pe, stageFor(pe, n)).clues)].join();
   assert.deepStrictEqual([1, 2, 3, 4].map(tagsAt), ['spy', 'believer', 'spy', 'believer']);
 });
-test('8 regulars have 3-stage arcs, 10 characters have 2 stages', () => {
+test('8 regulars have 3-stage arcs, 11 characters have 2 stages', () => {
   const stages = (id) => 1 + (data.customers.find((c) => c.id === id).stages || []).length;
   ['jae_meow', 'khun_kong', 'khun_nat', 'coach_ken', 'rin_tax', 'madam_cat', 'nong_fah', 'fake_nun'].forEach((id) => assert.strictEqual(stages(id), 3, id));
-  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'kao_gacha', 'sia_peng', 'fading_star', 'white_man'].forEach((id) => assert.strictEqual(stages(id), 2, id));
+  ['jack_win', 'mint_minimal', 'sergeant_pe', 'ann_clinic', 'mind_dating', 'lung_herb', 'kao_gacha', 'sia_peng', 'fading_star', 'white_man', 'hia_tom'].forEach((id) => assert.strictEqual(stages(id), 2, id));
 });
 test('every avatar part used by the data has a drawing in ui.js', () => {
   const ui = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui.js'), 'utf8');
@@ -175,7 +175,7 @@ test('regulars speak their own stage 2 and stage 3 lines', () => {
       }));
     });
   });
-  ['sia_peng', 'fading_star', 'white_man'].forEach((id) => {
+  ['sia_peng', 'fading_star', 'white_man', 'hia_tom'].forEach((id) => {
     const c = data.customers.find((x) => x.id === id);
     const sd = stageData(c, 2);
     ['oracleLines', 'reactLines'].forEach((k) => ['truth', 'flatter', 'scare'].forEach((r) => {
@@ -2160,7 +2160,7 @@ test('Layer 2 bounds validation rejects NaN, Infinity, bad tier/day/drama/money,
   assert.strictEqual(rForged.reason, 'bounds');
 });
 
-test('v1.6: save security accepts all 35 customers (30 regular + 5 secret, incl. crossover & stage 2/3) in save, meta and transfer code', () => {
+test('v1.6: save security accepts all 36 customers (31 regular + 5 secret, incl. crossover & stage 2/3) in save, meta and transfer code', () => {
   const xo = ['nl_pa_toi', 'nl_dr_ton', 'nl_ghost_404', 'nl_aj_kong', 'nl_prae'];
   const v16New = ['boy_rider', 'pluem_grad', 'nook_trainer', 'sec_rival_disciple', 'sec_tax_chief', 'sec_masked_exposor', 'sec_debt_boss', 'sec_old_master'];
   xo.concat(v16New).forEach((id) => assert.ok(data.customers.some((c) => c.id === id), 'customer in data: ' + id));
@@ -2169,15 +2169,15 @@ test('v1.6: save security accepts all 35 customers (30 regular + 5 secret, incl.
   const met = {}, stage = {};
   data.customers.forEach((c) => { met[c.id] = true; });
   xo.forEach((id, i) => { stage[id] = i % 2 ? 3 : 2; });
-  stage.nong_fah = 3; stage.fake_nun = 3; stage.sia_peng = 2; stage.fading_star = 2; stage.white_man = 2;
+  stage.nong_fah = 3; stage.fake_nun = 3; stage.sia_peng = 2; stage.fading_star = 2; stage.white_man = 2; stage.hia_tom = 2;
   const meta = { metaVersion: 1, seals: { normal: true, trueGuru: true }, best: { day: 12, money: 9000 }, lang: 'th', muted: false, codex: { customersMet: met, highestStage: stage } };
-  assert.strictEqual(Object.keys(met).length, 35);
+  assert.strictEqual(Object.keys(met).length, 36);
   assert.strictEqual(SAVE_VERSION, 2);
-  assert.strictEqual(isValidMeta(meta, data), true, 'meta with 35 customers should pass Layer 2');
+  assert.strictEqual(isValidMeta(meta, data), true, 'meta with 36 customers should pass Layer 2');
   assert.strictEqual(verifyStoredRecord('save', s, signSavePayload('save', s), data, { requireSig: true }).ok, true, 'signed save with v1.6 seen ids');
-  assert.strictEqual(verifyStoredRecord('meta', meta, signSavePayload('meta', meta), data, { requireSig: true }).ok, true, 'signed meta with 35-client codex');
+  assert.strictEqual(verifyStoredRecord('meta', meta, signSavePayload('meta', meta), data, { requireSig: true }).ok, true, 'signed meta with 36-client codex');
   const imp = eng.importSaveCode(eng.exportSaveCode(s, meta));
-  assert.strictEqual(imp.ok, true, 'transfer round-trip with 35 customer ids: ' + imp.reason);
+  assert.strictEqual(imp.ok, true, 'transfer round-trip with 36 customer ids: ' + imp.reason);
   assert.deepStrictEqual(imp.meta.codex.highestStage, stage);
 });
 
@@ -2425,7 +2425,8 @@ test('v1.6 secret guest gating: locked secrets never spawn; unlocked secrets spa
     let prev = s.queue.slice();
     for (let d = 2; d <= 14; d++) {
       s.phase = 'prep';
-      if (d === 11) s.endless = true;
+      // Secret guests are usually already met by Day 10, so they lose the unseen bonus; reset them so Endless eligibility is tested deterministically instead of by luck.
+      if (d === 11) { s.endless = true; secretIds.forEach((id) => { delete s.seen[id]; }); }
       eng.openNextDay(s, allSeals);
       assert.strictEqual(new Set(s.queue).size, s.queue.length, 'dup in day ' + d);
       s.queue.forEach((id, i) => {

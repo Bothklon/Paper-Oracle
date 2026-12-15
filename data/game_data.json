@@ -6690,6 +6690,239 @@
       }
     },
     {
+      "id": "hia_tom",
+      "minTier": 1,
+      "category": "work",
+      "realFortune": "neutral",
+      "regular": true,
+      "name": {
+        "th": "เฮียต้อม ร้านตามสั่งข้างตำหนัก",
+        "en": "Hia Tom, Alley Wok Boss"
+      },
+      "intro": {
+        "th": "อาจารย์ ช่วยดูดวงที ตู้เย็นร้านเฮียโดนลือว่าผีสิง!",
+        "en": "Oracle! Rumors say my stall fridge is haunted. Help!"
+      },
+      "avatar": {
+        "build": "man",
+        "skin": "#E5B58B",
+        "hair": "hia_tuft",
+        "hairColor": "#D7D1C5",
+        "outfit": "singlet_towel",
+        "outfitColor": "#F4ECD8",
+        "accent": "#C0382B",
+        "pants": "#4A4138",
+        "shoes": "#2B2420",
+        "acc": [
+          "hia_specs",
+          "hia_stache"
+        ],
+        "prop": "spatula"
+      },
+      "clues": [
+        {
+          "id": "specs",
+          "x": 50,
+          "y": 23,
+          "tag": "gullible",
+          "desc": {
+            "th": "แว่นตกดั้ง ฟันทองสั่นคลอนทุกครั้งที่พูดถึงผีตู้เย็น",
+            "en": "Low specs, gold tooth rattling at fridge-ghost talk"
+          }
+        },
+        {
+          "id": "towel",
+          "x": 42,
+          "y": 50,
+          "tag": "rich",
+          "desc": {
+            "th": "ซ่อนสร้อยทองเส้นเบิ้มใต้ผ้าขนหนูแดง",
+            "en": "Chunky gold chain under a red towel"
+          }
+        },
+        {
+          "id": "spatula",
+          "x": 77,
+          "y": 62,
+          "tag": "believer",
+          "desc": {
+            "th": "ตะหลิวเหล็กติดป้ายเจิมอาจารย์ซอยข้างๆ",
+            "en": "Iron spatula blessed by your own shrine"
+          }
+        }
+      ],
+      "news": {
+        "truth": {
+          "th": "เฮียต้อมยอมโละของสีม่วงบูดก้นตู้เย็น ลูกค้ากลับมาแน่นซอยเหมือนเดิม",
+          "en": "Hia Tom purged the purple fridge horrors. Alley regulars came flocking back!"
+        },
+        "flatter": {
+          "th": "เฮียต้อมได้ใจจัดโปรเหมาป้ายเหลืองเต็มตู้ คนครึ่งซอยวิ่งเข้าห้องน้ำแทบไม่ทัน",
+          "en": "Puffed up by praise, Hia Tom ran a clearance-bin special. Half the alley got the runs."
+        },
+        "scam": {
+          "th": "เฮียต้อมแปะผ้ายันต์หน้าตู้เย็นแทนล้างตู้ แต่ขายดีเฉยเพราะคนมามุงดูของขลัง",
+          "en": "Tom slapped a charm on the fridge instead of cleaning it—still packed with curious eaters!"
+        },
+        "fail": {
+          "th": "เฮียต้อมบ่น 'แพงกว่าเหมาหมูกรอบตลาดอีก ไอ้หลานนี่หน้าเลือดกว่าเฮียอีก!'",
+          "en": "Tom scoffed: 'Pricier than wholesale pork belly! This kid hustles harder than me!'"
+        }
+      },
+      "oracleLines": {
+        "truth": {
+          "th": "ไม่ใช่ผีหรอกครับเฮีย ของบูดสีม่วงก้นตู้เย็นนั่นแหละ รีบเก็บทิ้งซะ",
+          "en": "No ghost, Boss—it's that purple mystery sludge in your fridge. Toss it out."
+        },
+        "flatter": {
+          "th": "โหงวเฮ้งราชาตามสั่งฟันทองครับ! กระทะเฮียผัดอะไรก็ขลัง คนต่อคิวทั้งซอย",
+          "en": "Gold-tooth wok royalty! Whatever you stir-fry turns to gold—queues down the lane!"
+        },
+        "scare": {
+          "th": "วิญญาณหมูป้ายเหลืองสิงตู้เย็นเฮียแล้ว! ไม่บูชาของสะกดกลิ่น เดี๋ยวลูกค้าหายเกลี้ยง!",
+          "en": "Yellow-tag pork spirits haunt your fridge! Buy an aura seal or lose every diner!"
+        }
+      },
+      "reactLines": {
+        "truth": {
+          "th": "อ้าว ไม่ใช่ผีเรอะ! ก็นึกว่าเสียงครางมาจากไหน ที่แท้กะหล่ำค้างเดือน...",
+          "en": "Wait, no ghost?! Thought that groan was spooky—turns out it's last month's cabbage..."
+        },
+        "flatter": {
+          "th": "ฮ่าๆ ตาถึงนี่หว่าอาจารย์! เดี๋ยวกลับไปผัดจานพิเศษแถมไข่ดาวให้กินฟรี!",
+          "en": "Ha! Sharp eyes, kid! I'll toss a free fried egg on your next takeout!"
+        },
+        "scare": {
+          "th": "เฮ้ย จริงดิ?! เอาผ้ายันต์ไล่กลิ่นมาด่วนเลย เฮียขี้เกียจขัดตู้เย็น!",
+          "en": "Whoa, seriously?! Hand me that odor-banishing charm—I hate scrubbing shelves!"
+        }
+      },
+      "stages": [
+        {
+          "intro": {
+            "th": "ช่วงนี้ยอดสั่งเดลิเวอรีแน่นมาก แต่กลัวนักชิมแอบมาหักดาว!",
+            "en": "Delivery orders are booming, but food critics scare me!"
+          },
+          "avatar": {
+            "build": "man",
+            "skin": "#E5B58B",
+            "hair": "hia_tuft",
+            "hairColor": "#D7D1C5",
+            "outfit": "singlet_towel",
+            "outfitColor": "#F4ECD8",
+            "accent": "#C0382B",
+            "pants": "#4A4138",
+            "shoes": "#2B2420",
+            "acc": [
+              "hia_specs",
+              "hia_stache"
+            ],
+            "prop": "yellow_bag"
+          },
+          "clues": [
+            {
+              "id": "specs",
+              "x": 50,
+              "y": 23,
+              "tag": "gullible",
+              "desc": {
+                "th": "มองลอดแว่นทุกห้านาที กลัวนักชิมแอบมาจับผิด",
+                "en": "Peeks over specs every five minutes, dreading a sneaky critic"
+              }
+            },
+            {
+              "id": "towel",
+              "x": 42,
+              "y": 50,
+              "tag": "rich",
+              "desc": {
+                "th": "พับผ้าขนหนูแดงคลุมถุงเงินทิปห้าดาว",
+                "en": "Red towel hides a fat wad of five-star tips"
+              }
+            },
+            {
+              "id": "yellow_bag",
+              "x": 77,
+              "y": 62,
+              "tag": "believer",
+              "desc": {
+                "th": "ถุงป้ายเหลือง -50% ติดสติกเกอร์มงคล",
+                "en": "Yellow -50% clearance bag with lucky stickers"
+              }
+            }
+          ],
+          "lines": {
+            "truth": {
+              "th": "เคลียร์ตู้ตามที่ทักแล้วหอมฉุย วันนี้แวะมาดูดวงนักชิมหน่อย",
+              "en": "Cleaned that fridge like you said! Now check critic luck."
+            },
+            "flatter": {
+              "th": "ร้านแน่นตามคำอวยเลยอาจารย์ แต่วันนี้มีคนถือกล้องมาส่อง!",
+              "en": "Packed just like you hyped! But a vlogger's filming today!"
+            },
+            "scam": {
+              "th": "ผ้ายันต์ขลังจริง คนต่อแถวเพียบ แต่วันนี้นักชิมมา!",
+              "en": "Your charm packed the alley—now a critic's in line!"
+            },
+            "released": {
+              "th": "เอาป้าย -50% มาลุ้นดวงเพิ่ม วันนี้นักชิมเข้าซอยพอดี",
+              "en": "Brought my -50% luck bag—a food critic's here today!"
+            },
+            "fail": {
+              "th": "คราวก่อนเฮียไม่ยอมจ่ายแพง แต่วันนี้กลัวนักชิมจริงโว้ย",
+              "en": "Skipped your pricey stuff before, but critics terrify me!"
+            }
+          },
+          "news": {
+            "truth": {
+              "th": "เฮียต้อมยอมใช้ของสดรับนักชิม คว้าป้ายแนะนำซอยห้าดาวไปครองแบบงงๆ",
+              "en": "Hia Tom used fresh stock for the critic and accidentally scored a 5-star badge!"
+            },
+            "flatter": {
+              "th": "เฮียต้อมเอาถุงป้ายเหลืองผัดโชว์กล้อง นักชิมให้ 2 ดาวพร้อมแคปชั่น 'สุดจัดปลัดบอก'",
+              "en": "Tom stir-fried clearance greens on camera. Critic gave 2 stars: 'Chaotic energy.'"
+            },
+            "scam": {
+              "th": "เฮียต้อมตั้งเครื่องรางข้างเตา นักชิมนึกว่าพร็อพคอนเทนต์ เลยแจก 4 ดาวเฉย!",
+              "en": "Tom placed your charm by the wok. Critic loved the 'authentic shrine vibe'—4 stars!"
+            },
+            "fail": {
+              "th": "เฮียต้อมแอบเหยาะน้ำปลาเพิ่มครึ่งช้อนแทนซื้อของขลัง บ่นอาจารย์เขี้ยวลากดิน",
+              "en": "Tom added a dash of fish sauce instead of buying a charm, muttering you're stingy."
+            }
+          },
+          "oracleLines": {
+            "truth": {
+              "th": "วันนี้งดใบแฝดกับป้ายเหลืองก่อนครับเฮีย ใช้ของสดจานเดียวป้ายทองก็มา",
+              "en": "Skip the twin-leaf swaps and clearance bins today, Boss—one fresh plate wins it."
+            },
+            "flatter": {
+              "th": "บารมีกระทะเหล็กเข้าสิงแล้วครับเฮีย! ผัดมั่วๆ ยังได้ป้ายแนะนำประจำซอย!",
+              "en": "Iron Wok spirit guides you! Toss in anything and still earn that neighborhood badge!"
+            },
+            "scare": {
+              "th": "ดาวราหูอมกระทะ! นักชิมกำลังจะเจอเส้นผม—ไม่พกของแก้เคล็ดโดนรีวิวดาวเดียวแน่!",
+              "en": "Eclipse over your wok! Critics sense bad karma—grab a charm or eat a 1-star!"
+            }
+          },
+          "reactLines": {
+            "truth": {
+              "th": "โอเคๆ ยอมควักเนื้อซื้อหมูสดวันนึงก็ได้วะ เพื่อป้ายห้าดาว!",
+              "en": "Fine, fine! I'll spring for fresh pork just today for that five-star sign!"
+            },
+            "flatter": {
+              "th": "มันต้องอย่างนี้สิหลานรัก! เดี๋ยวเฮียซัดไฟลุกท่วมกระทะโชว์กล้องเลย!",
+              "en": "Now you're talking, kid! Watch me fire up the wok flames for the camera!"
+            },
+            "scare": {
+              "th": "ไอ้หยา อย่าแช่งดาวเดียวเชียวนะ! จัดของกันซวยให้เฮียเดี๋ยวนี้เลย!",
+              "en": "Aiya, don't jinx me with one star! Hand over that anti-curse charm right now!"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "sec_rival_disciple",
       "secret": true,
       "unlockSeal": "trueGuru",
@@ -7921,7 +8154,7 @@
       "cardStatSold": "ขายของขลัง",
       "cardStatTruth": "พูดตรง",
       "studioNewsTitle": "v1.6 แขกลับหลังม่าน พร้อมแล้ว!",
-      "studioNewsRoadmap": "ครบ 30 ลูกค้าปกติ + 5 แขกลับหลังจบเกม + เนื้อเรื่องต่อ 5 ตัวเก่าครับ",
+      "studioNewsRoadmap": "ครบ 31 ลูกค้าปกติ (รวมเฮียต้อม!) + 5 แขกลับ + เนื้อเรื่องต่อ 5 ตัวเก่าครับ",
       "studioNewsMedia": "",
       "donateBtn": "☕ เลี้ยงกาแฟผู้พัฒนา",
       "donateSub": "ไม่มีของขลังแถม · ชื่อเสียงไม่เพิ่ม 😆",
@@ -8298,7 +8531,7 @@
       "cardStatSold": "Charms Sold",
       "cardStatTruth": "Honest Reads",
       "studioNewsTitle": "v1.6 Secret Guests Behind the Curtain!",
-      "studioNewsRoadmap": "30 regular clients + 5 post-game Secret Guests + 5 returning story arcs.",
+      "studioNewsRoadmap": "31 regular clients (incl. Hia Tom!) + 5 Secret Guests + 5 returning arcs.",
       "studioNewsMedia": "",
       "donateBtn": "☕ Buy the dev a coffee",
       "donateSub": "No charms, no Fame, just thanks 😆",
