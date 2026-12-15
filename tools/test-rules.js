@@ -108,7 +108,7 @@ test('customer tags match the brief', () => {
     coach_ken: 'broke,gullible', rin_tax: 'spy', madam_cat: 'gullible,rich', kao_gacha: 'believer,broke',
     nl_pa_toi: 'believer,broke', nl_dr_ton: 'fragile,gullible', nl_ghost_404: 'rich',
     nl_aj_kong: 'spy', nl_prae: 'fragile,gullible,rich',
-    boy_rider: 'broke,gullible', pluem_grad: 'broke,fragile', nook_trainer: 'believer,fragile', hia_tom: 'believer,rich',
+    boy_rider: 'broke,gullible', pluem_grad: 'broke,fragile', nook_trainer: 'believer,fragile', hia_tom: 'believer,gullible,rich',
     sec_rival_disciple: 'believer,rich', sec_tax_chief: 'rich,spy',
     sec_masked_exposor: 'spy', sec_debt_boss: 'gullible,rich', sec_old_master: 'believer,fragile'
   };

@@ -6724,10 +6724,10 @@
           "id": "specs",
           "x": 50,
           "y": 23,
-          "tag": "odd",
+          "tag": "gullible",
           "desc": {
-            "th": "แว่นกลมตกดั้ง ฟันทองคาบไม้จิ้มฟัน",
-            "en": "Low gold specs, gold tooth & toothpick"
+            "th": "แว่นตกดั้ง ฟันทองสั่นคลอนทุกครั้งที่พูดถึงผีตู้เย็น",
+            "en": "Low specs, gold tooth rattling at fridge-ghost talk"
           }
         },
         {
@@ -6824,10 +6824,10 @@
               "id": "specs",
               "x": 50,
               "y": 23,
-              "tag": "odd",
+              "tag": "gullible",
               "desc": {
-                "th": "ยักคิ้วกวนๆ มองลอดแว่นเหมือนแอบยัดใบแฝด",
-                "en": "Cheeky wink over specs—hiding twin-leaf swaps"
+                "th": "มองลอดแว่นทุกห้านาที กลัวนักชิมแอบมาจับผิด",
+                "en": "Peeks over specs every five minutes, dreading a sneaky critic"
               }
             },
             {
