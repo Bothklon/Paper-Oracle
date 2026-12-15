@@ -8638,6 +8638,9 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
 
     const eng = window.KarmaEngine.createEngine(data);
     const ui = window.KarmaUI.createUI(app, eng, data);
+    const VERSION = (data.config && data.config.gameVersion) || '';
+    const verTag = VERSION ? 'v' + VERSION : 'v1';
+    let runEndedCounted = false;
 
     // Snapshot before boot writes any meta signature so legacy v4.3-v5.3 browsers can load unsigned saves once.
     const bootHadSignedMeta = !!store.rawGet(META_SIG_KEY);
@@ -8737,14 +8740,20 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
       onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.codexOpen = false; ui.mirrorOpen = false; ui.transferOpen = false; ui.tamperNotice = null;
       if (!meta.hasCompletedTutorial) eng.seatTutorialCustomer(state);
       if (!meta.hasSeenIntro) ui.comic = 1;
+      runEndedCounted = false;
       countOnce('started');
+      countEvent('start/' + verTag, 'Start Run ' + verTag);
     }
     /** Record seals + endless bests + codex; remembers which seal is new for the ending sheet. */
     function track() {
       if (!state) return;
       const lookBefore = eng.oracleUnlockedIds(meta);
       if (state.phase === 'ended' && state.ending && !meta.seals[state.ending]) { meta.seals[state.ending] = true; newSeal = state.ending; }
-      if (state.phase === 'ended' && state.ending) countOnce('finished');
+      if (state.phase === 'ended' && state.ending && !runEndedCounted) {
+        runEndedCounted = true;
+        countOnce('finished');
+        countEvent('finish/' + verTag + '/' + state.ending, 'Finish ' + verTag + ' - ' + state.ending);
+      }
       if (state.endless) {
         meta.best.day = Math.max(meta.best.day || 0, state.day);
         meta.best.money = Math.max(meta.best.money || 0, state.money);
@@ -9096,7 +9105,6 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
       }
     }
     // ---------- update notices ----------
-    const VERSION = data.config.gameVersion || '';
     // brand-new players have nothing to compare against: start them on this version silently
     if (!meta.seenVersion && !meta.hasSeenIntro && !Object.keys(meta.seals).length) { meta.seenVersion = VERSION; saveMeta(); }
     if (data.whatsNew && meta.seenVersion !== VERSION) ui.whatsNew = true;
@@ -9300,6 +9308,7 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
         ui.tamperNotice = null;
         if (res.save) {
           state = res.save;
+          runEndedCounted = !!(state.phase === 'ended' && state.ending);
           writeSignedSave(state);
           onTitle = false; newSeal = null; ui.cardUrl = null; ui.eventModal = false; ui.comic = 0;
           audio.play('bell');
@@ -9331,6 +9340,7 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
       new() { newRun(); },
       continue() {
         state = loadSave(); onTitle = !state; newSeal = null; ui.codexOpen = false; ui.mirrorOpen = false; ui.transferOpen = false;
+        runEndedCounted = !!(state && state.phase === 'ended' && state.ending);
         // refreshed mid-intro: show the comic again instead of skipping it
         if (state && !meta.hasSeenIntro && state.day === 1 && state.queueIndex === 0 && state.phase === 'consult' &&
           state.visit && !state.visit.flipped.some(Boolean) && !state.visit.reading) ui.comic = 1;
@@ -9443,7 +9453,7 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
       },
       upgrade() { if (eng.upgrade(state)) audio.play('bell'); },
       openday() { ui.eventModal = false; eng.openNextDay(state, meta); morningNotes(); },
-      endless() { eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
+      endless() { runEndedCounted = false; eng.continueEndless(state); newSeal = null; ui.cardUrl = null; },
       async savecard() {
         if (!state || state.phase !== 'ended') return;
         ui.cardUrl = await ui.generateResultCard(state, meta);
@@ -9516,10 +9526,11 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
   // Anonymous player counters: one ping per device per counter (no ids, no personal data),
   // only on the public site. Fails silently when offline or blocked.
   //   players  = opened the game, started = pressed start, finished = reached an ending once
+  const isPublicSite = () => /\.github\.io$/.test(location.hostname);
   const COUNTERS = { players: 'karmaClinic.counted', started: 'karmaClinic.counted.started', finished: 'karmaClinic.counted.finished' };
   function countOnce(name) {
     safe(() => {
-      if (!/\.github\.io$/.test(location.hostname)) return;
+      if (!isPublicSite()) return;
       const flag = COUNTERS[name];
       if (!flag || localStorage.getItem(flag)) return;
       fetch('https://abacus.jasoncameron.dev/hit/paper-oracle-karma-clinic/' + name, { mode: 'cors' })
@@ -9529,9 +9540,46 @@ background: var(--paper-2); border-left: 4px solid var(--gold-dark); border-radi
   }
   function countPlayer() { countOnce('players'); }
 
+  // GoatCounter web analytics: daily visits, referrers, devices, and versioned run events,
+  // loaded only on the public GitHub Pages site so local QA and offline builds stay silent.
+  const GC_ENDPOINT = 'https://bothklon.goatcounter.com/count';
+  const GC_SRC = 'https://gc.zgo.at/count.js';
+  const gcQueue = [];
+  let gcReady = false, gcFailed = false;
+  function initGoatCounter() {
+    safe(() => {
+      if (!isPublicSite() || document.querySelector('script[data-goatcounter]')) return;
+      const s = document.createElement('script');
+      s.async = true;
+      s.dataset.goatcounter = GC_ENDPOINT;
+      s.src = GC_SRC;
+      s.onload = () => {
+        gcReady = true;
+        while (gcQueue.length) {
+          const ev = gcQueue.shift();
+          safe(() => window.goatcounter && typeof window.goatcounter.count === 'function' && window.goatcounter.count(ev));
+        }
+      };
+      s.onerror = () => { gcFailed = true; gcQueue.length = 0; };
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
+  function countEvent(path, title) {
+    safe(() => {
+      if (!isPublicSite() || gcFailed || !path) return;
+      const ev = { path: String(path), title: String(title || path), event: true };
+      if (gcReady && window.goatcounter && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count(ev);
+      } else if (gcQueue.length < 20) {
+        gcQueue.push(ev);
+      }
+    });
+  }
+
   // iOS/Safari only start audio inside a real touch: unlock on the very first one.
   audio.installUnlock(document);
   boot();
+  initGoatCounter();
   countPlayer();
 })();
 
